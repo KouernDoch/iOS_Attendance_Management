@@ -59,6 +59,7 @@
 "choose_your_preferred_language" = "Choose your preferred language";
 "change_password" = "Change Password";
 "You_can_change_your_current_password" = "You can change your current password";
+"logout" = "Logout";
 
 // months
 "january" = "January";

@@ -6,25 +6,19 @@ struct ProfileView: View{
     @StateObject private var viewModel = UserViewModel()
     @State var isPushNotification: Bool = false
     @State var isShowChangeLanguage: Bool = false
+    @StateObject private var auth = Authentication.shared
     
     var body: some View {
+        NavigationStack{
+
         VStack(alignment: .leading){
             Text(languageManager.localizedString(forKey: "profile"))
                 .font(.custom(languageManager.getFont(),
                               size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
                 .padding(.horizontal)
-            NavigationStack{
                 List{
                     VStack{
-                        HStack{
-                            Image("Khmer")
-                                .resizable()
-                                .scaledToFill()
-                                .frame(width: 65, height: 65)
-                                .cornerRadius(.infinity)
-                            
-                        }
-                        .background(Color.white)
+                        ProfileInformation()
                     }
                     .background(Color.clear)
                     .listRowInsets(.none)
@@ -59,8 +53,22 @@ struct ProfileView: View{
                             .font(.custom(languageManager.getFont(),
                                           size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                     }
+                    Button(action: {
+//                        auth.logout()
+                    }, label: {
+                        HStack(alignment: .center){
+                            Spacer()
+                            Image(systemName: "iphone.and.arrow.right.outward")
+                            Text("logout")
+                            Spacer()
+                        }
+                    })
+                    .buttonStyle(CustomButtonStyle())
+                    .font(.custom(languageManager.getFont(),
+                                  size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                    .listRowBackground(Color.error)
+
                 }
-                
                 .scrollContentBackground(.hidden)
                 .listRowSpacing(10)
             }
@@ -70,4 +78,53 @@ struct ProfileView: View{
 #Preview {
     ProfileView()
         .environmentObject(LanguageManager.shared)
+}
+
+
+struct ProfileInformation: View {
+    @EnvironmentObject var languageManager: LanguageManager
+    var body: some View {
+        HStack{
+            VStack{
+                Button(action: {}, label: {
+                    ZStack{
+                        Image("student5")
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 65, height: 65)
+                            .cornerRadius(.infinity)
+                        VStack{
+                            Image(systemName: "camera")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 12, height: 12)
+                                .foregroundStyle(Color.black)
+                        }
+                        .padding(5)
+                        .background(Color.white)
+                        .cornerRadius(.infinity)
+                        .offset(x: 22, y: 22)
+                    }
+                })
+                .buttonStyle(CustomButtonStyle())
+            }
+            VStack(alignment: .leading, spacing: 8){
+                HStack(spacing: 24){
+                    Text("Nhanh Kimson")
+                    Text("Student")
+                        .font(.custom(languageManager.getFont(),
+                                      size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        .padding(4)
+                        .background(Color.secon.opacity(0.8))
+                        .cornerRadius(8)
+                }
+                Text("nhanhkimson.kshrd@gmailcom")
+                    .foregroundColor(Color.gray)
+                    .font(.custom(languageManager.getFont(),
+                                  size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+
+            }
+        }
+
+    }
 }

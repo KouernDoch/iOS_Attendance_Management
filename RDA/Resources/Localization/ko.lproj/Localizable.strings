@@ -59,6 +59,7 @@
 "choose_your_preferred_language" = "선호하는 언어를 선택하세요";
 "change_password" = "비밀번호 변경";
 "You_can_change_your_current_password" = "현재 비밀번호를 변경할 수 있습니다";
+"logout" = "로그아웃";
 
 //months
 "january" = "1 월";

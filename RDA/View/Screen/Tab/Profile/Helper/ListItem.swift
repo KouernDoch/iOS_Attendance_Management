@@ -12,7 +12,7 @@ struct ListItem: View {
                 .scaledToFit()
                 .frame(width: 24, height: 24)
             
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(languageManager.localizedString(forKey: name))
                     .font(.custom(languageManager.getFont(),
                                   size: UIFont.preferredFont(forTextStyle: .headline).pointSize))

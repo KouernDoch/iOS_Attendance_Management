@@ -59,6 +59,7 @@
 "choose_your_preferred_language" = "ជ្រើសរើសភាសាដែលអ្នកចូលចិត្ត";
 "change_password" = "ប្តូរពាក្យសម្ងាត់";
 "You_can_change_your_current_password" = "អ្នកអាចប្តូរពាក្យសម្ងាត់បច្ចុប្បន្នរបស់អ្នកបាន";
+"logout" = "ចាកចេញ";
 
 //months
 "january" = "មករា";
