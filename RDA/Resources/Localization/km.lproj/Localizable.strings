@@ -44,6 +44,7 @@
 "clear" = "សម្អាត";
 
 // Profile screen
+"profile" = "ប្រវត្តិរូប";
 "check_in_and_check_out" = "ស្កេនចូល & ស្កេនចេញ";
 "course_time_and_privacy" = "ម៉ោងនិងសកម្មភាពនៃវគ្គសិក្សា";
 "select" = "ជ្រើសរើស";
@@ -53,6 +54,11 @@
 "please_select_a_display_languages" = "សូមជ្រើសរើសភាសាបង្ហាញ";
 "languages" = "ភាសា";
 "push_notification" = "ការជូនដំណឹង";
+"allow_permission_to_get_more_information" = "អនុញ្ញាតឱ្យការអនុញ្ញាតដើម្បីទទួលបានព័ត៌មានបន្ថែម";
+"settings" = "ការកំណត់";
+"choose_your_preferred_language" = "ជ្រើសរើសភាសាដែលអ្នកចូលចិត្ត";
+"change_password" = "ប្តូរពាក្យសម្ងាត់";
+"You_can_change_your_current_password" = "អ្នកអាចប្តូរពាក្យសម្ងាត់បច្ចុប្បន្នរបស់អ្នកបាន";
 
 //months
 "january" = "មករា";

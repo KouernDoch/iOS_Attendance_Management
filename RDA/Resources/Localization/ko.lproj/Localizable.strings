@@ -44,6 +44,7 @@
 "clear" = "지우기";
 
 // Profile screen
+"profile" = "프로필";
 "check_in_and_check_out" = "출근 & 퇴근";
 "course_time_and_privacy" = "강의 시간 및 활동";
 "select" = "선택해요";
@@ -53,6 +54,11 @@
 "please_select_a_display_languages" = "표시 언어를 선택하세요";
 "languages" = "언어";
 "push_notification" = "푸시 알림";
+"allow_permission_to_get_more_information" = "더 많은 정보를 받으려면 권한을 허용하세요";
+"settings" = "설정";
+"choose_your_preferred_language" = "선호하는 언어를 선택하세요";
+"change_password" = "비밀번호 변경";
+"You_can_change_your_current_password" = "현재 비밀번호를 변경할 수 있습니다";
 
 //months
 "january" = "1 월";

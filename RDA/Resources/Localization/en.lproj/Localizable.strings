@@ -44,6 +44,7 @@
 "clear" = "Clear";
 
 //Profile screen
+"profile" = "Profile";
 "check_in_and_check_out" = "Check-in & Check-out";
 "course_time_and_privacy" = "Course Time and Activity";
 "select" = "Select";
@@ -53,6 +54,11 @@
 "please_select_a_display_languages" = "Please select a display language";
 "languages" = "Languages";
 "push_notification" = "Push Notification";
+"allow_permission_to_get_more_information" = "Allow permission to get more information";
+"settings" = "Settings";
+"choose_your_preferred_language" = "Choose your preferred language";
+"change_password" = "Change Password";
+"You_can_change_your_current_password" = "You can change your current password";
 
 // months
 "january" = "January";
