@@ -27,3 +27,7 @@ struct ListItem: View {
         }
     }
 }
+#Preview {
+    ContentView()
+        .environmentObject(LanguageManager.shared)
+}

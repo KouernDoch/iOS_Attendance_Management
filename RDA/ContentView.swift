@@ -4,7 +4,7 @@ struct ContentView: View {
     var biometricManager = BiometricManager.shared
     
     @EnvironmentObject var language: LanguageManager
-    @State private var selectedTab = 0
+    @State private var selectedTab = 4
     @Environment(\.colorScheme) var colorScheme
     @State var checkBio = true
     
@@ -75,4 +75,8 @@ struct ContentView: View {
 #Preview {
     ContentView()
         .environmentObject(LanguageManager.shared)
+}
+struct TabModel{
+    var image: String
+    var title: String
 }

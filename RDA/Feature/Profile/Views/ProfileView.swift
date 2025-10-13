@@ -7,21 +7,28 @@ struct ProfileView: View{
     @State var isPushNotification: Bool = false
     @State var isShowChangeLanguage: Bool = false
     @StateObject private var auth = Authentication.shared
+    @State var role: String = "Student"
+    @State var imageUrl: String = "student5"
+    @State var name: String = "Nhanh Kimson"
+    @State var email: String = "nhanhkimson.kshrd@gmail.com"
+    
+    @State var isExpanded: Bool = false
+    @State var hint: String = "Select"
     
     var body: some View {
         NavigationStack{
-
-        VStack(alignment: .leading){
-            Text(languageManager.localizedString(forKey: "profile"))
-                .font(.custom(languageManager.getFont(),
-                              size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
-                .padding(.horizontal)
+            VStack(alignment: .leading){
+                Text(languageManager.localizedString(forKey: "profile"))
+                    .font(.custom(languageManager.getFont(),
+                                  size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
+                    .padding(.horizontal)
                 List{
-                    VStack{
-                        ProfileInformation()
+                    VStack(alignment: .trailing){
+                        ProfileInformation(role: $role, imageUrl: $imageUrl, name: $name, email: $email)
+                            .frame(maxWidth: .infinity)
                     }
-                    .background(Color.clear)
                     .listRowInsets(.none)
+                    .padding(.vertical, 6)
                     Section {
                         Toggle(isOn: $isPushNotification, label: {
                             ListItem(
@@ -32,7 +39,6 @@ struct ProfileView: View{
                             .environmentObject(LanguageManager.shared)
                         })
                         .tint(.prime)
-                        
                         Button {
                             isShowChangeLanguage = true
                         } label: {
@@ -42,89 +48,60 @@ struct ProfileView: View{
                         .sheet(isPresented: $isShowChangeLanguage) {
                             ChanngeLanguageItem()
                         }
-                        
                         NavigationLink{
                             Text("")
                         } label: {
                             ListItem(icon: "key", name: "change_password", description: "You_can_change_your_current_password")
+                        }
+                        
+                        NavigationLink{
+                            ColorSchemePicker()
+                        } label: {
+                            ListItem(icon: "paintpalette.fill", name: "appearance", description: "appearance_description")
                         }
                     } header: {
                         Text(languageManager.localizedString(forKey: "settings"))
                             .font(.custom(languageManager.getFont(),
                                           size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                     }
+                    Section {
+                        DropDownMenu(isExpanded: $isExpanded, hint: $hint, content: {
+                                Text("NEw")
+                            })
+                    }  header: {
+                        Text(languageManager.localizedString(forKey: "settings"))
+                            .font(.custom(languageManager.getFont(),
+                                          size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                    }
+                    
                     Button(action: {
-//                        auth.logout()
+                        //                        auth.logout()
                     }, label: {
                         HStack(alignment: .center){
                             Spacer()
                             Image(systemName: "iphone.and.arrow.right.outward")
-                            Text("logout")
+                            Text(languageManager.localizedString(forKey:  "logout"))
+                                .font(.custom(languageManager.getFont(),
+                                              size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                             Spacer()
                         }
+                        .foregroundStyle(Color.white)
                     })
                     .buttonStyle(CustomButtonStyle())
                     .font(.custom(languageManager.getFont(),
                                   size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                     .listRowBackground(Color.error)
-
+                    
                 }
+                .listStyle(.insetGrouped)
                 .scrollContentBackground(.hidden)
-                .listRowSpacing(10)
+                .listRowSpacing(8)
+                .listSectionSpacing(30)
             }
         }
     }
 }
 #Preview {
-    ProfileView()
+    ContentView()
         .environmentObject(LanguageManager.shared)
-}
-
-
-struct ProfileInformation: View {
-    @EnvironmentObject var languageManager: LanguageManager
-    var body: some View {
-        HStack{
-            VStack{
-                Button(action: {}, label: {
-                    ZStack{
-                        Image("student5")
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: 65, height: 65)
-                            .cornerRadius(.infinity)
-                        VStack{
-                            Image(systemName: "camera")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 12, height: 12)
-                                .foregroundStyle(Color.black)
-                        }
-                        .padding(5)
-                        .background(Color.white)
-                        .cornerRadius(.infinity)
-                        .offset(x: 22, y: 22)
-                    }
-                })
-                .buttonStyle(CustomButtonStyle())
-            }
-            VStack(alignment: .leading, spacing: 8){
-                HStack(spacing: 24){
-                    Text("Nhanh Kimson")
-                    Text("Student")
-                        .font(.custom(languageManager.getFont(),
-                                      size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                        .padding(4)
-                        .background(Color.secon.opacity(0.8))
-                        .cornerRadius(8)
-                }
-                Text("nhanhkimson.kshrd@gmailcom")
-                    .foregroundColor(Color.gray)
-                    .font(.custom(languageManager.getFont(),
-                                  size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-
-            }
-        }
-
-    }
 }

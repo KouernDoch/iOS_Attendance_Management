@@ -33,6 +33,29 @@
 		181AC5F12E8CE41E006F60EC /* RDAUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RDAUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		182270A92E9D604E001CD71C /* Exceptions for "RDA AppTests" folder in "RDA" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				View/Screen/Tab/StaffStudent/Attendance/AttendenceView.swift,
+				View/Screen/Tab/StaffStudent/RequestView.swift,
+				ViewModel/Authentication/AuthViewModel.swift,
+				ViewModel/UserViewModel.swift,
+			);
+			target = 181AC5D92E8CE41C006F60EC /* RDA */;
+		};
+		182270AA2E9D604E001CD71C /* Exceptions for "RDA AppTests" folder in "RDATests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				View/Screen/Tab/StaffStudent/Attendance/AttendenceView.swift,
+				View/Screen/Tab/StaffStudent/RequestView.swift,
+				ViewModel/Authentication/AuthViewModel.swift,
+				ViewModel/UserViewModel.swift,
+			);
+			target = 181AC5E62E8CE41E006F60EC /* RDATests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		181AC5DC2E8CE41C006F60EC /* RDA */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
@@ -41,6 +64,10 @@
 		};
 		181AC5EA2E8CE41E006F60EC /* RDA AppTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				182270A92E9D604E001CD71C /* Exceptions for "RDA AppTests" folder in "RDA" target */,
+				182270AA2E9D604E001CD71C /* Exceptions for "RDA AppTests" folder in "RDATests" target */,
+			);
 			path = "RDA AppTests";
 			sourceTree = "<group>";
 		};

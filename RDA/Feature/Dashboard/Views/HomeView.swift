@@ -23,13 +23,6 @@ struct HomeView: View {
                     }
                     .padding(.horizontal)
                 }
-                .toolbar {
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        NavigationLink(destination: NotificationView().navigationBarBackButtonHidden(true)) {
-                            Image(systemName: "bell")
-                        }
-                    }
-                }
             }
         }
     }
