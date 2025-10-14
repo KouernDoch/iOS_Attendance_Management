@@ -3,7 +3,6 @@ import UIKit
 struct ProfileView: View{
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
-    @StateObject private var viewModel = UserViewModel()
     @State var isPushNotification: Bool = false
     @State var isShowChangeLanguage: Bool = false
     @StateObject private var auth = Authentication.shared

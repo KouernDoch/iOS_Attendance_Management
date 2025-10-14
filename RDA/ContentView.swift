@@ -24,8 +24,8 @@ struct ContentView: View {
                         ScheduleView()
                     case 2:
                         EmptyView()
-                    case 3:
-                        AttendenceView()
+//                    case 3:
+                        
                     case 4:
                         ProfileView()
                     default:
