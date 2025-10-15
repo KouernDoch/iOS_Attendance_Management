@@ -32,7 +32,7 @@
 "shift" = "វេន";
 
 // Attendance screen
-"my_attendance" = "វត្តមានរបស់ខ្ញុំ";
+"list_attendance" = "បញ្ជីវត្តមាន";
 "track_your_attendance_record_and_statistics" = "តាមដានកំណត់ត្រា និងស្ថិតិវត្តមានរបស់អ្នក";
 "date_filter" = "Filter កាលបរិច្ឆេទ";
 "summary" = "សង្ខេប";
@@ -42,6 +42,7 @@
 "all" = "ទាំងអស់";
 "select_month" = "ជ្រើសរើសខែ";
 "clear" = "សម្អាត";
+"search_anything" = "ស្វែងរក...";
 
 // Profile screen
 "profile" = "ប្រវត្តិរូប";
@@ -78,6 +79,7 @@
 "november" = "វិច្ឆិកា";
 "december" = "ធ្នូ";
 
+
 //Attendance status
 "late" = "យឺត";
 "permission" = "សុំច្បាប់";
@@ -92,6 +94,7 @@
 "miss_check_out" = "ខកខានស្កេនចេញ";
 "leave_early" = "ចាកចេញមុន";
 "outside" = "ចេញក្រៅ";
+"miss_check" = "ខកខានការស្កេន";
 
 // Request
 "overtime" = "ម៉ោងបន្ថែម";

@@ -32,7 +32,7 @@
 "shift" = "근무조";
 
 // Attendance Screen student
-"my_attendance" = "나의 출석";
+"list_attendance" = "출석 목록";
 "track_your_attendance_record_and_statistics" = "출석 기록과 통계를 추적하세요";
 "date_filter" = "날짜 필터";
 "summary" = "요약";
@@ -42,6 +42,7 @@
 "all" = "전체";
 "select_month" = "월 선택";
 "clear" = "지우기";
+"search_anything" = "아무거나...";
 
 // Profile screen
 "profile" = "프로필";
@@ -92,6 +93,7 @@
 "miss_check_out" = "퇴근 누락";
 "leave_early" = "조기 퇴근";
 "outside" = "외출";
+"miss_check" = "점검 누락";
 
 // Request
 "overtime" = "초과 근무";

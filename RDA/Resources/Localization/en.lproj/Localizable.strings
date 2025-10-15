@@ -32,7 +32,7 @@
 "shift" = "Shift";
 
 // Attendance screen
-"my_attendance" = "My Attendance";
+"list_attendance" = "List Attendance";
 "track_your_attendance_record_and_statistics" = "Track your attendance record and statistics";
 "date_filter" = "Date filter";
 "summary" = "Summary";
@@ -42,6 +42,8 @@
 "all" = "All";
 "select_month" = "Select month";
 "clear" = "Clear";
+"search_anything" = "Search anything...";
+
 
 //Profile screen
 "profile" = "Profile";
@@ -92,6 +94,7 @@
 "miss_check_out" = "Miss Check-Out";
 "leave_early" = "Leave Early";
 "outside" = "Outside";
+"miss_check" = "Miss Check";
 
 //Request
 "overtime" = "Overtime";
