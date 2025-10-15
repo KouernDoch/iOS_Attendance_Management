@@ -7,7 +7,7 @@ struct ProfileView: View{
     @State var isShowChangeLanguage: Bool = false
     @StateObject private var auth = Authentication.shared
     @State var role: String = "Student"
-    @State var imageUrl: String = "student5"
+    @State var imageUrl: String = "student4"
     @State var name: String = "Nhanh Kimson"
     @State var email: String = "nhanhkimson.kshrd@gmail.com"
     
@@ -16,12 +16,12 @@ struct ProfileView: View{
     
     var body: some View {
         NavigationStack{
-            VStack(alignment: .leading){
-                Text(languageManager.localizedString(forKey: "profile"))
-                    .font(.custom(languageManager.getFont(),
-                                  size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
-                    .padding(.horizontal)
-                List{
+                VStack(alignment: .leading){
+                    List{
+                        Text(languageManager.localizedString(forKey: "profile"))
+                                            .font(.custom(languageManager.getFont(),
+                                                          size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
+                            .listRowBackground(Color.clear)
                     VStack(alignment: .trailing){
                         ProfileInformation(role: $role, imageUrl: $imageUrl, name: $name, email: $email)
                             .frame(maxWidth: .infinity)
@@ -92,6 +92,7 @@ struct ProfileView: View{
                     .listRowBackground(Color.error)
                     
                 }
+                    .scrollIndicators(.hidden)
                 .listStyle(.insetGrouped)
                 .scrollContentBackground(.hidden)
                 .listRowSpacing(8)

@@ -4,7 +4,7 @@ struct ContentView: View {
     var biometricManager = BiometricManager.shared
     
     @EnvironmentObject var language: LanguageManager
-    @State private var selectedTab = 0
+    @State private var selectedTab = 4
     @Environment(\.colorScheme) var colorScheme
     @State var checkBio = true
     
@@ -12,7 +12,7 @@ struct ContentView: View {
     
     var body: some View {
         NavigationStack {
-            ZStack {
+            VStack(spacing: 0){
                 // Main content
                 ZStack {
                     Color(colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
@@ -34,9 +34,8 @@ struct ContentView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 
-                // Custom Tab Bar at very bottom
+   
                 VStack {
-                    Spacer()
                     CustomTabBar(selectedTab: $selectedTab, checkBio: $checkBio) {
                         // Reset unlock state before each scan attempt
                         isUnlockBio = false
@@ -47,8 +46,8 @@ struct ContentView: View {
                         }
                     }
                 }
-                .ignoresSafeArea(.all, edges: .bottom)
             }
+            .edgesIgnoringSafeArea(.bottom)
             .onAppear{
                 if biometricManager.isSupportBiometric(){
                     switch biometricManager.biometricType(){
