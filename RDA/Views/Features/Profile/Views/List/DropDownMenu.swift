@@ -8,11 +8,35 @@ struct DropDownMenu<Content: View>: View {
         DisclosureGroup(hint, isExpanded: $isExpanded) {
             content()
         }
-        .padding(.horizontal)
+        .disclosureGroupStyle(CustomDisclosureGroupStyle())
     }
 }
 
 #Preview {
     ContentView()
         .environmentObject(LanguageManager.shared)
+}
+
+struct CustomDisclosureGroupStyle: DisclosureGroupStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack {
+            Button {
+                configuration.isExpanded.toggle()
+            } label: {
+                HStack {
+                    configuration.label
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(Color.gra)
+                        .rotationEffect(.degrees(configuration.isExpanded ? 90 : 0))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PlainButtonStyle())
+
+            if configuration.isExpanded {
+                configuration.content
+            }
+        }
+    }
 }
