@@ -64,6 +64,12 @@
 "appearance" = "모양";
 "appearance_description" = "앱의 모양과 느낌을 사용자 지정";
 "student_info" = "직원 프로필 정보는 학교 행정 부서에서 관리합니다. 필요한 업데이트가 있으면 학교 사무실에 문의하세요.";
+// Login
+"login_here" = "여기에서 로그인하세요";
+//"Welcome_back_you’ve_been_missed!" = "다시 오신 것을 환영합니다! 그리웠어요!";
+//"email" = "이메일";
+//"password" = "비밀번호";
+//"forgot_password?" = "비밀번호를 잊으셨나요?";
 
 //months
 "january" = "1 월";

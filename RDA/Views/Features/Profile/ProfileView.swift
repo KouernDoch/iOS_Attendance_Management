@@ -4,14 +4,13 @@ struct ProfileView: View{
     @EnvironmentObject var languageManager: LanguageManager
     @StateObject var authViewModel = AuthViewModel()
     @StateObject var  policyViewModel = PolicyViewModel()
-    
-    
     @Environment(\.colorScheme) var colorScheme
+    
     @State var isPushNotification: Bool = false
     @State var isShowChangeLanguage: Bool = false
     @StateObject private var auth = Authentication.shared
     @State var role: String = "Student"
-    @State var imageUrl: String = "student4"
+    @State var imageUrl: String = "https://ik.imagekit.io/vfwwuqb8c/student5.png?updatedAt=1760629751498"
     @State var name: String = "Nhanh Kimson"
     @State var email: String = "nhanhkimson.kshrd@gmail.com"
     
