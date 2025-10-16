@@ -2,8 +2,8 @@ import SwiftUI
 
 struct ContentView: View {
     var biometricManager = BiometricManager.shared
-    var role = "admin"
-    var currentUser = AuthViewModel().getUserRole()
+    @State var role = "student"
+//    var currentUser = AuthViewModel().getUserRole()
     
     
     @Environment(\.colorScheme) var colorScheme
@@ -21,14 +21,22 @@ struct ContentView: View {
                         HomeView(isUnlocked: $isUnlockBio)
                     case 1:
                         if role == "admin"{
-                            RequestView()
+                            AttendenceView()
                         }else{
                             Text("Student / Staff")
                         }
                     case 2:
-                        EmptyView()
+                        if role == "admin"{
+                            ScheduleView()
+                        }else{
+                            EmptyView()
+                        }
                     case 3:
-                        AttendenceView()
+                        if role == "admin" {
+                            RequestView()
+                        }else{
+                            AttendenceView()
+                        }
                     case 4:
                         ProfileView()
                     default:
@@ -36,13 +44,9 @@ struct ContentView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                
-   
                 VStack {
-                    CustomTabBar(selectedTab: $selectedTab, checkBio: $checkBio) {
-                        // Reset unlock state before each scan attempt
+                    CustomTabBar(selectedTab: $selectedTab, checkBio: $checkBio, role: $role) {
                         isUnlockBio = false
-                        
                         biometricManager.workwithbio {
                             isUnlockBio = true
                             print("Biometric authentication successful!")

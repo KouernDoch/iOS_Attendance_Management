@@ -116,7 +116,6 @@ struct DropDownContent: View {
             }
         }
         .opacity(0.6)
-        .frame(width: .infinity)
         .padding(12)
         .overlay{
             RoundedRectangle(cornerRadius: 8)
@@ -157,3 +156,4 @@ struct PolicyItem {
         PolicyItem(icon: "exclamationmark.triangle", policyContent: "Warning in 2/3 subject in the same month, allowance deduct 100%."),
         PolicyItem(icon: "exclamationmark.triangle", policyContent: "Warning in 3/3 subject in the same month, you can not continue scholarship.")]
 }
+
