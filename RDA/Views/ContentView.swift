@@ -20,16 +20,15 @@ struct ContentView: View {
                     case 0:
                         HomeView(isUnlocked: $isUnlockBio)
                     case 1:
-//                        ScheduleView()
-                        Text("\(currentUser ?? "cd")")
-                    case 2:
-                        EmptyView()
-                    case 3:
                         if role == "admin"{
                             RequestView()
                         }else{
                             Text("Student / Staff")
                         }
+                    case 2:
+                        EmptyView()
+                    case 3:
+                        AttendenceView()
                     case 4:
                         ProfileView()
                     default:
