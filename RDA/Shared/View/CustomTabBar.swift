@@ -5,7 +5,7 @@ struct CustomTabBar: View {
     @Environment(\.colorScheme) var colorScheme
     @Binding var selectedTab: Int
     @Binding var checkBio: Bool
-    @Binding var role: String
+    let role: String
     let onFaceIDTap: () -> Void
     
     private let tabs = [

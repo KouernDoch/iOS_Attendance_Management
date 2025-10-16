@@ -17,16 +17,18 @@ struct ProfileView: View{
     
     @State var expandedPolicyId: UUID? = nil
     @State var hint: String = "Select"
+    @State private var scrollOffset: CGFloat = 0
+    @State private var isScrollingUp: Bool = false
     
     var body: some View {
         NavigationStack{
             VStack(alignment: .leading){
                 List{
-                    Text(languageManager.localizedString(forKey: "profile"))
-                        .font(.custom(languageManager.getFont(),
-                                      size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
-                        .listRowBackground(Color.clear)
-                    VStack(alignment: .trailing){
+                                        Text(languageManager.localizedString(forKey: "profile"))
+                                            .font(.custom(languageManager.getFont(),
+                                                          size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
+                                            .listRowBackground(Color.clear)
+                    VStack(alignment: .leading){
                         ProfileInformation(role: $role, imageUrl: $imageUrl, name: $name, email: $email)
                             .frame(maxWidth: .infinity)
                     }
@@ -46,13 +48,23 @@ struct ProfileView: View{
                             isShowChangeLanguage = true
                         } label: {
                             ListItem(icon: "globe", name: "languages", description: "choose_your_preferred_language")
+                            Spacer()
+                            HStack{
+                                Image(getLanguageName(identifier:  languageManager.currentLocale.identifier))
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 24, height: 24)
+                                Image(systemName: "chevron.right")
+                                    .font(.caption)
+                                    .opacity(0.5)
+                            }
                         }
                         .buttonStyle(PlainButtonStyle())
                         .sheet(isPresented: $isShowChangeLanguage) {
                             ChanngeLanguageItem()
                         }
                         NavigationLink{
-                            Text("")
+                            Text("Change password")
                         } label: {
                             ListItem(icon: "key", name: "change_password", description: "You_can_change_your_current_password")
                         }
@@ -84,6 +96,7 @@ struct ProfileView: View{
                                 ),
                                 hint: policy.policy,
                                 icon: policy.icon,
+                                policyInfo: policy.policyInfo,
                                 content: {
                                     DropDownContent(policy: policy.policyContent)
                                 }
@@ -96,7 +109,7 @@ struct ProfileView: View{
                     }
                     
                     Button(action: {
-                                                auth.logout()
+                        auth.logout()
                     }, label: {
                         HStack(alignment: .center){
                             Spacer()
@@ -119,50 +132,57 @@ struct ProfileView: View{
                 .listRowSpacing(8)
                 .scrollContentBackground(.hidden)
             }
-        }
-    }
-}
-#Preview {
-    ContentView()
-        .environmentObject(LanguageManager.shared)
-}
-struct DropDownContent: View {
-    @State var policy: [PolicyItem]
-    var body: some View {
-        VStack(spacing: 16){
-            ForEach(policy) { policy in
-                VStack{
-                    PolicyContent(icon: policy.icon, content: policy.policyContent)
+            .navigationTitle(isScrollingUp ? languageManager.localizedString(forKey: "profile") : "")
+            .background(
+                GeometryReader { geometry in
+                    Color.clear
+                        .preference(key: ScrollOffsetPreferenceKey.self, value: geometry.frame(in: .named("scroll")).minY)
                 }
+            )
+            .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
+                let newOffset = value
+                withAnimation(.easeInOut(duration: 0.1)) {
+                    isScrollingUp = newOffset < scrollOffset && newOffset < -50
+                }
+                scrollOffset = newOffset
             }
+            .coordinateSpace(name: "scroll")
         }
-        .opacity(0.6)
-        .padding(12)
-        .overlay{
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color.gra)
+        .onAppear {
+            loadUserData()
         }
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+    }
+    
+    
+    private func loadUserData() {
+        if let user = authViewModel.getCurrentUserFromDefaults() {
+            role = user.userInfo.role.capitalized
+            name = user.fullName
+            email = user.email
+            imageUrl = user.userInfo.imageURL
+        }
+    }
+}
+    #Preview {
+        ContentView()
+            .environmentObject(LanguageManager.shared)
+    }
+
+
+func getLanguageName(identifier: String)-> String{
+    switch identifier{
+    case "en": return "English"
+    case "km": return "Khmer"
+    case "ko": return "Korean"
+    default: return "English"
     }
 }
 
-struct PolicyContent: View {
-    @EnvironmentObject var languageManager: LanguageManager
-    var icon: String?
-    var content: String?
-    var body: some View {
-        HStack{
-            Image(systemName: icon ?? "exclamationmark.triangle")
-                .foregroundStyle(Color.error)
-            Text(languageManager.localizedString(forKey:  content ?? ""))
-                .font(.custom(languageManager.getFont(),
-                              size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-            Spacer()
-        }
-        .multilineTextAlignment(.leading)
-
+struct ScrollOffsetPreferenceKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
     }
 }
-
 
 

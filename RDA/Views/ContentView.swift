@@ -2,8 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     var biometricManager = BiometricManager.shared
-    @State var role = "student"
-//    var currentUser = AuthViewModel().getUserRole()
+    private let role = AuthViewModel().getUserRole()
     
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
@@ -45,7 +44,7 @@ struct ContentView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 VStack {
-                    CustomTabBar(selectedTab: $selectedTab, checkBio: $checkBio, role: $role) {
+                    CustomTabBar(selectedTab: $selectedTab, checkBio: $checkBio, role: role ?? "student") {
                         isUnlockBio = false
                         biometricManager.workwithbio {
                             isUnlockBio = true

@@ -4,15 +4,13 @@ struct DropDownMenu<Content: View>: View {
     @Binding var isExpanded: Bool
     var hint: String
     var icon: String
+    var policyInfo: String
     let content: () -> Content
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
             content()
         }label: {
-            HStack{
-                Image(systemName: icon)
-                Text(hint)
-            }
+            ListItem(icon: icon, name: hint, description: policyInfo)
         }
         .disclosureGroupStyle(CustomDisclosureGroupStyle())
     }
@@ -33,12 +31,11 @@ struct CustomDisclosureGroupStyle: DisclosureGroupStyle {
                     configuration.label
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.caption2)
+                        .font(.caption)
                         .foregroundStyle(Color.gra)
                         .rotationEffect(.degrees(configuration.isExpanded ? 90 : 0))
                 }
                 .contentShape(Rectangle())
-                .opacity(0.5)
             }
             .buttonStyle(PlainButtonStyle())
 

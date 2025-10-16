@@ -1,9 +1,16 @@
 import SwiftUI
+import Kingfisher
 struct UserProfile: View {
     @Binding var imageUrl: String
     var body: some View {
         ZStack{
-            Image(imageUrl)
+            KFImage(URL(string: imageUrl))
+                .placeholder {
+                    ProgressView()
+                }
+                .onFailure { error in
+                    print("Error loading image: \(error)")
+                }
                 .resizable()
                 .scaledToFill()
                 .frame(width: 65, height: 65)
@@ -21,4 +28,8 @@ struct UserProfile: View {
             .offset(x: 22, y: 22)
         }
     }
+}
+#Preview{
+    ProfileView()
+        .environmentObject(LanguageManager.shared)
 }

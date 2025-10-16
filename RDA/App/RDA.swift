@@ -5,7 +5,7 @@ struct RDA: App {
     @AppStorage("appearance") private var selectedAppearance: Appearance = .system
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     
-    @StateObject private var auth = Authentication.shared
+    @ObservedObject private var auth = Authentication.shared
         var colorScheme: ColorScheme? {
             switch selectedAppearance {
             case .light:

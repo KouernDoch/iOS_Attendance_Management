@@ -1,10 +1,3 @@
-//
-//  AuthViewModel.swift
-//  RDA
-//
-//  Created by Apple on 10/16/25.
-//
-
 import Foundation
 import SwiftUI
 

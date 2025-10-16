@@ -3,11 +3,12 @@ struct ChanngeLanguageItem: View {
     @EnvironmentObject var languageManager: LanguageManager
     var body: some View {
         VStack(alignment: .center, spacing: 16){
-            Text("languages")
-                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
+            Text(languageManager.localizedString(forKey: "languages"))
+                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title2).pointSize))
                 .fontWeight(.semibold)
             HStack{
                 Text(languageManager.localizedString(forKey: "please_select_a_display_languages"))
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title2).pointSize))
                 Spacer()
             }
             LanguagePicker()
@@ -17,4 +18,8 @@ struct ChanngeLanguageItem: View {
             .presentationDetents([.medium])
             .presentationDragIndicator(.visible)
     }
+}
+#Preview{
+    ProfileView()
+        .environmentObject(LanguageManager.shared)
 }
