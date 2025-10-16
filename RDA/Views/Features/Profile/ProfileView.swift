@@ -2,6 +2,10 @@ import SwiftUI
 import UIKit
 struct ProfileView: View{
     @EnvironmentObject var languageManager: LanguageManager
+    @StateObject var authViewModel = AuthViewModel()
+    @StateObject var  policyViewModel = PolicyViewModel()
+    
+    
     @Environment(\.colorScheme) var colorScheme
     @State var isPushNotification: Bool = false
     @State var isShowChangeLanguage: Bool = false
@@ -11,7 +15,7 @@ struct ProfileView: View{
     @State var name: String = "Nhanh Kimson"
     @State var email: String = "nhanhkimson.kshrd@gmail.com"
     
-    @State var isExpanded: Bool = false
+    @State var expandedPolicyId: UUID? = nil
     @State var hint: String = "Select"
     
     var body: some View {
@@ -65,11 +69,26 @@ struct ProfileView: View{
                     }
                     .listRowSeparator(.hidden)
                     .listRowSpacing(8)
-                    
                     Section {
-                        DropDownMenu(isExpanded: $isExpanded, hint: $hint, content: {
-                            DropDownContent()
-                        })
+                        ForEach(policyViewModel.mockPolicies){ policy in
+                            DropDownMenu(
+                                isExpanded: Binding(
+                                    get: { expandedPolicyId == policy.id },
+                                    set: { isExpanded in
+                                        if isExpanded {
+                                            expandedPolicyId = policy.id
+                                        } else {
+                                            expandedPolicyId = nil
+                                        }
+                                    }
+                                ),
+                                hint: policy.policy,
+                                icon: policy.icon,
+                                content: {
+                                    DropDownContent(policy: policy.policyContent)
+                                }
+                            )
+                        }
                     }  header: {
                         Text(languageManager.localizedString(forKey: "policy"))
                             .font(.custom(languageManager.getFont(),
@@ -108,11 +127,13 @@ struct ProfileView: View{
         .environmentObject(LanguageManager.shared)
 }
 struct DropDownContent: View {
-    var policyContent = PolicyItem.sample
+    @State var policy: [PolicyItem]
     var body: some View {
         VStack(spacing: 16){
-            ForEach(policyContent, id: \.icon){ policy in
-                PolicyContent(icon: policy.icon, content: policy.policyContent)
+            ForEach(policy) { policy in
+                VStack{
+                    PolicyContent(icon: policy.icon, content: policy.policyContent)
+                }
             }
         }
         .opacity(0.6)
@@ -126,34 +147,22 @@ struct DropDownContent: View {
 }
 
 struct PolicyContent: View {
+    @EnvironmentObject var languageManager: LanguageManager
     var icon: String?
     var content: String?
     var body: some View {
         HStack{
             Image(systemName: icon ?? "exclamationmark.triangle")
                 .foregroundStyle(Color.error)
-            Text(content ?? "")
+            Text(languageManager.localizedString(forKey:  content ?? ""))
+                .font(.custom(languageManager.getFont(),
+                              size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+            Spacer()
         }
+        .multilineTextAlignment(.leading)
 
     }
 }
 
 
-struct PolicyItem {
-    var icon: String?
-    var policyContent: String?
-
-    init(icon: String? = nil, policyContent: String? = nil) {
-        self.icon = icon
-        self.policyContent = policyContent
-    }
-
-    static var sample: [PolicyItem] = [
-        PolicyItem(icon: "exclamationmark.triangle", policyContent: "Late will be deducted score 0.75"),
-        PolicyItem(icon: "exclamationmark.triangle", policyContent: "Take leave will be deducted score 1"),
-        PolicyItem(icon: "exclamationmark.triangle", policyContent: "Go outside or leave early under 2 hours will be deducted score 0.5, but 2 hours up deduct score 1"),
-        PolicyItem(icon: "exclamationmark.triangle", policyContent: "Warning in 1/3 subject in the same month, allowance deduct 50%."),
-        PolicyItem(icon: "exclamationmark.triangle", policyContent: "Warning in 2/3 subject in the same month, allowance deduct 100%."),
-        PolicyItem(icon: "exclamationmark.triangle", policyContent: "Warning in 3/3 subject in the same month, you can not continue scholarship.")]
-}
 

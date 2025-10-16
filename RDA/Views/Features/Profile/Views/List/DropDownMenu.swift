@@ -2,11 +2,17 @@ import SwiftUI
 
 struct DropDownMenu<Content: View>: View {
     @Binding var isExpanded: Bool
-    @Binding var hint: String
+    var hint: String
+    var icon: String
     let content: () -> Content
     var body: some View {
-        DisclosureGroup(hint, isExpanded: $isExpanded) {
+        DisclosureGroup(isExpanded: $isExpanded) {
             content()
+        }label: {
+            HStack{
+                Image(systemName: icon)
+                Text(hint)
+            }
         }
         .disclosureGroupStyle(CustomDisclosureGroupStyle())
     }
@@ -27,10 +33,12 @@ struct CustomDisclosureGroupStyle: DisclosureGroupStyle {
                     configuration.label
                     Spacer()
                     Image(systemName: "chevron.right")
+                        .font(.caption2)
                         .foregroundStyle(Color.gra)
                         .rotationEffect(.degrees(configuration.isExpanded ? 90 : 0))
                 }
                 .contentShape(Rectangle())
+                .opacity(0.5)
             }
             .buttonStyle(PlainButtonStyle())
 

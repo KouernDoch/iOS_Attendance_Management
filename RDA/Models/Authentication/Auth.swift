@@ -39,6 +39,45 @@ class Payload: Codable {
 }
 
 // MARK: - CurrentUser
+//class CurrentUser: Codable {
+//    let userID, fullName, email: String
+//    let userInfo: UserInfo
+//    let createdAt, updatedAt: String
+//
+//    enum CodingKeys: String, CodingKey {
+//        case userID = "userId"
+//        case fullName, email, userInfo, createdAt, updatedAt
+//    }
+//
+//    init(userID: String, fullName: String, email: String, userInfo: UserInfo, createdAt: String, updatedAt: String) {
+//        self.userID = userID
+//        self.fullName = fullName
+//        self.email = email
+//        self.userInfo = userInfo
+//        self.createdAt = createdAt
+//        self.updatedAt = updatedAt
+//    }
+//}
+//
+//// MARK: - UserInfo
+//class UserInfo: Codable {
+//    let role: String
+//    let imageURL: String
+//    let university: String
+//
+//    enum CodingKeys: String, CodingKey {
+//        case role
+//        case imageURL = "image_url"
+//        case university
+//    }
+//
+//    init(role: String, imageURL: String, university: String) {
+//        self.role = role
+//        self.imageURL = imageURL
+//        self.university = university
+//    }
+//}
+
 class CurrentUser: Codable {
     let userID, fullName, email: String
     let userInfo: UserInfo

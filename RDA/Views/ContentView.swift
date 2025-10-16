@@ -5,7 +5,6 @@ struct ContentView: View {
     @State var role = "student"
 //    var currentUser = AuthViewModel().getUserRole()
     
-    
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
     @State private var selectedTab = 4
@@ -39,6 +38,7 @@ struct ContentView: View {
                         }
                     case 4:
                         ProfileView()
+//                        UserDataExample()
                     default:
                         HomeView(isUnlocked: $isUnlockBio)
                     }

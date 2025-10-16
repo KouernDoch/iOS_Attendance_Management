@@ -3,12 +3,16 @@ import SwiftUI
 struct UserDataExample: View {
     @StateObject private var authViewModel = AuthViewModel()
     @State private var userData: CurrentUser?
+
     
     var body: some View {
         VStack(spacing: 20) {
             Text("User Data from UserDefaults")
                 .font(.title2)
                 .fontWeight(.bold)
+            Button("Logout"){
+                authViewModel.logout()
+            }
             
             Button("Load User Data from UserDefaults") {
                 loadUserData()
@@ -81,4 +85,5 @@ struct UserInfoRow: View {
 #Preview {
     UserDataExample()
 }
+
 
