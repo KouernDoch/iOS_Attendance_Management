@@ -77,7 +77,7 @@ struct ProfileView: View{
                     }
                     
                     Button(action: {
-                        //                        auth.logout()
+                                                auth.logout()
                     }, label: {
                         HStack(alignment: .center){
                             Spacer()

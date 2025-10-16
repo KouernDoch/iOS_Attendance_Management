@@ -2,30 +2,34 @@ import SwiftUI
 
 struct ContentView: View {
     var biometricManager = BiometricManager.shared
+    var role = "admin"
+    var currentUser = AuthViewModel().getUserRole()
     
+    
+    @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
     @State private var selectedTab = 4
-    @Environment(\.colorScheme) var colorScheme
     @State var checkBio = true
-    
     @State var isUnlockBio: Bool = false
-    
     var body: some View {
         NavigationStack {
             VStack(spacing: 0){
-                // Main content
                 ZStack {
                     Color(colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
-                    
                     switch selectedTab {
                     case 0:
                         HomeView(isUnlocked: $isUnlockBio)
                     case 1:
-                        ScheduleView()
+//                        ScheduleView()
+                        Text("\(currentUser ?? "cd")")
                     case 2:
                         EmptyView()
-//                    case 3:
-                        
+                    case 3:
+                        if role == "admin"{
+                            RequestView()
+                        }else{
+                            Text("Student / Staff")
+                        }
                     case 4:
                         ProfileView()
                     default:
@@ -62,7 +66,6 @@ struct ContentView: View {
                     default:
                         break;
                     }
-                    
                 }else{
                     print("device not support biometric!")
                 }
