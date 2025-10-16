@@ -16,12 +16,12 @@ struct ProfileView: View{
     
     var body: some View {
         NavigationStack{
-                VStack(alignment: .leading){
-                    List{
-                        Text(languageManager.localizedString(forKey: "profile"))
-                                            .font(.custom(languageManager.getFont(),
-                                                          size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
-                            .listRowBackground(Color.clear)
+            VStack(alignment: .leading){
+                List{
+                    Text(languageManager.localizedString(forKey: "profile"))
+                        .font(.custom(languageManager.getFont(),
+                                      size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
+                        .listRowBackground(Color.clear)
                     VStack(alignment: .trailing){
                         ProfileInformation(role: $role, imageUrl: $imageUrl, name: $name, email: $email)
                             .frame(maxWidth: .infinity)
@@ -63,18 +63,21 @@ struct ProfileView: View{
                             .font(.custom(languageManager.getFont(),
                                           size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                     }
+                    .listRowSeparator(.hidden)
+                    .listRowSpacing(8)
+                    
                     Section {
                         DropDownMenu(isExpanded: $isExpanded, hint: $hint, content: {
-                                Text("NEw")
-                            })
+                            DropDownContent()
+                        })
                     }  header: {
-                        Text(languageManager.localizedString(forKey: "settings"))
+                        Text(languageManager.localizedString(forKey: "policy"))
                             .font(.custom(languageManager.getFont(),
                                           size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                     }
                     
                     Button(action: {
-                        //                        auth.logout()
+                                                auth.logout()
                     }, label: {
                         HStack(alignment: .center){
                             Spacer()
@@ -92,11 +95,10 @@ struct ProfileView: View{
                     .listRowBackground(Color.error)
                     
                 }
-                    .scrollIndicators(.hidden)
+                .scrollIndicators(.hidden)
                 .listStyle(.insetGrouped)
-                .scrollContentBackground(.hidden)
                 .listRowSpacing(8)
-                .listSectionSpacing(30)
+                .scrollContentBackground(.hidden)
             }
         }
     }
@@ -104,4 +106,54 @@ struct ProfileView: View{
 #Preview {
     ContentView()
         .environmentObject(LanguageManager.shared)
+}
+struct DropDownContent: View {
+    var policyContent = PolicyItem.sample
+    var body: some View {
+        VStack(spacing: 16){
+            ForEach(policyContent, id: \.icon){ policy in
+                PolicyContent(icon: policy.icon, content: policy.policyContent)
+            }
+        }
+        .opacity(0.6)
+        .frame(width: .infinity)
+        .padding(12)
+        .overlay{
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(Color.gra)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+    }
+}
+
+struct PolicyContent: View {
+    var icon: String?
+    var content: String?
+    var body: some View {
+        HStack{
+            Image(systemName: icon ?? "exclamationmark.triangle")
+                .foregroundStyle(Color.error)
+            Text(content ?? "")
+        }
+
+    }
+}
+
+
+struct PolicyItem {
+    var icon: String?
+    var policyContent: String?
+
+    init(icon: String? = nil, policyContent: String? = nil) {
+        self.icon = icon
+        self.policyContent = policyContent
+    }
+
+    static var sample: [PolicyItem] = [
+        PolicyItem(icon: "exclamationmark.triangle", policyContent: "Late will be deducted score 0.75"),
+        PolicyItem(icon: "exclamationmark.triangle", policyContent: "Take leave will be deducted score 1"),
+        PolicyItem(icon: "exclamationmark.triangle", policyContent: "Go outside or leave early under 2 hours will be deducted score 0.5, but 2 hours up deduct score 1"),
+        PolicyItem(icon: "exclamationmark.triangle", policyContent: "Warning in 1/3 subject in the same month, allowance deduct 50%."),
+        PolicyItem(icon: "exclamationmark.triangle", policyContent: "Warning in 2/3 subject in the same month, allowance deduct 100%."),
+        PolicyItem(icon: "exclamationmark.triangle", policyContent: "Warning in 3/3 subject in the same month, you can not continue scholarship.")]
 }

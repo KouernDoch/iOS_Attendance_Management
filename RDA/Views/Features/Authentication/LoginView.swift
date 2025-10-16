@@ -1,35 +1,66 @@
 import SwiftUI
-
 struct LoginView: View {
     @StateObject private var viewModel = AuthViewModel()
-
     var body: some View {
         VStack(spacing: 16) {
+            Text("Login")
+                .font(.largeTitle)
+                .fontWeight(.bold)
+            
             TextField("Email", text: $viewModel.email)
                 .textFieldStyle(RoundedBorderTextFieldStyle())
+                .autocapitalization(.none)
+                .keyboardType(.emailAddress)
+            
             SecureField("Password", text: $viewModel.password)
                 .textFieldStyle(RoundedBorderTextFieldStyle())
-
-            Button("Login") {
+            
+            Button(action: {
                 Task {
                     await viewModel.login()
                 }
+            }) {
+                HStack {
+                    if viewModel.isLoading {
+                        ProgressView()
+                            .scaleEffect(0.8)
+                    }
+                    Text(viewModel.isLoading ? "Logging in..." : "Login")
+                }
             }
             .buttonStyle(.borderedProminent)
-
+            .disabled(viewModel.isLoading)
+            
             if let error = viewModel.errorMessage {
                 Text(error)
                     .foregroundColor(.red)
+                    .multilineTextAlignment(.center)
             }
+            
+            // Show mock data indicator
+            if viewModel.isUsingMockData {
+                HStack {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundColor(.orange)
+                    Text("Using Mock Data - API Unavailable")
+                        .font(.caption)
+                        .foregroundColor(.orange)
+                }
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+                .background(Color.orange.opacity(0.1))
+                .cornerRadius(8)
+            }
+            
+            // Mock data button for testing
+            Button("Login with Mock Data") {
+                viewModel.loginWithMockData()
+            }
+            .buttonStyle(.bordered)
+            .foregroundColor(.blue)
         }
-        .padding()
     }
 }
-//#Preview {
-//    LoginView()
-//}
-//
-
 
 #Preview {
     ContentView()
