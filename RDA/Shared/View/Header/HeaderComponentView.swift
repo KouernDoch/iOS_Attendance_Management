@@ -8,20 +8,20 @@
 import Foundation
 import SwiftUI
 
-struct ProfileComponentView: View {
+struct HeaderComponentView: View {
     
     @EnvironmentObject var languageManager: LanguageManager
     @Binding var userRoles: UserRoles
     var geometry: GeometryProxy
     
     
-    @State var adminTitle = "Welcom Back, Admin!!"
+    @State var adminTitle = "welcom_back_admin"
     @State var studentName = "Moeurn Sovanara"
     @State var instructorName = "Penh Seyha"
     
-    @State var adminSubtitle = "Attendance management dashboard"
-    @State var studentPosition = "Class PVH"
-    @State var staffPosition = "IT Instructor"
+    @State var adminSubtitle = "attendance_management_dashboard"
+    @State var studentPosition = "class_pvh"
+    @State var staffPosition = "it_instructor"
     
     var body: some View {
         HStack {
@@ -37,37 +37,28 @@ struct ProfileComponentView: View {
                 VStack(alignment: .leading, spacing: 5) {
                     // Name
                     Text(userRoles == .student ? studentName :
-                         userRoles == .staff ? instructorName : adminTitle)
+                            userRoles == .staff ? instructorName : languageManager.localizedString(forKey: adminTitle))
                         .font(.custom(languageManager.getFont(),
                                       size: geometry.size.width * 0.04))
                         .fontWeight(.semibold)
                     
                     // Position
-                    Text(userRoles == .student ? studentPosition :
-                         userRoles == .staff ? staffPosition : adminSubtitle)
+                    Text(userRoles == .student ? languageManager.localizedString(forKey: studentPosition) :
+                            userRoles == .staff ? languageManager.localizedString(forKey: staffPosition) : languageManager.localizedString(forKey: adminSubtitle))
                         .font(.custom(languageManager.getFont(),
                                       size: geometry.size.width * 0.035))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(.black)
                 }
             }
             
             Spacer()
             
-            Button(action: {
-                
-                
-                
-                
-                // Notification action
-                
-                
-                
-            }) {
+            NavigationLink(destination: Text("Hello")){
                 Image("notification")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: geometry.size.width * 0.08,
-                           height: geometry.size.width * 0.08)
+                    .frame(width: geometry.size.width * 0.07,
+                           height: geometry.size.width * 0.07)
             }
         }
         .padding(.horizontal)
@@ -80,7 +71,7 @@ enum UserRoles {
 
 #Preview {
     GeometryReader { geometry in
-        ProfileComponentView(userRoles: .constant(.admin), geometry: geometry)
+        HeaderComponentView(userRoles: .constant(.student), geometry: geometry)
     }
     .environmentObject(LanguageManager.shared)
 }

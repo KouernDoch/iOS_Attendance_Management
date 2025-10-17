@@ -7,6 +7,16 @@
 "welcome_message" = "앱에 오신 것을 환영합니다!";
 "edit_button" = "편집";
 
+// admin header
+"welcom_back_admin" = "다시 오신 것을 환영합니다, Admin";
+"attendance_management_dashboard" = "출석 관리 대시보드";
+
+// instructure header
+"it_instructor" = "IT 강사";
+
+// student header
+"class_pvh" = "PVH 반";
+
 // home screen
 "statistic" = "통계";
 "credit_attendance" = "출석 학점";

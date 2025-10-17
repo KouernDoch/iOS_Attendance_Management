@@ -7,6 +7,16 @@
 "welcome_message" = "Welcome to the app!";
 "edit_button" = "Edit";
 
+// admin header
+"welcom_back_admin" = "Welcom Back, Admin";
+"attendance_management_dashboard" = "Attendance Management Dashboard";
+
+// instructure header
+"it_instructor" = "IT Instructor";
+
+// student header
+"class_pvh" = "Class PVH";
+
 // home screen
 "statistic" = "Statistic";
 "credit_attendance" = "Credit Attendance";

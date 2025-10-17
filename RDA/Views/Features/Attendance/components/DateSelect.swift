@@ -72,11 +72,11 @@ struct MonthCard: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: cardWidth * 0.2)
-                    .stroke(isSelected ? Color.blue : Color.gray.opacity(0.4), lineWidth: isSelected ? 2 : 1)
+                    .stroke(isSelected ? Color.blue : Color.gray.opacity(0.4), lineWidth: isSelected ? 1 : 0.5)
             )
             .shadow(
-                color: .black.opacity(0.15), 
-                radius: geometry.size.width * 0.01, 
+                color: .black.opacity(0.09),
+                radius: geometry.size.width * 0.01,
                 x: 0, 
                 y: geometry.size.width * 0.01
             )
