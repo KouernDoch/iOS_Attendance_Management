@@ -2,8 +2,9 @@ import SwiftUI
 struct TextFieldBase: View {
     @StateObject var languageManager = LanguageManager()
     @Binding var value: String
+    public var label: String
     var body: some View{
-        TextField("Email", text: $value)
+        TextField(label, text: $value)
             .font(.custom(languageManager.getFont(), size: UIFont.labelFontSize))
             .padding()
             .background(Color.background)

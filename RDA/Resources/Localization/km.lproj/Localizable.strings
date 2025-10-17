@@ -74,6 +74,44 @@
 "appearance" = "រូបរាង";
 "appearance_description" = "ប្ដូររាងនិងអារម្មណ៍នៃកម្មវិធី";
 "student_info" = "ព័ត៌មានអំពីប្រវត្តិរូបបុគ្គលិកត្រូវបានគ្រប់គ្រងដោយរដ្ឋបាលសាលា។ ទាក់ទងការិយាល័យសាលារបស់អ្នក សម្រាប់ការធ្វើបច្ចុប្បន្នភាពណាមួយដែលត្រូវការ។";
+
+"Check-In/Check-Out Rules" = "ច្បាប់ចូលរៀន និងចេញរៀន";
+"Information of attendance policies" = "ព័ត៌មានអំពីគោលការណ៍វត្តមាន";
+"Students must check in before 8:01 AM. Late check-in after this time will be marked as late." = "សិស្សត្រូវតែចូលរៀនមុនម៉ោង ៨:០១ ព្រឹក។ ប្រសិនបើចូលរៀនក្រោយម៉ោងនេះ នឹងត្រូវចាត់ទុកថាមកយឺត។";
+"Check-out is only allowed after 5:00 PM for Monday-Friday. Early check-out requires permission." = "ការចេញរៀនអនុញ្ញាតតែបន្ទាប់ពីម៉ោង ៥ ល្ងាច ពីថ្ងៃច័ន្ទដល់ថ្ងៃសុក្រ។ ប្រសិនបើចេញមុនត្រូវការការអនុញ្ញាត។";
+"If check-out occurs before 5:00 PM, it will be marked as early leave." = "ប្រសិនបើចេញមុនម៉ោង ៥ ល្ងាច នឹងត្រូវចាត់ទុកថាចេញមុនម៉ោង។";
+
+"Behavior Policy" = "គោលការណ៍អំពីអាកប្បកិរិយា";
+"Conduct and classroom behavior rules." = "ច្បាប់អំពីអាកប្បកិរិយានិងវិន័យក្នុងថ្នាក់។";
+"Disrespect deducts 0.7 points." = "ការមិនគោរពនឹងកាត់ពិន្ទុ ០.៧។";
+"Disrupting class deducts 0.4 points." = "ការរំខានក្នុងថ្នាក់នឹងកាត់ពិន្ទុ ០.៤។";
+"Bullying results in suspension." = "ការរំលោភបំពាននឹងត្រូវផ្អាកការសិក្សា។";
+"Failure to comply results in a warning." = "ការមិនគោរពនឹងទទួលបានសេចក្តីព្រមាន។";
+"Fighting results in expulsion." = "ការប្រយុទ្ធគ្នានឹងត្រូវបណ្តេញចេញពីសាលា។";
+
+"Leave Request Guideline" = "ការណែនាំស្នើសុំច្បាប់ឈប់សម្រាក";
+"Guidelines for submitting leave requests." = "ការណែនាំសម្រាប់ការស្នើសុំឈប់សម្រាក។";
+"Planned absences require 48-hour advance notice via student portal." = "ការឈប់សម្រាកដែលបានគ្រោងទុកត្រូវជូនដំណឹងជាមុន ៤៨ ម៉ោងតាមរយៈប្រព័ន្ធសិស្ស។";
+"Medical appointments require documentation." = "ការឈប់សម្រាកដោយហេតុផលសុខភាពត្រូវមានឯកសារបញ្ជាក់។";
+"Project deadlines may be extended for documented absences." = "កាលកំណត់គម្រោងអាចពន្យារបាន ប្រសិនបើមានឯកសារបញ្ជាក់។";
+
+"Overtime & Go Out-Side" = "ម៉ោងបន្ថែម និងការចេញក្រៅ";
+"Guidelines for overtime study and outdoor permission." = "ការណែនាំសម្រាប់ការរៀនបន្ថែម និងការចេញក្រៅសាលា។";
+"Weekday: Extra research classes are from 6:00 PM to 8:30 PM." = "ថ្ងៃធ្វើការ៖ ថ្នាក់ស្រាវជ្រាវបន្ថែមមានចាប់ពីម៉ោង ៦ ល្ងាច ដល់ម៉ោង ៨:៣០ ល្ងាច។";
+"No hats indoors." = "មិនអនុញ្ញាតពាក់មួកនៅក្នុងថ្នាក់។";
+"No extreme hairstyles allowed." = "មិនអនុញ្ញាតសក់ដែលមានរចនាបថខុសប្រក្រតី។";
+"No sunglasses indoors." = "មិនអនុញ្ញាតពាក់វ៉ែនតាផ្តល់ពន្លឺក្នុងថ្នាក់។";
+"No makeup in class." = "មិនអនុញ្ញាតលាបមុខនៅក្នុងថ្នាក់។";
+
+"Attendance Consequences & Warning" = "វិធានការវត្តមាន និងសេចក្តីព្រមាន";
+"Consequences related to attendance and warnings." = "វិធានការទាក់ទងនឹងវត្តមាន និងការព្រមាន។";
+"Being late will deduct 0.75 points." = "ការមកយឺតនឹងកាត់ពិន្ទុ ០.៧៥។";
+"Taking leave will deduct 1 point." = "ការឈប់សម្រាកនឹងកាត់ពិន្ទុ ១។";
+"Leaving early or going outside under 2 hours deducts 0.5 points; over 2 hours deducts 1 point." = "ចេញមុន ឬចេញក្រៅក្រោម ២ ម៉ោងនឹងកាត់ពិន្ទុ ០.៥; លើសពី ២ ម៉ោងនឹងកាត់ពិន្ទុ ១។";
+"Warning in 1/3 subjects in the same month reduces allowance by 50%." = "ប្រសិនបើមានសេចក្តីព្រមានក្នុងមុខវិជ្ជា ១/៣ ក្នុងខែតែមួយ នឹងកាត់ប្រាក់ឧបត្ថម្ភ ៥០%។";
+"Warning in 2/3 subjects in the same month reduces allowance by 100%." = "ប្រសិនបើមានសេចក្តីព្រមានក្នុងមុខវិជ្ជា ២/៣ ក្នុងខែតែមួយ នឹងកាត់ប្រាក់ឧបត្ថម្ភ ១០០%។";
+"Warning in 3/3 subjects in the same month results in loss of scholarship." = "ប្រសិនបើមានសេចក្តីព្រមានក្នុងមុខវិជ្ជា ៣/៣ ក្នុងខែតែមួយ នឹងបាត់បង់អាហារូបករណ៍។";
+
 // Login
 "login_here" = "ចូលនៅទីនេះ";
 "Welcome_back_you’ve_been_missed!" = "សូមស្វាគមន៍ការវិលត្រឡប់មកវិញ យើងបាននឹកអ្នក!";

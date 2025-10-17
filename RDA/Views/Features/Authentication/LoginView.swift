@@ -2,10 +2,13 @@ import SwiftUI
 struct LoginView: View {
     @StateObject private var viewModel = AuthViewModel()
     @StateObject var languageManager = LanguageManager()
+    @Environment(\.colorScheme) var  colorScheme: ColorScheme
     @State var isHide: Bool = true
     var body: some View {
         ZStack{
-            Color(UIColor.systemBackground).ignoresSafeArea(.all)
+            Image(colorScheme == .dark ? "loginbackground_dark" : "loginbackground")
+                .resizable()
+                .scaledToFill()
             VStack(spacing: 16) {
                 LoginHeader()
                 VStack(spacing: 12){
@@ -39,7 +42,7 @@ struct LoginView: View {
                                 if isHide{
                                     TextFieldSecure(value: $viewModel.password)
                                 }else{
-                                    TextFieldBase(value: $viewModel.password)
+                                    TextFieldBase(value: $viewModel.password, label: "Password")
                                 }
                                 Button(action: {
                                     isHide.toggle()

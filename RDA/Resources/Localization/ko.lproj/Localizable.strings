@@ -74,6 +74,43 @@
 "appearance" = "모양";
 "appearance_description" = "앱의 모양과 느낌을 사용자 지정";
 "student_info" = "직원 프로필 정보는 학교 행정 부서에서 관리합니다. 필요한 업데이트가 있으면 학교 사무실에 문의하세요.";
+// policy
+"Check-In/Check-Out Rules" = "출석 및 퇴실 규칙";
+"Information of attendance policies" = "출석 정책에 대한 정보";
+"Students must check in before 8:01 AM. Late check-in after this time will be marked as late." = "학생은 오전 8시 1분 이전에 출석해야 합니다. 이후 출석은 지각으로 표시됩니다.";
+"Check-out is only allowed after 5:00 PM for Monday-Friday. Early check-out requires permission." = "월요일부터 금요일까지 퇴실은 오후 5시 이후에만 가능합니다. 조기 퇴실은 허가가 필요합니다.";
+"If check-out occurs before 5:00 PM, it will be marked as early leave." = "오후 5시 이전에 퇴실하면 조퇴로 표시됩니다.";
+
+"Behavior Policy" = "행동 규칙";
+"Conduct and classroom behavior rules." = "태도와 교실 내 행동에 대한 규칙입니다.";
+"Disrespect deducts 0.7 points." = "무례한 행동은 0.7점을 감점합니다.";
+"Disrupting class deducts 0.4 points." = "수업 방해는 0.4점을 감점합니다.";
+"Bullying results in suspension." = "괴롭힘은 정학 처분을 받습니다.";
+"Failure to comply results in a warning." = "규칙 위반 시 경고를 받습니다.";
+"Fighting results in expulsion." = "싸움은 퇴학 조치됩니다.";
+
+"Leave Request Guideline" = "휴가 신청 지침";
+"Guidelines for submitting leave requests." = "휴가 신청을 위한 지침입니다.";
+"Planned absences require 48-hour advance notice via student portal." = "계획된 결석은 학생 포털을 통해 48시간 전에 미리 신고해야 합니다.";
+"Medical appointments require documentation." = "의료 사유의 경우 증빙 서류가 필요합니다.";
+"Project deadlines may be extended for documented absences." = "증빙된 결석의 경우 프로젝트 마감일이 연장될 수 있습니다.";
+
+"Overtime & Go Out-Side" = "야간 학습 및 외출 규정";
+"Guidelines for overtime study and outdoor permission." = "야간 학습 및 외출 허가에 대한 지침입니다.";
+"Weekday: Extra research classes are from 6:00 PM to 8:30 PM." = "평일: 추가 연구 수업은 오후 6시부터 8시 30분까지입니다.";
+"No hats indoors." = "교실 내 모자 착용 금지.";
+"No extreme hairstyles allowed." = "과도한 헤어스타일 금지.";
+"No sunglasses indoors." = "교실 내 선글라스 착용 금지.";
+"No makeup in class." = "수업 중 화장 금지.";
+
+"Attendance Consequences & Warning" = "출석 관련 조치 및 경고";
+"Consequences related to attendance and warnings." = "출석 및 경고에 대한 조치 사항입니다.";
+"Being late will deduct 0.75 points." = "지각 시 0.75점 감점됩니다.";
+"Taking leave will deduct 1 point." = "결석 시 1점 감점됩니다.";
+"Leaving early or going outside under 2 hours deducts 0.5 points; over 2 hours deducts 1 point." = "2시간 이하 조퇴 또는 외출 시 0.5점, 2시간 초과 시 1점 감점됩니다.";
+"Warning in 1/3 subjects in the same month reduces allowance by 50%." = "한 달 동안 1/3 과목에서 경고를 받으면 수당이 50% 삭감됩니다.";
+"Warning in 2/3 subjects in the same month reduces allowance by 100%." = "한 달 동안 2/3 과목에서 경고를 받으면 수당이 100% 삭감됩니다.";
+"Warning in 3/3 subjects in the same month results in loss of scholarship." = "한 달 동안 3/3 과목에서 경고를 받으면 장학금이 취소됩니다.";
 // Login
 "login_here" = "여기에서 로그인하세요";
 "Welcome_back_you’ve_been_missed!" = "다시 오신 것을 환영합니다! 그리웠어요!";

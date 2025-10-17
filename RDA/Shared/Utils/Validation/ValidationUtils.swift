@@ -1,6 +1,5 @@
 import Foundation
 
-// MARK: - Validation Result
 enum ValidationResult {
     case valid
     case invalid(String)
@@ -24,19 +23,23 @@ enum ValidationResult {
     }
 }
 
-// MARK: - Validation Rules
+
+
+
+// set rules
 struct ValidationRules {
     static let emailRegex = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
     static let passwordMinLength = 6
     static let passwordMaxLength = 50
 }
 
-// MARK: - Validation Utils
+
+
+// validation class
 class ValidationUtils {
     
-    // MARK: - Email Validation
     static func validateEmail(_ email: String) -> ValidationResult {
-        // Check if empty
+        // Check email empty
         if email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return .invalid("Email is required")
         }
@@ -47,7 +50,7 @@ class ValidationUtils {
             return .invalid("Please enter a valid email address")
         }
         
-        // Check email length
+        // email length
         if email.count > 100 {
             return .invalid("Email is too long (maximum 100 characters)")
         }
@@ -55,7 +58,6 @@ class ValidationUtils {
         return .valid
     }
     
-    // MARK: - Password Validation
     static func validatePassword(_ password: String) -> ValidationResult {
         // Check if empty
         if password.isEmpty {
@@ -87,7 +89,6 @@ class ValidationUtils {
         return .valid
     }
     
-    // MARK: - Combined Validation
     static func validateLoginForm(email: String, password: String) -> (email: ValidationResult, password: ValidationResult) {
         return (
             email: validateEmail(email),
@@ -95,24 +96,22 @@ class ValidationUtils {
         )
     }
     
-    // MARK: - Real-time Validation (for live feedback)
+    // - Real-time Validation for live feedback
     static func validateEmailLive(_ email: String) -> ValidationResult {
-        // For live validation, we're more lenient - only check format if user has typed something
         if email.isEmpty {
-            return .valid // Don't show error for empty field during typing
+            return .valid // not shown when empty
         }
         
         if email.count < 3 {
-            return .valid // Don't show error for very short input
+            return .valid // if less then 3 not show
         }
         
         return validateEmail(email)
     }
     
     static func validatePasswordLive(_ password: String) -> ValidationResult {
-        // For live validation, we're more lenient
         if password.isEmpty {
-            return .valid // Don't show error for empty field during typing
+            return .valid
         }
         
         if password.count < ValidationRules.passwordMinLength {
@@ -123,7 +122,8 @@ class ValidationUtils {
     }
 }
 
-// MARK: - Validation Error Messages
+
+// Validation case
 enum ValidationError: String, CaseIterable {
     case emailRequired = "Email is required"
     case emailInvalid = "Please enter a valid email address"

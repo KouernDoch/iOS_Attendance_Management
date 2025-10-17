@@ -27,9 +27,7 @@ final class AuthViewModel: ObservableObject {
         setupValidation()
     }
     
-    // MARK: - Validation Setup
     private func setupValidation() {
-        // Set up real-time validation
         $email
             .debounce(for: .milliseconds(500), scheduler: RunLoop.main)
             .sink { [weak self] email in
@@ -44,7 +42,6 @@ final class AuthViewModel: ObservableObject {
             }
             .store(in: &cancellables)
         
-        // Update form validity when validation changes
         Publishers.CombineLatest($emailValidation, $passwordValidation)
             .map { emailResult, passwordResult in
                 emailResult.isValid && passwordResult.isValid
@@ -54,7 +51,6 @@ final class AuthViewModel: ObservableObject {
     
     private var cancellables = Set<AnyCancellable>()
     
-    // MARK: - Validation Methods
     private func validateEmailLive() {
         emailValidation = ValidationUtils.validateEmailLive(email)
     }

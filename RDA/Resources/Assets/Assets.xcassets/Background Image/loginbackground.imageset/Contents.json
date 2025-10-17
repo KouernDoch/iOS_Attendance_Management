@@ -1,15 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "New v2 Login Screen.png",
+      "filename" : "loginbackground.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
+      "filename" : "loginbackground@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
+      "filename" : "loginbackground@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }
