@@ -14,9 +14,14 @@ struct ContentView: View {
             VStack(spacing: 0){
                 ZStack {
                     Color(colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
+
                     switch selectedTab {
                     case 0:
-                        HomeView(isUnlocked: $isUnlockBio)
+                        if role == "admin"{
+                            HomeView(isUnlocked: $isUnlockBio)
+                        }else{
+                            StudentHome()
+                        }
                     case 1:
                         if role == "admin"{
                             AttendenceView()
@@ -37,7 +42,6 @@ struct ContentView: View {
                         }
                     case 4:
                         ProfileView()
-//                        UserDataExample()
                     default:
                         HomeView(isUnlocked: $isUnlockBio)
                     }

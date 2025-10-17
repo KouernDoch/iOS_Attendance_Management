@@ -2,39 +2,62 @@ import SwiftUI
 struct LoginView: View {
     @StateObject private var viewModel = AuthViewModel()
     @StateObject var languageManager = LanguageManager()
+    @State var isHide: Bool = true
     var body: some View {
         ZStack{
             Color(UIColor.systemBackground).ignoresSafeArea(.all)
             VStack(spacing: 16) {
-                Text(languageManager.localizedString(forKey: "login_here"))
-                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .largeTitle).pointSize))
-                    .foregroundStyle(Color.prime)
-                    .bold()
-                
-                HStack{
-                    Text(languageManager.localizedString(forKey: "Welcome_back_you’ve_been_missed!"))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title2).pointSize))
-                        .multilineTextAlignment(.center)
-                }
-                .padding(.horizontal)
-
-                
-                VStack{
-                    TextField("Email", text: $viewModel.email)
-                        .font(.custom(languageManager.getFont(), size: UIFont.labelFontSize))
-                        .padding()
-                        .background(Color.background)
-                        .cornerRadius(10)
-                        .autocapitalization(.none)
-                        .keyboardType(.emailAddress)
-                    SecureField("Password", text: $viewModel.password)
-                        .font(.custom(languageManager.getFont(), size: UIFont.labelFontSize))
-                        .padding()
-                        .background(Color.background)
-                        .cornerRadius(10)
-                        .autocapitalization(.none)
-                        .keyboardType(.emailAddress)
+                LoginHeader()
+                VStack(spacing: 12){
+                    VStack(alignment: .leading, spacing: 4) {
+                        TextFieldEmail(value: $viewModel.email)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10)
+                                    .stroke(
+                                        viewModel.emailValidation.isValid ? Color.clear : Color.red,
+                                        lineWidth: 1
+                                    )
+                            )
+                        
+                        if !viewModel.emailValidation.isValid {
+                            HStack {
+                                Image(systemName: "exclamationmark.circle.fill")
+                                    .foregroundColor(.red)
+                                    .font(.caption)
+                                Text(viewModel.emailValidation.errorMessage ?? "")
+                                    .font(.caption)
+                                    .foregroundColor(.red)
+                                Spacer()
+                            }
+                            .padding(.horizontal, 4)
+                        }
+                    }
                     
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack{
+                            ZStack(alignment: .trailing){
+                                if isHide{
+                                    TextFieldSecure(value: $viewModel.password)
+                                }else{
+                                    TextFieldBase(value: $viewModel.password)
+                                }
+                                Button(action: {
+                                    isHide.toggle()
+                                }, label: {
+                                    Image(systemName: isHide ? "eye" : "eye.slash")
+                                        .padding(.trailing, 12)
+                                })
+                                .buttonStyle(CustomButtonStyle())
+                            }
+                        }
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(
+                                    viewModel.passwordValidation.isValid ? Color.clear : Color.red,
+                                    lineWidth: 1
+                                )
+                        )
+                    }
                 }
                 Button(action: {
                     Task {
@@ -51,15 +74,23 @@ struct LoginView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
-                .background(Color.prime)
+                .background(viewModel.isFormValid ? Color.prime : Color.gray)
                 .foregroundStyle(Color.white)
                 .cornerRadius(12)
-                .disabled(viewModel.isLoading)
+                .disabled(viewModel.isLoading || !viewModel.isFormValid)
                 
                 if let error = viewModel.errorMessage {
-                    Text(error)
-                        .foregroundColor(.red)
-                        .multilineTextAlignment(.center)
+                    HStack {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundColor(.red)
+                        Text(error)
+                            .foregroundColor(.red)
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding(.horizontal)
+                    .padding(.vertical, 8)
+                    .background(Color.red.opacity(0.1))
+                    .cornerRadius(8)
                 }
                 
                 // Show mock data indicator
