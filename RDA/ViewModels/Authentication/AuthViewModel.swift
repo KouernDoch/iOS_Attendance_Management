@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import Combine
 
 @MainActor
 final class AuthViewModel: ObservableObject {
@@ -12,15 +13,69 @@ final class AuthViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var isUsingMockData = false
     
+    // Validation states
+    @Published var emailValidation: ValidationResult = .valid
+    @Published var passwordValidation: ValidationResult = .valid
+    @Published var isFormValid = false
+    
     private let userInfoKey = "userInfo"
     
     private let forceMockData = false
     
     init() {
         loadPersistedUser()
+        setupValidation()
+    }
+    
+    private func setupValidation() {
+        $email
+            .debounce(for: .milliseconds(500), scheduler: RunLoop.main)
+            .sink { [weak self] email in
+                self?.validateEmailLive()
+            }
+            .store(in: &cancellables)
+        
+        $password
+            .debounce(for: .milliseconds(500), scheduler: RunLoop.main)
+            .sink { [weak self] password in
+                self?.validatePasswordLive()
+            }
+            .store(in: &cancellables)
+        
+        Publishers.CombineLatest($emailValidation, $passwordValidation)
+            .map { emailResult, passwordResult in
+                emailResult.isValid && passwordResult.isValid
+            }
+            .assign(to: &$isFormValid)
+    }
+    
+    private var cancellables = Set<AnyCancellable>()
+    
+    private func validateEmailLive() {
+        emailValidation = ValidationUtils.validateEmailLive(email)
+    }
+    
+    private func validatePasswordLive() {
+        passwordValidation = ValidationUtils.validatePasswordLive(password)
+    }
+    
+    func validateForm() -> Bool {
+        let emailResult = ValidationUtils.validateEmail(email)
+        let passwordResult = ValidationUtils.validatePassword(password)
+        
+        emailValidation = emailResult
+        passwordValidation = passwordResult
+        
+        return emailResult.isValid && passwordResult.isValid
     }
     
     func login() async {
+        // Validate form before attempting login
+        guard validateForm() else {
+            errorMessage = "Please fix the validation errors before logging in"
+            return
+        }
+        
         isLoading = true
         errorMessage = nil
         
@@ -42,6 +97,7 @@ final class AuthViewModel: ObservableObject {
             persistCurrentUserToDefaults(response.payload.currentUser)
         } catch {
             print("API Error: \(error)")
+            errorMessage = "Login failed. Please check your credentials and try again."
             // Fallback to mock data when API fails
         }
         

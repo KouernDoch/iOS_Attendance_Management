@@ -19,14 +19,12 @@ struct ProfileView: View{
     @State private var scrollOffset: CGFloat = 0
     @State private var isScrollingUp: Bool = false
     
+    
+    
     var body: some View {
         NavigationStack{
             VStack(alignment: .leading){
                 List{
-                                        Text(languageManager.localizedString(forKey: "profile"))
-                                            .font(.custom(languageManager.getFont(),
-                                                          size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
-                                            .listRowBackground(Color.clear)
                     VStack(alignment: .leading){
                         ProfileInformation(role: $role, imageUrl: $imageUrl, name: $name, email: $email)
                             .frame(maxWidth: .infinity)
@@ -130,29 +128,13 @@ struct ProfileView: View{
                 .listStyle(.insetGrouped)
                 .listRowSpacing(8)
                 .scrollContentBackground(.hidden)
+                .navigationTitle(languageManager.localizedString(forKey: "profile"))
             }
-            .navigationTitle(isScrollingUp ? languageManager.localizedString(forKey: "profile") : "")
-            .background(
-                GeometryReader { geometry in
-                    Color.clear
-                        .preference(key: ScrollOffsetPreferenceKey.self, value: geometry.frame(in: .named("scroll")).minY)
-                }
-            )
-            .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
-                let newOffset = value
-                withAnimation(.easeInOut(duration: 0.1)) {
-                    isScrollingUp = newOffset < scrollOffset && newOffset < -50
-                }
-                scrollOffset = newOffset
-            }
-            .coordinateSpace(name: "scroll")
         }
         .onAppear {
             loadUserData()
         }
     }
-    
-    
     private func loadUserData() {
         if let user = authViewModel.getCurrentUserFromDefaults() {
             role = user.userInfo.role.capitalized
@@ -162,10 +144,10 @@ struct ProfileView: View{
         }
     }
 }
-    #Preview {
-        ContentView()
-            .environmentObject(LanguageManager.shared)
-    }
+#Preview {
+    ContentView()
+        .environmentObject(LanguageManager.shared)
+}
 
 
 func getLanguageName(identifier: String)-> String{
@@ -183,5 +165,3 @@ struct ScrollOffsetPreferenceKey: PreferenceKey {
         value = nextValue()
     }
 }
-
-

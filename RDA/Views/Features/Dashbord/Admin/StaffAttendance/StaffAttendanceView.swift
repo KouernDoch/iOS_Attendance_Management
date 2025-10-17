@@ -1,5 +1,3 @@
-
-
 import SwiftUI
 
 struct StaffAttendanceView: View {
@@ -49,8 +47,7 @@ struct StaffAttendanceView: View {
         .offset(y: geo.size.width * 0.015)
         .padding(.horizontal, geo.size.width * 0.06)
         .padding(.vertical, geo.size.width * 0.02)
-
-        .frame(width: .infinity, height: geo.size.width * 0.455)
+        .frame(maxWidth: .infinity, minHeight: 0, maxHeight: max(geo.size.width * 0.455, 0))
         .background(
             RoundedRectangle(cornerRadius: 12)
                 .fill(Color.white)
@@ -63,4 +60,3 @@ struct StaffAttendanceView: View {
     ContentView()
         .environmentObject(LanguageManager.shared)
 }
-
