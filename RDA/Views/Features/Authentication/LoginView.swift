@@ -12,7 +12,7 @@ struct LoginView: View {
                     .bold()
                 
                 HStack{
-                    Text(languageManager.localizedString(forKey: "Welcome_back_you’ve_been_missed"))
+                    Text(languageManager.localizedString(forKey: "Welcome_back_you’ve_been_missed!"))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title2).pointSize))
                         .multilineTextAlignment(.center)
                 }
@@ -46,7 +46,7 @@ struct LoginView: View {
                             ProgressView()
                                 .scaleEffect(0.8)
                         }
-                        Text(viewModel.isLoading ? "Logging in..." : "Login")
+                        Text(viewModel.isLoading ? languageManager.localizedString(forKey: "logging_in...") : languageManager.localizedString(forKey: "login"))
                     }
                 }
                 .frame(maxWidth: .infinity)
