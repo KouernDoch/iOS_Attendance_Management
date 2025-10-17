@@ -13,11 +13,15 @@ struct ColorSchemePicker: View {
             }
         }
     var body: some View {
-        Picker("Appearance", selection: $selectedAppearance) {
+        Picker("", selection: $selectedAppearance) {
             ForEach(Appearance.allCases) { mode in
                 Text(mode.rawValue).tag(mode)
             }
         }
-        .pickerStyle(.menu)
+        .pickerStyle(.inline)
     }
+}
+#Preview {
+    ProfileView()
+        .environmentObject(LanguageManager.shared)
 }

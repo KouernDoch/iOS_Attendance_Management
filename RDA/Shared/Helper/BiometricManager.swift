@@ -1,14 +1,7 @@
-//
-//  BiometricManager.swift
-//  DemoFaceIDAndTouchId
-//
-//  Created by Doch on 23/09/2024.
-//
-
 import Foundation
 import LocalAuthentication
 
-class BiometricManager{
+class BiometricManager: ObservableObject {
     
     static var shared = BiometricManager()
     private init(){}
@@ -28,7 +21,7 @@ class BiometricManager{
             if success{
                 completionHandler()
             }else{
-                print("Error: \(error, default: "")")
+                print("Error: \(String(describing: error))")
             }
         }
     }

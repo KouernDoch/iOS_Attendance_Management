@@ -5,7 +5,7 @@ struct RDA: App {
     @AppStorage("appearance") private var selectedAppearance: Appearance = .system
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     
-    @StateObject private var auth = Authentication.shared
+    @ObservedObject private var auth = Authentication.shared
         var colorScheme: ColorScheme? {
             switch selectedAppearance {
             case .light:
@@ -18,7 +18,7 @@ struct RDA: App {
         }
     var body: some Scene {
         WindowGroup {
-//            if auth.loggedIn{
+            if auth.loggedIn{
                 ContentView()
                     .environmentObject(languageManager)
                     .environment(\.locale, languageManager.currentLocale)
@@ -26,9 +26,9 @@ struct RDA: App {
                     .onAppear{
                         UNUserNotificationCenter.current().delegate = appDelegate
                     }
-//            }else{
-//                LoginView()
-//            }
+            }else{
+                LoginView()
+            }
         }
     }
 }

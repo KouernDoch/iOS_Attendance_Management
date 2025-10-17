@@ -8,7 +8,7 @@ struct ProfileInformation: View {
     var body: some View {
         VStack(alignment: .center, spacing: 16){
             HStack{
-                VStack{
+                VStack(alignment: .leading){
                     Button(action: {}, label: {
                         UserProfile(imageUrl: $imageUrl)
                     })
@@ -31,16 +31,27 @@ struct ProfileInformation: View {
                         .font(.custom(languageManager.getFont(),
                                       size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                 }
+                Spacer()
             }
-            Text(languageManager.localizedString(forKey: "student_info"))
-                .font(.custom(languageManager.getFont(),
-                              size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                .foregroundStyle(Color.secon.opacity(0.9))
-                .padding(8)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(Color.blue.opacity(0.9), lineWidth: 1)
-                )
+            if role == "admin"{
+                List{
+                    Image(systemName: "phone")
+                }
+            }else{
+                VStack{
+                    Text(languageManager.localizedString(forKey: "student_info"))
+                        .font(.custom(languageManager.getFont(),
+                                      size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        .foregroundStyle(Color.secon.opacity(0.9))
+                        .padding(8)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(Color.blue.opacity(0.9), lineWidth: 1)
+                        )
+                }
+
+            }
+            
         }
     }
 }
