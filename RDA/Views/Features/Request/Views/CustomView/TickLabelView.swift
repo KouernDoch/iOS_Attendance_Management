@@ -24,7 +24,7 @@ struct TickLabelView: View {
                 RoundedRectangle(cornerRadius: 5)
                     .fill(Color.clear)
                     .stroke(Color.gra, style:StrokeStyle(lineWidth: 1.5))
-                    .frame(width: 30, height: 30)
+                    .frame(width: 25, height: 25)
                     .overlay(alignment: .center){
                         if (shiftType == label){
                             Image(systemName: "checkmark")

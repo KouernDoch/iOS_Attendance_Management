@@ -34,7 +34,11 @@ struct RequestView: View {
                         ScrollView(.vertical, showsIndicators: false){
                             LazyVStack(spacing: 16){ // Use LazyVStack for better performance
                                 ForEach(0..<10){ _ in
-                                    CustomRequestCard()
+                                    NavigationLink(
+                                        destination: LeaveDetailRequestView()
+                                    ){
+                                        CustomRequestCard()
+                                    }
                                 }
                             }
                             .padding(.horizontal)
@@ -45,7 +49,8 @@ struct RequestView: View {
                             isPopup: $isPopup,
                             showOvertimeRequest: $showOvertimeRequest,
                             showLeaveRequest: $showLeaveRequest,
-                            showPermissionRequest: $showPermissionRequest
+                            showPermissionRequest: $showPermissionRequest,
+                            role: "staff"
                         )
                     }
                 }
@@ -53,7 +58,6 @@ struct RequestView: View {
         }
     }
 }
-
 
 
 #Preview {
