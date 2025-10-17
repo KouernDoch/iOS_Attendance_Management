@@ -67,10 +67,13 @@
 "student_info" = "Staff profile information is managed by school administration. contact your school office fore any updated needed.";
 // Login
 "login_here" = "Login here";
-"Welcome_back_you’ve_been_missed" = "Welcome back you’ve been missed!";
+"Welcome_back_you’ve_been_missed!" = "Welcome back you’ve been missed!";
 //"email" = "Email";
 //"password" = "Password";
-//"forgot_password?" = "Forgot Password?"
+//"forgot_password?" = "Forgot Password?";
+"logging_in..." = "Logging in...";
+"login" = "Login";
+
 
 // months
 "january" = "January";

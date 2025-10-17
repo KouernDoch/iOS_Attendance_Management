@@ -52,7 +52,7 @@ final class AuthViewModel: ObservableObject {
         // Create mock user data
         let mockUserInfo = UserInfo(
             role: "admin",
-            imageURL: "https://via.placeholder.com/150/0000FF/FFFFFF?text=Student",
+            imageURL: "https://ik.imagekit.io/vfwwuqb8c/student5.png?updatedAt=1760629751498",
             university: "Institute of Technology of Cambodia"
         )
         
@@ -138,9 +138,8 @@ final class AuthViewModel: ObservableObject {
         }
     }
     
-    // MARK: - Public Methods to Get Data from UserDefaults
     
-    /// Get current user from UserDefaults (returns nil if not found)
+    // Get current user from UserDefaults
     func getCurrentUserFromDefaults() -> CurrentUser? {
         guard let data = UserDefaults.standard.data(forKey: userInfoKey) else { return nil }
         do {
@@ -151,32 +150,27 @@ final class AuthViewModel: ObservableObject {
         }
     }
     
-    /// Get user's full name from UserDefaults
+    // Get data from userDefault
     func getUserFullName() -> String? {
         return getCurrentUserFromDefaults()?.fullName
     }
     
-    /// Get user's email from UserDefaults
     func getUserEmail() -> String? {
         return getCurrentUserFromDefaults()?.email
     }
     
-    /// Get user's role from UserDefaults
     func getUserRole() -> String? {
         return getCurrentUserFromDefaults()?.userInfo.role
     }
-    
-    /// Get user's university from UserDefaults
+
     func getUserUniversity() -> String? {
         return getCurrentUserFromDefaults()?.userInfo.university
     }
     
-    /// Check if user data exists in UserDefaults
     func hasUserDataInDefaults() -> Bool {
         return UserDefaults.standard.data(forKey: userInfoKey) != nil
     }
-    
-    /// Get raw data from UserDefaults (for debugging)
+
     func getRawUserData() -> Data? {
         return UserDefaults.standard.data(forKey: userInfoKey)
     }
