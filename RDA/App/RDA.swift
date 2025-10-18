@@ -5,6 +5,8 @@ struct RDA: App {
     @AppStorage("appearance") private var selectedAppearance: Appearance = .system
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     
+    @State private var isSplash: Bool = true
+    
     @ObservedObject private var auth = Authentication.shared
         var colorScheme: ColorScheme? {
             switch selectedAppearance {
@@ -19,24 +21,20 @@ struct RDA: App {
     
     init() {
         let appearance = UINavigationBarAppearance()
-        appearance.configureWithDefaultBackground() // keeps dark/light mode colors
-        
-        // Safe title font
+        appearance.configureWithDefaultBackground()
         let titleFont = UIFont(name: LanguageManager().getFont(),
                                size: UIFont.preferredFont(forTextStyle: .title2).pointSize)
-        ?? UIFont.preferredFont(forTextStyle: .title2) // fallback if font not found
+        ?? UIFont.preferredFont(forTextStyle: .title2)
         
         let largeTitleFont = UIFont(name: LanguageManager().getFont(),
                                     size: UIFont.preferredFont(forTextStyle: .largeTitle).pointSize)
         ?? UIFont.preferredFont(forTextStyle: .largeTitle)
         
         appearance.titleTextAttributes = [
-            .font: titleFont,
-            .foregroundColor: UIColor.label
+            .font: titleFont
         ]
         appearance.largeTitleTextAttributes = [
-            .font: largeTitleFont,
-            .foregroundColor: UIColor.label
+            .font: largeTitleFont
         ]
         
         UINavigationBar.appearance().standardAppearance = appearance
@@ -47,17 +45,27 @@ struct RDA: App {
     
     var body: some Scene {
         WindowGroup {
-            if auth.loggedIn{
-                ContentView()
-                    .environmentObject(languageManager)
-                    .environment(\.locale, languageManager.currentLocale)
-                    .preferredColorScheme(colorScheme)
+            if isSplash {
+                Splash()
                     .onAppear{
-                        UNUserNotificationCenter.current().delegate = appDelegate
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                            isSplash = false
+                        }
                     }
             }else{
-                LoginView()
+                if auth.loggedIn{
+                    ContentView()
+                        .environment(\.locale, languageManager.currentLocale)
+                        .preferredColorScheme(colorScheme)
+                        .onAppear{
+                            UNUserNotificationCenter.current().delegate = appDelegate
+                        }
+                }else{
+                    WelcomeScreen()
+                }
+
             }
         }
+        .environmentObject(languageManager)
     }
 }
