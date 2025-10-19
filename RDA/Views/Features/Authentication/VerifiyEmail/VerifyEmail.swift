@@ -63,7 +63,25 @@ struct VerifyEmail: View {
             Spacer()
         }
         .padding(.horizontal)
+        .onAppear {
+            focusedIndex = 0
+        }
     }
+        private var isOTPFilled: Bool {
+            otpDigits.allSatisfy { !$0.isEmpty }
+        }
+        // Combine digits into one string
+        private var otpCode: String {
+            otpDigits.joined()
+        }
+    
+        private func verifyOTP() {
+            print("OTP entered: \(otpCode)")
+        }
+        
+        private func resendOTP() {
+            print("Resend OTP tapped")
+        }
 }
 
 #Preview{
