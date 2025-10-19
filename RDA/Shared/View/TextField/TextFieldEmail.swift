@@ -9,7 +9,7 @@ struct TextFieldEmail: View {
             .padding(.horizontal)
             .padding(.vertical, 12)
             .background(colorScheme == .dark ? Color.gra.opacity(0.5) : Color.background)
-            .cornerRadius(10)
+            .cornerRadius(12)
             .autocapitalization(.none)
             .keyboardType(.emailAddress)
     }
