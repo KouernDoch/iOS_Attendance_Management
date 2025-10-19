@@ -121,6 +121,10 @@
 "logging_in..." = "Logging in...";
 "login" = "Login";
 
+"forgot_password" = "Forgot Password";
+"Please_enter_your_email_to_reset_the_password" = "Please enter your email to reset the password.";
+"reset_password" = "Reset Password";
+
 
 // months
 "january" = "January";

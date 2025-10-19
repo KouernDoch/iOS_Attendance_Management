@@ -14,66 +14,24 @@ struct LoginView: View {
                 VStack(spacing: 16) {
                     LoginHeader()
                     VStack(spacing: 12){
-                        VStack(alignment: .leading, spacing: 4) {
-                            TextFieldEmail(value: $viewModel.email)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .stroke(
-                                            viewModel.emailValidation.isValid ? Color.clear : Color.red,
-                                            lineWidth: 1
-                                        )
-                                )
-                            
-                            if !viewModel.emailValidation.isValid {
-                                HStack {
-                                    Image(systemName: "exclamationmark.circle.fill")
-                                        .foregroundColor(.red)
-                                        .font(.caption)
-                                    Text(viewModel.emailValidation.errorMessage ?? "")
-                                        .font(.caption)
-                                        .foregroundColor(.red)
-                                    Spacer()
-                                }
-                                .padding(.horizontal, 4)
-                            }
-                        }
+                        // Email field
+                        TextFieldEmail(value: $viewModel.email)
                         
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack{
-                                ZStack(alignment: .trailing){
-                                    if isHide{
-                                        TextFieldSecure(value: $viewModel.password)
-                                    }else{
-                                        TextFieldBase(value: $viewModel.password, label: "Password")
-                                    }
-                                    Button(action: {
-                                        isHide.toggle()
-                                    }, label: {
-                                        Image(systemName: isHide ? "eye" : "eye.slash")
-                                            .padding(.trailing, 12)
-                                    })
-                                    .buttonStyle(CustomButtonStyle())
+                        // Password field
+                        HStack{
+                            ZStack(alignment: .trailing){
+                                if isHide{
+                                    TextFieldSecure(value: $viewModel.password)
+                                }else{
+                                    TextFieldBase(value: $viewModel.password, label: "Password")
                                 }
-                            }
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 10)
-                                    .stroke(
-                                        viewModel.passwordValidation.isValid ? Color.clear : Color.red,
-                                        lineWidth: 1
-                                    )
-                            )
-                            
-                            if !viewModel.passwordValidation.isValid {
-                                HStack {
-                                    Image(systemName: "exclamationmark.circle.fill")
-                                        .foregroundColor(.red)
-                                        .font(.caption)
-                                    Text(viewModel.emailValidation.errorMessage ?? "")
-                                        .font(.caption)
-                                        .foregroundColor(.red)
-                                    Spacer()
-                                }
-                                .padding(.horizontal, 4)
+                                Button(action: {
+                                    isHide.toggle()
+                                }, label: {
+                                    Image(systemName: isHide ? "eye" : "eye.slash")
+                                        .padding(.trailing, 12)
+                                })
+                                .buttonStyle(CustomButtonStyle())
                             }
                         }
                     }
@@ -105,41 +63,37 @@ struct LoginView: View {
                     .cornerRadius(12)
                     .disabled(viewModel.isLoading || !viewModel.isFormValid)
                     
-                    //                if let error = viewModel.errorMessage {
-                    //                    HStack {
-                    //                        Image(systemName: "exclamationmark.triangle.fill")
-                    //                            .foregroundColor(.red)
-                    //                        Text(error)
-                    //                            .foregroundColor(.red)
-                    //                            .multilineTextAlignment(.center)
-                    //                    }
-                    //                    .padding(.horizontal)
-                    //                    .padding(.vertical, 8)
-                    //                    .background(Color.red.opacity(0.1))
-                    //                    .cornerRadius(8)
-                    //                }
-                    
-                    // Show mock data indicator
-                    if viewModel.isUsingMockData {
+                    // Show error message if login fails
+                    if let error = viewModel.errorMessage {
                         HStack {
                             Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundColor(.orange)
-                            Text("Using Mock Data - API Unavailable")
-                                .font(.caption)
-                                .foregroundColor(.orange)
+                                .foregroundColor(.red)
+                            Text(error)
+                                .foregroundColor(.red)
+                                .multilineTextAlignment(.center)
                         }
                         .padding(.horizontal)
                         .padding(.vertical, 8)
-                        .background(Color.orange.opacity(0.1))
+                        .background(Color.red.opacity(0.1))
                         .cornerRadius(8)
                     }
                     
-                    // Mock data button for testing
-                    Button("Login with Mock Data") {
-                        viewModel.loginWithMockData()
+                    // Show login instructions
+                    VStack(spacing: 4) {
+                        Text("Test Login Credentials:")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        Text("admin@gmail.com / admin123")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                        Text("student@gmail.com / student123")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                        Text("staff@gmail.com / staff123")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
                     }
-                    .buttonStyle(.bordered)
-                    .foregroundColor(.blue)
+                    .padding(.top, 8)
                 }
                 .padding(.horizontal)
             }

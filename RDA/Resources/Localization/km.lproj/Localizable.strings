@@ -121,6 +121,10 @@
 "logging_in..." = "កំពុងចូល...";
 "login" = "ចូល";
 
+"forgot_password" = "ភ្លេចពាក្យសម្ងាត់";
+"Please_enter_your_email_to_reset_the_password" = "សូមបញ្ចូលអ៊ីមែលរបស់អ្នកដើម្បីកំណត់ពាក្យសម្ងាត់ឡើងវិញ។";
+"reset_password" = "កំណត់ពាក្យសម្ងាត់ឡើងវិញ";
+
 //months
 "january" = "មករា";
 "february" = "កុម្ភៈ";

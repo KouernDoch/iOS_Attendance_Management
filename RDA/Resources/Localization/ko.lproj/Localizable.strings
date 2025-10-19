@@ -120,6 +120,10 @@
 "logging_in..." = "로그인 중...";
 "login" = "로그인";
 
+"forgot_password" = "비밀번호를 잊으셨나요?";
+"Please_enter_your_email_to_reset_the_password" = "비밀번호를 재설정하려면 이메일을 입력하세요.";
+"reset_password" = "비밀번호 재설정";
+
 //months
 "january" = "1 월";
 "february" = "2 월";
