@@ -16,7 +16,7 @@ class BiometricManager: ObservableObject {
         return context.biometryType
     }
     
-    func workwithbio(completionHandler: @escaping ()->Void?){
+    func workwithbio(completionHandler: @escaping ()-> Void?){
         context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "You need to unlock your phone with touch id") { success, error in
             if success{
                 completionHandler()

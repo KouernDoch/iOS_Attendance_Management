@@ -3,8 +3,9 @@ struct TextFieldSecure: View {
     @StateObject var languageManager = LanguageManager()
     @Environment(\.colorScheme) var colorScheme
     @Binding var value: String
+    var label: String?
     var body: some View{
-        SecureField("Password", text: $value)
+        SecureField(languageManager.localizedString(forKey: label ?? "password"), text: $value)
             .font(.custom(languageManager.getFont(), size: UIFont.labelFontSize))
             .padding(.horizontal)
             .padding(.vertical, 12)

@@ -18,30 +18,16 @@ struct LoginView: View {
                         TextFieldEmail(value: $viewModel.email)
                         
                         // Password field
-                        HStack{
-                            ZStack(alignment: .trailing){
-                                if isHide{
-                                    TextFieldSecure(value: $viewModel.password)
-                                }else{
-                                    TextFieldBase(value: $viewModel.password, label: "Password")
-                                }
-                                Button(action: {
-                                    isHide.toggle()
-                                }, label: {
-                                    Image(systemName: isHide ? "eye" : "eye.slash")
-                                        .padding(.trailing, 12)
-                                })
-                                .buttonStyle(CustomButtonStyle())
-                            }
-                        }
+                        PasswordHide(isHide: $isHide, password: $viewModel.password)
                     }
                     HStack{
                         Spacer()
                         NavigationLink(destination: {
                             ForgotPassword()
                         }, label: {
-                            Text("Fogot password!")
+                            Text(languageManager.localizedString(forKey:  "forgot_password") + " ?")
                         })
+                        .buttonStyle(CustomButtonStyle())
                     }
                     Button(action: {
                         Task {
@@ -63,7 +49,6 @@ struct LoginView: View {
                     .cornerRadius(12)
                     .disabled(viewModel.isLoading || !viewModel.isFormValid)
                     
-                    // Show error message if login fails
                     if let error = viewModel.errorMessage {
                         HStack {
                             Image(systemName: "exclamationmark.triangle.fill")

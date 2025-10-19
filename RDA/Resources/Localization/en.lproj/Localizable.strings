@@ -115,9 +115,9 @@
 // Login
 "login_here" = "Login here";
 "Welcome_back_you’ve_been_missed!" = "Welcome back you’ve been missed!";
-//"email" = "Email";
-//"password" = "Password";
-//"forgot_password?" = "Forgot Password?";
+"email" = "Email";
+"password" = "Password";
+"forgot_password" = "Forgot Password?";
 "logging_in..." = "Logging in...";
 "login" = "Login";
 
@@ -126,6 +126,12 @@
 "reset_password" = "Reset Password";
 "your_email" = "Your Email";
 "reset_link_message" = "We sent a reset link to hello@example.com. Enter the 6-digit code mentioned in the email.";
+// Reset password
+"check_your_email" = "Check your email";
+"create_new_password_instructions" = "Create a new password. Ensure it differs from previous ones for security.";
+"set_new_password" = "Set a new password";
+"update_password" = "Update Password";
+"confirm_password" = "Confirm Password";
 
 // months
 "january" = "January";

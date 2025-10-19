@@ -1,7 +1,7 @@
 import SwiftUI
 struct ProfileInformation: View {
     @EnvironmentObject var languageManager: LanguageManager
-    @Binding var role: String
+    var role: String
     @Binding var imageUrl: String
     @Binding var name: String
     @Binding var email: String

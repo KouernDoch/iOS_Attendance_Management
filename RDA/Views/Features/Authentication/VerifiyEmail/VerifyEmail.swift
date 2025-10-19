@@ -6,11 +6,12 @@ struct VerifyEmail: View {
     @State var otp: String = ""
     @FocusState private var focusedIndex: Int?
     @State private var otpDigits: [String] = Array(repeating: "", count: 6)
+    @State var isResetPassword: Bool = false
     var body: some View {
         VStack(alignment: .leading, spacing: 16){
             VStack(alignment: .leading, spacing: 12){
                 Group{
-                    Text(languageManager.localizedString(forKey:  "check your_email"))
+                    Text(languageManager.localizedString(forKey:  "check_your_email"))
                         .font(.custom(languageManager.getFont(),
                                       size: UIFont.preferredFont(forTextStyle:
                                             .title2).pointSize))
@@ -48,10 +49,10 @@ struct VerifyEmail: View {
                 }
             }
             PrimaryButton(title: "reset_password", action: {
-                
+                isResetPassword = true
             })
-            .disabled(otp.isEmpty)
-            .opacity(otp.isEmpty ? 0.5 : 1)
+            .disabled(!isOTPFilled)
+            .opacity(!isOTPFilled ? 0.5 : 1)
             HStack{
                 Text(languageManager.localizedString(forKey:  "Haven’t got the email yet?"))       .font(.custom(languageManager.getFont(),
                                                                                                                  size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
@@ -61,6 +62,9 @@ struct VerifyEmail: View {
                 }
             }
             Spacer()
+        }
+        .navigationDestination(isPresented: $isResetPassword) {
+            ResetPassword()
         }
         .padding(.horizontal)
         .onAppear {
@@ -80,7 +84,7 @@ struct VerifyEmail: View {
         }
         
         private func resendOTP() {
-            print("Resend OTP tapped")
+            
         }
 }
 

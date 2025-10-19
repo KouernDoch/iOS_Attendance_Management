@@ -4,7 +4,7 @@ struct TextFieldEmail: View {
     @Environment(\.colorScheme) var colorScheme
     @Binding var value: String
     var body: some View{
-        TextField("Email", text: $value)
+        TextField(languageManager.localizedString(forKey: "email"), text: $value)
             .font(.custom(languageManager.getFont(), size: UIFont.labelFontSize))
             .padding(.horizontal)
             .padding(.vertical, 12)
