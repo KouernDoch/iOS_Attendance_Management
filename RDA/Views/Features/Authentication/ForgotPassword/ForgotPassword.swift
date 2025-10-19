@@ -7,13 +7,14 @@ struct ForgotPassword: View {
         VStack(alignment: .leading, spacing: 16){
             VStack(alignment: .leading, spacing: 12){
                 Group{
-                    Text("forgot_password")
+                    Text(languageManager.localizedString(forKey:  "forgot_password"))
                         .font(.custom(languageManager.getFont(),
                             size: UIFont.preferredFont(forTextStyle:
                             .title2).pointSize))
-                    Text("Please_enter_your_email_to_reset_the_password")       .font(.custom(languageManager.getFont(),
+                    Text(languageManager.localizedString(forKey:  "Please_enter_your_email_to_reset_the_password"))
+                        .font(.custom(languageManager.getFont(),
                                                                                             size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                    Text("your_email")       .font(.custom(languageManager.getFont(),
+                    Text(languageManager.localizedString(forKey:  "your_email"))       .font(.custom(languageManager.getFont(),
                                                                                             size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                     .opacity(0.4)
                     TextFieldEmail(value: $email)
@@ -22,6 +23,8 @@ struct ForgotPassword: View {
             PrimaryButton(title: "reset_password", action: {
                 
             })
+            .disabled(email.isEmpty)
+            .opacity(email.isEmpty ? 0.5 : 1)
             Spacer()
         }
         .padding(.horizontal)
