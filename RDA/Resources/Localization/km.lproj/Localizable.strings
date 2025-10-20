@@ -54,6 +54,36 @@
 "clear" = "សម្អាត";
 "search_anything" = "ស្វែងរក...";
 
+
+// admin sheet
+"filter_by" = "Filter ដោយ:";
+"reset" = "កំណត់ឡើងវិញ";
+"role_of_user" = "តួនាទីអ្នកប្រើ";
+"date_range" = "Range ថ្ងៃខែ";
+"select_start_date" = "ជ្រើសរើសថ្ងៃចាប់ផ្តើម";
+"select_end_date" = "ជ្រើសរើសថ្ងៃបញ្ចប់";
+"department" = "ដេប៉ាតឺម៉ង់";
+"select_department" = "ជ្រើសរើសដេប៉ាតឺម៉ង់";
+"select_class" = "ជ្រើសរើសថ្នាក់";
+"status" = "ស្ថានភាព";
+"select_status" = "ជ្រើសរើសស្ថានភាព";
+"apply_filters" = "អនុវត្ត Filters";
+"please_select_date" = "ជ្រើសកាលបរិច្ឆេទ";
+"reset_all" = "កំណត់ឡើងវិញទាំងអស់";
+
+// roles
+"staff" = "បុគ្គលិក";
+"student" = "សិស្ស";
+
+// instructure IT
+"it_instructor" = "គ្រូបង្រៀនវិស័យព័ត៌មានវិទ្យា";
+
+// student header
+"class_pvh" = "ថ្នាក់ PVH";
+
+
+
+
 // Profile screen
 "profile" = "ប្រវត្តិរូប";
 "check_in_and_check_out" = "ស្កេនចូល & ស្កេនចេញ";

@@ -27,8 +27,8 @@ struct RoundedCorner: Shape {
     }
 }
 
-struct CardAttendance: View {
-    let date: String
+struct StudentAttendanceCard: View {
+    let date: Date
     let checkInTime: String
     let checkInStatus: String
     let checkOutTime: String
@@ -46,7 +46,7 @@ struct CardAttendance: View {
                     .cornerRadius(3, corners: [.topLeft, .bottomLeft])
 
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(date)
+                    Text(date.shortFormattedDate())
                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.045))
                         .fontWeight(.semibold)
                         .foregroundColor(.black)
@@ -129,16 +129,16 @@ struct CardAttendance: View {
 
 #Preview {
     VStack(spacing: 12) {
-        CardAttendance(
-            date: "24 Oct 2025",
+        StudentAttendanceCard(
+            date: Date(),
             checkInTime: "07:20 AM",
             checkInStatus: "Check-In",
             checkOutTime: "05:10 PM",
             checkOutStatus: "Check-Out",
             color: .prime
         )
-        CardAttendance(
-            date: "24 Oct 2025",
+        StudentAttendanceCard(
+            date: Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date(),
             checkInTime: "07:20 AM",
             checkInStatus: "Check-In",
             checkOutTime: "04:30 PM",
@@ -146,8 +146,8 @@ struct CardAttendance: View {
             color: .warning
         )
 
-        CardAttendance(
-            date: "23 Oct 2025",
+        StudentAttendanceCard(
+            date: Calendar.current.date(byAdding: .day, value: -2, to: Date()) ?? Date(),
             checkInTime: "08:20 AM",
             checkInStatus: "Late Check-In",
             checkOutTime: "05:10 PM",
@@ -155,8 +155,8 @@ struct CardAttendance: View {
             color: .orange
         )
 
-        CardAttendance(
-            date: "22 Oct 2025",
+        StudentAttendanceCard(
+            date: Calendar.current.date(byAdding: .day, value: -3, to: Date()) ?? Date(),
             checkInTime: "00:00 AM",
             checkInStatus: "Miss Check-In",
             checkOutTime: "00:00 PM",

@@ -5,6 +5,7 @@ struct AttendenceView: View {
     @StateObject private var viewModel = AttendanceViewModel()
     @State private var userRoles: UserRoles = .admin
     @State private var isPresented: Bool = false
+    @Environment(\.colorScheme) var colorScheme: ColorScheme
     
     var body: some View {
         NavigationStack{
@@ -30,12 +31,11 @@ struct AttendenceView: View {
                                     .padding(.leading, 30)
                                     .background(Color.white)
                                     .cornerRadius(25)
-                                    .foregroundColor(.black)
                                     .padding(.horizontal)
                                     .overlay(
                                         HStack {
                                             Image(systemName: "magnifyingglass")
-                                                .foregroundColor(.gray)
+                                                .foregroundColor(Color.gray)
                                                 .padding(.leading, 30)
                                             Spacer()
                                         }
@@ -45,19 +45,20 @@ struct AttendenceView: View {
                                 Button(action : {
                                     isPresented.toggle()
                                 }){
-                                    Image("Filter")
+                                    Image(colorScheme == .light ? "Filter" : "BlueFilter")
                                         .resizable()
                                         .scaledToFit()
                                         .frame(width: geometry.size.width * 0.05)
                                         .padding(.trailing)
                                 }
                                 .sheet(isPresented: $isPresented) {
-                                    
+                                    AdminSheetView(geometry: geometry)
+                                        .presentationDetents([.height(geometry.size.height*0.78)])
+                                        .presentationDragIndicator(.visible)
                                 }
                             }
                         }
                         
-                        // Attendance List Section
                         VStack(alignment: .leading, spacing: 15) {
                             HStack {
                                 Text(languageManager.localizedString(forKey: "list_attendance"))
@@ -92,8 +93,8 @@ struct AttendenceView: View {
                             ScrollView {
                                 LazyVStack(spacing: 12) {
                                     ForEach(viewModel.filteredAttendanceData, id: \.id) { attendance in
-                                        CardAttendance(
-                                            date: viewModel.formatDate(attendance.date),
+                                        StudentAttendanceCard(
+                                            date: attendance.date,
                                             checkInTime: viewModel.formatCheckInTime(attendance.checkInTime),
                                             checkInStatus: attendance.checkInStatus.text,
                                             checkOutTime: attendance.checkOutTime != nil && attendance.checkOutTime != "00:00"

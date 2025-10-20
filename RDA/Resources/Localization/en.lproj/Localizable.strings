@@ -54,6 +54,36 @@
 "clear" = "Clear";
 "search_anything" = "Search anything...";
 
+// Admin sheet
+"filter_by" = "Filter by :";
+"reset" = "Reset";
+"role_of_user" = "Role of User";
+"date_range" = "Date Range";
+"select_start_date" = "Select Start Date";
+"select_end_date" = "Select End Date";
+"department" = "Department";
+"select_department" = "Select department";
+"select_class" = "Select class";
+"status" = "Status";
+"select_status" = "Select Status";
+"apply_filters" = "Apply Filters";
+"please_select_date" = "Select date";
+"reset_all" = "Reset All";
+
+// roles
+"staff" = "Staff";
+"student" = "Student";
+
+
+
+// instructure header
+"it_instructor" = "IT Instructor";
+
+// student header
+"class_pvh" = "Class PVH";
+
+
+
 
 //Profile screen
 "profile" = "Profile";

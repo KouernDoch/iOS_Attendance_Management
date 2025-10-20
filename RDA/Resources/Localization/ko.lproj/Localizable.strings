@@ -54,6 +54,38 @@
 "clear" = "지우기";
 "search_anything" = "아무거나...";
 
+​// admin sheet
+"filter_by" = "필터 기준 :";
+"reset" = "재설정";
+"role_of_user" = "사용자 역할";
+"date_range" = "기간 범위";
+"select_start_date" = "시작 날짜 선택";
+"select_end_date" = "종료 날짜 선택";
+"department" = "부서";
+"select_department" = "부서 선택";
+"select_class" = "반 선택";
+"status" = "상태";
+"select_status" = "상태 선택";
+"apply_filters" = "필터 적용";
+"please_select_date" = "날짜 선택";
+"reset_all" = "모두 재설정";
+
+// roles
+"staff" = "직원";
+"student" = "학생"
+
+
+// instructure header
+"it_instructor" = "IT 강사";
+
+// student header
+"class_pvh" = "PVH 반";
+
+
+
+
+
+
 // Profile screen
 "profile" = "프로필";
 "check_in_and_check_out" = "출근 & 퇴근";
