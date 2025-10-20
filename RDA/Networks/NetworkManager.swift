@@ -42,12 +42,10 @@ final class NetworkManager {
         request.httpBody = try JSONEncoder().encode(body)
 
         let (data, response) = try await URLSession.shared.data(for: request)
-
         guard let httpResponse = response as? HTTPURLResponse,
               200..<300 ~= httpResponse.statusCode else {
             throw NetworkError.invalidResponse
         }
-
         return try JSONDecoder().decode(U.self, from: data)
     }
 }

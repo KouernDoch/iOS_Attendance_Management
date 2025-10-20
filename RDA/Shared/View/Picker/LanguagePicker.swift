@@ -48,7 +48,7 @@ struct LanguagePicker: View {
                 })
                 .buttonStyle(CustomButtonStyle())
             }
-            Button("select"){
+            Button(languageManager.localizedString(forKey:  "select")){
                 if let locale = currentLocale{
                     languageManager.currentLocale = locale
                 }

@@ -5,13 +5,14 @@ struct CustomTabBar: View {
     @Environment(\.colorScheme) var colorScheme
     @Binding var selectedTab: Int
     @Binding var checkBio: Bool
+    let role: String
     let onFaceIDTap: () -> Void
     
     private let tabs = [
         TabItem(id: 0, icon: "house", titleKey: "home"),
-        TabItem(id: 1, icon: "calendar", titleKey: "schedule"),
-        TabItem(id: 2, icon: "faceid", titleKey: "faceid", isSpecial: true),
-        TabItem(id: 3, icon: "book", titleKey: "attendance"),
+        TabItem(id: 3, icon: "person.2", titleKey: "attendance"),
+        TabItem(id: 2, icon: "faceid", titleKey: "Schedule", isSpecial: true),
+        TabItem(id: 1, icon: "calendar", titleKey: "request"),
         TabItem(id: 4, icon: "person", titleKey: "profile")
     ]
     
@@ -73,7 +74,7 @@ struct CustomTabBar: View {
     }
     
     private func tabView(for tab: TabItem, geometry: GeometryProxy) -> some View {
-        if tab.isSpecial {
+        if tab.isSpecial && role != "admin" {
             return AnyView(
                 Button(action: {
                     onFaceIDTap()
@@ -109,20 +110,13 @@ struct CustomTabBar: View {
                     selectedTab = tab.id
                 }) {
                     VStack(spacing: responsiveSpacing(geometry)) {
-                        Image(systemName: tab.icon)
+                        Image(systemName: tab.icon == "faceid" && role == "admin" ? "calendar.badge.clock" : tab.icon)
                             .font(.system(
                                 size: responsiveIconSize(geometry) + 2,
                                 weight: .medium
                             ))
                             .foregroundColor(selectedTab == tab.id ? Color("Prime") : tabColor)
-                        Text(tab.id == 0
-                             ? "home"
-                             : tab.id == 1
-                             ? "request"
-                             : tab.id == 2
-                             ? ""
-                             : tab.id == 3 ? "attendance"
-                             : "profile")
+                        Text(language.localizedString(forKey: tab.titleKey))
                             .font(.system(
                                 size: responsiveTextSize(geometry),
                                 weight: .medium
@@ -154,12 +148,6 @@ struct TabItem {
         self.isSpecial = isSpecial
     }
 }
-
-#Preview {
-    CustomTabBar(selectedTab: .constant(2), checkBio: .constant(false), onFaceIDTap: {})
-        .environmentObject(LanguageManager.shared)
-}
-
 #Preview {
     ContentView()
         .environmentObject(LanguageManager.shared)

@@ -2,30 +2,40 @@ import SwiftUI
 
 struct ContentView: View {
     var biometricManager = BiometricManager.shared
+    private let role = AuthViewModel().getUserRole()
     
+    @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
     @State private var selectedTab = 4
-    @Environment(\.colorScheme) var colorScheme
     @State var checkBio = true
-    
     @State var isUnlockBio: Bool = false
-    
     var body: some View {
         NavigationStack {
             VStack(spacing: 0){
-                // Main content
                 ZStack {
                     Color(colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
-                    
+
                     switch selectedTab {
                     case 0:
-                        HomeView(isUnlocked: $isUnlockBio)
+                        if role == "admin"{
+                            HomeView(isUnlocked: $isUnlockBio)
+                        }else{
+                            StudentHome()
+                        }
                     case 1:
-                        ScheduleView()
+                        RequestView()
                     case 2:
-                        EmptyView()
-//                    case 3:
-                        
+                        if role == "admin"{
+                            ScheduleView()
+                        }else{
+                            EmptyView()
+                        }
+                    case 3:
+                        if role == "admin"{
+                            AttendenceView()
+                        }else{
+                            Text("Student / Staff")
+                        }
                     case 4:
                         ProfileView()
                     default:
@@ -33,13 +43,9 @@ struct ContentView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                
-   
                 VStack {
-                    CustomTabBar(selectedTab: $selectedTab, checkBio: $checkBio) {
-                        // Reset unlock state before each scan attempt
+                    CustomTabBar(selectedTab: $selectedTab, checkBio: $checkBio, role: role ?? "student") {
                         isUnlockBio = false
-                        
                         biometricManager.workwithbio {
                             isUnlockBio = true
                             print("Biometric authentication successful!")
@@ -62,7 +68,6 @@ struct ContentView: View {
                     default:
                         break;
                     }
-                    
                 }else{
                     print("device not support biometric!")
                 }

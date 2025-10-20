@@ -2,28 +2,31 @@ import SwiftUI
 import UIKit
 struct ProfileView: View{
     @EnvironmentObject var languageManager: LanguageManager
+    @StateObject var authViewModel = AuthViewModel()
+    @StateObject var  policyViewModel = PolicyViewModel()
     @Environment(\.colorScheme) var colorScheme
+    
     @State var isPushNotification: Bool = false
     @State var isShowChangeLanguage: Bool = false
     @StateObject private var auth = Authentication.shared
-    @State var role: String = "Student"
-    @State var imageUrl: String = "student4"
+    @State var imageUrl: String = "https://ik.imagekit.io/vfwwuqb8c/student5.png?updatedAt=1760629751498"
     @State var name: String = "Nhanh Kimson"
     @State var email: String = "nhanhkimson.kshrd@gmail.com"
     
-    @State var isExpanded: Bool = false
+    @State var expandedPolicyId: UUID? = nil
     @State var hint: String = "Select"
+    @State private var scrollOffset: CGFloat = 0
+    @State private var isScrollingUp: Bool = false
+    
+//    var role = "admin"
+    var role = AuthViewModel().getUserRole()
     
     var body: some View {
         NavigationStack{
-                VStack(alignment: .leading){
-                    List{
-                        Text(languageManager.localizedString(forKey: "profile"))
-                                            .font(.custom(languageManager.getFont(),
-                                                          size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
-                            .listRowBackground(Color.clear)
-                    VStack(alignment: .trailing){
-                        ProfileInformation(role: $role, imageUrl: $imageUrl, name: $name, email: $email)
+            VStack(alignment: .leading){
+                List{
+                    VStack(alignment: .leading){
+                        ProfileInformation(role: role ?? "student", imageUrl: $imageUrl, name: $name, email: $email)
                             .frame(maxWidth: .infinity)
                     }
                     .listRowInsets(.none)
@@ -42,13 +45,23 @@ struct ProfileView: View{
                             isShowChangeLanguage = true
                         } label: {
                             ListItem(icon: "globe", name: "languages", description: "choose_your_preferred_language")
+                            Spacer()
+                            HStack{
+                                Image(getLanguageName(identifier:  languageManager.currentLocale.identifier))
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 24, height: 24)
+                                Image(systemName: "chevron.right")
+                                    .font(.caption)
+                                    .opacity(0.5)
+                            }
                         }
                         .buttonStyle(PlainButtonStyle())
                         .sheet(isPresented: $isShowChangeLanguage) {
                             ChanngeLanguageItem()
                         }
                         NavigationLink{
-                            Text("")
+                            ResetPassword()
                         } label: {
                             ListItem(icon: "key", name: "change_password", description: "You_can_change_your_current_password")
                         }
@@ -63,18 +76,37 @@ struct ProfileView: View{
                             .font(.custom(languageManager.getFont(),
                                           size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                     }
+                    .listRowSeparator(.hidden)
+                    .listRowSpacing(8)
                     Section {
-                        DropDownMenu(isExpanded: $isExpanded, hint: $hint, content: {
-                                Text("NEw")
-                            })
+                        ForEach(policyViewModel.mockPolicies){ policy in
+                            DropDownMenu(
+                                isExpanded: Binding(
+                                    get: { expandedPolicyId == policy.id },
+                                    set: { isExpanded in
+                                        if isExpanded {
+                                            expandedPolicyId = policy.id
+                                        } else {
+                                            expandedPolicyId = nil
+                                        }
+                                    }
+                                ),
+                                hint: policy.policy,
+                                icon: policy.icon,
+                                policyInfo: policy.policyInfo,
+                                content: {
+                                    DropDownContent(policy: policy.policyContent)
+                                }
+                            )
+                        }
                     }  header: {
-                        Text(languageManager.localizedString(forKey: "settings"))
+                        Text(languageManager.localizedString(forKey: "policy"))
                             .font(.custom(languageManager.getFont(),
                                           size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                     }
                     
                     Button(action: {
-                        //                        auth.logout()
+                        auth.logout()
                     }, label: {
                         HStack(alignment: .center){
                             Spacer()
@@ -92,16 +124,43 @@ struct ProfileView: View{
                     .listRowBackground(Color.error)
                     
                 }
-                    .scrollIndicators(.hidden)
+                .scrollIndicators(.hidden)
                 .listStyle(.insetGrouped)
-                .scrollContentBackground(.hidden)
                 .listRowSpacing(8)
-                .listSectionSpacing(30)
+                .scrollContentBackground(.hidden)
+                .navigationTitle(languageManager.localizedString(forKey: "profile"))
             }
+        }
+        .onAppear {
+            loadUserData()
+        }
+    }
+    private func loadUserData() {
+        if let user = authViewModel.getCurrentUserFromDefaults() {
+            name = user.fullName
+            email = user.email
+            imageUrl = user.userInfo.imageURL
         }
     }
 }
 #Preview {
     ContentView()
         .environmentObject(LanguageManager.shared)
+}
+
+
+func getLanguageName(identifier: String)-> String{
+    switch identifier{
+    case "en": return "English"
+    case "km": return "Khmer"
+    case "ko": return "Korean"
+    default: return "English"
+    }
+}
+
+struct ScrollOffsetPreferenceKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
 }
