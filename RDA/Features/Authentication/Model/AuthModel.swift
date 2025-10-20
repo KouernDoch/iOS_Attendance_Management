@@ -9,7 +9,7 @@
 import Foundation
 
 // MARK: - Welcome
-class Auth: Codable {
+class AuthModel: Codable {
     let message, status, requestedTime: String
     let payload: Payload
 

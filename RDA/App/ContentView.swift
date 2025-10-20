@@ -14,7 +14,7 @@ struct ContentView: View {
             VStack(spacing: 0){
                 ZStack {
                     Color(colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
-
+                    
                     switch selectedTab {
                     case 0:
                         if role == "admin"{
