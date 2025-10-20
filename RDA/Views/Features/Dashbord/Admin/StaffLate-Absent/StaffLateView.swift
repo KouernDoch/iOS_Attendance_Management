@@ -5,6 +5,8 @@ import SwiftUI
 
 struct StaffProgressBarView: View {
     @Binding var count: Int
+    @Environment(\.colorScheme) var colorScheme
+
     var title: String
     var maxCount: Int
     var progressColor: Color
@@ -26,6 +28,7 @@ struct StaffProgressBarView: View {
                     .font(.system(size: geo.size.width * 0.042))
                     .opacity(progress > 0 ? 1 : 0)
                     .animation(.easeInOut(duration: 0.6), value: count)
+                    .foregroundColor(colorScheme == .dark ? .black : .black)
                 
                 Spacer()
                 

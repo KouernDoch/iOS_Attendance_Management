@@ -15,6 +15,7 @@ struct ExtraActivity: Identifiable {
 struct ExtraActivityCardView: View {
     
     var geo: GeometryProxy
+    @Environment(\.colorScheme) var colorScheme
         
     let activities: [ExtraActivity] = [
         ExtraActivity(date: "Oct 23, 2025", instructorName: "Cher Doch", attendee: 9, overtimeType: "Weekend"),
@@ -26,7 +27,7 @@ struct ExtraActivityCardView: View {
         
         VStack(spacing: 15){
             ForEach(activities) { activity in
-                extraActivityCardView(date: activity.date, instructorName: activity.instructorName, attendee: activity.attendee, overtimeType: activity.overtimeType, geo: geo)
+                extraActivityCardView(date: activity.date, instructorName: activity.instructorName, attendee: activity.attendee, overtimeType: activity.overtimeType, geo: geo, colorScheme: colorScheme)
             }
         }
     }
@@ -34,7 +35,7 @@ struct ExtraActivityCardView: View {
 
 
 
-func extraActivityCardView(date: String, instructorName: String, attendee: Int, overtimeType: String, geo: GeometryProxy) -> some View {
+func extraActivityCardView(date: String, instructorName: String, attendee: Int, overtimeType: String, geo: GeometryProxy, colorScheme: ColorScheme) -> some View {
     
 
     VStack{
@@ -44,9 +45,12 @@ func extraActivityCardView(date: String, instructorName: String, attendee: Int, 
                     .padding(.bottom, 4)
                     .font(.system(size: geo.size.width * 0.042))
                     .opacity(0.5)
+                    .foregroundStyle(colorScheme == .dark ? .black : .black)
                 Text(date)
                     .font(.system(size: geo.size.width * 0.043))
                     .fontWeight(.bold)
+                    .foregroundStyle(colorScheme == .dark ? .black : .black)
+
             }
             
             Spacer()
@@ -71,10 +75,12 @@ func extraActivityCardView(date: String, instructorName: String, attendee: Int, 
                     .padding(.bottom, 4)
                     .font(.system(size: geo.size.width * 0.04))
                     .opacity(0.5)
+                    .foregroundStyle(colorScheme == .dark ? .black : .black)
 
                 Text(instructorName)
                     .font(.system(size: geo.size.width * 0.043))
                     .fontWeight(.bold)
+                    .foregroundStyle(colorScheme == .dark ? .black : .black)
             }
             
             Spacer()
@@ -84,10 +90,12 @@ func extraActivityCardView(date: String, instructorName: String, attendee: Int, 
                     .padding(.bottom, 4)
                     .font(.system(size: geo.size.width * 0.04))
                     .opacity(0.5)
+                    .foregroundStyle(colorScheme == .dark ? .black : .black)
 
                 Text(String(attendee))
                     .font(.system(size: geo.size.width * 0.043))
                     .fontWeight(.bold)
+                    .foregroundStyle(colorScheme == .dark ? .black : .black)
             }
             
             Spacer()
@@ -97,16 +105,19 @@ func extraActivityCardView(date: String, instructorName: String, attendee: Int, 
                     .padding(.bottom, 4)
                     .font(.system(size: geo.size.width * 0.04))
                     .opacity(0.5)
+                    .foregroundStyle(colorScheme == .dark ? .black : .black)
 
                 Text(overtimeType)
                     .font(.system(size: geo.size.width * 0.043))
                     .fontWeight(.bold)
+                    .foregroundStyle(colorScheme == .dark ? .black : .black)
             }
         }
     }
 //    .padding(geo.size.width * 0.05)
     .padding(20)
     .background(.white)
+    .cornerRadius(22)
     .overlay {
         RoundedRectangle(cornerRadius: 22)
             .stroke(Color.gray.opacity(0.3), lineWidth: 1)

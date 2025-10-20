@@ -42,7 +42,9 @@ struct StaffAttendanceView: View {
             Text("Present")
                 .font(.system(size: geo.size.width * 0.05))
                 .padding(.top, geo.size.width * 0.21)
+
         }
+        .foregroundColor(progressColor)
 //        .foregroundColor(Color(red: 123/255, green: 221/255, blue: 123/255))
         .offset(y: geo.size.width * 0.015)
         .padding(.horizontal, geo.size.width * 0.06)

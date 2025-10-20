@@ -9,6 +9,8 @@ struct Segment {
 
 struct SegmentedRingGauge: View {
     @Binding var score: Int
+    @Environment(\.colorScheme) var colorScheme
+    
     var segments: [Segment]
     var ringWidth: CGFloat = 18
     var segmentGapFraction: Double = 0.012
@@ -92,6 +94,8 @@ struct SegmentedRingGauge: View {
                     .font(.system(size: ringSize * 0.2, weight: .bold, design: .rounded))
                     .minimumScaleFactor(0.5)
                     .padding(.bottom, ringSize * 0.3)
+                    .foregroundColor(colorScheme == .dark ? .black : .black)
+
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
@@ -108,6 +112,8 @@ fileprivate extension Comparable {
 
 struct CreditAttendanceCard: View {
     @State private var score = 3
+    @Environment(\.colorScheme) var colorScheme
+    
     var geo: GeometryProxy
     var body: some View {
         VStack (alignment: .leading){
@@ -118,6 +124,7 @@ struct CreditAttendanceCard: View {
                     .foregroundColor(.gray)
                 Text("Credit Attendance")
                     .font(.system(size: geo.size.width * 0.033, weight: .semibold))
+                    .foregroundColor(colorScheme == .dark ? .black : .black)
             }
             
             Divider()
@@ -142,6 +149,8 @@ struct CreditAttendanceCard: View {
                         Text("Your attitude score")
                             .font(.system(size: geo.size.width * 0.035))
                             .fontWeight(.semibold)
+                            .foregroundColor(colorScheme == .dark ? .black : .black)
+
                         Text("Updated Oct 06, 2025")
                             .font(.system(size: geo.size.width * 0.028))
                             .foregroundColor(.gray)
@@ -156,6 +165,7 @@ struct CreditAttendanceCard: View {
         .background(
             RoundedRectangle(cornerRadius: 22)
                 .fill(Color.white)
+//                .fill(colorScheme == .dark ? .black : .white)
                 .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 6)
         )
         .overlay(

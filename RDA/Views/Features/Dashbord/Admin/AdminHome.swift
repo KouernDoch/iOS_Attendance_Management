@@ -6,6 +6,8 @@ struct HomeView: View {
     @Environment(\.colorScheme) var colorScheme
     
     @Binding var isUnlocked: Bool
+//    @StateObject var requestPer = RequestPermissionCardViewModel()
+
     
     var body: some View {
         GeometryReader{ geo in
@@ -72,8 +74,10 @@ struct HomeView: View {
                                         .font(.system(size: geo.size.width * 0.045))
                                         .padding(.vertical, geo.size.width * 0.03)
                                     
-                                    RequestPermissionCardView(geo: geo)
-                                    RequestPermissionCardView(geo: geo)
+                                    VStack (spacing: 15){
+                                        RequestPermissionCardView(geo: geo)
+
+                                    }
 
                                 }
 

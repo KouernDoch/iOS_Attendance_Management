@@ -5,15 +5,18 @@ struct CheckInInfoView: View {
     var geo: GeometryProxy
     var checkInTime: Date?
     var checkOutTime: Date?
+    
+    @Environment(\.colorScheme) var colorScheme
 
     var body: some View {
         VStack(spacing: 0) {
             Group{
                 checkInOutInfoCard(
-                    icon: "checkin",
+                    icon: "Check-out",
                     title: "Check In",
                     time: checkInTime,
-                    geo: geo
+                    geo: geo,
+                    colorScheme: colorScheme
                 )
             }
             .frame(width: geo.size.width * 0.38, alignment: .leading)
