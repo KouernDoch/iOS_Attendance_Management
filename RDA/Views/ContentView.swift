@@ -23,11 +23,7 @@ struct ContentView: View {
                             StudentHome()
                         }
                     case 1:
-                        if role == "admin"{
-                            AttendenceView()
-                        }else{
-                            Text("Student / Staff")
-                        }
+                        RequestView()
                     case 2:
                         if role == "admin"{
                             ScheduleView()
@@ -35,10 +31,10 @@ struct ContentView: View {
                             EmptyView()
                         }
                     case 3:
-                        if role == "admin" {
-                            RequestView()
-                        }else{
+                        if role == "admin"{
                             AttendenceView()
+                        }else{
+                            Text("Student / Staff")
                         }
                     case 4:
                         ProfileView()
