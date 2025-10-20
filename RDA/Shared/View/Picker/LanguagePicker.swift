@@ -48,17 +48,12 @@ struct LanguagePicker: View {
                 })
                 .buttonStyle(CustomButtonStyle())
             }
-            Button(languageManager.localizedString(forKey:  "select")){
+            PrimaryButton(title: languageManager.localizedString(forKey:  "select")){
                 if let locale = currentLocale{
                     languageManager.currentLocale = locale
                 }
+
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical)
-            .buttonStyle(CustomButtonStyle())
-            .foregroundStyle(.white)
-            .background(Color.prime)
-            .cornerRadius(12)
         }
         .onAppear{
             selectedLanguage = languageToIndex(lang: languageManager.currentLocale.identifier)
@@ -82,7 +77,7 @@ func languageToIndex(lang: String) -> Int{
 
 
 #Preview {
-    ProfileView()
+    ProfileAdminView()
         .environmentObject(LanguageManager.shared)
 }
 

@@ -5,14 +5,14 @@ struct CustomTabBar: View {
     @Environment(\.colorScheme) var colorScheme
     @Binding var selectedTab: Int
     @Binding var checkBio: Bool
-    let role: String
+    let role: UserRoles
     let onFaceIDTap: () -> Void
     
     private let tabs = [
         TabItem(id: 0, icon: "house", titleKey: "home"),
-        TabItem(id: 3, icon: "person.2", titleKey: "attendance"),
+        TabItem(id: 1, icon: "person.2", titleKey: "attendance"),
         TabItem(id: 2, icon: "faceid", titleKey: "Schedule", isSpecial: true),
-        TabItem(id: 1, icon: "calendar", titleKey: "request"),
+        TabItem(id: 3, icon: "calendar", titleKey: "request"),
         TabItem(id: 4, icon: "person", titleKey: "profile")
     ]
     
@@ -74,7 +74,7 @@ struct CustomTabBar: View {
     }
     
     private func tabView(for tab: TabItem, geometry: GeometryProxy) -> some View {
-        if tab.isSpecial && role != "admin" {
+        if tab.isSpecial && role != .admin {
             return AnyView(
                 Button(action: {
                     onFaceIDTap()
@@ -110,7 +110,7 @@ struct CustomTabBar: View {
                     selectedTab = tab.id
                 }) {
                     VStack(spacing: responsiveSpacing(geometry)) {
-                        Image(systemName: tab.icon == "faceid" && role == "admin" ? "calendar.badge.clock" : tab.icon)
+                        Image(systemName: tab.icon == "faceid" && role == .admin ? "calendar.badge.clock" : tab.icon)
                             .font(.system(
                                 size: responsiveIconSize(geometry) + 2,
                                 weight: .medium

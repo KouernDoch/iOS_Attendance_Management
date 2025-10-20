@@ -105,6 +105,7 @@
 "appearance" = "Appearance";
 "appearance_description" = "Customize the look and feel of the app";
 "student_info" = "Staff profile information is managed by school administration. contact your school office fore any updated needed.";
+"staff_info" = "Staff profile information is managed by school administration. Contact your school office for any updates needed.";
 // policy
 "Check-In/Check-Out Rules" = "Check-In/Check-Out Rules";
 "Information of attendance policies" = "Information of attendance policies";

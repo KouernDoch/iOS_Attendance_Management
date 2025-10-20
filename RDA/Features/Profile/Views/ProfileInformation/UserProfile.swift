@@ -4,17 +4,7 @@ struct UserProfile: View {
     @Binding var imageUrl: String
     var body: some View {
         ZStack{
-            KFImage(URL(string: imageUrl))
-                .placeholder {
-                    ProgressView()
-                }
-                .onFailure { error in
-                    print("Error loading image: \(error)")
-                }
-                .resizable()
-                .scaledToFill()
-                .frame(width: 65, height: 65)
-                .cornerRadius(.infinity)
+            KFImageView(imageUrl: imageUrl)
             VStack{
                 Image(systemName: "camera")
                     .resizable()
@@ -30,6 +20,6 @@ struct UserProfile: View {
     }
 }
 #Preview{
-    ProfileView()
+    ProfileAdminView()
         .environmentObject(LanguageManager.shared)
 }

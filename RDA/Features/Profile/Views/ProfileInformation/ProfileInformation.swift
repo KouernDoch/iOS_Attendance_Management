@@ -1,7 +1,7 @@
 import SwiftUI
 struct ProfileInformation: View {
     @EnvironmentObject var languageManager: LanguageManager
-    var role: String
+    var role: UserRoles
     @Binding var imageUrl: String
     @Binding var name: String
     @Binding var email: String
@@ -17,7 +17,7 @@ struct ProfileInformation: View {
                 VStack(alignment: .leading, spacing: 8){
                     HStack(spacing: 24){
                         Text(name)
-                        Text(role)
+                        Text(String(describing: role).capitalizingFirstLetter())
                             .font(.custom(languageManager.getFont(),
                                           size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                             .padding(.vertical, 4)
@@ -33,29 +33,73 @@ struct ProfileInformation: View {
                 }
                 Spacer()
             }
-            if role == "admin"{
-                List{
-                    Image(systemName: "phone")
-                }
+            if role != .admin {
+                RulesDescription(role: role)
             }else{
-                VStack{
-                    Text(languageManager.localizedString(forKey: "student_info"))
-                        .font(.custom(languageManager.getFont(),
-                                      size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                        .foregroundStyle(Color.secon.opacity(0.9))
-                        .padding(8)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 10)
-                                .stroke(Color.blue.opacity(0.9), lineWidth: 1)
-                        )
+                ForEach(AdminProfileList.adminProfileList) { item in
+                    AdminProfileListView(item: item)
                 }
-
             }
-            
         }
     }
 }
 #Preview {
     ContentView()
         .environmentObject(LanguageManager.shared)
+}
+
+struct AdminProfileListView: View {
+    @EnvironmentObject var languageManager: LanguageManager
+    var item: AdminProfileList
+    var body: some View {
+        VStack{
+            Divider()
+            HStack{
+                Image(systemName: item.icon)
+                    .font(.title2)
+                VStack(alignment: .leading){
+                    Text(item.title)
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                    Text(item.description)
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        .opacity(0.5)
+                }
+                Spacer()
+            }
+        }
+    }
+}
+
+
+struct AdminProfileList: Identifiable, Hashable {
+    let id = UUID()
+    var icon: String
+    var title: String
+    var description: String
+    static var adminProfileList: [AdminProfileList] = [
+        AdminProfileList(icon: "phone", title: "Phone", description: "096 999 7777"),
+        AdminProfileList(icon: "mappin.and.ellipse", title: "Location", description: "Phnom Penh"),
+        AdminProfileList(icon: "calendar", title: "Joined", description: "13-Nov-2023"),
+    ]
+}
+
+struct RulesDescription: View {
+    @EnvironmentObject var languageManager: LanguageManager
+    var role: UserRoles
+    var body: some View {
+        VStack{
+            HStack{
+                
+                Text(languageManager.localizedString(forKey: role == .student ? "student_info" : "staff_info"))
+                    .font(.custom(languageManager.getFont(),
+                                  size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                    .foregroundStyle(Color.secon.opacity(0.9))
+                    .padding(8)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10)
+                            .stroke(Color.blue.opacity(0.9), lineWidth: 1)
+                    )
+            }
+        }
+    }
 }

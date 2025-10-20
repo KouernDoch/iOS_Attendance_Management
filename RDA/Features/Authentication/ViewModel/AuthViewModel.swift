@@ -136,8 +136,13 @@ final class AuthViewModel: ObservableObject {
         return currentUser?.email
     }
     
-    func getUserRole() -> String? {
-        return currentUser?.userInfo.role
+    func getUserRole() -> UserRoles {
+        switch currentUser?.userInfo.role{
+        case "admin": return .admin
+        case "staff": return .staff
+        case "student": return .student
+        default: return .student
+        }
     }
 
     func getUserUniversity() -> String? {

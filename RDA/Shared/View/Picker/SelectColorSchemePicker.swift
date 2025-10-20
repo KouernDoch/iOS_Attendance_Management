@@ -22,6 +22,6 @@ struct ColorSchemePicker: View {
     }
 }
 #Preview {
-    ProfileView()
+    ProfileAdminView()
         .environmentObject(LanguageManager.shared)
 }

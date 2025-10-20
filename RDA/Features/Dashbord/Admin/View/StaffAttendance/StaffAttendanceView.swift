@@ -52,7 +52,7 @@ struct StaffAttendanceView: View {
         .frame(maxWidth: .infinity, minHeight: 0, maxHeight: max(geo.size.width * 0.455, 0))
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color.white)
+                .fill(Color.whi)
                 .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 6)
         )
     }
