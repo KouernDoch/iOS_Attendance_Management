@@ -3,7 +3,7 @@ import SwiftUI
 struct StudentAttendenceView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @StateObject private var viewModel = AttendanceViewModel()
-    @State private var userRoles: UserRoles = .admin
+    @State private var userRoles: UserRoles = .student
     @State private var isPresented: Bool = false
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     
@@ -94,7 +94,7 @@ struct StudentAttendenceView: View {
                                 LazyVStack(spacing: 12) {
                                     ForEach(viewModel.filteredAttendanceData, id: \.id) { attendance in
                                         StudentAttendanceCard(
-                                            date: attendance.date,
+                                            date: viewModel.formatDate(attendance.date),
                                             checkInTime: viewModel.formatCheckInTime(attendance.checkInTime),
                                             checkInStatus: attendance.checkInStatus.text,
                                             checkOutTime: attendance.checkOutTime != nil && attendance.checkOutTime != "00:00"
@@ -120,6 +120,6 @@ struct StudentAttendenceView: View {
 }
 
 #Preview {
-    AttendenceView()
+    StudentAttendenceView()
         .environmentObject(LanguageManager.shared)
 }

@@ -28,7 +28,7 @@ struct RoundedCorner: Shape {
 }
 
 struct StudentAttendanceCard: View {
-    let date: Date
+    let date: String
     let checkInTime: String
     let checkInStatus: String
     let checkOutTime: String
@@ -46,7 +46,7 @@ struct StudentAttendanceCard: View {
                     .cornerRadius(3, corners: [.topLeft, .bottomLeft])
 
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(date.shortFormattedDate())
+                    Text(date)
                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.045))
                         .fontWeight(.semibold)
                         .foregroundColor(.black)
@@ -130,7 +130,7 @@ struct StudentAttendanceCard: View {
 #Preview {
     VStack(spacing: 12) {
         StudentAttendanceCard(
-            date: Date(),
+            date: "18 Oct 2025",
             checkInTime: "07:20 AM",
             checkInStatus: "Check-In",
             checkOutTime: "05:10 PM",
@@ -138,7 +138,7 @@ struct StudentAttendanceCard: View {
             color: .prime
         )
         StudentAttendanceCard(
-            date: Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date(),
+            date: "19 Oct 2025",
             checkInTime: "07:20 AM",
             checkInStatus: "Check-In",
             checkOutTime: "04:30 PM",
@@ -147,7 +147,7 @@ struct StudentAttendanceCard: View {
         )
 
         StudentAttendanceCard(
-            date: Calendar.current.date(byAdding: .day, value: -2, to: Date()) ?? Date(),
+            date: "17 Oct 2025",
             checkInTime: "08:20 AM",
             checkInStatus: "Late Check-In",
             checkOutTime: "05:10 PM",
@@ -156,7 +156,7 @@ struct StudentAttendanceCard: View {
         )
 
         StudentAttendanceCard(
-            date: Calendar.current.date(byAdding: .day, value: -3, to: Date()) ?? Date(),
+            date: "20 Oct 2025" ,
             checkInTime: "00:00 AM",
             checkInStatus: "Miss Check-In",
             checkOutTime: "00:00 PM",

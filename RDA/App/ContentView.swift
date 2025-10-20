@@ -33,9 +33,11 @@ struct ContentView: View {
                         }
                     case 3:
                         if role == .admin{
-                            AttendenceView()
-                        }else{
-                            Text("Student / Staff")
+                            AdminAttendenceView()
+                        }else if(role == .student) {
+                            StudentAttendenceView()
+                        } else {
+                            
                         }
                     case 4:
                         if role == . admin {
