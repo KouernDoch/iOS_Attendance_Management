@@ -36,19 +36,18 @@ struct ProfileStaffView: View{
                         auth.logout()
                     })
                     .listRowInsets(EdgeInsets())
-                    .padding(.horizontal, 4)
-                    .padding(0)
+                    .padding(.vertical, 12)
+                    .listRowBackground(Color.clear)
                 }
                 .scrollIndicators(.hidden)
                 .listStyle(.insetGrouped)
                 .listRowSpacing(8)
-                .scrollContentBackground(.hidden)
-                .navigationTitle(languageManager.localizedString(forKey: "profile"))
             }
         }
         .onAppear {
             loadUserData()
         }
+        .navigationTitle(languageManager.localizedString(forKey: "profile"))
     }
     private func loadUserData() {
         if let user = authViewModel.getCurrentUserFromDefaults() {

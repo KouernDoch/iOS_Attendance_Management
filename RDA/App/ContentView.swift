@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     var biometricManager = BiometricManager.shared
-    private let role = AuthViewModel().getUserRole()
+    private let role: UserRoles = AuthViewModel().getUserRole()
     
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
@@ -17,35 +17,41 @@ struct ContentView: View {
                     
                     switch selectedTab {
                     case 0:
-                        if role == "admin"{
+                        if role == .admin{
                             StudentHome()
                         }else{
                             HomeView(isUnlocked: $isUnlockBio)
                         }
                     case 1:
-                        RequestView(role: role)
+                        Text("")
+//                        RequestView(role: role)
                     case 2:
-                        if role == "admin"{
+                        if role == .admin{
                             ScheduleView()
                         }else{
                             EmptyView()
                         }
                     case 3:
-                        if role == "admin"{
+                        if role == .admin{
                             AttendenceView()
                         }else{
                             Text("Student / Staff")
                         }
                     case 4:
-//                        Text("")
-                        ProfileStaffView()
+                        if role == . admin {
+                            ProfileAdminView()
+                        }else if role == .staff{
+                            ProfileStaffView()
+                        }else{
+                            ProfileStudentView()
+                        }
                     default:
                         HomeView(isUnlocked: $isUnlockBio)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 VStack {
-                    CustomTabBar(selectedTab: $selectedTab, checkBio: $checkBio, role: role ?? "student") {
+                    CustomTabBar(selectedTab: $selectedTab, checkBio: $checkBio, role: role) {
                         isUnlockBio = false
                         biometricManager.workwithbio {
                             isUnlockBio = true
