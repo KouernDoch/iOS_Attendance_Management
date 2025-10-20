@@ -113,7 +113,8 @@ struct MultiGaugeView: View {
                 }
                 .frame(height: geo.size.width * 0.25)
                 .padding()
-                .background(Color.white)
+                .background(Color.whi)
+                
                 .cornerRadius(20)
                 .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 6)
                 .overlay(

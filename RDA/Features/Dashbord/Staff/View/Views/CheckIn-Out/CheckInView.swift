@@ -21,7 +21,7 @@ struct CheckInInfoView: View {
             }
             .frame(width: geo.size.width * 0.38, alignment: .leading)
             .padding()
-            .background(Color.white)
+            .background(Color.whi)
             .cornerRadius(10)
             .overlay {
                 RoundedRectangle(cornerRadius: 10)

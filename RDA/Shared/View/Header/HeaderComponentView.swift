@@ -11,6 +11,7 @@ import SwiftUI
 struct HeaderComponentView: View {
     
     @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.colorScheme) var colorScheme
     @Binding var userRoles: UserRoles
     var geometry: GeometryProxy
     
@@ -47,14 +48,13 @@ struct HeaderComponentView: View {
                             userRoles == .staff ? languageManager.localizedString(forKey: staffPosition) : languageManager.localizedString(forKey: adminSubtitle))
                         .font(.custom(languageManager.getFont(),
                                       size: geometry.size.width * 0.035))
-                        .foregroundColor(.black)
                 }
             }
             
             Spacer()
             
-            NavigationLink(destination: Text("Hello")){
-                Image("notification")
+            NavigationLink(destination: NotificationView()){
+                Image(colorScheme == .dark ? "notification_white" : "notification")
                     .resizable()
                     .scaledToFit()
                     .frame(width: geometry.size.width * 0.07,

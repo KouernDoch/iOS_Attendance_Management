@@ -17,22 +17,23 @@ func checkInOutInfoCard(icon: String, title: String, time: Date?, geo: GeometryP
             Text(title)
                 .font(.system(size: geo.size.width * 0.036))
                 .fontWeight(.light)
-                .foregroundStyle(colorScheme == .dark ? .black : .black)
+//                .foregroundStyle(colorScheme == .dark ? .black : .black)
         }
         
         Text(time != nil ? formatDate(time!) : "-- : --")
             .font(.system(size: geo.size.width * 0.043))
             .fontWeight(.medium)
-            .foregroundStyle(colorScheme == .dark ? .black : .black)
+//            .foregroundStyle(colorScheme == .dark ? .black : .black)
 
         Text("On Time")
             .font(.system(size: geo.size.width * 0.035))
             .fontWeight(.light)
-            .foregroundStyle(colorScheme == .dark ? .black : .black)
+//            .foregroundStyle(colorScheme == .dark ? .black : .black)
     }
 }
 
 
 #Preview {
     StudentHome()
+        .environmentObject(LanguageManager.shared)
 }

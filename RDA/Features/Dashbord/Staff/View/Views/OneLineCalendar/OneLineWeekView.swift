@@ -105,4 +105,5 @@ private extension OneLineWeekView {
 
 #Preview {
     StudentHome()
+        .environmentObject(LanguageManager.shared)
 }
