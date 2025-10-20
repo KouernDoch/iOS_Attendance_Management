@@ -115,11 +115,23 @@
 // Login
 "login_here" = "ចូលនៅទីនេះ";
 "Welcome_back_you’ve_been_missed!" = "សូមស្វាគមន៍ការវិលត្រឡប់មកវិញ យើងបាននឹកអ្នក!";
-//"email" = "អ៊ីមែល";
-//"password" = "ពាក្យសម្ងាត់";
-//"forgot_password?" = "ភ្លេចពាក្យសម្ងាត់ឬ?";
+"email" = "អ៊ីមែល";
+"password" = "ពាក្យសម្ងាត់";
+"forgot_password" = "ភ្លេចពាក្យសម្ងាត់ឬ?";
 "logging_in..." = "កំពុងចូល...";
 "login" = "ចូល";
+
+"forgot_password" = "ភ្លេចពាក្យសម្ងាត់";
+"Please_enter_your_email_to_reset_the_password" = "សូមបញ្ចូលអ៊ីមែលរបស់អ្នកដើម្បីកំណត់ពាក្យសម្ងាត់ឡើងវិញ។";
+"reset_password" = "កំណត់ពាក្យសម្ងាត់ឡើងវិញ";
+"your_email" = "អ៊ីមែលរបស់អ្នក";
+"reset_link_message" = "យើងបានផ្ញើតំណភ្ជាប់សម្រាប់កំណត់ពាក្យសម្ងាត់ឡើងវិញទៅកាន់ hello@example.com។ សូមបញ្ចូលលេខកូដចំនួន ៦ ខ្ទង់ដែលមាននៅក្នុងអ៊ីមែល។";
+// Reset password
+"check_your_email" = "ពិនិត្យអ៊ីមែលរបស់អ្នក";
+"create_new_password_instructions" = "បង្កើតពាក្យសម្ងាត់ថ្មី។ សូមប្រាកដថាវខុសពីពាក្យសម្ងាត់មុនសម្រាប់សុវត្ថិភាព។";
+"set_new_password" = "កំណត់ពាក្យសម្ងាត់ថ្មី";
+"update_password" = "ធ្វើបច្ចុប្បន្នភាពពាក្យសម្ងាត់";
+"confirm_password" = "បញ្ជាក់ពាក្យសម្ងាត់";
 
 //months
 "january" = "មករា";

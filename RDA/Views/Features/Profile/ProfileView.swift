@@ -9,7 +9,6 @@ struct ProfileView: View{
     @State var isPushNotification: Bool = false
     @State var isShowChangeLanguage: Bool = false
     @StateObject private var auth = Authentication.shared
-    @State var role: String = "Student"
     @State var imageUrl: String = "https://ik.imagekit.io/vfwwuqb8c/student5.png?updatedAt=1760629751498"
     @State var name: String = "Nhanh Kimson"
     @State var email: String = "nhanhkimson.kshrd@gmail.com"
@@ -19,14 +18,15 @@ struct ProfileView: View{
     @State private var scrollOffset: CGFloat = 0
     @State private var isScrollingUp: Bool = false
     
-    
+//    var role = "admin"
+    var role = AuthViewModel().getUserRole()
     
     var body: some View {
         NavigationStack{
             VStack(alignment: .leading){
                 List{
                     VStack(alignment: .leading){
-                        ProfileInformation(role: $role, imageUrl: $imageUrl, name: $name, email: $email)
+                        ProfileInformation(role: role ?? "student", imageUrl: $imageUrl, name: $name, email: $email)
                             .frame(maxWidth: .infinity)
                     }
                     .listRowInsets(.none)
@@ -61,7 +61,7 @@ struct ProfileView: View{
                             ChanngeLanguageItem()
                         }
                         NavigationLink{
-                            Text("Change password")
+                            ResetPassword()
                         } label: {
                             ListItem(icon: "key", name: "change_password", description: "You_can_change_your_current_password")
                         }
@@ -137,7 +137,6 @@ struct ProfileView: View{
     }
     private func loadUserData() {
         if let user = authViewModel.getCurrentUserFromDefaults() {
-            role = user.userInfo.role.capitalized
             name = user.fullName
             email = user.email
             imageUrl = user.userInfo.imageURL

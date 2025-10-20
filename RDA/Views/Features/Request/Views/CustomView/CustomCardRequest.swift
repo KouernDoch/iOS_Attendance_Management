@@ -18,7 +18,7 @@ struct CustomRequestCard: View {
                     HStack{
                         Text(languageManager.localizedString(forKey: "Overtime Request"))
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-                            .foregroundStyle(.black)
+                            .foregroundStyle(.primary)
                             .bold()
                         Spacer()
                         Button(action:{

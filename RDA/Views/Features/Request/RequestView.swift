@@ -12,6 +12,7 @@ struct RequestView: View {
     @State private var showLeaveRequest = false
     @State private var showPermissionRequest = false
     @State private var showFullScreen = false
+    var role: String?
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -34,7 +35,11 @@ struct RequestView: View {
                         ScrollView(.vertical, showsIndicators: false){
                             LazyVStack(spacing: 16){ // Use LazyVStack for better performance
                                 ForEach(0..<10){ _ in
-                                    CustomRequestCard()
+                                    NavigationLink(
+                                        destination: LeaveDetailRequestView()
+                                    ){
+                                        CustomRequestCard()
+                                    }
                                 }
                             }
                             .padding(.horizontal)
@@ -45,7 +50,8 @@ struct RequestView: View {
                             isPopup: $isPopup,
                             showOvertimeRequest: $showOvertimeRequest,
                             showLeaveRequest: $showLeaveRequest,
-                            showPermissionRequest: $showPermissionRequest
+                            showPermissionRequest: $showPermissionRequest,
+                            role: role ?? "staff"
                         )
                     }
                 }
@@ -53,7 +59,6 @@ struct RequestView: View {
         }
     }
 }
-
 
 
 #Preview {

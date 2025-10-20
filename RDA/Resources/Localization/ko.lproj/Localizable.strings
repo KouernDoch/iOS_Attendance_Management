@@ -114,11 +114,23 @@
 // Login
 "login_here" = "여기에서 로그인하세요";
 "Welcome_back_you’ve_been_missed!" = "다시 오신 것을 환영합니다! 그리웠어요!";
-//"email" = "이메일";
-//"password" = "비밀번호";
-//"forgot_password?" = "비밀번호를 잊으셨나요?";
+"email" = "이메일";
+"password" = "비밀번호";
+"forgot_password?" = "비밀번호를 잊으셨나요?";
 "logging_in..." = "로그인 중...";
 "login" = "로그인";
+
+"forgot_password" = "비밀번호를 잊으셨나요?";
+"Please_enter_your_email_to_reset_the_password" = "비밀번호를 재설정하려면 이메일을 입력하세요.";
+"reset_password" = "비밀번호 재설정";
+"your_email" = "당신의 이메일";
+"reset_link_message" = "hello@example.com 으로 재설정 링크를 보냈습니다. 이메일에 적힌 6자리 코드를 입력하세요.";
+// Reset password
+"check_your_email" = "이메일을 확인하세요";
+"create_new_password_instructions" = "새 비밀번호를 생성하세요. 이전 비밀번호와 다르게 설정하여 보안을 유지하세요.";
+"set_new_password" = "새 비밀번호 설정";
+"update_password" = "비밀번호 업데이트";
+"confirm_password" = "비밀번호 확인";
 
 //months
 "january" = "1 월";

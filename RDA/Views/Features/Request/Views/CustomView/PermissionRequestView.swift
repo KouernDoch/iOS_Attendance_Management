@@ -12,15 +12,20 @@ import Foundation
 enum ShiftType: String, CaseIterable {
     case morning
     case afternoon
-    case night
+    case fullday
     case defaultValue
+}
+enum CategoryType : String, CaseIterable {
+    case CheckInTime
+    case GoOutside
+    case LeaveEarly
 }
 
 struct PermissionRequestView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.dismiss) private var dismiss
-    @State private var category : String = "Late Check-In"
+    @State private var category : String = ""
     @State private var isRotated = false
     @State private var showPopup = false
     @State private var showDatePicker = false
@@ -30,7 +35,22 @@ struct PermissionRequestView: View {
     @State private var isTicked = false
     @State private var shiftType: ShiftType = .defaultValue
     @State private var briefReason : String = ""
+    @State private var isSelectedTime: Bool = false
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
+    var timeLabel: String {
+        switch category {
+        case "":
+            return "Time"
+        case "Late Check-In":
+            return "Check-in Time"
+        case "Leave Early":
+            return "Leave Time"
+        case "Go outside":
+            return "Arrived Time"
+        default:
+            return "00:00"
+        }
+    }
     var body: some View {
         VStack(spacing: 15){
             HStack{
@@ -42,33 +62,7 @@ struct PermissionRequestView: View {
                         .foregroundStyle(.gra)
                 }
             }
-            VStack(alignment: .center ,spacing: 5){
-                Text(languageManager.localizedString(forKey: "Permission Request"))
-                Text(languageManager.localizedString(forKey: "Submit a request to access your location"))
-                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
-                    .foregroundStyle(.gra)
-            }
-            HStack(alignment: .top, spacing: 13){
-                Image(systemName: "exclamationmark.triangle")
-                    .foregroundStyle(.warning)
-                VStack(alignment: .leading ,spacing: 4){
-                    Text(languageManager.localizedString(forKey: "Permission Request"))
-                    Group{
-                        Text(languageManager.localizedString(forKey: "Used this month: 0"))
-                        Text(languageManager.localizedString(forKey: "Remaining before warning: 10"))
-                    }
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
-                        .foregroundStyle(.gra)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
-            .background(.warning.opacity(0.1))
-            .cornerRadius(12)
-            .overlay{
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(.warning.opacity(0.8), style: StrokeStyle(lineWidth: 1))
-            }
+            CustomHeaderRequest(title: "Permission Request", caption: "Submit a request to access your location", warning: "10", permission: "0")
             VStack(alignment: .leading){
                 Text(languageManager.localizedString(forKey: "Category"))
                 ZStack(alignment: .topTrailing) {
@@ -127,33 +121,7 @@ struct PermissionRequestView: View {
                 }
             }
             
-            VStack(alignment: .leading){
-                Text(languageManager.localizedString(forKey: "Check-in time"))
-                ZStack(alignment: .topTrailing) {
-                    HStack{
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(selectedCheckInTime.formatted(date: .omitted, time: .shortened))
-                                .foregroundStyle(.gra)
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
-                        }
-                        Spacer()
-                        Button(action:{
-                            withAnimation(.easeInOut(duration: 0.3)) {
-                                showTimePicker.toggle()
-                            }
-                        }){
-                            Image(systemName: "timer")
-                                .foregroundStyle(.prime)
-                        }
-                        
-                    }
-                    
-                    .padding()
-                    .background(.thinMaterial)
-                    .cornerRadius(11)
-                    
-                }
-            }
+            TimePickerLabel(labelName: timeLabel, selectedCheckInTime: $selectedCheckInTime, isSelectedTime: $isSelectedTime, showTimePicker: $showTimePicker)
             
             VStack(alignment: .leading){
                 Text(languageManager.localizedString(forKey: "Shift"))
@@ -200,9 +168,17 @@ struct PermissionRequestView: View {
             Button(action:{
                 
             }){
-                Image(systemName: "")
+                Image(systemName: "paperplane.fill")
                 Text(languageManager.localizedString(forKey: "Submit Request"))
+                    
+                    .padding(10)
             }
+            .foregroundStyle(.whi)
+            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+            .bold()
+            .frame(maxWidth: .infinity)
+            .background(.prime)
+            .cornerRadius(10)
             
             Spacer()
         }
@@ -214,7 +190,7 @@ struct PermissionRequestView: View {
                     isPopup: $showPopup,
                     selectedCategory: $category
                 )
-                .offset(x: 100, y: 15)
+                .offset(x: 100, y: 5)
                 
             }
             if showDatePicker {
@@ -222,16 +198,17 @@ struct PermissionRequestView: View {
                     isPresented: $showDatePicker,
                     selectedDate: $selectedDate
                 )
-                .offset(y: 215)
+                .offset(y: 190)
                 
             }
             if showTimePicker {
                 TimePickerPopup(
                     isPresented: $showTimePicker,
-                    selectedTime: $selectedCheckInTime
+                    selectedTime: $selectedCheckInTime,
+                    isSelectedTime: $isSelectedTime
                 )
-                .offset(y: 240)
-                
+                .offset(y: 35)
+                .zIndex(1)
             }
         }
     }

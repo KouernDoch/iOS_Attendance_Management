@@ -1,6 +1,5 @@
 import Foundation
 import SwiftUI
-import Combine
 
 @MainActor
 final class AuthViewModel: ObservableObject {
@@ -9,169 +8,90 @@ final class AuthViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var isAuthenticated = false
     @Published var currentUser: CurrentUser?
-    @Published var loginResponse: Auth?
     @Published var isLoading = false
-    @Published var isUsingMockData = false
-    
-    // Validation states
-    @Published var emailValidation: ValidationResult = .valid
-    @Published var passwordValidation: ValidationResult = .valid
-    @Published var isFormValid = false
     
     private let userInfoKey = "userInfo"
     
-    private let forceMockData = false
+    // Mock data for different roles
+    private let mockUsers: [String: (email: String, password: String, role: String, fullName: String)] = [
+        "admin": (email: "admin@gmail.com", password: "admin123", role: "admin", fullName: "Admin User"),
+        "student": (email: "student@gmail.com", password: "student123", role: "student", fullName: "Student User"),
+        "staff": (email: "staff@gmail.com", password: "staff123", role: "staff", fullName: "Staff User")
+    ]
     
     init() {
         loadPersistedUser()
-        setupValidation()
     }
     
-    private func setupValidation() {
-        $email
-            .debounce(for: .milliseconds(500), scheduler: RunLoop.main)
-            .sink { [weak self] email in
-                self?.validateEmailLive()
-            }
-            .store(in: &cancellables)
-        
-        $password
-            .debounce(for: .milliseconds(500), scheduler: RunLoop.main)
-            .sink { [weak self] password in
-                self?.validatePasswordLive()
-            }
-            .store(in: &cancellables)
-        
-        Publishers.CombineLatest($emailValidation, $passwordValidation)
-            .map { emailResult, passwordResult in
-                emailResult.isValid && passwordResult.isValid
-            }
-            .assign(to: &$isFormValid)
-    }
-    
-    private var cancellables = Set<AnyCancellable>()
-    
-    private func validateEmailLive() {
-        emailValidation = ValidationUtils.validateEmailLive(email)
-    }
-    
-    private func validatePasswordLive() {
-        passwordValidation = ValidationUtils.validatePasswordLive(password)
-    }
-    
-    func validateForm() -> Bool {
-        let emailResult = ValidationUtils.validateEmail(email)
-        let passwordResult = ValidationUtils.validatePassword(password)
-        
-        emailValidation = emailResult
-        passwordValidation = passwordResult
-        
-        return emailResult.isValid && passwordResult.isValid
+    // Simple validation - just check if fields are not empty
+    var isFormValid: Bool {
+        return !email.isEmpty && !password.isEmpty
     }
     
     func login() async {
-        // Validate form before attempting login
-        guard validateForm() else {
-            errorMessage = "Please fix the validation errors before logging in"
+        // Simple validation
+        guard isFormValid else {
+            errorMessage = "Please enter both email and password"
             return
         }
         
         isLoading = true
         errorMessage = nil
         
-        if forceMockData {
-            print("Using mock data (forced)...")
-            useMockData()
-            isLoading = false
-            return
+        // Check if credentials match any mock user
+        for (_, userData) in mockUsers {
+            if email.lowercased() == userData.email.lowercased() && password == userData.password {
+                // Create mock user based on role
+                let mockUser = createMockUser(role: userData.role, fullName: userData.fullName, email: userData.email)
+                currentUser = mockUser
+                isAuthenticated = true
+                persistCurrentUserToDefaults(mockUser)
+                
+                // Set credentials in Authentication class to trigger navigation
+                Authentication.shared.setCredentials(
+                    accessToken: "mock-access-token-\(userData.role)",
+                    refreshToken: "mock-refresh-token-\(userData.role)"
+                )
+                
+                print("Login successful! User: \(mockUser.fullName) - Role: \(userData.role)")
+                isLoading = false
+                return
+            }
         }
         
-        do {
-            let response = try await UserService.shared.login(email: email, password: password)
-            loginResponse = response
-            currentUser = response.payload.currentUser
-            isAuthenticated = true
-            isUsingMockData = false
-            print("Login successful! Token saved in Keychain.")
-            print("User: \(response.payload.currentUser.fullName)")
-            persistCurrentUserToDefaults(response.payload.currentUser)
-        } catch {
-            print("API Error: \(error)")
-            errorMessage = "Login failed. Please check your credentials and try again."
-            // Fallback to mock data when API fails
-        }
-        
+        // If no match found
+        errorMessage = "Invalid email or password. Try: admin@example.com/admin123, student@example.com/student123, or staff@example.com/staff123"
         isLoading = false
     }
     
-    private func useMockData() {
-        // Create mock user data
+    // Helper function to create mock user based on role
+    private func createMockUser(role: String, fullName: String, email: String) -> CurrentUser {
         let mockUserInfo = UserInfo(
-            role: "admin",
+            role: role,
             imageURL: "https://ik.imagekit.io/vfwwuqb8c/student5.png?updatedAt=1760629751498",
             university: "Institute of Technology of Cambodia"
         )
         
-        let mockCurrentUser = CurrentUser(
-            userID: "mock-user-id-12345",
-            fullName: "Mock Student",
-            email: email.isEmpty ? "mock@example.com" : email,
+        return CurrentUser(
+            userID: "mock-\(role)-\(UUID().uuidString.prefix(8))",
+            fullName: fullName,
+            email: email,
             userInfo: mockUserInfo,
             createdAt: "Wednesday, 15 October 2025 21:13:13",
             updatedAt: "Wednesday, 15 October 2025 21:13:10"
         )
-        
-        let mockPayload = Payload(
-            accessToken: "mock-access-token-12345",
-            refreshToken: "mock-refresh-token-67890",
-            currentUser: mockCurrentUser
-        )
-        
-        let mockResponse = Auth(
-            message: "Login successfully (Mock Data).",
-            status: "OK",
-            requestedTime: "Wednesday, 15 October 2025 21:22:04",
-            payload: mockPayload
-        )
-        
-        // Set mock data
-        loginResponse = mockResponse
-        currentUser = mockCurrentUser
-        isAuthenticated = true
-        isUsingMockData = true
-        
-        // Save mock tokens to Keychain
-        Authentication.shared.setCredentials(
-            accessToken: mockPayload.accessToken,
-            refreshToken: mockPayload.refreshToken
-        )
-        
-        // Persist mock user
-        persistCurrentUserToDefaults(mockCurrentUser)
-        
-        print("Mock login successful! User: \(mockCurrentUser.fullName)")
     }
     
     func logout() {
         isAuthenticated = false
         currentUser = nil
-        loginResponse = nil
-        isUsingMockData = false
         email = ""
         password = ""
         errorMessage = nil
-        // Clear tokens from Keychain
-        Authentication.shared.clearCredentials()
         // Clear persisted user
         UserDefaults.standard.removeObject(forKey: userInfoKey)
-    }
-    
-    // Method to manually trigger mock data (for testing)
-    func loginWithMockData() {
-        isLoading = true
-        errorMessage = nil
-        useMockData()
-        isLoading = false
+        // Clear credentials to trigger navigation back to login
+        Authentication.shared.clearCredentials()
     }
 
     private func persistCurrentUserToDefaults(_ user: CurrentUser) {
@@ -189,13 +109,42 @@ final class AuthViewModel: ObservableObject {
             let user = try JSONDecoder().decode(CurrentUser.self, from: data)
             currentUser = user
             isAuthenticated = true
+            
+            // Check if we have valid credentials for navigation
+            if Authentication.shared.hasAccessToken() {
+                // Credentials exist, user should be logged in
+                print("User persisted and credentials found - staying logged in")
+            } else {
+                // No credentials, clear user data
+                currentUser = nil
+                isAuthenticated = false
+                UserDefaults.standard.removeObject(forKey: userInfoKey)
+                print("No valid credentials found - clearing user data")
+            }
         } catch {
             print("Failed to load persisted user: \(error)")
         }
     }
     
     
-    // Get current user from UserDefaults
+    // Simple helper functions
+    func getUserFullName() -> String? {
+        return currentUser?.fullName
+    }
+    
+    func getUserEmail() -> String? {
+        return currentUser?.email
+    }
+    
+    func getUserRole() -> String? {
+        return currentUser?.userInfo.role
+    }
+
+    func getUserUniversity() -> String? {
+        return currentUser?.userInfo.university
+    }
+    
+    // Get current user from UserDefaults (for ProfileView compatibility)
     func getCurrentUserFromDefaults() -> CurrentUser? {
         guard let data = UserDefaults.standard.data(forKey: userInfoKey) else { return nil }
         do {
@@ -204,30 +153,5 @@ final class AuthViewModel: ObservableObject {
             print("Failed to decode user from UserDefaults: \(error)")
             return nil
         }
-    }
-    
-    // Get data from userDefault
-    func getUserFullName() -> String? {
-        return getCurrentUserFromDefaults()?.fullName
-    }
-    
-    func getUserEmail() -> String? {
-        return getCurrentUserFromDefaults()?.email
-    }
-    
-    func getUserRole() -> String? {
-        return getCurrentUserFromDefaults()?.userInfo.role
-    }
-
-    func getUserUniversity() -> String? {
-        return getCurrentUserFromDefaults()?.userInfo.university
-    }
-    
-    func hasUserDataInDefaults() -> Bool {
-        return UserDefaults.standard.data(forKey: userInfoKey) != nil
-    }
-
-    func getRawUserData() -> Data? {
-        return UserDefaults.standard.data(forKey: userInfoKey)
     }
 }

@@ -18,47 +18,56 @@ struct DatePickerPopup: View {
     var body: some View {
         ZStack {
             if isPresented {
-                VStack(spacing: 0) {
+                VStack(spacing: 0){
+                    
+                    // Date Picker
                     DatePicker(
                         languageManager.localizedString(forKey: "Select Date"),
                         selection: $selectedDate,
+                        in: Date()..., // Disable past dates
                         displayedComponents: [.date]
                     )
                     .datePickerStyle(.graphical)
                     .labelsHidden()
                     .onChange(of: selectedDate) { oldValue, newValue in
-                        // Date automatically updates through binding
+                        // Ensure selected date is not in the past
+                        if newValue < Date() {
+                            selectedDate = Date()
+                        }
                     }
-                    .padding(12)
-                    .background(.ultraThinMaterial)
-                    
-//                    HStack {
-//                        Spacer()
-//                        Button(action: {
-//                            withAnimation(.easeInOut(duration: 0.25)) {
-//                                isPresented = false
-//                            }
-//                        }) {
-//                            Text(languageManager.localizedString(forKey: "Done"))
-//                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-//                                .foregroundColor(.prime)
-//                                .padding(.horizontal, 12)
-//                                .padding(.vertical, 6)
-//                                .background(.clear)
-//                                .clipShape(.capsule)
-//                        }
-//                    }
-//                    .padding(.horizontal, 12)
-//                    .padding(.bottom, 8)
-//                    .background(.ultraThinMaterial)
+                    .padding(16)
+                    HStack {
+                        Spacer()
+                        Button(action: {
+                            withAnimation(.easeInOut(duration: 0.25)) {
+                                isPresented = false
+                            }
+                        }) {
+                            Text(languageManager.localizedString(forKey: "Done"))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                                .foregroundColor(.prime)
+                                .padding(.horizontal, 20)
+                                .clipShape(.capsule)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
                 }
-                .frame(width: 340)
+                .frame(width: 360)
                 .background(.ultraThinMaterial)
-                .cornerRadius(12)
-                .shadow(radius: 8, x: 0, y: 4)
-                .transition(.move(edge: .top).combined(with: .opacity))
+                .cornerRadius(16)
+                .shadow(radius: 3, x: 0, y: 2)
+                .transition(.asymmetric(
+                    insertion: .scale(scale: 0.9)
+                        .combined(with: .opacity)
+                        .combined(with: .offset(y: -20)),
+                    removal: .scale(scale: 0.9)
+                        .combined(with: .opacity)
+                        .combined(with: .offset(y: -20))
+                ))
             }
         }
+        .animation(.easeInOut(duration: 0.3), value: isPresented)
     }
 }
 

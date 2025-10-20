@@ -16,16 +16,30 @@ struct PopupButton: View {
     @Binding var showOvertimeRequest: Bool
     @Binding var showLeaveRequest: Bool
     @Binding var showPermissionRequest: Bool
+    let role : String
+    var requestTypes: [(String, String, String)] {
+        if role != "staff" {
+            return [
+                ("OvertimeRequest", "gauge.with.needle", "Overtime Request"),
+                ("LeaveRequest", "ipad.and.arrow.forward", "Leave Request"),
+                ("PermissionRequest", "text.document", "Permission Request")
+            ]
+        } else {
+            return [
+                ("LeaveRequest", "ipad.and.arrow.forward", "Leave Request"),
+                ("PermissionRequest", "text.document", "Permission Request")
+            ]
+        }
+    }
     
-    let requestTypes = [
-        ("OvertimeRequest", "gauge.with.needle", "Overtime Request"),
-        ("LeaveRequest", "ipad.and.arrow.forward", "Leave Request"),
-        ("PermissionRequest", "text.document", "Permission Request")
-    ]
     
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             // Fixed position button - always in the same place
+            if isPopup {
+                Color(.gra).opacity(0.5)
+                    .ignoresSafeArea()
+            }
             Button(action: {
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.7, blendDuration: 0.1)) {
                     isPopup.toggle()
@@ -130,12 +144,12 @@ struct PopupButton: View {
     
 }
 
-#Preview {
-    PopupButton(
-        isPopup: .constant(false),
-        showOvertimeRequest: .constant(false),
-        showLeaveRequest: .constant(false),
-        showPermissionRequest: .constant(false)
-    )
-    .environmentObject(LanguageManager.shared)
-}
+//#Preview {
+//    PopupButton(
+//        isPopup: .constant(false),
+//        showOvertimeRequest: .constant(false),
+//        showLeaveRequest: .constant(false),
+//        showPermissionRequest: .constant(false)
+//    )
+//    .environmentObject(LanguageManager.shared)
+//}
