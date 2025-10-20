@@ -73,14 +73,14 @@ struct CustomToolBarProfile: View {
     }
 }
 
-enum UserRoles {
-    case admin, student, staff
-}
-
-
-#Preview {
-    GeometryReader { geometry in
-        CustomToolBarProfile(userRoles: .constant(.student), geometry: geometry)
-    }
-    .environmentObject(LanguageManager.shared)
-}
+//enum UserRoles {
+//    case admin, student, staff
+//}
+//
+//
+//#Preview {
+//    GeometryReader { geometry in
+//        CustomToolBarProfile(userRoles: .constant(.student), geometry: geometry)
+//    }
+//    .environmentObject(LanguageManager.shared)
+//}

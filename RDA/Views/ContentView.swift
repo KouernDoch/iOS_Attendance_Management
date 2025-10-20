@@ -23,7 +23,7 @@ struct ContentView: View {
                             StudentHome()
                         }
                     case 1:
-                        RequestView()
+                        RequestView(role: role)
                     case 2:
                         if role == "admin"{
                             ScheduleView()

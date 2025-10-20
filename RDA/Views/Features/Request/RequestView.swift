@@ -12,6 +12,7 @@ struct RequestView: View {
     @State private var showLeaveRequest = false
     @State private var showPermissionRequest = false
     @State private var showFullScreen = false
+    var role: String?
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -50,7 +51,7 @@ struct RequestView: View {
                             showOvertimeRequest: $showOvertimeRequest,
                             showLeaveRequest: $showLeaveRequest,
                             showPermissionRequest: $showPermissionRequest,
-                            role: "staff"
+                            role: role ?? "staff"
                         )
                     }
                 }
