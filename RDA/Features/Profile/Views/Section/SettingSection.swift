@@ -34,7 +34,7 @@ struct SettingSection: View {
                 ChanngeLanguageItem()
             }
             NavigationLink{
-                ResetPassword()
+                ChangePassword()
             } label: {
                 ListItem(icon: "key", name: "change_password", description: "You_can_change_your_current_password")
             }
