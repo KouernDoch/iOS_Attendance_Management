@@ -1,5 +1,5 @@
 import SwiftUI
-
+import Foundation
 struct AdminAttendenceView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @StateObject private var viewModel = AttendanceViewModel()

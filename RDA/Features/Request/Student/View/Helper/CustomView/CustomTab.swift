@@ -10,20 +10,20 @@ import Foundation
 struct CustomTab: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
-    @Binding var tabState: String
+    @Binding var selectedTab: String
     let tabName: String
     
     @State private var isPressed = false
     @State private var isHovered = false
     
     private var isSelected: Bool {
-        tabState == tabName
+        selectedTab == tabName
     }
     
     var body: some View {
         Button(action: {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                tabState = tabName
+                selectedTab = tabName
             }
         }){
             Text(languageManager.localizedString(forKey: tabName))
@@ -31,7 +31,8 @@ struct CustomTab: View {
                 .fontWeight(isSelected ? .semibold : .medium)
                 .foregroundColor(isSelected ? .black : .gray)
                 .padding(.vertical, 15)
-                .padding(.horizontal, 30)
+//                .padding(.horizontal, 30)
+                .frame(maxWidth: .infinity)
                 .background(
                     RoundedRectangle(cornerRadius: 12)
                         .fill(isSelected ? Color.white : Color.clear)
@@ -49,7 +50,6 @@ struct CustomTab: View {
         }
         .buttonStyle(PlainButtonStyle())
         .onTapGesture {
-            // Handle tap with haptic feedback
             let impactFeedback = UIImpactFeedbackGenerator(style: .light)
             impactFeedback.impactOccurred()
         }
@@ -76,15 +76,6 @@ struct CustomTab: View {
     }
 }
 
+
 #Preview {
-    HStack(spacing: 5) {
-        CustomTab(tabState: .constant("Leave"), tabName: "Leave")
-        CustomTab(tabState: .constant("Leave"), tabName: "Permission")
-        CustomTab(tabState: .constant("Leave"), tabName: "Overtime")
-    }
-    .padding(4)
-    .background(Color("Background"))
-    .cornerRadius(12)
-    .shadow(radius: 3)
-    .environmentObject(LanguageManager.shared)
 }

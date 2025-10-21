@@ -110,6 +110,7 @@ struct PermissionRequestView: View {
                         }){
                             Image(systemName: "calendar")
                                 .foregroundStyle(.prime)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
                         }
                         
                     }

@@ -45,15 +45,6 @@ struct LeaveRequestView: View {
     
     var body: some View {
         VStack(spacing: 15){
-            HStack{
-                Spacer()
-                Button(action:{
-                    dismiss()
-                }){
-                   Image(systemName: "multiply")
-                        .foregroundStyle(.gra)
-                }
-            }
             CustomHeaderRequest(title: "Leave Request", caption: "Submit a request to access your location", warning: "10", permission: "0")
             HStack{
                 CalendaLabel( label: "Start Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
@@ -81,7 +72,7 @@ struct LeaveRequestView: View {
                 
             }
             
-            //Spacer()
+            Spacer()
         }
         .padding(.top, 0)
         .padding()
@@ -102,10 +93,31 @@ struct LeaveRequestView: View {
                 .offset(y: 115)
             }
         }
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbarBackground(.clear, for: .navigationBar)
+        .shadow(radius: 0.5)
+        .background(Color.background)
+        //.toolbarBackground(.visible, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button(action:{
+                    dismiss()
+                }){
+                    Image(systemName: "multiply")
+                        .resizable()
+                        .foregroundStyle(.gra)
+                        .frame(width: 20 , height: 20)
+                }
+            }
+        }
     }
 }
 
 #Preview {
-    LeaveRequestView()
-        .environmentObject(LanguageManager.shared)
+    NavigationStack{
+        LeaveRequestView()
+            .environmentObject(LanguageManager.shared)
+    }
 }

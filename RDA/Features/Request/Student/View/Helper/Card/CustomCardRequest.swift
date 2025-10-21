@@ -8,35 +8,56 @@
 import SwiftUI
 import Foundation
 
+enum Status: String {
+    case approved = "Approved"
+    case rejected = "Rejected"
+    case pending = "Pending"
+}
 struct CustomRequestCard: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
+    var title: String = "Leave Request"
+    var desc: String = "Finish Design UI Figma Home Screen page"
+    var date: String = "10 Dec 2025"
+    var time: String = "2-hours"
+    var status : Status = .rejected
+    var color: Color {
+        switch status {
+        case .approved:
+            return .prime
+        case .rejected:
+            return .error
+        case .pending:
+            return .warning
+        }
+    }
     var body: some View {
         HStack(spacing: 0){
             VStack(alignment: .leading, spacing: 10){
                 VStack(alignment: .leading, spacing: 5){
-                    HStack{
-                        Text(languageManager.localizedString(forKey: "Overtime Request"))
+                    HStack(alignment: .top){
+                        Text(languageManager.localizedString(forKey: title))
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(.blac)
                             .bold()
                         Spacer()
                         Button(action:{
                             
                         }){
-                            Text(languageManager.localizedString(forKey: "Approved"))
+                            Text(languageManager.localizedString(forKey: status.rawValue))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
+                                .foregroundStyle(color)
                                 .bold()
                                 .padding(5)
                                 .padding(.horizontal,3)
                                 .overlay{
                                     RoundedRectangle(cornerRadius: 10)
-                                        .fill(.prime.opacity(0.1))
-                                        .stroke(Color("Prime"), lineWidth: 1)
+                                        .fill(color.opacity(0.1))
+                                        .stroke(Color(color), lineWidth: 1)
                                 }
                         }
                     }
-                    Text(languageManager.localizedString(forKey: "Finish Design UI Figma Home Screen page"))
+                    Text(languageManager.localizedString(forKey: desc))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
                         .foregroundStyle(.gra)
                         .lineLimit(1)
@@ -45,13 +66,13 @@ struct CustomRequestCard: View {
                     HStack{
                         Image(systemName: "calendar")
                             .foregroundStyle(.secon)
-                        Text(languageManager.localizedString(forKey: "10 Dec 2025"))
+                        Text(languageManager.localizedString(forKey: date))
                             .foregroundStyle(.gra)
                     }
                     HStack{
                         Image(systemName: "gauge.with.needle")
                             .foregroundStyle(.secon)
-                        Text(languageManager.localizedString(forKey: "10 Dec 2025"))
+                        Text(languageManager.localizedString(forKey: time))
                             .foregroundStyle(.gra)
                     }
                 }
@@ -65,7 +86,7 @@ struct CustomRequestCard: View {
                     RoundedRectangle(cornerRadius: 14)
                         .fill(Color.white)
                     Rectangle()
-                        .fill(.secon)
+                        .fill(color)
                         .frame(width: 14)
                         .clipShape(.rect(topLeadingRadius: 14, bottomLeadingRadius: 14))
                 }
@@ -80,5 +101,4 @@ struct CustomRequestCard: View {
 #Preview {
     CustomRequestCard()
         .environmentObject(LanguageManager.shared)
-        .background(.red)
 }

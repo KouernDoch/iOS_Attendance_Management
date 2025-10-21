@@ -47,7 +47,7 @@ struct PopupButton: View {
             }){
                 Capsule()
                     .fill(.secon)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 50, height: 50)
                     .overlay{
                         Image(systemName: isPopup ? "multiply" :"plus")
                             .frame(width: 15, height: 15, alignment: .center)
@@ -61,7 +61,6 @@ struct PopupButton: View {
             .padding(.bottom, 55)
             .animation(.spring(response: 0.4, dampingFraction: 0.7), value: isPopup)
             
-            // Popup content - appears above the button without affecting its position
             if isPopup {
                 VStack(spacing: 10) {
                     ForEach(Array(requestTypes.enumerated()), id: \.element.0) { index, requestType in
@@ -119,7 +118,7 @@ struct PopupButton: View {
                     }
                 }
                 .padding(.trailing, 16)
-                .offset(y: -110) // Position popup above the button
+                .offset(y: -120) 
                 .transition(.asymmetric(
                     insertion: .scale(scale: 0.9)
                         .combined(with: .opacity)
@@ -132,13 +131,19 @@ struct PopupButton: View {
             
         }
         .fullScreenCover(isPresented: $showOvertimeRequest) {
-            OvertimeRequestView()
+            NavigationStack{
+                OvertimeRequestView()
+            }
         }
         .fullScreenCover(isPresented: $showLeaveRequest) {
-            LeaveRequestView()
+            NavigationStack{
+                LeaveRequestView()
+            }
         }
         .fullScreenCover(isPresented: $showPermissionRequest) {
-            PermissionRequestView()
+            NavigationStack{
+                PermissionRequestView()
+            }
         }
     }
     

@@ -25,7 +25,7 @@ struct DateView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(selectedDate)
                             .foregroundStyle(.gra)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
                     }
                 }
                 .frame(maxWidth: .infinity,alignment: .leading)

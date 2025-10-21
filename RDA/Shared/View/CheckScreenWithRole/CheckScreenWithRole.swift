@@ -26,7 +26,7 @@ struct CheckScreenWithRole: View {
                 EmptyView()
             }
         case 3:
-            RequestView(role: "admin")
+            RequestView(role: UserRoles.admin)
         case 4:
             if role == . admin {
                 ProfileAdminView()
