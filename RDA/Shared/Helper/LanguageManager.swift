@@ -19,6 +19,9 @@ class LanguageManager: ObservableObject {
         }
         return NSLocalizedString(key, bundle: bundle, comment: "")
     }
+    func getEngilshFont() -> String{
+        return "NotoSans-Regular"
+    }
     func getFont()-> String{
         switch currentLocale.identifier{
         case "km": return "KantumruyPro-Regular"   // Khmer font
