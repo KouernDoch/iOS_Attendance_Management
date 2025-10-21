@@ -1,29 +1,6 @@
 import SwiftUI
 import UIKit
 struct ProfileAdminView: View{
-//    init() {
-//        let appearance = UINavigationBarAppearance()
-//        appearance.configureWithDefaultBackground()
-//        let titleFont = UIFont(name: LanguageManager().getFont(),
-//                               size: UIFont.preferredFont(forTextStyle: .title2).pointSize)
-//        ?? UIFont.preferredFont(forTextStyle: .title2)
-//        
-//        let largeTitleFont = UIFont(name: LanguageManager().getFont(),
-//                                    size: UIFont.preferredFont(forTextStyle: .largeTitle).pointSize)
-//        ?? UIFont.preferredFont(forTextStyle: .largeTitle)
-//        
-//        appearance.titleTextAttributes = [
-//            .font: titleFont
-//        ]
-//        appearance.largeTitleTextAttributes = [
-//            .font: largeTitleFont
-//        ]
-//        
-//        UINavigationBar.appearance().standardAppearance = appearance
-//        UINavigationBar.appearance().scrollEdgeAppearance = appearance
-//        UINavigationBar.appearance().compactAppearance = appearance
-//    }
-    
     @EnvironmentObject var languageManager: LanguageManager
     @StateObject var authViewModel = AuthViewModel()
     @StateObject var  policyViewModel = PolicyViewModel()
