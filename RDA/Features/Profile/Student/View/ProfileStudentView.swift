@@ -17,7 +17,7 @@ struct ProfileStudentView: View{
     @State var hint: String = "Select"
     @State private var scrollOffset: CGFloat = 0
     @State private var isScrollingUp: Bool = false
-    var role: UserRoles = .student
+    var role: UserRoles = .admin
     
     var body: some View {
         NavigationStack{

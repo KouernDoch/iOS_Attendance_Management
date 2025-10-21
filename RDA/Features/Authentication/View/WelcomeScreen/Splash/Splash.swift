@@ -18,7 +18,7 @@ struct Splash: View {
                     Spacer()
                     Text("Attendance Record Dailly")
                         .foregroundStyle(Color.prime)
-                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .title2).pointSize))
+                        .font(.custom(languageManager.getEngilshFontBold(), size: UIFont.preferredFont(forTextStyle: .title2).pointSize))
                         .padding(.horizontal)
                 }
             }
