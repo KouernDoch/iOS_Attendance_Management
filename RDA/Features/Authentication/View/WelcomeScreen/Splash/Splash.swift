@@ -12,9 +12,8 @@ struct Splash: View {
                         Image("AppIcon")
                             .resizable()
                             .scaledToFit()
-                            .frame(width: .infinity)
-                            .padding(32)
                     }
+                    .padding()
                     Spacer()
                     Text("Attendance Record Dailly")
                         .foregroundStyle(Color.prime)
