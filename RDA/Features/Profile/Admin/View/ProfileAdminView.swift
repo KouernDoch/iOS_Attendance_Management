@@ -29,8 +29,10 @@ struct ProfileAdminView: View{
                     .listRowInsets(.none)
                     .padding(.vertical, 6)
                     SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
-                    PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
-                        auth.logout()
+                    PrimaryButtonWithLoading(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, whileLoading: $authViewModel.isLoading, action: {
+                        Task{
+                            auth.logout()
+                        }
                     })
                     .listRowInsets(EdgeInsets())
                     .padding(.vertical, 12)

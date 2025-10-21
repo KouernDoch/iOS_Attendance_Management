@@ -34,13 +34,7 @@ struct LoginView: View {
                             await viewModel.login()
                         }
                     }) {
-                        HStack {
-                            if viewModel.isLoading {
-                                ProgressView()
-                                    .scaleEffect(0.8)
-                            }
-                            Text(viewModel.isLoading ? languageManager.localizedString(forKey: "logging_in...") : languageManager.localizedString(forKey: "login"))
-                        }
+                        LoadingView(whileLoading: $viewModel.isLoading)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
@@ -90,4 +84,19 @@ struct LoginView: View {
 #Preview {
     LoginView()
         .environmentObject(LanguageManager.shared)
+}
+struct LoadingView: View{
+    @EnvironmentObject var languageManager: LanguageManager
+    var doing: String?
+    var title: String?
+    @Binding var whileLoading: Bool
+    var body: some View{
+        HStack {
+            if whileLoading {
+                ProgressView()
+                    .scaleEffect(0.8)
+            }
+            Text(whileLoading ? languageManager.localizedString(forKey: "logging_in...") : languageManager.localizedString(forKey: "login"))
+        }
+    }
 }
