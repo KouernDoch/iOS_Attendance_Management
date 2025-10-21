@@ -1,40 +1,45 @@
 import SwiftUI
 
 struct ChangePassword: View {
+    @StateObject private var changePasswordViewModel = ChangePasswordViewModel()
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     @State var password: String = ""
     @State var isUpdatePassword: Bool = false
     @State var confirmPassword: String = ""
+    @State var newPassword: String = ""
     @State var isHide: Bool = true
+    @State var isHideNew: Bool = true
     @State var isHideConfirm: Bool = true
     var body: some View {
         NavigationStack{
             ZStack {
                 Color(colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
-                
+                if let response = changePasswordViewModel.changePasswordResponse {
+                    Text(response.message)
+                        .foregroundColor(.green)
+                        .padding()
+                }
+                            
+                if let error = changePasswordViewModel.errorMessage {
+                    Text(error)
+                        .foregroundColor(.red)
+                }
                 VStack(alignment: .leading, spacing: 16){
                     VStack(alignment: .leading, spacing: 12){
-                        Text(languageManager.localizedString(forKey: "set_new_password"))
-                            .font(.custom(languageManager.getFont(),
-                                          size: UIFont.preferredFont(forTextStyle:
-                                                .title2).pointSize))
-                        Text(languageManager.localizedString(forKey:  "create_new_password_instructions"))
-                            .font(.custom(languageManager.getFont(),
-                                          size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                         VStack(alignment: .leading){
                             Text(languageManager.localizedString(forKey:  "old_password"))       .font(.custom(languageManager.getFont(),
                                                                                                                size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                             .opacity(0.4)
-                            PasswordHide(isHide: $isHide, password: $password, label: languageManager.localizedString(forKey: "old_password"))
-                            Text(languageManager.localizedString(forKey:  "password"))       .font(.custom(languageManager.getFont(),
+                            PasswordHideWhiteBackground(isHide: $isHide, password: $password, label: languageManager.localizedString(forKey: "old_password"))
+                            Text(languageManager.localizedString(forKey:  "new_password"))       .font(.custom(languageManager.getFont(),
                                                                                                            size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                             .opacity(0.4)
-                            PasswordHide(isHide: $isHide, password: $password, label: languageManager.localizedString(forKey: "confirm_password"))
+                            PasswordHideWhiteBackground(isHide: $isHideNew, password: $newPassword, label: languageManager.localizedString(forKey: "new_password"))
                             Text(languageManager.localizedString(forKey:  "confirm_password"))       .font(.custom(languageManager.getFont(),
                                                                                                                    size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                             .opacity(0.4)
-                            PasswordHide(isHide: $isHideConfirm, password: $confirmPassword, color: .white , label: languageManager.localizedString(forKey: "confirm_password"))
+                            PasswordHideWhiteBackground(isHide: $isHideConfirm, password: $confirmPassword, label: languageManager.localizedString(forKey: "confirm_password"))
                         }
                         .padding(12)
                         .background(
@@ -50,11 +55,13 @@ struct ChangePassword: View {
 
                         .cornerRadius(12)
                     }
-                    PrimaryButton(title: "update_password", action: {
-                        isUpdatePassword = true
+                    PrimaryButton(title: changePasswordViewModel.isLoading ? "loading..." : "update_password", action: {
+//                        isUpdatePassword = true
+                        changePasswordViewModel.ChangePassword(oldPassword: password, newPassword: confirmPassword)
+                        
                     })
-                    .disabled(password.isEmpty || confirmPassword.isEmpty || password != confirmPassword)
-                    .opacity(password.isEmpty || confirmPassword.isEmpty || password != confirmPassword ? 0.5 : 1)
+                    .disabled(newPassword.isEmpty || confirmPassword.isEmpty || newPassword != confirmPassword)
+                    .opacity(newPassword.isEmpty || confirmPassword.isEmpty || newPassword != confirmPassword ? 0.5 : 1)
                     Spacer()
                 }
                 .padding(.horizontal)
@@ -63,10 +70,16 @@ struct ChangePassword: View {
                 }
             }
         }
+        .navigationBarBackButtonHidden(true)
+        .toolbar{
+            ToolbarItem(placement: .navigationBarLeading){
+                CustomBackButtonView(icon: "arrow.left" ,title: "change_password")
+            }
+        }
     }
 }
 
 #Preview{
-    ChangePassword()
+    ProfileAdminView()
         .environmentObject(LanguageManager())
 }

@@ -27,16 +27,16 @@ struct PasswordHide: View {
 struct PasswordHideWhiteBackground: View {
     @Binding var isHide: Bool
     @Binding var password: String
-    var color: Color = .background
+    var color: Color = .whi
     var label: String?
     
     var body: some View {
         HStack{
             ZStack(alignment: .trailing){
                 if isHide{
-//                    TextFieldSecure(value: $password, color: color, label: label ?? "Password")
+                    TextFieldSecureWhiteBackground(color: color, value: $password, label: label ?? "Password")
                 }else{
-                    TextFieldBase(value: $password, label: label ?? "Password")
+                    TextFieldBackground(color: color, value: $password, label: label ?? "Password")
                 }
                 Button(action: {
                     isHide.toggle()
