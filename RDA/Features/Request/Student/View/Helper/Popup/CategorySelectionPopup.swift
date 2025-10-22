@@ -12,9 +12,12 @@ struct CategorySelectionPopup: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     
-    @Binding var isPopup: Bool
+    //@Binding var isPopup: Bool
     @Binding var selectedCategory: String
+    @State private var showMenu = false
+    @State private var selectMenu = ""
     
+    var geometry : GeometryProxy
     let categories = [
         ("Late Check-In", "clock.badge.exclamationmark"),
         ("Leave Early", "clock.badge.checkmark"),
@@ -24,76 +27,54 @@ struct CategorySelectionPopup: View {
     ]
     
     var body: some View {
-        ZStack(alignment: .topTrailing) {
-            if isPopup {
-                VStack(spacing: 0) {
-                    // Category list
-                    VStack(spacing: 0) {
-                        ForEach(Array(categories.enumerated()), id: \.element.0) { index, category in
-                            Button(action: {
-                                withAnimation(.easeInOut(duration: 0.2)) {
-                                    selectedCategory = category.0
-                                    isPopup = false
-                                }
-                            }) {
-                                HStack(spacing: 12) {
-                                    Image(systemName: category.1)
-                                        .foregroundColor(selectedCategory == category.0 ? .prime : .prime)
-                                        .frame(width: 20, height: 20)
-                                        .padding(8)
-                                        .background(selectedCategory == category.0 ? .clear : .prime.opacity(0.1))
-                                        .clipShape(.circle)
-                                    
-                                    Text(languageManager.localizedString(forKey: category.0))
-                                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-                                        .foregroundColor(selectedCategory == category.0 ? .prime : .primary)
-                                    
-                                    Spacer()
-                                    
-                                    if selectedCategory == category.0 {
-                                        Image(systemName: "checkmark")
-                                            .foregroundColor(.prime)
-                                            .font(.system(size: 14, weight: .bold))
-                                    }
-                                }
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 10)
-                                .background(.clear)
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                            
-                            if index < categories.count - 1 {
-                                Divider()
-                                    .padding(.leading, 50)
-                            }
-                        }
-                    }
-                    .background(.white)
+        Menu {
+            ForEach(categories.indices, id: \.self) { index in
+                let category = categories[index]
+                
+                Button {
+                    selectedCategory = category.0
+                    selectMenu = category.0
+                } label: {
+                    Label(category.0, systemImage: category.1)
                 }
-                .frame(maxWidth: 200)
-                .background(.clear)
-                .cornerRadius(12)
-                .shadow(radius: 8, x: 0, y: 4)
-                .offset(x: -20, y: 50) // Position below and slightly to the left of control button
-                .transition(.asymmetric(
-                    insertion: .scale(scale: 0.9)
-                        .combined(with: .opacity)
-                        .combined(with: .offset(y: -10)),
-                    removal: .scale(scale: 0.9)
-                        .combined(with: .opacity)
-                        .combined(with: .offset(y: -10))
-                ))
+                
+                if index < categories.count - 1 {
+                    Divider()
+                }
             }
-        }
-        .animation(.easeInOut(duration: 0.3), value: isPopup)
+         } label: {
+             HStack{
+                 Text(selectMenu.isEmpty ? languageManager.localizedString(forKey: "select_category") : selectMenu)
+                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                     .fontWeight(.medium)
+                     .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
+                     .lineLimit(1)
+                 Spacer()
+                 Image(systemName: "chevron.down")
+                     .resizable()
+                     .scaledToFit()
+                     .frame(width: geometry.size.width*0.04)
+                     .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
+             }
+         }
+         .padding()
+         .frame(maxWidth: .infinity)
+         .background(Color.gray.opacity(0.05))
+         .cornerRadius(10)
+//         .overlay(
+//             RoundedRectangle(cornerRadius: 10)
+//                 .stroke(Color.gray.opacity(0.4), lineWidth:0.5)
+//         )
     }
 }
 
 #Preview {
-    CategorySelectionPopup(
-        isPopup: .constant(true),
-        selectedCategory: .constant("Late Check-In")
-    )
+    GeometryReader{ geo in
+        CategorySelectionPopup(selectedCategory: .constant("") , geometry: geo)
+    }
+//    CategorySelectionPopup(
+//        isPopup: .constant(true),
+//        selectedCategory: .constant("Late Check-In")
+//    )
     .environmentObject(LanguageManager.shared)
 }

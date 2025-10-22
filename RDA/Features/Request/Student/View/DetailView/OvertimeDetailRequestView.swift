@@ -19,6 +19,50 @@ struct OvertimeDetailRequestView : View {
     @State private var isEdit = false
     @State private var isDelete = false
     
+    @State private var showPopup = false
+    @State private var showDatePicker = false
+    @State private var selectedDate = Date()
+    @State private var showStartTimePicker = false
+    @State private var showEndTimePicker = false
+    @State private var selectedStartTime = Date()
+    @State private var selectedEndTime = Date()
+    @State private var isTicked = false
+    @State private var shiftType: ShiftType = .defaultValue
+    @State private var briefReason : String = ""
+    @State private var isStartTimeSelected: Bool = false
+    @State private var isEndTimeSelected: Bool = false
+    var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
+    
+    var duration: String {
+        guard isStartTimeSelected && isEndTimeSelected else {
+            return "--:--"
+        }
+        
+        let calendar = Calendar.current
+        let startComponents = calendar.dateComponents([.hour, .minute], from: selectedStartTime)
+        let endComponents = calendar.dateComponents([.hour, .minute], from: selectedEndTime)
+        
+        guard let startHour = startComponents.hour,
+              let startMinute = startComponents.minute,
+              let endHour = endComponents.hour,
+              let endMinute = endComponents.minute else {
+            return "--:--"
+        }
+        
+        let startTotalMinutes = startHour * 60 + startMinute
+        let endTotalMinutes = endHour * 60 + endMinute
+        
+        var durationMinutes = endTotalMinutes - startTotalMinutes
+        
+        if durationMinutes < 0 {
+            durationMinutes += 24 * 60
+        }
+        
+        let hours = durationMinutes / 60
+        let minutes = durationMinutes % 60
+        
+        return String(format: "%02d:%02d", hours, minutes)
+    }
     var body: some View {
         GeometryReader { geometry in
             VStack(spacing: 20) {
@@ -31,15 +75,67 @@ struct OvertimeDetailRequestView : View {
                             .foregroundStyle(.prime)
                             .bold()
                         HStack{
-                            DateView(label: "Start At", selectedDate: "05:00 AM", iconUrl: "clock.arrow.circlepath")
-                            DateView(label: "End At", selectedDate: "05:00 AM", iconUrl: "clock.arrow.circlepath")
+                            if isEdit {
+                                VStack{
+                                    TimePickerLabel(labelName: "Start Time", selectedCheckInTime: $selectedStartTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
+                                }
+                                .popover(isPresented: $showStartTimePicker, attachmentAnchor: .point(.bottomTrailing)) {
+                                    VStack{
+                                        TimePickerPopup(
+                                            isPresented: $showStartTimePicker,
+                                            selectedTime: $selectedStartTime,
+                                            isSelectedTime: $isStartTimeSelected
+                                        )
+                                    }
+                                    .frame(minWidth: 300)
+                                    .presentationCompactAdaptation(.popover)
+                                }
+                                VStack{
+                                    TimePickerLabel(labelName: "End Time", selectedCheckInTime: $selectedEndTime, isSelectedTime: $isEndTimeSelected, showTimePicker: $showEndTimePicker)
+                                }
+                                .popover(isPresented: $showEndTimePicker, attachmentAnchor: .point(.bottomLeading)) {
+                                    VStack{
+                                        TimePickerPopup(
+                                            isPresented: $showEndTimePicker,
+                                            selectedTime: $selectedEndTime,
+                                            isSelectedTime: $isEndTimeSelected
+                                        )
+                                    }
+                                    .frame(minWidth: 300)
+                                    .presentationCompactAdaptation(.popover)
+                                }
+                            } else {
+                                DateView(label: "Start At", selectedDate: "05:00 AM", iconUrl: "clock.arrow.circlepath")
+                                DateView(label: "End At", selectedDate: "05:00 AM", iconUrl: "clock.arrow.circlepath")
+                            }
                         }
                         
                         HStack{
-                            DurationLabel(duration: "10 days", isViewOnly: true)
-                            DurationLabel(duration: "Apr 26, 2026", isViewOnly: true, labelName: "Date", iconUrl: "calendar")
+                            if isEdit{
+                                DurationLabel(duration: duration)
+                                HStack{
+                                    CalendaLabel( label: "Date", selectedDate: $selectedDate, showDatePicker: $showDatePicker)
+                                }
+                                .popover(isPresented: $showDatePicker, attachmentAnchor: .point(.bottom)) {
+                                    VStack{
+                                        DatePickerPopup(
+                                            isPresented: $showDatePicker,
+                                            selectedDate: $selectedDate
+                                        )
+                                    }
+                                    .frame(minWidth: 300)
+                                    .presentationCompactAdaptation(.popover)
+                                }
+                            } else {
+                                DurationLabel(duration: "10 days", isViewOnly: true)
+                                DurationLabel(duration: "Apr 26, 2026", isViewOnly: true, labelName: "Date", iconUrl: "calendar")
+                            }
                         }
-                        TextEditField(label: reasonType, briefReasonPlaceholder: "I am sick", briefReason: .constant(""), isViewOnly: true, height: 90)
+                        if isEdit {
+                            TextEditField(label: reasonType, briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $briefReason, isViewOnly: false)
+                        } else {
+                            TextEditField(label: reasonType, briefReasonPlaceholder: "I am sick", briefReason: .constant(""), isViewOnly: true, height: 90)
+                        }
                     }
                     .padding()
                     .padding(.top, 25)
@@ -93,7 +189,7 @@ struct OvertimeDetailRequestView : View {
                     .popover(isPresented: $showPicker, attachmentAnchor: .point(.bottom)) {
                         VStack(spacing: 15) {
                             Button(action:{
-                                isEdit = true
+                                isEdit.toggle()
                                 isDelete = false
                                 showPicker = false
                             }){
