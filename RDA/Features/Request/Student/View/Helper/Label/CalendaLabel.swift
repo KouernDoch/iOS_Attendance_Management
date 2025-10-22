@@ -24,7 +24,7 @@ struct CalendaLabel: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(isDateSelected ? selectedDate.formatted(.dateTime.month(.abbreviated).day().year()) : "mm/dd/yyyy")
                             .foregroundStyle(.gra)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     }
                     Spacer()
                     Button(action:{

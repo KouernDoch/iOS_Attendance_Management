@@ -62,27 +62,55 @@ struct OvertimeRequestView: View {
     
     var body: some View {
         VStack(spacing: 15){
-            HStack{
-                Spacer()
-                Button(action:{
-                    dismiss()
-                }){
-                   Image(systemName: "multiply")
-                        .foregroundStyle(.gra)
-                }
-            }
             VStack(alignment: .center ,spacing: 5){
                 Text(languageManager.localizedString(forKey: "Overtime Request"))
                 Text(languageManager.localizedString(forKey: "Submit a request to access your location"))
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                     .foregroundStyle(.gra)
             }
-            
-            CalendaLabel( label: "Date", selectedDate: $selectedDate, showDatePicker: $showDatePicker)
+            HStack{
+                CalendaLabel( label: "Date", selectedDate: $selectedDate, showDatePicker: $showDatePicker)
+            }
+            .popover(isPresented: $showDatePicker, attachmentAnchor: .point(.bottom)) {
+                VStack{
+                    DatePickerPopup(
+                        isPresented: $showDatePicker,
+                        selectedDate: $selectedDate
+                    )
+                }
+                .frame(minWidth: 300)
+                .presentationCompactAdaptation(.popover)
+            }
             
             HStack{
-                TimePickerLabel(labelName: "Start Time", selectedCheckInTime: $selectedStartTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
-                TimePickerLabel(labelName: "End Time", selectedCheckInTime: $selectedEndTime, isSelectedTime: $isEndTimeSelected, showTimePicker: $showEndTimePicker)
+                VStack{
+                    TimePickerLabel(labelName: "Start Time", selectedCheckInTime: $selectedStartTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
+                }
+                .popover(isPresented: $showStartTimePicker, attachmentAnchor: .point(.bottomTrailing)) {
+                    VStack{
+                        TimePickerPopup(
+                            isPresented: $showStartTimePicker,
+                            selectedTime: $selectedStartTime,
+                            isSelectedTime: $isStartTimeSelected
+                        )
+                    }
+                    .frame(minWidth: 300)
+                    .presentationCompactAdaptation(.popover)
+                }
+                VStack{
+                    TimePickerLabel(labelName: "End Time", selectedCheckInTime: $selectedEndTime, isSelectedTime: $isEndTimeSelected, showTimePicker: $showEndTimePicker)
+                }
+                .popover(isPresented: $showEndTimePicker, attachmentAnchor: .point(.bottomLeading)) {
+                    VStack{
+                        TimePickerPopup(
+                            isPresented: $showEndTimePicker,
+                            selectedTime: $selectedEndTime,
+                            isSelectedTime: $isEndTimeSelected
+                        )
+                    }
+                    .frame(minWidth: 300)
+                    .presentationCompactAdaptation(.popover)
+                }
             }
             
             DurationLabel(duration: duration)
@@ -98,39 +126,25 @@ struct OvertimeRequestView: View {
         }
         .padding(.top, 0)
         .padding()
-        .overlay(alignment: .center){
-            if showDatePicker {
-                DatePickerPopup(
-                    isPresented: $showDatePicker,
-                    selectedDate: $selectedDate
-                )
-                .offset(y: 190)
-            }
-            
-            if showStartTimePicker {
-                TimePickerPopup(
-                    isPresented: $showStartTimePicker,
-                    selectedTime: $selectedStartTime,
-                    isSelectedTime: $isStartTimeSelected
-                )
-                .offset(y: 35)
-                .zIndex(1)
-            }
-            
-            if showEndTimePicker {
-                TimePickerPopup(
-                    isPresented: $showEndTimePicker,
-                    selectedTime: $selectedEndTime,
-                    isSelectedTime: $isEndTimeSelected
-                )
-                .offset(y: 35)
-                .zIndex(1)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button(action:{
+                    dismiss()
+                }){
+                    Image(systemName: "multiply")
+                        .resizable()
+                        .foregroundStyle(.gra)
+                        .frame(width: 20 , height: 20)
+                }
             }
         }
     }
 }
 
 #Preview {
-    OvertimeRequestView()
-        .environmentObject(LanguageManager.shared)
+    NavigationView{
+        OvertimeRequestView()
+            .environmentObject(LanguageManager.shared)
+    }
 }
