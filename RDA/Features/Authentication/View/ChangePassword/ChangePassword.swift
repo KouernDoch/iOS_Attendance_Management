@@ -90,16 +90,14 @@ struct ChangePassword: View {
                         ? languageManager.localizedString(forKey: "loading...")
                         : languageManager.localizedString(forKey: "update_password"),
                         action: {
-                            viewModel.changePassword()
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                            Task{
+                                await viewModel.changePassword()
                                 if viewModel.errorMessage != nil {
                                     showErrorSheet = true
-                                    
                                 }
                             }
                         }
                     )
-                    
                     Spacer()
                 }
                 .padding(.horizontal)
