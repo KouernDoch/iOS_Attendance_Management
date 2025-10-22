@@ -13,8 +13,4 @@ struct TextFieldSecure: View {
             .cornerRadius(10)
     }
 }
-#Preview{
-    ChangePassword()
-        .environmentObject(LanguageManager())
-}
 

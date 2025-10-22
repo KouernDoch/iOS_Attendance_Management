@@ -4,9 +4,56 @@ class ChangePasswordViewModel: ObservableObject {
     @Published var changePasswordResponse: ChangePasswordModel?
     @Published var isLoading = false
     @Published var errorMessage: String?
-    private var cacellables = Set<AnyCancellable>()
     
-    func ChangePassword(oldPassword: String, newPassword: String){
+    // Fields
+        @Published var oldPassword: String = ""
+        @Published var newPassword: String = ""
+        @Published var confirmPassword: String = ""
+        
+        // Validation
+        @Published var isValidOldPassword: Bool = false
+        @Published var isValidNewPassword: Bool = false
+        @Published var isValidConfirmPassword: Bool = false
+    
+    private var cancellables = Set<AnyCancellable>()
+    
+    
+    init() {
+        setupValidation()
+    }
+    
+    private func setupValidation() {
+        // Validate old password
+        $oldPassword
+            .receive(on: RunLoop.main)
+            .map { !$0.isEmpty && $0.count >= 6 }
+            .assign(to: \.isValidOldPassword, on: self)
+            .store(in: &cancellables)
+        
+        // Validate new password
+        $newPassword
+            .receive(on: RunLoop.main)
+            .map { password in
+                let regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d).{8,}$"
+                return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: password)
+            }
+            .assign(to: \.isValidNewPassword, on: self)
+            .store(in: &cancellables)
+        
+        // Validate confirm password
+        Publishers.CombineLatest($newPassword, $confirmPassword)
+            .receive(on: RunLoop.main)
+            .map { newPassword, confirmPassword in
+                !confirmPassword.isEmpty && newPassword == confirmPassword
+            }
+            .assign(to: \.isValidConfirmPassword, on: self)
+            .store(in: &cancellables)
+    }
+    func changePassword(){
+        guard isValidOldPassword, isValidNewPassword, isValidConfirmPassword else {
+                   errorMessage = "Please fix the validation errors."
+                   return
+               }
         isLoading = true
         errorMessage = nil
         let mockResponse = ChangePasswordModel(
@@ -22,6 +69,6 @@ class ChangePasswordViewModel: ObservableObject {
                 self?.isLoading = false
                 self?.changePasswordResponse = response
             }
-            .store(in: &cacellables)
+            .store(in: &cancellables)
     }
 }
