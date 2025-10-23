@@ -1,26 +1,26 @@
 import SwiftUI
 
 enum NotificationTabStudent: String, CaseIterable{
-    case all = "All"
-    case myRequest = "My Request"
-    case permission = "Permission"
-    case leave = "Leave"
-    case overtime = "Overtime"
+    case all = "all"
+    case myRequest = "my_request"
+    case permission = "permission"
+    case leave = "leave"
+    case overtime = "overtime"
 }
 
 enum NotificationTabAdmin: String, CaseIterable{
-    case all = "All"
-    case permission = "Permission'"
-    case leave = "Leave"
-    case overtime = "Overtime"
+    case all = "all"
+    case permission = "permission'"
+    case leave = "leave"
+    case overtime = "overtime"
 }
 
 enum NotificationTabStaff: String, CaseIterable{
-    case all = "All"
-    case myRequest = "My Request"
-    case permission = "Permission"
-    case leave = "Leave"
-    case overtime = "Overtime"
+    case all = "all"
+    case myRequest = "my_request"
+    case permission = "permission"
+    case leave = "leave"
+    case overtime = "overtime"
 }
 
 struct NotificationTab<T: CaseIterable & Hashable & RawRepresentable>: View where T.RawValue == String, T.AllCases: RandomAccessCollection {
@@ -54,7 +54,7 @@ struct NotificationTab<T: CaseIterable & Hashable & RawRepresentable>: View wher
         }
         // notification header (mark all as read)
         HStack{
-            Text("Recents")
+            Text("recently")
                 .font(.custom(languageManager.getFont(), size: 16))
                 .fontWeight(.semibold)
             Spacer()
@@ -62,7 +62,7 @@ struct NotificationTab<T: CaseIterable & Hashable & RawRepresentable>: View wher
             Button{
                 // action to mark all as read
             }label: {
-                Text("Mark all as read")
+                Text("mark_all_as_read")
                     .font(.custom(languageManager.getFont(), size: 14))
                     .foregroundStyle(.secon)
             }

@@ -37,7 +37,7 @@ struct StudentNotificationView: View {
                 CustomBackButtonView(icon: "chevron.left")
             }
             ToolbarItem(placement: .principal){
-                Text("Notification")
+                Text("notification")
                     .bold()
             }
         }
