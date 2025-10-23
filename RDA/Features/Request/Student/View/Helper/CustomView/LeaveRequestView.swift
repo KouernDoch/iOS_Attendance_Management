@@ -29,7 +29,6 @@ struct LeaveRequestView: View {
     @State private var isEndTimeSelected: Bool = false
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     
-    // Computed property for duration calculation based on dates
     var duration: String {
         let calendar = Calendar.current
         let daysBetween = calendar.dateComponents([.day], from: selectedStartDate, to: selectedEndDate).day ?? 0
@@ -47,8 +46,32 @@ struct LeaveRequestView: View {
         VStack(spacing: 15){
             CustomHeaderRequest(title: "Leave Request", caption: "Submit a request to access your location", warning: "10", permission: "0")
             HStack{
-                CalendaLabel( label: "Start Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
-                CalendaLabel( label: "End Date", selectedDate: $selectedEndDate, showDatePicker: $showEndDatePicker)
+                VStack{
+                    CalendaLabel( label: "Start Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
+                }
+                .popover(isPresented: $showStartDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
+                    VStack{
+                        DatePickerPopup(
+                            isPresented: $showStartDatePicker,
+                            selectedDate: $selectedStartDate
+                        )
+                    }
+                    .frame(minWidth: 300)
+                    .presentationCompactAdaptation(.popover)
+                }
+                VStack{
+                    CalendaLabel( label: "End Date", selectedDate: $selectedEndDate, showDatePicker: $showEndDatePicker)
+                }
+                .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomLeading)) {
+                    VStack{
+                        DatePickerPopup(
+                            isPresented: $showEndDatePicker,
+                            selectedDate: $selectedEndDate
+                        )
+                    }
+                    .frame(minWidth: 300)
+                    .presentationCompactAdaptation(.popover)
+                }
             }
             
             VStack(alignment: .leading){
@@ -76,29 +99,11 @@ struct LeaveRequestView: View {
         }
         .padding(.top, 0)
         .padding()
-        .overlay(alignment: .center){
-            if showStartDatePicker {
-                DatePickerPopup(
-                    isPresented: $showStartDatePicker,
-                    selectedDate: $selectedStartDate
-                )
-                .offset(y: 115)
-            }
-            
-            if showEndDatePicker {
-                DatePickerPopup(
-                    isPresented: $showEndDatePicker,
-                    selectedDate: $selectedEndDate
-                )
-                .offset(y: 115)
-            }
-        }
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.clear, for: .navigationBar)
         .shadow(radius: 0.5)
         .background(Color.background)
-        //.toolbarBackground(.visible, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {

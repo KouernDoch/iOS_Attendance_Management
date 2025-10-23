@@ -35,6 +35,18 @@ struct LeaveDetailRequestView: View {
     @State private var isStartTimeSelected: Bool = false
     @State private var isEndTimeSelected: Bool = false
     
+    var duration: String {
+        let calendar = Calendar.current
+        let daysBetween = calendar.dateComponents([.day], from: selectedStartDate, to: selectedEndDate).day ?? 0
+        
+        if daysBetween < 0 {
+            return "0 days"
+        } else if daysBetween == 0 {
+            return "0 day"
+        } else {
+            return "\(daysBetween) days"
+        }
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -49,8 +61,32 @@ struct LeaveDetailRequestView: View {
                         
                         if isEdit{
                             HStack{
-                                CalendaLabel( label: "Start Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
-                                CalendaLabel( label: "End Date", selectedDate: $selectedEndDate, showDatePicker: $showEndDatePicker)
+                                VStack{
+                                    CalendaLabel( label: "Start Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
+                                }
+                                .popover(isPresented: $showStartDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
+                                    VStack{
+                                        DatePickerPopup(
+                                            isPresented: $showStartDatePicker,
+                                            selectedDate: $selectedStartDate
+                                        )
+                                    }
+                                    .frame(minWidth: 300)
+                                    .presentationCompactAdaptation(.popover)
+                                }
+                                VStack{
+                                    CalendaLabel( label: "End Date", selectedDate: $selectedEndDate, showDatePicker: $showEndDatePicker)
+                                }
+                                .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomLeading)) {
+                                    VStack{
+                                        DatePickerPopup(
+                                            isPresented: $showEndDatePicker,
+                                            selectedDate: $selectedEndDate
+                                        )
+                                    }
+                                    .frame(minWidth: 300)
+                                    .presentationCompactAdaptation(.popover)
+                                }
                             }
                         } else {
                             HStack{
@@ -60,13 +96,29 @@ struct LeaveDetailRequestView: View {
                         }
                         
                         HStack{
-                            DurationLabel(duration: "10 days", isViewOnly: true)
+                            DurationLabel(duration: isEdit ? duration : "10 days", isViewOnly: true)
                         }
                         HStack{
-                            FieldView(labelName: "Shift", text: "Morning")
+                            if isEdit {
+                                VStack(alignment: .leading){
+                                    Text(languageManager.localizedString(forKey: "Shift"))
+                                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                    HStack(spacing: 70) {
+                                        TickLabelView(shiftType: $shiftType, label: ShiftType.morning)
+                                        TickLabelView(shiftType: $shiftType, label: ShiftType.afternoon)
+                                        
+                                    }
+                                }
+                            } else {
+                                FieldView(labelName: "Shift", text: "Morning")
+                            }
                         }
                         HStack{
-                            TextEditField(label: reasonType, briefReasonPlaceholder: "I am sick", briefReason: .constant(""), isViewOnly: true, height: 90)
+                            if isEdit{
+                                TextEditField(label: reasonType, briefReasonPlaceholder: "I am sick", briefReason: $briefReason, isViewOnly: false)
+                            } else {
+                                TextEditField(label: reasonType, briefReasonPlaceholder: "I am sick", briefReason: .constant(""), isViewOnly: true, height: 90)
+                            }
                         }
                     }
                     .padding()
@@ -78,29 +130,11 @@ struct LeaveDetailRequestView: View {
                 }
                 .padding()
             }
-            .overlay(alignment: .center){
-                if showStartDatePicker {
-                    DatePickerPopup(
-                        isPresented: $showStartDatePicker,
-                        selectedDate: $selectedStartDate
-                    )
-                    .offset(y: 115)
-                }
-                
-                if showEndDatePicker {
-                    DatePickerPopup(
-                        isPresented: $showEndDatePicker,
-                        selectedDate: $selectedEndDate
-                    )
-                    .offset(y: 115)
-                }
-            }
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(true)
             .toolbarBackground(.clear, for: .navigationBar)
             .shadow(radius: 0.5)
             .background(Color.background)
-            //.toolbarBackground(.visible, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -138,7 +172,7 @@ struct LeaveDetailRequestView: View {
                     .popover(isPresented: $showPicker, attachmentAnchor: .point(.bottom)) {
                         VStack(spacing: 15) {
                             Button(action:{
-                                isEdit = true
+                                isEdit.toggle()
                                 isDelete = false
                                 showPicker = false
                             }){

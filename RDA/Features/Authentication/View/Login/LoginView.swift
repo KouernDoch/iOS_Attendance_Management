@@ -25,20 +25,15 @@ struct LoginView: View {
                         NavigationLink(destination: {
                             ForgotPassword()
                         }, label: {
-                            Text(languageManager.localizedString(forKey:  "forgot_password") + " ?")
+                            Text(languageManager.localizedString(forKey:  "forgot_password") + "?")
                         })
                         .buttonStyle(CustomButtonStyle())
                     }
-                    Button(action: {
+                    PrimaryButton(title: viewModel.isLoading ? "logining..." : "login", backgroundColor: viewModel.isFormValid ? Color.prime : Color.gray, action: {
                         Task {
                             await viewModel.login()
                         }
-                    }) {
-                        LoadingView(whileLoading: $viewModel.isLoading)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(viewModel.isFormValid ? Color.prime : Color.gray)
+                    })
                     .foregroundStyle(Color.white)
                     .cornerRadius(12)
                     .disabled(viewModel.isLoading || !viewModel.isFormValid)

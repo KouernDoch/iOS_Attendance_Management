@@ -38,6 +38,6 @@ struct RequestView: View {
 
 #Preview {
     //ContentView()
-    RequestView(role: UserRoles.student)
+    RequestView(role: UserRoles.admin)
         .environmentObject(LanguageManager.shared)
 }

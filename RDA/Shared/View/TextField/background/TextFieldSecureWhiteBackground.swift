@@ -19,7 +19,3 @@ struct TextFieldSecureWhiteBackground: View {
 
     }
 }
-#Preview{
-    ChangePassword()
-        .environmentObject(LanguageManager())
-}
