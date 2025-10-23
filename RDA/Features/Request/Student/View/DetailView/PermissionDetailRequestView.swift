@@ -201,7 +201,7 @@ struct PermissionDetailRequestView : View {
                             
                         }
                         .padding()
-                        .padding(.top, 5)
+                        .padding(.top, 20)
                         .background(.whi)
                         .cornerRadius(15)
                         

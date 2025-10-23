@@ -22,8 +22,7 @@ struct DurationLabel : View {
                 HStack{
                     if(isViewOnly){
                         Image(systemName: iconUrl)
-                            .resizable()
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                             .foregroundStyle(.prime)
                     }
                     VStack(alignment: .leading) {
@@ -34,6 +33,7 @@ struct DurationLabel : View {
                     Spacer()
                     if(!isViewOnly){
                         Image(systemName: iconUrl)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                             .foregroundStyle(.prime)
                     }
                 }
@@ -48,6 +48,6 @@ struct DurationLabel : View {
 }
 
 #Preview {
-    DurationLabel(duration: "10")
+    DurationLabel(duration: "10", isViewOnly: true)
         .environmentObject(LanguageManager.shared)
 }

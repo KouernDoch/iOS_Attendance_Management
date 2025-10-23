@@ -12,7 +12,7 @@ struct AdminRequestView : View {
     @Environment(\.colorScheme) var colorScheme
     
     @State private var tabname: String = "Permission"
-    let tabNames: [String] = ["Permission", "Overtime"]
+    let tabNames: [String] = ["Leave","Permission", "Overtime"]
     @State private var isPopup: Bool = false
     @State private var showOvertimeRequest = false
     @State private var showLeaveRequest = false
@@ -20,6 +20,9 @@ struct AdminRequestView : View {
     @State private var showFullScreen = false
     @State private var isPresented = false
     @State private var userRoles: UserRoles = .admin
+    let columns = [
+        GridItem(.flexible())
+    ]
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -27,68 +30,69 @@ struct AdminRequestView : View {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
-                    VStack(spacing: 16) {
-                        
+                    VStack(spacing: 16){
                         HeaderComponentView(userRoles: $userRoles, geometry: geo)
                         
-                        HStack(spacing: 10){
-                            ForEach(tabNames, id: \.self){ item in
-                                CustomTab(selectedTab: $tabname, tabName: item)
+                        VStack(spacing: 16) {
+                            HStack(spacing: 10){
+                                ForEach(tabNames, id: \.self){ item in
+                                    CustomTab(selectedTab: $tabname, tabName: item)
+                                }
                             }
-                        }
-                        .padding(4)
-                        .background(Color("Background"))
-                        .cornerRadius(12)
-                        .shadow(radius: 3)
-                        HStack{
-                            Text("Permission")
-                            Spacer()
-                            Button(action : {
-                                isPresented.toggle()
-                            }){
-                                Image("Filter")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: geo.size.width * 0.05)
-                                    .padding(.trailing)
+                            .padding(4)
+                            .background(Color("Background"))
+                            .cornerRadius(12)
+                            .shadow(radius: 3)
+                            HStack{
+                                Text("Permission")
+                                Spacer()
+                                Button(action : {
+                                    isPresented.toggle()
+                                }){
+                                    Image("Filter")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: geo.size.width * 0.05)
+                                        .padding(.trailing)
+                                }
                             }
-                        }
-                        ScrollView(.vertical, showsIndicators: false){
-                            LazyVStack(spacing: 16){ // Use LazyVStack for better performance
-                                if(tabname == "Permission"){
-                                    ForEach(0..<7){ _ in
-                                        NavigationLink(
-                                            destination: PermissionDetailView(role: UserRoles.admin)
-                                        ){
-                                            CustomAdminRequestCard()
+                            ScrollView(.vertical, showsIndicators: false){
+                                LazyVGrid(columns: columns, spacing: 16){
+                                    if(tabname == "Permission"){
+                                        ForEach(0..<7){ _ in
+                                            NavigationLink(
+                                                destination: PermissionDetailView(role: UserRoles.admin)
+                                            ){
+                                                CustomAdminRequestCard()
+                                            }
                                         }
-                                    }
-                                } else {
-                                    ForEach(0..<7){ _ in
-                                        NavigationLink(
-                                            destination: OvertimeDetailView(role: userRoles)
-                                        ){
-                                            CustomOvertimeCard()
+                                    } else {
+                                        ForEach(0..<7){ _ in
+                                            NavigationLink(
+                                                destination: OvertimeDetailView(role: userRoles)
+                                            ){
+                                                CustomOvertimeCard()
+                                            }
                                         }
                                     }
                                 }
+                                .padding(.vertical)
                             }
-                            
                         }
-                    }
-                    .padding()
-                    .sheet(isPresented: $isPresented){
-                        ZStack{
-                            Color.whi.ignoresSafeArea()
-                            if(tabname == "Permission"){
-                                PermissionButtonSheet(geometry: geo)
-                                    .presentationDetents([.height(500)])
-                                    .presentationDragIndicator(.visible)
-                            }
-                            if(tabname == "Overtime"){
-                                OvertimeButtonSheet(geometry: geo)
-                                    .presentationDetents([.medium, .large])
-                                    .presentationDragIndicator(.visible)
+                        .padding(.horizontal)
+                        .sheet(isPresented: $isPresented){
+                            ZStack{
+                                Color.whi.ignoresSafeArea()
+                                if(tabname == "Permission"){
+                                    PermissionButtonSheet(geometry: geo)
+                                        .presentationDetents([.height(500)])
+                                        .presentationDragIndicator(.visible)
+                                }
+                                if(tabname == "Overtime"){
+                                    OvertimeButtonSheet(geometry: geo)
+                                        .presentationDetents([.medium, .large])
+                                        .presentationDragIndicator(.visible)
+                                }
                             }
                         }
                     }

@@ -29,7 +29,7 @@ struct CustomOvertimeCard : View {
     var body: some View {
         HStack(spacing: 20){
             Rectangle()
-                .frame(width: 4, height: 100)
+                .frame(width: 3.5, height: 100)
                 .foregroundStyle(color)
                 .cornerRadius(15)
             HStack(spacing: 35){
@@ -86,21 +86,18 @@ struct CustomOvertimeCard : View {
                 }
             }
         }
-        .padding(.vertical, 10)
-        .padding(.horizontal)
+//        .padding(.vertical, 10)
+//        .padding(.horizontal)
+        .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             ZStack(alignment: .leading){
                 RoundedRectangle(cornerRadius: 14)
                     .fill(Color.white)
-//                    Rectangle()
-//                        .fill(.secon)
-//                        .frame(width: 14)
-//                        .clipShape(.rect(topLeadingRadius: 14, bottomLeadingRadius: 14))
             }
         )
         .clipShape(RoundedRectangle(cornerRadius: 14))
-        .shadow(radius: 1)
+        .shadow(radius: 0.2)
     }
 }
 

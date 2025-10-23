@@ -69,7 +69,7 @@ struct OvertimeDetailView : View {
                                 }
                             }
                             .padding()
-                            .padding(.top, 25)
+                            .padding(.top, 20)
                             .background(.whi)
                             .cornerRadius(15)
                             
@@ -102,7 +102,7 @@ struct OvertimeDetailView : View {
                                 .frame(width: .infinity, height: 450)
                             }
                             .padding()
-                            .padding(.top, 25)
+                            .padding(.top, 5)
                             .background(.whi)
                             .cornerRadius(15)
                             
@@ -121,11 +121,10 @@ struct OvertimeDetailView : View {
                     .navigationBarTitleDisplayMode(.inline)
                     .navigationBarBackButtonHidden(true)
                     .toolbarBackground(.clear, for: .navigationBar)
-                    .shadow(radius: 0.5)
+                    .shadow(radius: 0.2)
                     .background(Color.background)
                     .toolbarBackground(.visible, for: .navigationBar)
                     .toolbar {
-                        
                         ToolbarItem(placement: .navigationBarLeading) {
                             Button(action: {
                                 dismiss()
@@ -153,7 +152,9 @@ struct OvertimeDetailView : View {
 }
 
 #Preview {
-    OvertimeDetailView(role: UserRoles.admin)
-        .environmentObject(LanguageManager.shared)
+    NavigationView{
+        OvertimeDetailView(role: UserRoles.admin)
+            .environmentObject(LanguageManager.shared)
+    }
 }
 

@@ -37,7 +37,7 @@ struct CustomOvertimeRequestCard : View {
                     .clipShape(.capsule)
                     .overlay{
                         Capsule()
-                            .stroke(Color(color),style: StrokeStyle(lineWidth: 2))
+                            .stroke(Color(color),style: StrokeStyle(lineWidth: 1.5))
                     }
             }
             Rectangle()
@@ -77,17 +77,14 @@ struct CustomOvertimeRequestCard : View {
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
             }
         }
-        .padding(.vertical, 10)
-        .padding(.horizontal)
+//        .padding(.vertical, 10)
+//        .padding(.horizontal)
+        .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             ZStack(alignment: .leading){
                 RoundedRectangle(cornerRadius: 14)
                     .fill(Color.white.opacity(0.15))
-//                    Rectangle()
-//                        .fill(.secon)
-//                        .frame(width: 14)
-//                        .clipShape(.rect(topLeadingRadius: 14, bottomLeadingRadius: 14))
             }
         )
         .clipShape(RoundedRectangle(cornerRadius: 14))
