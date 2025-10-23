@@ -3,6 +3,7 @@ struct LoginView: View {
     @StateObject private var viewModel = AuthViewModel()
     @StateObject var languageManager = LanguageManager()
     @Environment(\.colorScheme) var  colorScheme: ColorScheme
+    @State var showingAlert: Bool = false
     @State var isHide: Bool = true
     var body: some View {
         NavigationStack{
@@ -29,7 +30,7 @@ struct LoginView: View {
                         })
                         .buttonStyle(CustomButtonStyle())
                     }
-                    PrimaryButton(title: viewModel.isLoading ? "logining..." : "login", backgroundColor: viewModel.isFormValid ? Color.prime : Color.gray, action: {
+                    PrimaryButton(title: viewModel.isLoading ? "logining..." : "login", backgroundColor: viewModel.isFormValid && !viewModel.isLoading ? Color.prime : Color.gray, action: {
                         Task {
                             await viewModel.login()
                         }
@@ -37,33 +38,18 @@ struct LoginView: View {
                     .foregroundStyle(Color.white)
                     .cornerRadius(12)
                     .disabled(viewModel.isLoading || !viewModel.isFormValid)
-                    
-                    if let error = viewModel.errorMessage {
-                        HStack {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundColor(.red)
-                            Text(error)
-                                .foregroundColor(.red)
-                                .multilineTextAlignment(.center)
-                        }
-                        .padding(.horizontal)
-                        .padding(.vertical, 8)
-                        .background(Color.red.opacity(0.1))
-                        .cornerRadius(8)
-                    }
-                    
                     // Show login instructions
                     VStack(spacing: 4) {
                         Text("Test Login Credentials:")
                             .font(.caption)
                             .foregroundColor(.secondary)
-                        Text("admin@gmail.com / admin123")
+                        Text("admin@gmail.com / Admin123")
                             .font(.caption2)
                             .foregroundColor(.secondary)
-                        Text("student@gmail.com / student123")
+                        Text("student@gmail.com / Student123")
                             .font(.caption2)
                             .foregroundColor(.secondary)
-                        Text("staff@gmail.com / staff123")
+                        Text("staff@gmail.com / Staff123")
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     }
@@ -72,6 +58,16 @@ struct LoginView: View {
                 .padding(.horizontal)
             }
             .navigationBarBackButtonHidden(true)
+            .alert(isPresented: $showingAlert) {
+                Alert(title: Text("Login Error"), message: Text(viewModel.errorMessage ?? ""), dismissButton: .default(Text("OK")))
+            }
+        }
+        .onChange(of: viewModel.errorMessage){ oldValue, newValue in
+            if viewModel.errorMessage != nil{
+                DispatchQueue.main.async {
+                    showingAlert = true
+                }
+            }
         }
     }
 }
@@ -95,3 +91,4 @@ struct LoadingView: View{
         }
     }
 }
+
