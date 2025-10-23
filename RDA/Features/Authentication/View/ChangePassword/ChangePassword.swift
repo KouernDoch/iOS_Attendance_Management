@@ -23,7 +23,6 @@ struct ChangePassword: View {
                         Text(languageManager.localizedString(forKey: "old_password"))
                             .font(.custom(languageManager.getFont(),
                                           size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                            .opacity(0.4)
                         
                         PasswordHideWhiteBackground(
                             isHide: $isHideOld,
@@ -41,7 +40,6 @@ struct ChangePassword: View {
                         Text(languageManager.localizedString(forKey: "new_password"))
                             .font(.custom(languageManager.getFont(),
                                           size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                            .opacity(0.4)
                         
                         PasswordHideWhiteBackground(
                             isHide: $isHideNew,
@@ -59,7 +57,6 @@ struct ChangePassword: View {
                         Text(languageManager.localizedString(forKey: "confirm_password"))
                             .font(.custom(languageManager.getFont(),
                                           size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                            .opacity(0.4)
                         
                         PasswordHideWhiteBackground(
                             isHide: $isHideConfirm,
@@ -98,6 +95,8 @@ struct ChangePassword: View {
                             }
                         }
                     )
+                    .opacity(!viewModel.isLoading ? 1 : 0.5)
+                    .disabled(viewModel.isLoading)
                     Spacer()
                 }
                 .padding(.horizontal)
@@ -108,32 +107,20 @@ struct ChangePassword: View {
             .navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    CustomBackButtonView(icon: "arrow.left", title: "change_password")
+                    CustomBackButtonView(icon: "arrow.left")
                 }
             }
         }
-        .sheet(isPresented: $showErrorSheet) {
-            if let error = viewModel.errorMessage {
-                VStack(spacing: 20) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 50))
-                        .foregroundColor(.red)
-                    Text("Error")
-                        .font(.title2)
-                        .bold()
-                    Text(error)
-                        .multilineTextAlignment(.center)
-                        .foregroundColor(.secondary)
-                    Button("Close") {
-                        showErrorSheet = false
-                        viewModel.errorMessage = nil
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.red)
+        .alert(isPresented: $showErrorSheet) {
+            Alert(
+                title: Text(languageManager.localizedString(forKey: "error")),
+                message: Text(viewModel.errorMessage ?? languageManager.localizedString(forKey: "something_went_wrong"))
+                    .foregroundStyle(Color.red),
+                dismissButton: .default(Text(languageManager.localizedString(forKey: "close"))) {
+                    showErrorSheet = false
+                    viewModel.errorMessage = nil
                 }
-                .padding()
-                .presentationDetents([.fraction(0.3)])
-            }
+            )
         }
     }
 }
