@@ -10,20 +10,46 @@ final class AuthViewModel: ObservableObject {
     @Published var currentUser: CurrentUser?
     @Published var isLoading = false
     
+    
+    @Published var isValidEmail = false
+    @Published var isValidPassword = false
+    
+    private var cancellables = Set<AnyCancellable>()
+    
     private let userInfoKey = "userInfo"
     private var cacellables = Set<AnyCancellable>()
     private let mockUsers: [String: (email: String, password: String, role: String, fullName: String)] = [
-        "admin": (email: "admin@gmail.com", password: "admin123", role: "admin", fullName: "Admin User"),
-        "student": (email: "student@gmail.com", password: "student123", role: "student", fullName: "Student User"),
-        "staff": (email: "staff@gmail.com", password: "staff123", role: "staff", fullName: "Staff User")
+        "admin": (email: "admin@gmail.com", password: "Admin123", role: "admin", fullName: "Admin User"),
+        "student": (email: "student@gmail.com", password: "Student123", role: "student", fullName: "Student User"),
+        "staff": (email: "staff@gmail.com", password: "Staff123", role: "staff", fullName: "Staff User")
     ]
     
     init() {
         loadPersistedUser()
+        setupValidation()
+    }
+    func setupValidation(){
+        $email
+            .debounce(for: 0.3, scheduler: RunLoop.main)
+            .map { email in
+                let regex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}"
+                return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: email)
+            }
+            .assign(to: \.isValidEmail, on: self)
+            .store(in: &cancellables)
+        
+        $password
+            .receive(on: RunLoop.main)
+            .map { password in
+                let regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d).{8,}$"
+                return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: password)
+            }
+            .assign(to: \.isValidPassword, on: self)
+            .store(in: &cancellables)
     }
     
     var isFormValid: Bool {
-        return !email.isEmpty && !password.isEmpty
+        return isValidEmail && isValidPassword
     }
     
     func login() async {
@@ -53,7 +79,7 @@ final class AuthViewModel: ObservableObject {
             }
         }
         
-        errorMessage = "Invalid email or password. Try: admin@example.com/admin123, student@example.com/student123, or staff@example.com/staff123"
+        errorMessage = "Invavid email or password!"
         isLoading = false
     }
     

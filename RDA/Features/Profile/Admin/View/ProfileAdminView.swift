@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 struct ProfileAdminView: View{
-    @EnvironmentObject var languageManager: LanguageManager
+    @StateObject var languageManager: LanguageManager = LanguageManager()
     @StateObject var authViewModel = AuthViewModel()
     @StateObject var  policyViewModel = PolicyViewModel()
     @Environment(\.colorScheme) var colorScheme

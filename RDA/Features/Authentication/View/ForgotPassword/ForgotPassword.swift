@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ForgotPassword: View {
+    @StateObject var forgotPasswordViewModel = ForgotPasswordViewModel()
     @EnvironmentObject var languageManager: LanguageManager
     @State var email: String = ""
     @State var isVerifiyEmail: Bool = false
@@ -13,25 +14,33 @@ struct ForgotPassword: View {
                             .font(.custom(languageManager.getFont(),
                                           size: UIFont.preferredFont(forTextStyle:
                                                 .title2).pointSize))
+                            .bold()
                         Text(languageManager.localizedString(forKey:  "Please_enter_your_email_to_reset_the_password"))
                             .font(.custom(languageManager.getFont(),
                                           size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                         Text(languageManager.localizedString(forKey:  "your_email"))       .font(.custom(languageManager.getFont(),
                                                                                                          size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                         .opacity(0.4)
-                        TextFieldEmail(value: $email)
+                        TextFieldEmail(value: $forgotPasswordViewModel.email)
                     }
                 }
-                PrimaryButton(title: "reset_password", action: {
-                    isVerifiyEmail = true
+                PrimaryButton(title: forgotPasswordViewModel.isLoading ? "reseting_password" : "reset_password", action: {
+                    Task{
+                        await forgotPasswordViewModel.forgotPassword()
+                    }
                 })
-                .disabled(email.isEmpty)
-                .opacity(email.isEmpty ? 0.5 : 1)
+                .disabled(forgotPasswordViewModel.isLoading || !forgotPasswordViewModel.isValidEmail)
+                .opacity(forgotPasswordViewModel.isLoading || !forgotPasswordViewModel.isValidEmail ? 0.5 : 1)
+                .onChange(of: forgotPasswordViewModel.isSentOPT){
+                    if forgotPasswordViewModel.isSentOPT {
+                        isVerifiyEmail = true
+                    }
+                }
                 Spacer()
             }
             .padding(.horizontal)
             .navigationDestination(isPresented: $isVerifiyEmail) {
-                VerifyEmail()
+                VerifyOTP()
             }
         }
     }

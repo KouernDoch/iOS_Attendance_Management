@@ -1,19 +1,20 @@
 import SwiftUI
 import Combine
+@MainActor
 class ChangePasswordViewModel: ObservableObject {
     @Published var changePasswordResponse: ChangePasswordModel?
     @Published var isLoading = false
     @Published var errorMessage: String?
     
     // Fields
-        @Published var oldPassword: String = ""
-        @Published var newPassword: String = ""
-        @Published var confirmPassword: String = ""
-        
-        // Validation
-        @Published var isValidOldPassword: Bool = false
-        @Published var isValidNewPassword: Bool = false
-        @Published var isValidConfirmPassword: Bool = false
+    @Published var oldPassword: String = ""
+    @Published var newPassword: String = ""
+    @Published var confirmPassword: String = ""
+    
+    // Validation
+    @Published var isValidOldPassword: Bool = false
+    @Published var isValidNewPassword: Bool = false
+    @Published var isValidConfirmPassword: Bool = false
     
     private var cancellables = Set<AnyCancellable>()
     
@@ -25,7 +26,7 @@ class ChangePasswordViewModel: ObservableObject {
     private func setupValidation() {
         // Validate old password
         $oldPassword
-            .receive(on: RunLoop.main)
+            .debounce(for: 0.3, scheduler: RunLoop.main)
             .map { !$0.isEmpty && $0.count >= 6 }
             .assign(to: \.isValidOldPassword, on: self)
             .store(in: &cancellables)
@@ -49,13 +50,17 @@ class ChangePasswordViewModel: ObservableObject {
             .assign(to: \.isValidConfirmPassword, on: self)
             .store(in: &cancellables)
     }
-    func changePassword(){
+    func changePassword() async{
         guard isValidOldPassword, isValidNewPassword, isValidConfirmPassword else {
-                   errorMessage = "Please fix the validation errors."
-                   return
-               }
-        isLoading = true
-        errorMessage = nil
+            errorMessage = "All field are require."
+            return
+        }
+        
+        DispatchQueue.main.async {
+            self.isLoading = true
+            self.errorMessage = nil
+        }
+        
         let mockResponse = ChangePasswordModel(
             message: "Change password successfully.",
             status: "OK",

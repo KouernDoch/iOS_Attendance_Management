@@ -6,6 +6,7 @@
 "test" = "ការរចនាក្ដារចុចខ្មែរទំនើបសម្រាប់បង្កើនល្បឿនវាយអក្សរជាមួយនឹងការរចនាថ្មី។ ប្លង់ក្ដារចុចថ្មី គាំទ្រភាសារ៉ូម៉ាំងទៅជាភាសាខ្មែរ ជាមួយនឹងការបែងចែកពាក្យដោយស្វ័យប្រវត្តិដោយប្រើការសិក្សាស៊ីជម្រៅ(Deep learning)។";
 "welcome_message" = "សូមស្វាគមន៍";
 "edit_button" = "កែប្រែ";
+"done" = "រួចរាល់";
 // admin header
 "welcom_back_admin" = "សូមស្វាគមន៍​​ Admin";
 "attendance_management_dashboard" = "ផ្ទាំងគ្រប់គ្រងវត្តមាន";
@@ -197,3 +198,43 @@
 
 // Request
 "overtime" = "ម៉ោងបន្ថែម";
+
+// Missing keys found in code
+"Make every minute\ncount." = "ធ្វើឱ្យរាល់នាទី\nមានតម្លៃ។";
+"Monitor your attendance and stay consistent with your learning goals." = "តាមដានវត្តមានរបស់អ្នក និងរក្សាភាពស្ថិរភាពជាមួយគោលដៅសិក្សារបស់អ្នក។";
+"old_password" = "ពាក្យសម្ងាត់ចាស់";
+"new_password" = "ពាក្យសម្ងាត់ថ្មី";
+"loading..." = "កំពុងផ្ទុក...";
+"error" = "កំហុស";
+"something_went_wrong" = "មានអ្វីមួយខុស";
+"close" = "បិទ";
+"Haven't got the email yet?" = "មិនទាន់បានអ៊ីមែលទេ?";
+"Select Time" = "ជ្រើសរើសពេលវេលា";
+"Select Date" = "ជ្រើសរើសកាលបរិច្ឆេទ";
+"Done" = "រួចរាល់";
+"select_category" = "ជ្រើសរើសប្រភេទ";
+"Shift" = "វេន";
+"Brief Reason" = "មូលហេតុខ្លី";
+"Submit Request" = "ដាក់ស្នើសំណើ";
+"Overtime Request" = "សំណើម៉ោងបន្ថែម";
+"Submit a request to access your location" = "ដាក់ស្នើសំណើដើម្បីចូលប្រើទីតាំងរបស់អ្នក";
+"Request Information" = "ព័ត៌មានសំណើ";
+"request_type" = "ប្រភេទសំណើ";
+"Edit" = "កែប្រែ";
+"Delete" = "លុប";
+"Overtime Information" = "ព័ត៌មានម៉ោងបន្ថែម";
+"Monthly Leave Status" = "ស្ថានភាពឈប់សម្រាកប្រចាំខែ";
+"Used this month: \(permission)" = "បានប្រើក្នុងខែនេះ: \(permission)";
+"Remaining before warning: \(warning)" = "នៅសល់មុនព្រមាន: \(warning)";
+"Approved" = "បានអនុម័ត";
+"4 Attendaces" = "វត្តមាន ៤";
+"Stand By Instructor" = "គ្រូបង្រៀនរង់ចាំ";
+"Start from" = "ចាប់ផ្តើមពី";
+"Date" = "កាលបរិច្ឆេទ";
+"End at" = "បញ្ចប់នៅ";
+"Member" = "សមាជិក";
+"Status" = "ស្ថានភាព";
+"Filter by" = "តម្រងដោយ";
+"Date type" = "ប្រភេទកាលបរិច្ឆេទ";
+"select_date" = "ជ្រើសរើសកាលបរិច្ឆេទ";
+"Resend OTP" = "ផ្ញើ OTP ឡើងវិញ";
