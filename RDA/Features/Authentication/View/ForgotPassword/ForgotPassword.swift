@@ -39,7 +39,7 @@ struct ForgotPassword: View {
             }
             .padding(.horizontal)
             .navigationDestination(isPresented: $isVerifiyEmail) {
-                VerifyEmail()
+                VerifyOTP()
             }
         }
     }

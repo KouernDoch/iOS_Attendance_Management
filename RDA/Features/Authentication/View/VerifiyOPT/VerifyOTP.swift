@@ -1,0 +1,104 @@
+import SwiftUI
+
+struct VerifyOTP: View {
+    @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.colorScheme) var colorScheme
+    @State var isResetPassword: Bool = false
+    
+    @State var otpText: String = ""
+    @FocusState var isKeyboardShowing: Bool
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16){
+            VStack(alignment: .leading, spacing: 12){
+                Group{
+                    Text(languageManager.localizedString(forKey:  "check_your_email"))
+                        .font(.custom(languageManager.getFont(),
+                                      size: UIFont.preferredFont(forTextStyle:
+                                            .title2).pointSize))
+                    Text(languageManager.localizedString(forKey:  "reset_link_message"))
+                        .font(.custom(languageManager.getFont(),
+                                      size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                    
+                    HStack(spacing: 0){
+                        ForEach(0..<6, id: \.self){ index in
+                            OTPBox(index)
+                        }
+                    }
+                    .background(content: {
+                        TextField("", text: $otpText.limit(6))
+                            .keyboardType(.numberPad)
+                            .textContentType(.oneTimeCode)
+                            .frame(width: 1, height: 1)
+                            .opacity(0.001)
+                            .blendMode(.screen)
+                            .background(colorScheme == .dark ? Color.gra.opacity(0.5) : Color.background)
+                            .focused($isKeyboardShowing)
+                            .font(.custom(languageManager.getEngilshFont(), size: UIFont.labelFontSize))
+                        
+                    })
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        isKeyboardShowing = true
+                    }
+                }
+            }
+            PrimaryButton(title: "reset_password", action: {
+                isResetPassword = true
+            })
+            .disableWithOpacity(otpText.count < 6)
+            HStack{
+                Text(languageManager.localizedString(forKey:  "Haven’t got the email yet?"))       .font(.custom(languageManager.getFont(),
+                                                                                                                 size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                .opacity(0.4)
+                LinkButton(title: "Resend OTP"){
+                    
+                }
+            }
+            Spacer()
+        }
+        .navigationDestination(isPresented: $isResetPassword) {
+            ResetPassword()
+        }
+        .padding(.horizontal)
+        .toolbar{
+            ToolbarItem(placement: .keyboard){
+                Button(action: {
+                    isKeyboardShowing.toggle()
+                }, label: {
+                    Text(languageManager.localizedString(forKey: "done"))
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                })
+                .buttonStyle(CustomButtonStyle())
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+    }
+    @ViewBuilder
+    func OTPBox(_ index: Int)-> some View{
+        ZStack{
+            if otpText.count > index {
+                let startIndex = otpText.startIndex
+                let charIndex = otpText.index(startIndex, offsetBy: index)
+                let charToString = String(otpText[charIndex])
+                Text(charToString)
+                    .bold()
+            } else {
+                Text("")
+            }
+        }
+        .frame(width: 45, height: 45)
+        .background{
+            let status = (isKeyboardShowing && otpText.count == index)
+            
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .stroke(status ? .blac : .gra, lineWidth: status ? 1 : 0.5)
+                .animation(.easeInOut(duration: 0.2), value: status)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+#Preview{
+    VerifyOTP()
+        .environmentObject(LanguageManager())
+}

@@ -20,7 +20,7 @@ struct LinkButton: View {
     }
 }
 #Preview {
-    VerifyEmail()
+    VerifyOTP()
         .environmentObject(LanguageManager.shared)
 }
 
