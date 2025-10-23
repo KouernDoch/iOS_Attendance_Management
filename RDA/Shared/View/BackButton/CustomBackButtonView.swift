@@ -14,5 +14,6 @@ struct CustomBackButtonView: View {
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
             }
         }
+        .buttonStyle(CustomButtonStyle())
     }
 }

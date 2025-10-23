@@ -1,5 +1,6 @@
 import SwiftUI
 import Combine
+@MainActor
 class ChangePasswordViewModel: ObservableObject {
     @Published var changePasswordResponse: ChangePasswordModel?
     @Published var isLoading = false
@@ -54,8 +55,12 @@ class ChangePasswordViewModel: ObservableObject {
             errorMessage = "Please fix the validation errors."
             return
         }
-        isLoading = true
-        errorMessage = nil
+        
+        DispatchQueue.main.async {
+            self.isLoading = true
+            self.errorMessage = nil
+        }
+        
         let mockResponse = ChangePasswordModel(
             message: "Change password successfully.",
             status: "OK",
