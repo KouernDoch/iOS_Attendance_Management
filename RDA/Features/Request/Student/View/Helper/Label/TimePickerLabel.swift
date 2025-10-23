@@ -23,8 +23,9 @@ struct TimePickerLabel: View {
     @Binding var isSelectedTime: Bool
     @Binding var showTimePicker : Bool
     var body: some View {
-        VStack(alignment: .leading){
+        VStack(alignment: .leading, spacing: 15){
             Text(languageManager.localizedString(forKey: labelName))
+                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
             ZStack(alignment: .topTrailing) {
                 HStack{
                     
@@ -33,7 +34,7 @@ struct TimePickerLabel: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(isSelectedTime ? selectedCheckInTime.formatted(date: .omitted, time: .shortened) : "--:--")
                             .foregroundStyle(.gra)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                     }
                     Spacer()
                     Button(action:{
@@ -42,6 +43,7 @@ struct TimePickerLabel: View {
                         }
                     }){
                         Image(systemName: "timer")
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                             .foregroundStyle(.prime)
                     }
                     
@@ -49,14 +51,14 @@ struct TimePickerLabel: View {
                 
                 .padding()
                 .background(.thinMaterial)
-                .cornerRadius(11)
+                .cornerRadius(15)
                 
             }
         }
     }
 }
 
-//#Preview {
-//    TimePickerLabel()
-//        .environmentObject(LanguageManager.shared)
-//}
+#Preview {
+    TimePickerLabel(labelName: "Start Time", selectedCheckInTime: .constant(Date()), isSelectedTime: .constant(false), showTimePicker: .constant(false))
+        .environmentObject(LanguageManager.shared)
+}

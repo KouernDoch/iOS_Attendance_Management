@@ -35,11 +35,7 @@ struct PopupButton: View {
     
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
-            // Fixed position button - always in the same place
-            if isPopup {
-                Color(.gra).opacity(0.5)
-                    .ignoresSafeArea()
-            }
+            
             Button(action: {
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.7, blendDuration: 0.1)) {
                     isPopup.toggle()
@@ -118,7 +114,7 @@ struct PopupButton: View {
                     }
                 }
                 .padding(.trailing, 16)
-                .offset(y: -120) 
+                .offset(y: -120)
                 .transition(.asymmetric(
                     insertion: .scale(scale: 0.9)
                         .combined(with: .opacity)

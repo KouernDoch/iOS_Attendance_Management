@@ -26,7 +26,6 @@ struct StudentRequestView : View {
                 ZStack {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
-                    
                     VStack(spacing: 20) {
                         
                         HeaderComponentView(userRoles: $userRoles, geometry: geo)
@@ -47,36 +46,9 @@ struct StudentRequestView : View {
                         .background(Color("Background"))
                         .cornerRadius(12)
                         .shadow(radius: 3)
-                        
                         ScrollView(.vertical, showsIndicators: false){
                             LazyVStack(spacing: 16){ // Use LazyVStack for better performance
                                 
-//                                switch $tabname {
-//                                case :
-//                                    ForEach(0..<10){ _ in
-//                                        NavigationLink(
-//                                            destination: LeaveDetailRequestView(role: userRoles)
-//                                        ){
-//                                            CustomRequestCard()
-//                                        }
-//                                    }
-//                                case "Permission":
-//                                    ForEach(0..<10){ _ in
-//                                        NavigationLink(
-//                                            destination: LeaveDetailRequestView(role: userRoles)
-//                                        ){
-//                                            CustomRequestCard()
-//                                        }
-//                                    }
-//                                case "Overtime":
-//                                    ForEach(0..<10){ _ in
-//                                        NavigationLink(
-//                                            destination: LeaveDetailRequestView(role: userRoles)
-//                                        ){
-//                                            CustomRequestCard()
-//                                        }
-//                                    }
-//                                }
                                 if(tabname == "Leave"){
                                     ForEach(0..<10){ _ in
                                         NavigationLink(
@@ -109,14 +81,20 @@ struct StudentRequestView : View {
                     }
                     .padding()
                     .overlay(alignment: .bottomTrailing){
-                        PopupButton(
-                            isPopup: $isPopup,
-                            showOvertimeRequest: $showOvertimeRequest,
-                            showLeaveRequest: $showLeaveRequest,
-                            showPermissionRequest: $showPermissionRequest,
-                            role: role ?? "staff"
-                        )
-                        .offset(y: 25)
+                        ZStack(alignment: .bottomTrailing){
+                            if isPopup{
+                                Color(.gra).opacity(0.5)
+                                    .ignoresSafeArea(.all)
+                            }
+                            PopupButton(
+                                isPopup: $isPopup,
+                                showOvertimeRequest: $showOvertimeRequest,
+                                showLeaveRequest: $showLeaveRequest,
+                                showPermissionRequest: $showPermissionRequest,
+                                role: role ?? "staff"
+                            )
+                            .offset(y: 25)
+                        }
                     }
                 }
             }

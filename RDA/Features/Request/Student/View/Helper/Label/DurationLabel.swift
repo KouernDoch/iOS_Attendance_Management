@@ -15,21 +15,21 @@ struct DurationLabel : View {
     var labelName : String = "Duration"
     var iconUrl : String = "clock.arrow.circlepath"
     var body: some View {
-        VStack(alignment: .leading){
+        VStack(alignment: .leading, spacing: 15){
             Text(languageManager.localizedString(forKey: labelName))
+                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
             ZStack(alignment: .topTrailing) {
                 HStack{
                     if(isViewOnly){
                         Image(systemName: iconUrl)
+                            .resizable()
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                             .foregroundStyle(.prime)
                     }
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading) {
                         Text(duration)
                             .foregroundStyle(.gra)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-//                        Text(languageManager.localizedString(forKey: "Total overtime hours"))
-//                            .foregroundStyle(.secondary)
-//                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                     }
                     Spacer()
                     if(!isViewOnly){
@@ -37,11 +37,17 @@ struct DurationLabel : View {
                             .foregroundStyle(.prime)
                     }
                 }
-                .padding()
+                .padding(.vertical, 16)
+                .padding(.horizontal)
                 .background(.thinMaterial)
-                .cornerRadius(11)
+                .cornerRadius(15)
                 
             }
         }
     }
+}
+
+#Preview {
+    DurationLabel(duration: "10")
+        .environmentObject(LanguageManager.shared)
 }

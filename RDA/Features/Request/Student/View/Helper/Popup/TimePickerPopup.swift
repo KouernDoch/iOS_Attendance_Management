@@ -37,7 +37,7 @@ struct TimePickerPopup: View {
                     }
                 }) {
                     Text(languageManager.localizedString(forKey: "Done"))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                         .foregroundColor(.prime)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
@@ -52,7 +52,7 @@ struct TimePickerPopup: View {
     }
 }
 
-//#Preview {
-//    TimePickerPopup(isPresented: .constant(true), selectedTime: .constant(Date()))
-//        .environmentObject(LanguageManager.shared)
-//}
+#Preview {
+    TimePickerPopup(isPresented: .constant(true), selectedTime: .constant(Date()), isSelectedTime: .constant(false))
+        .environmentObject(LanguageManager.shared)
+}

@@ -17,8 +17,9 @@ struct TextEditField: View {
     var isViewOnly: Bool = false
     var height: CGFloat = 150
     var body: some View {
-        VStack(alignment: .leading){
+        VStack(alignment: .leading, spacing: 15){
             Text(languageManager.localizedString(forKey: label))
+                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
             ZStack(alignment: .topTrailing) {
                 HStack{
                     if(isViewOnly){
@@ -39,7 +40,7 @@ struct TextEditField: View {
                         TextEditor(text: $briefReason)
                             .foregroundStyle(.gray)
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
-                            .frame(height: height)
+                            .frame(height: 150)
                             .overlay{
                                 VStack {
                                     
@@ -55,19 +56,20 @@ struct TextEditField: View {
                                 }
                                 .padding()
                                 .background(.thinMaterial)
-                                .cornerRadius(11)
+                                .cornerRadius(15)
                                 .allowsHitTesting(false)
                             }
                     }
                     
                 }
                 .background(.thinMaterial)
-                .cornerRadius(11)
+                .cornerRadius(15)
             }
         }
     }
 }
 
-//#Preview {
-//    TextEditField(text: <#T##String#>)
-//}
+#Preview {
+    TextEditField(label: "Brief Reason", briefReasonPlaceholder: "", briefReason: .constant(""))
+        .environmentObject(LanguageManager.shared)
+}

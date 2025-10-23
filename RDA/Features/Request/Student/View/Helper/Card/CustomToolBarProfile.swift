@@ -39,8 +39,7 @@ struct CustomToolBarProfile: View {
                     // Name
                     Text(userRoles == .student ? studentName :
                          userRoles == .staff ? instructorName : adminTitle)
-                        .font(.custom(languageManager.getFont(),
-                                      size: geometry.size.width * 0.04))
+                    .font(.custom(languageManager.getFont(), size: 18))
                         .fontWeight(.semibold)
                     
                     // Position
@@ -73,11 +72,6 @@ struct CustomToolBarProfile: View {
     }
 }
 
-//enum UserRoles {
-//    case admin, student, staff
-//}
-//
-//
 //#Preview {
 //    GeometryReader { geometry in
 //        CustomToolBarProfile(userRoles: .constant(.student), geometry: geometry)

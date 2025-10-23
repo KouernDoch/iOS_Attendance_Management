@@ -17,14 +17,15 @@ struct CalendaLabel: View {
     @State private var isDateSelected: Bool = false
     @State private var initialDate: Date = Date()
     var body: some View {
-        VStack(alignment: .leading){
+        VStack(alignment: .leading, spacing: 15){
             Text(languageManager.localizedString(forKey: label))
+                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
             ZStack(alignment: .topTrailing) {
                 HStack{
                     VStack(alignment: .leading, spacing: 2) {
                         Text(isDateSelected ? selectedDate.formatted(.dateTime.month(.abbreviated).day().year()) : "mm/dd/yyyy")
                             .foregroundStyle(.gra)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                     }
                     Spacer()
                     Button(action:{
@@ -33,22 +34,22 @@ struct CalendaLabel: View {
                         }
                     }){
                         Image(systemName: "calendar")
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                             .foregroundStyle(.prime)
                     }
                     
                 }
                 
-                .padding()
+                .padding(.vertical, 16)
+                .padding(.horizontal)
                 .background(.thinMaterial)
-                .cornerRadius(11)
+                .cornerRadius(15)
                 .onChange(of: selectedDate) { oldValue, newValue in
-                    // Check if the date has actually changed from the initial date
                     if newValue != initialDate {
                         isDateSelected = true
                     }
                 }
                 .onAppear {
-                    // Set initial date to current date
                     initialDate = Date()
                     selectedDate = Date()
                 }
@@ -56,4 +57,9 @@ struct CalendaLabel: View {
             }
         }
     }
+}
+
+#Preview {
+    CalendaLabel( label: "Start Date", selectedDate: .constant(Date()), showDatePicker: .constant(false))
+        .environmentObject(LanguageManager.shared)
 }

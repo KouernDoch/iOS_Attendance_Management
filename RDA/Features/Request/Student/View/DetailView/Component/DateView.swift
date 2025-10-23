@@ -15,31 +15,33 @@ struct DateView: View {
     let selectedDate: String
     var iconUrl: String = "calendar"
     var body: some View {
-        VStack(alignment: .leading){
+        VStack(alignment: .leading, spacing: 15){
             Text(languageManager.localizedString(forKey: label))
+                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
             ZStack(alignment: .topTrailing) {
-                HStack(spacing: 10){
+                HStack(spacing: 12){
                     Image(systemName: iconUrl)
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                         .foregroundStyle(.prime)
                     
                     VStack(alignment: .leading, spacing: 2) {
                         Text(selectedDate)
                             .foregroundStyle(.gra)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                     }
                 }
                 .frame(maxWidth: .infinity,alignment: .leading)
                 .padding()
                 .background(.thinMaterial)
-                .cornerRadius(11)
+                .cornerRadius(15)
             }
         }
     }
 }
 
 
-//#Preview {
-//    DateView(label: "Start Date", selectedDate: Date())
-//        .environmentObject(LanguageManager())
-//}
+#Preview {
+    DateView(label: "Start Date", selectedDate: "Apr 10, 2025")
+        .environmentObject(LanguageManager())
+}
 

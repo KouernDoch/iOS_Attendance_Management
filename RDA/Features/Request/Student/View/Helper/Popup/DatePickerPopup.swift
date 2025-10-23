@@ -41,7 +41,7 @@ struct DatePickerPopup: View {
                     }
                 }) {
                     Text(languageManager.localizedString(forKey: "Done"))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                         .foregroundColor(.prime)
                         .padding(.horizontal, 20)
                         .clipShape(.capsule)

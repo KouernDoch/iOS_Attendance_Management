@@ -45,7 +45,7 @@ struct CategorySelectionPopup: View {
          } label: {
              HStack{
                  Text(selectMenu.isEmpty ? languageManager.localizedString(forKey: "select_category") : selectMenu)
-                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                      .fontWeight(.medium)
                      .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
                      .lineLimit(1)
@@ -60,11 +60,7 @@ struct CategorySelectionPopup: View {
          .padding()
          .frame(maxWidth: .infinity)
          .background(Color.gray.opacity(0.05))
-         .cornerRadius(10)
-//         .overlay(
-//             RoundedRectangle(cornerRadius: 10)
-//                 .stroke(Color.gray.opacity(0.4), lineWidth:0.5)
-//         )
+         .cornerRadius(15)
     }
 }
 

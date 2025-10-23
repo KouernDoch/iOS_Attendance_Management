@@ -18,15 +18,22 @@ struct CustomSubmitRequestButton : View {
     var body: some View {
         Button(action:action){
             Image(systemName: iconUrl)
+                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
             Text(languageManager.localizedString(forKey: title))
-                
-                .padding(10)
+                .padding(14)
         }
         .foregroundStyle(.whi)
-        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
         .bold()
         .frame(maxWidth: .infinity)
-        .background(.prime)
-        .cornerRadius(10)
+        .background(.secon)
+        .cornerRadius(15)
     }
+}
+
+#Preview {
+    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request"){
+        
+    }
+    .environmentObject(LanguageManager.shared)
 }

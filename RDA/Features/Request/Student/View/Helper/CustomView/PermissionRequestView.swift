@@ -25,6 +25,8 @@ struct PermissionRequestView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.dismiss) private var dismiss
+    
+    @StateObject var studentViewModel : StudentViewModel = StudentViewModel()
     @State private var category : String = ""
     @State private var isRotated = false
     @State private var showPopup = false
@@ -53,118 +55,98 @@ struct PermissionRequestView: View {
     }
     var body: some View {
         GeometryReader{ geo in
-            VStack(spacing: 15){
-                CustomHeaderRequest(title: "Permission Request", caption: "Submit a request to access your location", warning: "10", permission: "0")
-                
-                CategorySelectionPopup(selectedCategory: $category, geometry: geo)
-                
-    
-                VStack(alignment: .leading){
-                    CalendaLabel(label: "Date", selectedDate: $selectedDate, showDatePicker: $showDatePicker)
-                }
-                .popover(isPresented: $showDatePicker, attachmentAnchor: .point(.bottom)) {
-                    VStack{
-                        DatePickerPopup(
-                            isPresented: $showDatePicker,
-                            selectedDate: $selectedDate
-                        )
+            ScrollView(showsIndicators: false){
+                VStack(spacing: 15){
+                    CustomHeaderRequest(title: "Permission Request", caption: "Submit a request to access your location", warning: "10", permission: "0")
+                    
+                    CategorySelectionPopup(selectedCategory: $category, geometry: geo)
+                    
+                    
+                    VStack(alignment: .leading){
+                        CalendaLabel(label: "Date", selectedDate: $selectedDate, showDatePicker: $showDatePicker)
                     }
-                    .frame(minWidth: 300)
-                    .presentationCompactAdaptation(.popover)
-                }
-                VStack{
-                    TimePickerLabel(labelName: timeLabel, selectedCheckInTime: $selectedCheckInTime, isSelectedTime: $isSelectedTime, showTimePicker: $showTimePicker)
-                }
-                .popover(isPresented: $showTimePicker, attachmentAnchor: .point(.top)) {
-                    VStack{
-                        TimePickerPopup(
-                            isPresented: $showTimePicker,
-                            selectedTime: $selectedCheckInTime,
-                            isSelectedTime: $isSelectedTime
-                        )
-                    }
-                    .frame(minWidth: 300)
-                    .presentationCompactAdaptation(.popover)
-                }
-                VStack(alignment: .leading){
-                    Text(languageManager.localizedString(forKey: "Shift"))
-                    HStack(spacing: 70) {
-                        TickLabelView(shiftType: $shiftType, label: ShiftType.morning)
-                        TickLabelView(shiftType: $shiftType, label: ShiftType.afternoon)
+                    .popover(isPresented: $showDatePicker, attachmentAnchor: .point(.bottom)) {
                         VStack{
-                            
+                            DatePickerPopup(
+                                isPresented: $showDatePicker,
+                                selectedDate: $selectedDate
+                            )
+                        }
+                        .frame(minWidth: 300)
+                        .presentationCompactAdaptation(.popover)
+                    }
+                    VStack{
+                        TimePickerLabel(labelName: timeLabel, selectedCheckInTime: $selectedCheckInTime, isSelectedTime: $isSelectedTime, showTimePicker: $showTimePicker)
+                    }
+                    .popover(isPresented: $showTimePicker, attachmentAnchor: .point(.top)) {
+                        VStack{
+                            TimePickerPopup(
+                                isPresented: $showTimePicker,
+                                selectedTime: $selectedCheckInTime,
+                                isSelectedTime: $isSelectedTime
+                            )
+                        }
+                        .frame(minWidth: 300)
+                        .presentationCompactAdaptation(.popover)
+                    }
+                    VStack(alignment: .leading){
+                        Text(languageManager.localizedString(forKey: "Shift"))
+                        HStack(spacing: 70) {
+                            TickLabelView(shiftType: $shiftType, label: ShiftType.morning)
+                            TickLabelView(shiftType: $shiftType, label: ShiftType.afternoon)
+                            VStack{
+                                
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    VStack{
+                        
+                    }
+                    TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $briefReason)
+                    Spacer()
+                    
+                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request"){
+                        
+                    }
+                }
+                .padding(.top, -25)
+                .padding()
+                .toolbarBackground(.visible, for: .navigationBar)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button(action:{
+                            dismiss()
+                        }){
+                            Image(systemName: "multiply")
+                                .resizable()
+                                .foregroundStyle(.gra)
+                                .frame(width: 20 , height: 20)
                         }
                     }
-                    .frame(maxWidth: .infinity)
                 }
-                
-                VStack(alignment: .leading){
-                    Text(languageManager.localizedString(forKey: "Brief Reason"))
-                    ZStack(alignment: .topTrailing) {
-                        HStack{
-                            TextEditor(text: $briefReason)
-                                .foregroundStyle(.gray)
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
-                                .frame(minHeight: 80)
-                                .overlay{
-                                    VStack {
-                                        HStack {
-                                            Text(languageManager.localizedString(forKey: briefReason.isEmpty ? briefReasonPlaceholder : briefReason))
-                                                .foregroundColor(.gray)
-                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
-                                            Spacer()
-                                        }
-                                        Spacer()
-                                    }
-                                    .padding()
-                                    .background(.thinMaterial)
-                                    .cornerRadius(11)
-                                    .allowsHitTesting(false)
-                                }
-                            
-                        }
-                        .background(.thinMaterial)
-                        .cornerRadius(11)
-                    }
-                }
-                
-                Button(action:{
-                    
-                }){
-                    Image(systemName: "paperplane.fill")
-                    Text(languageManager.localizedString(forKey: "Submit Request"))
-                    
-                        .padding(10)
-                }
-                .foregroundStyle(.whi)
-                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-                .bold()
-                .frame(maxWidth: .infinity)
-                .background(.prime)
-                .cornerRadius(10)
-                
-                Spacer()
-            }
-            .padding(.top, 0)
-            .padding()
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action:{
-                        dismiss()
-                    }){
-                        Image(systemName: "multiply")
-                            .resizable()
-                            .foregroundStyle(.gra)
-                            .frame(width: 20 , height: 20)
-                    }
+                .onAppear{
+                    print(studentViewModel.postRequestPermission())
                 }
             }
         }
     }
+    private var formattedDate: String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: selectedDate)
+    }
+    private var timeFormatter: DateFormatter {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        return formatter
+    }
+
 }
 
 #Preview {
-    PermissionRequestView()
-        .environmentObject(LanguageManager.shared)
+    NavigationView{
+        PermissionRequestView()
+            .environmentObject(LanguageManager.shared)
+    }
 }
