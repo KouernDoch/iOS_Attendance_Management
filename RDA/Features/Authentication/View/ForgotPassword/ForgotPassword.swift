@@ -14,6 +14,7 @@ struct ForgotPassword: View {
                             .font(.custom(languageManager.getFont(),
                                           size: UIFont.preferredFont(forTextStyle:
                                                 .title2).pointSize))
+                            .bold()
                         Text(languageManager.localizedString(forKey:  "Please_enter_your_email_to_reset_the_password"))
                             .font(.custom(languageManager.getFont(),
                                           size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
@@ -39,7 +40,7 @@ struct ForgotPassword: View {
             }
             .padding(.horizontal)
             .navigationDestination(isPresented: $isVerifiyEmail) {
-                VerifyEmail()
+                VerifyOTP()
             }
         }
     }

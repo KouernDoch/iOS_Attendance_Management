@@ -8,3 +8,22 @@ extension String {
         self = self.capitalizingFirstLetter()
     }
 }
+
+
+extension View{
+    func disableWithOpacity(_ condtion: Bool)-> some View{
+        self
+            .disabled(condtion)
+            .opacity(condtion ? 0.6 : 1)
+    }
+}
+extension Binding where Value == String{
+    func limit(_ length: Int)-> Self{
+        if self.wrappedValue.count > length{
+            DispatchQueue.main.async {
+                self.wrappedValue = String(self.wrappedValue.prefix(length))
+            }
+        }
+        return self
+    }
+}
