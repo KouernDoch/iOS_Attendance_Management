@@ -53,7 +53,7 @@ struct HeaderComponentView: View {
             
             Spacer()
             
-            NavigationLink(destination: NotificationView()){
+            NavigationLink(destination: StudentNotificationView()){
                 Image(colorScheme == .dark ? "notification_white" : "notification")
                     .resizable()
                     .scaledToFit()

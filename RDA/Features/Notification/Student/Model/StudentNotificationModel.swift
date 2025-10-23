@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct NotificationModel: Identifiable, Codable {
+struct StudentNotificationModel: Identifiable, Codable {
     var id = UUID()
     let description: String
     let userName: String

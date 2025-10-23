@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct LeaveTab: View {
-    @StateObject private var notifications = NotificationViewModel()
+    @StateObject private var notifications = StudentNotificationViewModel()
     @Environment(\.colorScheme) var colorScheme
     
     var body: some View {

@@ -2,7 +2,7 @@ import SwiftUI
 
 
 struct PermissionTab: View {
-    @StateObject private var notifications = NotificationViewModel()
+    @StateObject private var notifications = StudentNotificationViewModel()
     @Environment(\.colorScheme) var colorScheme
     
     var body: some View {

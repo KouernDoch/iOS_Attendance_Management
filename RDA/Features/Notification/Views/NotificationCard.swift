@@ -3,6 +3,7 @@ import Kingfisher
 
 struct NotificationCard: View {
     @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.colorScheme) var colorScheme
     var description: String
     var userName: String
     var userProfile: String
@@ -12,22 +13,14 @@ struct NotificationCard: View {
     var body: some View {
         HStack{
             HStack{
-                KFImage(URL(string: userProfile))
-                    .placeholder {
-                        ProgressView()
-                    }
-                    .cancelOnDisappear(true)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: 45, height: 45)
-                    .clipShape(Circle())
+                KFImageView(imageUrl: userProfile)
             }
             VStack(alignment: .leading){
                 HStack{
                     Text(userName)
                         .font(.custom(languageManager.getFont(), size: 14))
                         .fontWeight(.semibold)
-                        
+                        .foregroundStyle(colorScheme == .dark ? .white : .black)
                     Spacer()
                     Text("\(timeStemp) hour ago")
                         .font(.custom(languageManager.getFont(), size: 12))
