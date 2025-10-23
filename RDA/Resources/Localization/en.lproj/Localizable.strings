@@ -197,3 +197,43 @@
 
 //Request
 "overtime" = "Overtime";
+
+// Missing keys found in code
+"Make every minute\ncount." = "Make every minute\ncount.";
+"Monitor your attendance and stay consistent with your learning goals." = "Monitor your attendance and stay consistent with your learning goals.";
+"old_password" = "Old Password";
+"new_password" = "New Password";
+"loading..." = "Loading...";
+"error" = "Error";
+"something_went_wrong" = "Something went wrong";
+"close" = "Close";
+"Haven't got the email yet?" = "Haven't got the email yet?";
+"Select Time" = "Select Time";
+"Select Date" = "Select Date";
+"Done" = "Done";
+"select_category" = "Select Category";
+"Shift" = "Shift";
+"Brief Reason" = "Brief Reason";
+"Submit Request" = "Submit Request";
+"Overtime Request" = "Overtime Request";
+"Submit a request to access your location" = "Submit a request to access your location";
+"Request Information" = "Request Information";
+"request_type" = "Request Type";
+"Edit" = "Edit";
+"Delete" = "Delete";
+"Overtime Information" = "Overtime Information";
+"Monthly Leave Status" = "Monthly Leave Status";
+"Used this month: \(permission)" = "Used this month: \(permission)";
+"Remaining before warning: \(warning)" = "Remaining before warning: \(warning)";
+"Approved" = "Approved";
+"4 Attendaces" = "4 Attendances";
+"Stand By Instructor" = "Stand By Instructor";
+"Start from" = "Start from";
+"Date" = "Date";
+"End at" = "End at";
+"Member" = "Member";
+"Status" = "Status";
+"Filter by" = "Filter by";
+"Date type" = "Date type";
+"select_date" = "Select date";
+"Resend OTP" = "Resend OTP";
