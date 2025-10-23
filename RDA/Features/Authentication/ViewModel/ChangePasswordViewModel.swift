@@ -52,7 +52,7 @@ class ChangePasswordViewModel: ObservableObject {
     }
     func changePassword() async{
         guard isValidOldPassword, isValidNewPassword, isValidConfirmPassword else {
-            errorMessage = "Please fix the validation errors."
+            errorMessage = "All field are require."
             return
         }
         

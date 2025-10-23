@@ -7,8 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		18459A762EA155D4000001AD /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 18459A752EA155D4000001AD /* Kingfisher */; };
-		18459A792EA155F2000001AD /* SwiftKeychainWrapper in Frameworks */ = {isa = PBXBuildFile; productRef = 18459A782EA155F2000001AD /* SwiftKeychainWrapper */; };
+		187921CF2EAA587400B4510A /* SwiftKeychainWrapper in Frameworks */ = {isa = PBXBuildFile; productRef = 187921CE2EAA587400B4510A /* SwiftKeychainWrapper */; };
+		187921D22EAA58E700B4510A /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 187921D12EAA58E700B4510A /* Kingfisher */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,8 +57,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				18459A792EA155F2000001AD /* SwiftKeychainWrapper in Frameworks */,
-				18459A762EA155D4000001AD /* Kingfisher in Frameworks */,
+				187921D22EAA58E700B4510A /* Kingfisher in Frameworks */,
+				187921CF2EAA587400B4510A /* SwiftKeychainWrapper in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -119,8 +119,8 @@
 			);
 			name = RDA;
 			packageProductDependencies = (
-				18459A752EA155D4000001AD /* Kingfisher */,
-				18459A782EA155F2000001AD /* SwiftKeychainWrapper */,
+				187921CE2EAA587400B4510A /* SwiftKeychainWrapper */,
+				187921D12EAA58E700B4510A /* Kingfisher */,
 			);
 			productName = RDA;
 			productReference = 181AC5DA2E8CE41C006F60EC /* RDA.app */;
@@ -208,8 +208,8 @@
 			mainGroup = 181AC5D12E8CE41C006F60EC;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				18459A742EA155D4000001AD /* XCRemoteSwiftPackageReference "Kingfisher" */,
-				18459A772EA155F2000001AD /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */,
+				187921CD2EAA587400B4510A /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */,
+				187921D02EAA58E700B4510A /* XCRemoteSwiftPackageReference "Kingfisher" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 181AC5DB2E8CE41C006F60EC /* Products */;
@@ -590,15 +590,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		18459A742EA155D4000001AD /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/onevcat/Kingfisher.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 8.6.0;
-			};
-		};
-		18459A772EA155F2000001AD /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */ = {
+		187921CD2EAA587400B4510A /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/jrendel/SwiftKeychainWrapper.git";
 			requirement = {
@@ -606,18 +598,26 @@
 				minimumVersion = 4.0.1;
 			};
 		};
+		187921D02EAA58E700B4510A /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 8.6.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		18459A752EA155D4000001AD /* Kingfisher */ = {
+		187921CE2EAA587400B4510A /* SwiftKeychainWrapper */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 18459A742EA155D4000001AD /* XCRemoteSwiftPackageReference "Kingfisher" */;
-			productName = Kingfisher;
-		};
-		18459A782EA155F2000001AD /* SwiftKeychainWrapper */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 18459A772EA155F2000001AD /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */;
+			package = 187921CD2EAA587400B4510A /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */;
 			productName = SwiftKeychainWrapper;
+		};
+		187921D12EAA58E700B4510A /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 187921D02EAA58E700B4510A /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

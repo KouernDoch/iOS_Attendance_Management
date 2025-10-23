@@ -26,7 +26,7 @@ struct ContentView: View {
     
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
-    @State private var selectedTab = 4
+    @State private var selectedTab = 0
     @State var checkBio = true
     @State var isUnlockBio: Bool = false
     var body: some View {

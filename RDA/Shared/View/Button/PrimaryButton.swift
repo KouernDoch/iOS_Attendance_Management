@@ -5,7 +5,9 @@ struct PrimaryButton: View {
     var title: String
     var icon: String?
     var backgroundColor: Color = .blue
-        var textColor: Color = .white
+    var textColor: Color = .white
+    var isInfinity: Bool = true
+    var shadow: CGFloat = 2
     var cornerRadius: CGFloat = 12
     var action: () -> Void
     
@@ -24,10 +26,10 @@ struct PrimaryButton: View {
             .foregroundColor(textColor)
             .padding(.vertical, 12)
             .padding(.horizontal, 24)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: isInfinity ? .infinity : .none)
             .background(backgroundColor)
             .cornerRadius(cornerRadius)
-            .shadow(radius: 2)
+            .shadow(radius: shadow)
         }
         .buttonStyle(CustomButtonStyle())
     }
