@@ -1,4 +1,7 @@
 import Foundation
+import Combine
+
+@MainActor
 class VerifyOTPViewModel: ObservableObject{
     @Published var otp: String = ""
     
@@ -6,46 +9,39 @@ class VerifyOTPViewModel: ObservableObject{
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
     @Published var isVerified: Bool = false
+    private var cancellables = Set<AnyCancellable>()
+    
+    init() {
+        setupValidation()
+    }
+    
+    private func setupValidation() {
+        $otp
+            .dropFirst()
+            .sink { [weak self] _ in
+                self?.errorMessage = nil
+                self?.isVerified = false
+            }
+            .store(in: &cancellables)
+    }
     
     func verifyOTP() async {
-        if let error = OTPValidator.validate(otp) {
-            errorMessage = error
+        guard otp.count == 6 else {
+            errorMessage = "Please enter a 6-digit OTP."
             return
         }
         
         isLoading = true
         errorMessage = nil
         
-        do {
-            try await Task.sleep(nanoseconds: 2_000_000_000) // 2s delay
-            
-            if otp == "123456" {
-                isVerified = true
-            } else {
-                throw URLError(.badServerResponse)
-            }
-            
-        } catch {
+        try? await Task.sleep(nanoseconds: 1_000_000_000)
+        
+        if otp == "123456" {
+            isVerified = true
+        } else {
             errorMessage = "Invalid OTP. Please try again."
         }
         
         isLoading = false
-    }
-}
-
-import Foundation
-
-struct OTPValidator {
-    static func validate(_ otp: String, length: Int = 6) -> String? {
-        if otp.isEmpty {
-            return "Please enter the OTP."
-        }
-        if otp.count < length {
-            return "OTP must be \(length) digits."
-        }
-        if !otp.allSatisfy({ $0.isNumber }) {
-            return "OTP should contain only numbers."
-        }
-        return nil
     }
 }

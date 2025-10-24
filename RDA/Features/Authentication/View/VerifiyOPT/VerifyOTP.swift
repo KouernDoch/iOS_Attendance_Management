@@ -6,7 +6,7 @@ struct VerifyOTP: View {
     @Environment(\.colorScheme) var colorScheme
     @State var isResetPassword: Bool = false
     
-    @State var otpText: String = ""
+//    @State var otpText: String = ""
     @FocusState var isKeyboardShowing: Bool
     var body: some View {
         VStack(alignment: .leading, spacing: 16){
@@ -26,7 +26,7 @@ struct VerifyOTP: View {
                         }
                     }
                     .background(content: {
-                        TextField("", text: $otpText.limit(6))
+                        TextField("", text: $otpViewModel.otp.limit(6))
                             .keyboardType(.numberPad)
                             .textContentType(.oneTimeCode)
                             .frame(width: 1, height: 1)
@@ -41,12 +41,22 @@ struct VerifyOTP: View {
                     .onTapGesture {
                         isKeyboardShowing = true
                     }
+                    if let error = otpViewModel.errorMessage{
+                        Text("\(error)")
+                            .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                            .foregroundStyle(Color.error)
+                    }
                 }
             }
-            PrimaryButton(title: "reset_password", action: {
-                isResetPassword = true
+            PrimaryButton(title: otpViewModel.isLoading ? "loading" : "reset_password", action: {
+                Task{
+                 await otpViewModel.verifyOTP()
+                    if otpViewModel.isVerified == true{
+                        isResetPassword = true
+                    }
+                }
             })
-            .disableWithOpacity(otpText.count < 6)
+            .disableWithOpacity(otpViewModel.otp.count < 6)
             HStack{
                 Text(languageManager.localizedString(forKey:  "Haven’t got the email yet?"))       .font(.custom(languageManager.getFont(),
                                                                                                                  size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
@@ -77,10 +87,10 @@ struct VerifyOTP: View {
     @ViewBuilder
     func OTPBox(_ index: Int)-> some View{
         ZStack{
-            if otpText.count > index {
-                let startIndex = otpText.startIndex
-                let charIndex = otpText.index(startIndex, offsetBy: index)
-                let charToString = String(otpText[charIndex])
+            if otpViewModel.otp.count > index {
+                let startIndex = otpViewModel.otp.startIndex
+                let charIndex = otpViewModel.otp.index(startIndex, offsetBy: index)
+                let charToString = String(otpViewModel.otp[charIndex])
                 Text(charToString)
                     .bold()
             } else {
@@ -89,7 +99,7 @@ struct VerifyOTP: View {
         }
         .frame(width: 45, height: 45)
         .background{
-            let status = (isKeyboardShowing && otpText.count == index)
+            let status = (isKeyboardShowing && otpViewModel.otp.count == index)
             
             RoundedRectangle(cornerRadius: 6, style: .continuous)
                 .stroke(status ? .blac : .gra, lineWidth: status ? 1 : 0.5)
@@ -102,4 +112,11 @@ struct VerifyOTP: View {
 #Preview{
     VerifyOTP()
         .environmentObject(LanguageManager())
+}
+extension String {
+    mutating func limit(_ length: Int) {
+        if count > length {
+            self = String(prefix(length))
+        }
+    }
 }
