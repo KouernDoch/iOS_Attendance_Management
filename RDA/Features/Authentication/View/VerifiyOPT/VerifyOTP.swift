@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct VerifyOTP: View {
+    @StateObject private var otpViewModel: VerifyOTPViewModel = VerifyOTPViewModel()
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     @State var isResetPassword: Bool = false
