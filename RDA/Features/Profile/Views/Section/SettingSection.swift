@@ -3,11 +3,14 @@ struct SettingSection: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Binding var isPushNotification: Bool
     @Binding var isShowChangeLanguage: Bool
+    
+    @Environment(\.colorScheme) var colorScheme
+    
     var body: some View {
         Section {
             Toggle(isOn: $isPushNotification, label: {
                 ListItem(
-                    icon: "bell",
+                    icon: colorScheme == .dark ? "notification_white" : "notification",
                     name: "push_notification",
                     description: "allow_permission_to_get_more_information"
                 )
@@ -17,7 +20,7 @@ struct SettingSection: View {
             Button {
                 isShowChangeLanguage = true
             } label: {
-                ListItem(icon: "globe", name: "languages", description: "choose_your_preferred_language")
+                ListItem(icon: colorScheme == .dark ? "language_light" : "language", name: "languages", description: "choose_your_preferred_language")
                 Spacer()
                 HStack{
                     Image(getLanguageName(identifier:  languageManager.currentLocale.identifier))
@@ -36,12 +39,12 @@ struct SettingSection: View {
             NavigationLink{
                 ChangePassword()
             } label: {
-                ListItem(icon: "key", name: "change_password", description: "You_can_change_your_current_password")
+                ListItem(icon: colorScheme == .dark ? "key_light" : "key", name: "change_password", description: "You_can_change_your_current_password")
             }
             NavigationLink{
                 ColorSchemePicker()
             } label: {
-                ListItem(icon: "paintpalette.fill", name: "appearance", description: "appearance_description")
+                ListItem(icon: colorScheme == .light ? "dark" : "light", name: "appearance", description: "appearance_description")
             }
         } header: {
             Text(languageManager.localizedString(forKey: "settings"))
@@ -51,4 +54,9 @@ struct SettingSection: View {
         .listRowSeparator(.hidden)
         .listRowSpacing(8)
     }
+}
+
+#Preview{
+    ProfileAdminView()
+        .environmentObject(LanguageManager.shared)
 }
