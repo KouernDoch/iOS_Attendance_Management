@@ -18,9 +18,11 @@ struct ContentView: View {
                     switch selectedTab {
                     case 0:
                         if role == .admin{
-                            HomeView(isUnlocked: $isUnlockBio)
-                        }else{
                             StudentHome()
+//                            HomeView(isUnlocked: $isUnlockBio)
+                        }else{
+//                            StudentHome()
+                            HomeView(isUnlocked: $isUnlockBio)
                         }
                     case 1:
                         Text("")
