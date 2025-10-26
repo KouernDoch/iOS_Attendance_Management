@@ -24,7 +24,7 @@ enum NotificationTabStaff: String, CaseIterable{
 }
 
 struct NotificationTab<T: CaseIterable & Hashable & RawRepresentable>: View where T.RawValue == String, T.AllCases: RandomAccessCollection {
-    
+    @Namespace private var namespace
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var languageManager: LanguageManager
     @Binding var selectedTab: T
@@ -41,16 +41,27 @@ struct NotificationTab<T: CaseIterable & Hashable & RawRepresentable>: View wher
                             }
                         }label: {
                             VStack(spacing: 4){
-                                Text(tab.rawValue)
-                                    .font(.custom(languageManager.getFont(), size: 16))
-                                    .fontWeight(selectedTab == tab ? .bold : .regular)
-                                    .foregroundStyle(colorScheme == .light ? .black : .white)
+                                HStack{
+                                    Text(tab.rawValue)
+                                        .font(.custom(languageManager.getFont(), size: 16))
+                                        .fontWeight(selectedTab == tab ? .bold : .regular)
+                                        .foregroundStyle(colorScheme == .light ? .black : .white)
+                                        .padding(.horizontal,5)
+                                    Text("9+")
+                                        .font(.custom(languageManager.getFont(), size: 8))
+                                        .padding(.horizontal,5)
+                                        .padding(.vertical, 4)
+                                        .background(.red)
+                                        .foregroundStyle(.white)
+                                        .cornerRadius(50)
+                                }
                                 Rectangle()
                                     .fill(selectedTab == tab ? .secon : .clear)
                                     .frame(height: 4)
                                     .cornerRadius(2)
                             }
-                            .frame(width: 100,height: 35)
+                            .padding(.horizontal, 6)
+//                            .frame(width: 150,height: 35)
                         }
                         .id(tab)
                     }
@@ -58,10 +69,10 @@ struct NotificationTab<T: CaseIterable & Hashable & RawRepresentable>: View wher
                 .padding(.vertical)
             }
             .onChange(of: selectedTab) { _ ,newValue in
-                            withAnimation {
-                                proxy.scrollTo(newValue, anchor: .center)
-                            }
-                }
+                    withAnimation {
+                        proxy.scrollTo(newValue, anchor: .center)
+                    }
+            }
         }
         
         // notification header (mark all as read)
