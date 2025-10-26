@@ -47,16 +47,17 @@ struct SettingSection: View {
                 ListItem(icon: colorScheme == .light ? "dark" : "light", name: "appearance", description: "appearance_description")
             }
         } header: {
-            Text(languageManager.localizedString(forKey: "settings"))
+            Text(languageManager.localizedString(forKey: "settings").capitalized)
                 .font(.custom(languageManager.getFont(),
                               size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
         }
         .listRowSeparator(.hidden)
         .listRowSpacing(8)
+        .textCase(nil)
     }
 }
 
 #Preview{
-    ProfileAdminView()
+    ProfileStaffView()
         .environmentObject(LanguageManager.shared)
 }

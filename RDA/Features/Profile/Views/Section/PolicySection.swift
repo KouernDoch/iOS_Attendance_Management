@@ -31,6 +31,7 @@ struct PolicySection: View {
                 .font(.custom(languageManager.getFont(),
                               size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
         }
+        .textCase(nil)
     }
 }
 #Preview{

@@ -108,6 +108,9 @@
 "student_info" = "Staff profile information is managed by school administration. contact your school office fore any updated needed.";
 "staff_info" = "Staff profile information is managed by school administration. Contact your school office for any updates needed.";
 // policy
+"policy" = "Policy";
+
+
 "Check-In/Check-Out Rules" = "Check-In/Check-Out Rules";
 "Information of attendance policies" = "Information of attendance policies";
 "Students must check in before 8:01 AM. Late check-in after this time will be marked as late." = "Students must check in before 8:01 AM. Late check-in after this time will be marked as late.";
