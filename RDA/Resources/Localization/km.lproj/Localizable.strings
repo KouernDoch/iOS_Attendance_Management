@@ -109,6 +109,10 @@
 
 
 // policy
+"confirm" = "បញ្ជាក់";
+"ok" = "យល់ព្រម";
+"cancel" = "បោះបង់";
+"are_you_sure_you_want_to_disable_push_notifications" = "តើអ្នកប្រាកដថាចង់បិទការជូនដំណឹងផុសដែរឬទេ?";
 "policy" = "គោលការណ៍";
 "Check-In/Check-Out Rules" = "ច្បាប់ចូលរៀន និងចេញរៀន";
 "Information of attendance policies" = "ព័ត៌មានអំពីគោលការណ៍វត្តមាន";

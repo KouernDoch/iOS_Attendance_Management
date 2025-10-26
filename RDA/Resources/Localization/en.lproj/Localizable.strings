@@ -87,6 +87,11 @@
 
 
 //Profile screen
+"ok" = "OK";
+"confirm" = "Confirm";
+"cancel" = "Cancel";
+"are_you_sure_you_want_to_disable_push_notifications" = "Are you sure you want to disable push notifications?";
+
 "profile" = "Profile";
 "check_in_and_check_out" = "Check-in & Check-out";
 "course_time_and_privacy" = "Course Time and Activity";

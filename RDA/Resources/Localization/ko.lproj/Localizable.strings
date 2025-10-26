@@ -76,6 +76,10 @@
 "student" = "학생";
 
 // Profile screen
+"ok" = "확인";
+"confirm" = "확인";
+"cancel" = "취소";
+"are_you_sure_you_want_to_disable_push_notifications" = "푸시 알림을 비활성화하시겠습니까?";
 "profile" = "프로필";
 "check_in_and_check_out" = "출근 & 퇴근";
 "course_time_and_privacy" = "강의 시간 및 활동";
