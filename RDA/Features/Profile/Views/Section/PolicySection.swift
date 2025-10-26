@@ -33,3 +33,7 @@ struct PolicySection: View {
         }
     }
 }
+#Preview{
+    ProfileStaffView()
+        .environmentObject(LanguageManager.shared)
+}

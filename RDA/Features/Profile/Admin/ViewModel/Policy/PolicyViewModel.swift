@@ -10,7 +10,7 @@ final class PolicyViewModel: ObservableObject {
     var mockPolicies: [PolicyModel] = [
         PolicyModel(
             policy: "Check-In/Check-Out Rules",
-            icon: "clock.badge.checkmark",
+            icon: "check_in_out",
             policyInfo: "Information of attendance policies",
             policyContent: [
                 PolicyItem(icon: "clock.badge.exclamationmark", policyContent: "Students must check in before 8:01 AM. Late check-in after this time will be marked as late."),
@@ -19,9 +19,9 @@ final class PolicyViewModel: ObservableObject {
             ]
         ),
         PolicyModel(
-            policy: "Behavior Policy",
-            icon: "person.text.rectangle",
-            policyInfo: "Conduct and classroom behavior rules.",
+            policy: "Late Arrival Policy",
+            icon: "late",
+            policyInfo: "choose your each languages",
             policyContent: [
                 PolicyItem(icon: "hand.raised.slash.fill", policyContent: "Disrespect deducts 0.7 points."),
                 PolicyItem(icon: "speaker.wave.3.fill", policyContent: "Disrupting class deducts 0.4 points."),
@@ -32,7 +32,7 @@ final class PolicyViewModel: ObservableObject {
         ),
         PolicyModel(
             policy: "Leave Request Guideline",
-            icon: "calendar.badge.clock",
+            icon: "leave",
             policyInfo: "Guidelines for submitting leave requests.",
             policyContent: [
                 PolicyItem(icon: "calendar.badge.plus", policyContent: "Planned absences require 48-hour advance notice via student portal."),
@@ -42,7 +42,7 @@ final class PolicyViewModel: ObservableObject {
         ),
         PolicyModel(
             policy: "Overtime & Go Out-Side",
-            icon: "figure.walk.motion",
+            icon: "overtime",
             policyInfo: "Guidelines for overtime study and outdoor permission.",
             policyContent: [
                 PolicyItem(icon: "book.closed.fill", policyContent: "Weekday: Extra research classes are from 6:00 PM to 8:30 PM."),
@@ -54,7 +54,7 @@ final class PolicyViewModel: ObservableObject {
         ),
         PolicyModel(
             policy: "Attendance Consequences & Warning",
-            icon: "exclamationmark.circle.fill",
+            icon: "attendance_warning",
             policyInfo: "Consequences related to attendance and warnings.",
             policyContent: [
                 PolicyItem(icon: "clock.badge.minus", policyContent: "Being late will deduct 0.75 points."),
