@@ -1,6 +1,6 @@
 import Foundation
 import SwiftUI
-
+import Combine
 @MainActor
 final class AuthViewModel: ObservableObject {
     @Published var email = ""
@@ -10,26 +10,49 @@ final class AuthViewModel: ObservableObject {
     @Published var currentUser: CurrentUser?
     @Published var isLoading = false
     
-    private let userInfoKey = "userInfo"
     
-    // Mock data for different roles
+    @Published var isValidEmail = false
+    @Published var isValidPassword = false
+    
+    private var cancellables = Set<AnyCancellable>()
+    
+    private let userInfoKey = "userInfo"
+    private var cacellables = Set<AnyCancellable>()
     private let mockUsers: [String: (email: String, password: String, role: String, fullName: String)] = [
-        "admin": (email: "admin@gmail.com", password: "admin123", role: "admin", fullName: "Admin User"),
-        "student": (email: "student@gmail.com", password: "student123", role: "student", fullName: "Student User"),
-        "staff": (email: "staff@gmail.com", password: "staff123", role: "staff", fullName: "Staff User")
+        "admin": (email: "admin@gmail.com", password: "Admin123", role: "admin", fullName: "Admin User"),
+        "student": (email: "student@gmail.com", password: "Student123", role: "student", fullName: "Student User"),
+        "staff": (email: "staff@gmail.com", password: "Staff123", role: "staff", fullName: "Staff User")
     ]
     
     init() {
         loadPersistedUser()
+        setupValidation()
+    }
+    func setupValidation(){
+        $email
+            .debounce(for: 0.3, scheduler: RunLoop.main)
+            .map { email in
+                let regex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}"
+                return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: email)
+            }
+            .assign(to: \.isValidEmail, on: self)
+            .store(in: &cancellables)
+        
+        $password
+            .receive(on: RunLoop.main)
+            .map { password in
+                let regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d).{8,}$"
+                return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: password)
+            }
+            .assign(to: \.isValidPassword, on: self)
+            .store(in: &cancellables)
     }
     
-    // Simple validation - just check if fields are not empty
     var isFormValid: Bool {
-        return !email.isEmpty && !password.isEmpty
+        return isValidEmail && isValidPassword
     }
     
     func login() async {
-        // Simple validation
         guard isFormValid else {
             errorMessage = "Please enter both email and password"
             return
@@ -37,17 +60,14 @@ final class AuthViewModel: ObservableObject {
         
         isLoading = true
         errorMessage = nil
-        
-        // Check if credentials match any mock user
+        try? await Task.sleep(nanoseconds: 1_200_000_000)
         for (_, userData) in mockUsers {
             if email.lowercased() == userData.email.lowercased() && password == userData.password {
-                // Create mock user based on role
                 let mockUser = createMockUser(role: userData.role, fullName: userData.fullName, email: userData.email)
                 currentUser = mockUser
                 isAuthenticated = true
                 persistCurrentUserToDefaults(mockUser)
                 
-                // Set credentials in Authentication class to trigger navigation
                 Authentication.shared.setCredentials(
                     accessToken: "mock-access-token-\(userData.role)",
                     refreshToken: "mock-refresh-token-\(userData.role)"
@@ -59,12 +79,10 @@ final class AuthViewModel: ObservableObject {
             }
         }
         
-        // If no match found
-        errorMessage = "Invalid email or password. Try: admin@example.com/admin123, student@example.com/student123, or staff@example.com/staff123"
+        errorMessage = "Invavid email or password!"
         isLoading = false
     }
     
-    // Helper function to create mock user based on role
     private func createMockUser(role: String, fullName: String, email: String) -> CurrentUser {
         let mockUserInfo = UserInfo(
             role: role,
@@ -82,18 +100,22 @@ final class AuthViewModel: ObservableObject {
         )
     }
     
-    func logout() {
+    func logout() async {
+        isLoading = true
+        try? await Task.sleep(nanoseconds: 3_200_000_000)
+        
         isAuthenticated = false
         currentUser = nil
         email = ""
         password = ""
         errorMessage = nil
-        // Clear persisted user
+        
         UserDefaults.standard.removeObject(forKey: userInfoKey)
-        // Clear credentials to trigger navigation back to login
         Authentication.shared.clearCredentials()
+        isLoading = false
+        print("Logged out successfully")
     }
-
+    
     private func persistCurrentUserToDefaults(_ user: CurrentUser) {
         do {
             let data = try JSONEncoder().encode(user)
@@ -110,12 +132,9 @@ final class AuthViewModel: ObservableObject {
             currentUser = user
             isAuthenticated = true
             
-            // Check if we have valid credentials for navigation
             if Authentication.shared.hasAccessToken() {
-                // Credentials exist, user should be logged in
                 print("User persisted and credentials found - staying logged in")
             } else {
-                // No credentials, clear user data
                 currentUser = nil
                 isAuthenticated = false
                 UserDefaults.standard.removeObject(forKey: userInfoKey)
@@ -127,7 +146,6 @@ final class AuthViewModel: ObservableObject {
     }
     
     
-    // Simple helper functions
     func getUserFullName() -> String? {
         return currentUser?.fullName
     }
@@ -148,8 +166,7 @@ final class AuthViewModel: ObservableObject {
     func getUserUniversity() -> String? {
         return currentUser?.userInfo.university
     }
-    
-    // Get current user from UserDefaults (for ProfileView compatibility)
+
     func getCurrentUserFromDefaults() -> CurrentUser? {
         guard let data = UserDefaults.standard.data(forKey: userInfoKey) else { return nil }
         do {

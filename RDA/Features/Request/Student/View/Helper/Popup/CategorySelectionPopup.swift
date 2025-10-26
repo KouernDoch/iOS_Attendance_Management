@@ -1,0 +1,76 @@
+//
+//  CategorySelectionPopup.swift
+//  RDA
+//
+//  Created by Eang Kimlong on 10/15/25.
+//
+
+import SwiftUI
+import Foundation
+
+struct CategorySelectionPopup: View {
+    @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.colorScheme) var colorScheme
+    
+    //@Binding var isPopup: Bool
+    @Binding var selectedCategory: String
+    @State private var showMenu = false
+    @State private var selectMenu = ""
+    
+    var geometry : GeometryProxy
+    let categories = [
+        ("Late Check-In", "clock.badge.exclamationmark"),
+        ("Leave Early", "clock.badge.checkmark"),
+        ("Take Leave", "person.crop.circle"),
+        ("Ask Permission", "cross.case"),
+        ("Go outside", "exclamationmark.triangle"),
+    ]
+    
+    var body: some View {
+        Menu {
+            ForEach(categories.indices, id: \.self) { index in
+                let category = categories[index]
+                
+                Button {
+                    selectedCategory = category.0
+                    selectMenu = category.0
+                } label: {
+                    Label(category.0, systemImage: category.1)
+                }
+                
+                if index < categories.count - 1 {
+                    Divider()
+                }
+            }
+         } label: {
+             HStack{
+                 Text(selectMenu.isEmpty ? languageManager.localizedString(forKey: "select_category") : selectMenu)
+                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                     .fontWeight(.medium)
+                     .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
+                     .lineLimit(1)
+                 Spacer()
+                 Image(systemName: "chevron.down")
+                     .resizable()
+                     .scaledToFit()
+                     .frame(width: geometry.size.width*0.04)
+                     .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
+             }
+         }
+         .padding()
+         .frame(maxWidth: .infinity)
+         .background(Color.gray.opacity(0.05))
+         .cornerRadius(15)
+    }
+}
+
+#Preview {
+    GeometryReader{ geo in
+        CategorySelectionPopup(selectedCategory: .constant("") , geometry: geo)
+    }
+//    CategorySelectionPopup(
+//        isPopup: .constant(true),
+//        selectedCategory: .constant("Late Check-In")
+//    )
+    .environmentObject(LanguageManager.shared)
+}

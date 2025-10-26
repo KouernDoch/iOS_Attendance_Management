@@ -1,0 +1,221 @@
+//
+//  LeaveDetailRequestView.swift
+//  RDA
+//
+//  Created by Eang Kimlong on 10/16/25.
+//
+
+import SwiftUI
+
+struct LeaveDetailRequestView: View {
+    @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.dismiss) private var dismiss
+    
+    var requestDetailType = "Overtime"
+    var reasonType: String = "Reason For Leave"
+    var role: UserRoles
+    
+    @State private var showPicker = false
+    @State private var isEdit = false
+    @State private var isDelete = false
+    
+    @State private var isRotated = false
+    @State private var showPopup = false
+    @State private var showStartDatePicker = false
+    @State private var showEndDatePicker = false
+    @State private var selectedStartDate = Date()
+    @State private var selectedEndDate = Date()
+    @State private var showStartTimePicker = false
+    @State private var showEndTimePicker = false
+    @State private var selectedStartTime = Date()
+    @State private var selectedEndTime = Date()
+    @State private var isTicked = false
+    @State private var shiftType: ShiftType = .defaultValue
+    @State private var briefReason : String = ""
+    @State private var isStartTimeSelected: Bool = false
+    @State private var isEndTimeSelected: Bool = false
+    
+    var duration: String {
+        let calendar = Calendar.current
+        let daysBetween = calendar.dateComponents([.day], from: selectedStartDate, to: selectedEndDate).day ?? 0
+        
+        if daysBetween < 0 {
+            return "0 days"
+        } else if daysBetween == 0 {
+            return "0 day"
+        } else {
+            return "\(daysBetween) days"
+        }
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            ScrollView(showsIndicators: false){
+                VStack(spacing: 20) {
+                    VStack(spacing: 18) {
+                        CustomToolBarProfile(userRoles: .constant(.student), geometry: geometry)
+                        Divider()
+                        VStack(alignment:.leading, spacing: 20){
+                            Text(languageManager.localizedString(forKey: "Request Information"))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundStyle(.prime)
+                                .bold()
+                            if isEdit{
+                                HStack{
+                                    VStack{
+                                        CalendaLabel( label: "Start Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
+                                    }
+                                    .popover(isPresented: $showStartDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
+                                        VStack{
+                                            DatePickerPopup(
+                                                isPresented: $showStartDatePicker,
+                                                selectedDate: $selectedStartDate
+                                            )
+                                        }
+                                        .frame(minWidth: 300)
+                                        .presentationCompactAdaptation(.popover)
+                                    }
+                                    VStack{
+                                        CalendaLabel( label: "End Date", selectedDate: $selectedEndDate, showDatePicker: $showEndDatePicker)
+                                    }
+                                    .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomLeading)) {
+                                        VStack{
+                                            DatePickerPopup(
+                                                isPresented: $showEndDatePicker,
+                                                selectedDate: $selectedEndDate
+                                            )
+                                        }
+                                        .frame(minWidth: 300)
+                                        .presentationCompactAdaptation(.popover)
+                                    }
+                                }
+                            } else {
+                                HStack{
+                                    DateView(label: "Start Date", selectedDate: "Apr 27, 2026")
+                                    DateView(label: "End Date", selectedDate: "Apr 27, 2026")
+                                }
+                            }
+                            
+                            HStack{
+                                DurationLabel(duration: isEdit ? duration : "10 days", isViewOnly: true)
+                            }
+                            HStack{
+                                if isEdit {
+                                    VStack(alignment: .leading){
+                                        Text(languageManager.localizedString(forKey: "Shift"))
+                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                        HStack(spacing: 70) {
+                                            TickLabelView(shiftType: $shiftType, label: ShiftType.morning)
+                                            TickLabelView(shiftType: $shiftType, label: ShiftType.afternoon)
+                                            
+                                        }
+                                    }
+                                } else {
+                                    FieldView(labelName: "Shift", text: "Morning")
+                                }
+                            }
+                            HStack{
+                                if isEdit{
+                                    TextEditField(label: reasonType, briefReasonPlaceholder: "I am sick", briefReason: $briefReason, isViewOnly: false)
+                                } else {
+                                    TextEditField(label: reasonType, briefReasonPlaceholder: "I am sick", briefReason: .constant(""), isViewOnly: true)
+                                }
+                            }
+                        }
+                        .padding()
+                        .padding(.top,20)
+                        .background(.whi)
+                        .cornerRadius(15)
+                        
+                        Spacer()
+                    }
+                    .padding()
+                }
+                .navigationBarTitleDisplayMode(.inline)
+                .navigationBarBackButtonHidden(true)
+                .toolbarBackground(.clear, for: .navigationBar)
+                .toolbarBackground(.visible, for: .navigationBar)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarLeading) {
+                        Button(action: {
+                            dismiss()
+                        }) {
+                            Image(systemName: "chevron.backward")
+                                .font(.system(size: 18, weight: .semibold))
+                                .foregroundStyle(.black)
+                                .padding(8)
+                                .background(Color.clear)
+                        }
+                    }
+                    
+                    ToolbarItem(placement: .principal) {
+                        Text("Leave Detail")
+                            .font(.headline)
+                            .foregroundStyle(.black)
+                    }
+                    
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        VStack{
+                            Button(action: {
+                                showPicker.toggle()
+                            }) {
+                                Image(systemName: "ellipsis")
+                                    .font(.system(size: 18))
+                                    .foregroundStyle(.black)
+                                    .padding(8)
+                                    .background(.clear)
+                                    .rotationEffect(Angle.degrees(90))
+                                    .background(Color.clear)
+                            }
+                        }
+                        .popover(isPresented: $showPicker, attachmentAnchor: .point(.bottom)) {
+                            VStack(spacing: 15) {
+                                Button(action:{
+                                    isEdit.toggle()
+                                    isDelete = false
+                                    showPicker = false
+                                }){
+                                    HStack{
+                                        Image(systemName: "pencil.and.list.clipboard")
+                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                            .foregroundStyle(.prime)
+                                        Text(languageManager.localizedString(forKey: "Edit"))
+                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                            .foregroundStyle(.blac)
+                                        Spacer()
+                                    }
+                                }
+                                Button(action:{
+                                    isEdit = false
+                                    isDelete = true
+                                    showPicker = false
+                                }){
+                                    HStack{
+                                        Image(systemName: "trash")
+                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                            .foregroundStyle(.error)
+                                        Text(languageManager.localizedString(forKey: "Delete"))
+                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                            .foregroundStyle(.blac)
+                                        Spacer()
+                                    }
+                                }
+                            }
+                            .padding(.leading, 20)
+                            .padding()
+                            .frame(minWidth: 180)
+                            .presentationCompactAdaptation(.popover)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#Preview {
+    NavigationStack{
+        LeaveDetailRequestView(role: UserRoles.student)
+            .environmentObject(LanguageManager.shared)
+    }
+}

@@ -50,13 +50,16 @@ struct ProfileInformation: View {
 
 struct AdminProfileListView: View {
     @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.colorScheme) private var colorScheme
     var item: AdminProfileList
     var body: some View {
         VStack{
             Divider()
-            HStack{
-                Image(systemName: item.icon)
-                    .font(.title2)
+            HStack(spacing: 12){
+                Image(item.iconForColorScheme(colorScheme))
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 24, height: 24)
                 VStack(alignment: .leading){
                     Text(item.title)
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
@@ -71,15 +74,25 @@ struct AdminProfileListView: View {
 }
 
 
-struct AdminProfileList: Identifiable, Hashable {
+struct AdminProfileList: Identifiable {
     let id = UUID()
+    var iconLight: String?
+    var iconDark: String?
     var icon: String
     var title: String
     var description: String
+    
+    func iconForColorScheme(_ colorScheme: ColorScheme) -> String {
+        if let light = iconLight, let dark = iconDark {
+            return colorScheme == .dark ? light : dark
+        }
+        return icon
+    }
+    
     static var adminProfileList: [AdminProfileList] = [
-        AdminProfileList(icon: "phone", title: "Phone", description: "096 999 7777"),
-        AdminProfileList(icon: "mappin.and.ellipse", title: "Location", description: "Phnom Penh"),
-        AdminProfileList(icon: "calendar", title: "Joined", description: "13-Nov-2023"),
+        AdminProfileList(iconLight: "phone_light", iconDark: "phone", icon: "phone", title: "Phone", description: "096 999 7777"),
+        AdminProfileList(iconLight: "location_light", iconDark: "location", icon: "location", title: "Location", description: "Phnom Penh"),
+        AdminProfileList(iconLight: "calendar_light", iconDark: "calendar", icon: "calendar", title: "Joined", description: "13-Nov-2023"),
     ]
 }
 

@@ -5,21 +5,23 @@ struct Splash: View {
     var body: some View {
         NavigationStack{
             ZStack{
-                Color.secon.ignoresSafeArea(.all)
+                Color.background.ignoresSafeArea(.all)
                 VStack(alignment: .center, spacing: 16){
+                    Spacer()
                     HStack{
                         Image("AppIcon")
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 120)
                     }
+                    .padding()
+                    Spacer()
                     Text("Attendance Record Dailly")
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title2).pointSize))
-                        .bold()
+                        .foregroundStyle(Color.prime)
+                        .font(.custom(languageManager.getEngilshFontBold(), size: UIFont.preferredFont(forTextStyle: .title2).pointSize))
                         .padding(.horizontal)
-                    
                 }
             }
+            .preferredColorScheme(.light)
         }
     }
 }

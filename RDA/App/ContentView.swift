@@ -3,6 +3,26 @@ import SwiftUI
 struct ContentView: View {
     var biometricManager = BiometricManager.shared
     private let role: UserRoles = AuthViewModel().getUserRole()
+    init() {
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithDefaultBackground()
+        let titleFont = UIFont(name: LanguageManager().getFont(),
+                               size: UIFont.preferredFont(forTextStyle: .title2).pointSize)
+        ?? UIFont.preferredFont(forTextStyle: .title2)
+        
+        let largeTitleFont = UIFont(name: LanguageManager().getFont(),
+                                    size: UIFont.preferredFont(forTextStyle: .largeTitle).pointSize)
+        ?? UIFont.preferredFont(forTextStyle: .largeTitle)
+        
+        appearance.titleTextAttributes = [
+            .font: titleFont
+        ]
+        appearance.largeTitleTextAttributes = [
+            .font: largeTitleFont
+        ]
+        
+        UINavigationBar.appearance().standardAppearance = appearance
+    }
     
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
@@ -14,42 +34,7 @@ struct ContentView: View {
             VStack(spacing: 0){
                 ZStack {
                     Color(colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
-                    
-                    switch selectedTab {
-                    case 0:
-                        if role == .admin{
-                            StudentHome()
-//                            HomeView(isUnlocked: $isUnlockBio)
-                        }else{
-//                            StudentHome()
-                            HomeView(isUnlocked: $isUnlockBio)
-                        }
-                    case 1:
-                        Text("")
-//                        RequestView(role: role)
-                    case 2:
-                        if role == .admin{
-                            ScheduleView()
-                        }else{
-                            EmptyView()
-                        }
-                    case 3:
-                        if role == .admin{
-                            AttendenceView()
-                        }else{
-                            Text("Student / Staff")
-                        }
-                    case 4:
-                        if role == . admin {
-                            ProfileAdminView()
-                        }else if role == .staff{
-                            ProfileStaffView()
-                        }else{
-                            ProfileStudentView()
-                        }
-                    default:
-                        HomeView(isUnlocked: $isUnlockBio)
-                    }
+                    CheckScreenWithRole(selectedTab: $selectedTab, isUnlockBio: $isUnlockBio, role: role)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 VStack {

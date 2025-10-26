@@ -7,7 +7,7 @@ struct ListItem: View {
     
     var body: some View {
         HStack(spacing: 16) {
-            Image(systemName: icon ?? "exclamationmark.magnifyingglass")
+            Image(icon ?? "")
                 .resizable()
                 .scaledToFit()
                 .frame(width: 24, height: 24)
