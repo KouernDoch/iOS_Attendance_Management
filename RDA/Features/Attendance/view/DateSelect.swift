@@ -22,9 +22,10 @@ struct DateSelect: View {
     
     var body: some View {
         GeometryReader { geometry in
+            let rows = [GridItem(.fixed(geometry.size.height))]
             ScrollViewReader { scrollProxy in
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: geometry.size.width * 0.065) {
+                    LazyHGrid(rows: rows, spacing: geometry.size.width * 0.065) {
                         ForEach(months, id: \.self) { month in
                             MonthCard(
                                 monthNumber: month,
@@ -44,8 +45,8 @@ struct DateSelect: View {
                         }
                     }
                     .padding(.horizontal, geometry.size.width * 0.05)
+                    .padding(.vertical, 10)
                 }
-
                 .onAppear {
                     onMonthSelected(selectedMonth)
                     withAnimation(.easeInOut(duration: 0.4)) {

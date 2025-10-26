@@ -44,7 +44,7 @@ struct ProfileInformation: View {
     }
 }
 #Preview {
-    ContentView()
+    ProfileStaffView()
         .environmentObject(LanguageManager.shared)
 }
 
@@ -102,17 +102,20 @@ struct RulesDescription: View {
     var body: some View {
         VStack{
             HStack{
-                
+                Image("info")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 24, height: 24)
                 Text(languageManager.localizedString(forKey: role == .student ? "student_info" : "staff_info"))
                     .font(.custom(languageManager.getFont(),
                                   size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     .foregroundStyle(Color.secon.opacity(0.9))
-                    .padding(8)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10)
-                            .stroke(Color.blue.opacity(0.9), lineWidth: 1)
-                    )
             }
+            .padding(8)
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(Color.blue.opacity(0.9), lineWidth: 1)
+            )
         }
     }
 }

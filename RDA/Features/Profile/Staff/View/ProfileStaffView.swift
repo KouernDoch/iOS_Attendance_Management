@@ -58,6 +58,6 @@ struct ProfileStaffView: View{
     }
 }
 #Preview {
-    ContentView()
+    ProfileStaffView()
         .environmentObject(LanguageManager.shared)
 }
