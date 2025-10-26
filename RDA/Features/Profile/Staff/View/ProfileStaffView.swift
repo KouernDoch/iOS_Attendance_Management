@@ -25,7 +25,6 @@ struct ProfileStaffView: View{
                 List{
                     VStack(alignment: .leading){
                         ProfileInformation(role: .staff, imageUrl: $imageUrl, name: $name, email: $email)
-                            .frame(maxWidth: .infinity)
                     }
                     .listRowInsets(.none)
                     .padding(.vertical, 6)

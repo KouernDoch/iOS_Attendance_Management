@@ -5,14 +5,12 @@ struct ProfileInformation: View {
     @Binding var imageUrl: String
     @Binding var name: String
     @Binding var email: String
+    @State var choosingPhoto: Bool = false
     var body: some View {
         VStack(alignment: .center, spacing: 16){
             HStack{
                 VStack(alignment: .leading){
-                    Button(action: {}, label: {
-                        UserProfile(imageUrl: $imageUrl)
-                    })
-                    .buttonStyle(CustomButtonStyle())
+                    EditorView(imageUrl: $imageUrl)
                 }
                 VStack(alignment: .leading, spacing: 8){
                     HStack(spacing: 24){
