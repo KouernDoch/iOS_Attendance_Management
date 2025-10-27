@@ -29,7 +29,7 @@ struct AdminAttendenceView: View {
                                     if viewModel.searchText.isEmpty {
                                         Text(languageManager.localizedString(forKey: "search_anything"))
                                             .foregroundColor(colorScheme == .dark ? .white.opacity(0.7) : .gray)
-                                            .padding(.leading, 60)
+                                            .padding(.leading, 62)
                                             .font(.custom(languageManager.getFont(),
                                                           size: geometry.size.width * 0.04))
                                             .zIndex(1)
@@ -54,22 +54,19 @@ struct AdminAttendenceView: View {
                                 }
                                 .padding(.horizontal)
                                 
-                                Button(action: {
-                                    isPresented.toggle()
-                                }) {
-                                    Image(colorScheme == .light ? "Filter" : "BlueFilter")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: geometry.size.width * 0.05)
-                                        .padding(.trailing)
-                                }
-                                .sheet(isPresented: $isPresented) {
-                                    AdminSheetView(geometry: geometry)
-                                        .presentationDetents([.height(geometry.size.height * 0.78)])
-                                        .presentationDragIndicator(.visible)
-                                }
-                                
-                                Spacer()
+                                Image(colorScheme == .light ? "Filter" : "BlueFilter")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: geometry.size.width * 0.05)
+                                    .padding(.trailing)
+                                    .onTapGesture {
+                                        isPresented = true
+                                    }
+                            }
+                            .sheet(isPresented: $isPresented) {
+                                AdminSheetView(geometry: geometry)
+                                    .presentationDetents([.height(geometry.size.height * 0.78)])
+                                    .presentationDragIndicator(.visible)
                             }
                             .padding(.vertical)
                             .listRowInsets(EdgeInsets())
@@ -106,13 +103,13 @@ struct AdminAttendenceView: View {
                                     Text(languageManager.localizedString(forKey: "check_in"))
                                 }
                                 .foregroundColor(Color.prime)
-                                .tint(Color.prime.opacity(0.3))
+                                .tint(Color.prime)
                             }
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button {} label: {
                                     Text(languageManager.localizedString(forKey: "check_out"))
                                 }
-                                .tint(Color.error.opacity(0.3))
+                                .tint(Color.error)
                             }
                             .listRowInsets(EdgeInsets())
                             .listRowSeparator(.hidden)
