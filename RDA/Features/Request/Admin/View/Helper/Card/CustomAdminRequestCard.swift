@@ -17,7 +17,7 @@ struct CustomAdminRequestCard: View {
     var time : String = "12:00 PM"
     var date : String = "10 Dec, 2025"
     var role : String = "student"
-    var status : Status = .rejected
+    @State private var status: Status = .rejected
     var color: Color {
         switch status {
         case .approved:
@@ -52,7 +52,7 @@ struct CustomAdminRequestCard: View {
                             .bold()
                         Spacer()
                         Button(action:{
-                            
+                            status = status == .approved ? .rejected : .approved
                         }){
                             Text(languageManager.localizedString(forKey: status.rawValue))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))

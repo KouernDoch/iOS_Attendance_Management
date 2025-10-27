@@ -15,7 +15,7 @@ struct CustomOvertimeCard : View {
     var endTime : String = "12:00 PM"
     var date : String = "10 Dec, 2025"
     var member : String = "5/10"
-    var status : Status = .rejected
+    @State private var status : Status = .rejected
     var color: Color {
         switch status {
         case .approved:
@@ -79,10 +79,27 @@ struct CustomOvertimeCard : View {
                     Text(languageManager.localizedString(forKey: "Status"))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
                         .foregroundStyle(.gra)
-                    Text(languageManager.localizedString(forKey: status.rawValue))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-                        .foregroundStyle(color)
-                        .bold()
+                    
+                    Button(action:{
+                        status = status == .approved ? .rejected : .approved
+                    }){
+                        Text(languageManager.localizedString(forKey: status.rawValue))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                            .foregroundStyle(color)
+                            .bold()
+//                            .padding(5)
+//                            .padding(.horizontal,3)
+//                            .overlay{
+//                                RoundedRectangle(cornerRadius: 10)
+//                                    .fill(color.opacity(0.1))
+//                                    .stroke(Color(color), lineWidth: 1)
+//                            }
+                    }
+                    
+//                    Text(languageManager.localizedString(forKey: status.rawValue))
+//                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+//                        .foregroundStyle(color)
+//                        .bold()
                 }
             }
         }

@@ -12,9 +12,9 @@ struct CheckScreenWithRole: View {
                 StudentHome()
             }
         case 1:
-            if role == .admin{
+            if role == .student{
                 AdminAttendenceView()
-            }else if(role == .student) {
+            }else if(role == .staff) {
                 StudentAttendenceView()
             } else {
                 StaffAttendenceView()
