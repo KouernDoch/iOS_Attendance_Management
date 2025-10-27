@@ -14,6 +14,9 @@ final class AuthViewModel: ObservableObject {
     @Published var isValidEmail = false
     @Published var isValidPassword = false
     
+    @Published var emailError: String?
+    @Published var passwordError: String?
+    
     private var cancellables = Set<AnyCancellable>()
     
     private let userInfoKey = "userInfo"
@@ -28,23 +31,75 @@ final class AuthViewModel: ObservableObject {
         loadPersistedUser()
         setupValidation()
     }
+    
+    
+//    
+//        .map { email -> Bool in
+//            guard !email.isEmpty else { return true } // not error when empty
+//            let emailRegex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}"
+//            return NSPredicate(format: "SELF MATCHES %@", emailRegex).evaluate(with: email)
+//        }
+//        .sink { [weak self] isValid in
+//            guard let self = self else { return }
+//            self.isValidEmail = isValid
+//            // only show error if user has typed something
+//            if !self.email.isEmpty {
+//                self.errorMessage = isValid ? nil : "Invalid email format"
+//            } else {
+//                self.errorMessage = nil
+//            }
+//        }
+//        .store(in: &cancellables)
+
+    
+    
     func setupValidation(){
         $email
-            .debounce(for: 0.3, scheduler: RunLoop.main)
-            .map { email in
+            .dropFirst()
+            .debounce(for: .seconds(1), scheduler: RunLoop.main)
+            .removeDuplicates()
+            .map { email -> Bool in
+                guard !email.isEmpty else{
+                    return true
+                }
                 let regex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}"
                 return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: email)
             }
-            .assign(to: \.isValidEmail, on: self)
+            .sink{ [weak self] isValidEmail in
+                guard let self = self else { return }
+                if !self.email.isEmpty{
+                    self.isValidEmail = isValidEmail
+                    self.emailError = "Pleace enter a valid email addreess!"
+                }else {
+                    self.emailError = nil
+                }
+            }
+        
+        
+        
+//            .assign(to: \.isValidEmail, on: self)
             .store(in: &cancellables)
         
         $password
             .receive(on: RunLoop.main)
-            .map { password in
+            .removeDuplicates()
+            .map { password -> Bool in
+                guard !password.isEmpty else{
+                    return true
+                }
                 let regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d).{8,}$"
                 return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: password)
             }
-            .assign(to: \.isValidPassword, on: self)
+            .sink{ [weak self] isValidPassword in
+                guard let self = self else { return }
+                if !self.password.isEmpty{
+                    self.isValidPassword = isValidPassword
+                    self.passwordError = "Please enter a strong password!"
+                }else{
+                    self.passwordError = nil
+                }
+            }
+//            .assign(to: \.isValidPassword, on: self)
             .store(in: &cancellables)
     }
     
