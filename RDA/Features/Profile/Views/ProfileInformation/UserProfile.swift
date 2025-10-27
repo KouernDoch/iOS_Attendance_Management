@@ -20,6 +20,6 @@ struct UserProfile: View {
     }
 }
 #Preview{
-    ProfileAdminView()
+    ProfileStaffView()
         .environmentObject(LanguageManager.shared)
 }

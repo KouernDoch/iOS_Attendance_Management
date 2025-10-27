@@ -25,13 +25,11 @@ struct ProfileStaffView: View{
                 List{
                     VStack(alignment: .leading){
                         ProfileInformation(role: .staff, imageUrl: $imageUrl, name: $name, email: $email)
-                            .frame(maxWidth: .infinity)
                     }
                     .listRowInsets(.none)
                     .padding(.vertical, 6)
                     SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
                     PolicySection(policies: policyViewModel.mockPolicies)
-                    
                     PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
                         auth.logout()
                     })
@@ -42,6 +40,7 @@ struct ProfileStaffView: View{
                 .scrollIndicators(.hidden)
                 .listStyle(.insetGrouped)
                 .listRowSpacing(8)
+                
             }
         }
         .onAppear {
@@ -58,6 +57,6 @@ struct ProfileStaffView: View{
     }
 }
 #Preview {
-    ContentView()
+    ProfileStaffView()
         .environmentObject(LanguageManager.shared)
 }

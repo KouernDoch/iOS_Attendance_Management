@@ -5,14 +5,12 @@ struct ProfileInformation: View {
     @Binding var imageUrl: String
     @Binding var name: String
     @Binding var email: String
+    @State var choosingPhoto: Bool = false
     var body: some View {
         VStack(alignment: .center, spacing: 16){
             HStack{
                 VStack(alignment: .leading){
-                    Button(action: {}, label: {
-                        UserProfile(imageUrl: $imageUrl)
-                    })
-                    .buttonStyle(CustomButtonStyle())
+                    EditorView(imageUrl: $imageUrl)
                 }
                 VStack(alignment: .leading, spacing: 8){
                     HStack(spacing: 24){
@@ -44,19 +42,22 @@ struct ProfileInformation: View {
     }
 }
 #Preview {
-    ContentView()
+    ProfileStaffView()
         .environmentObject(LanguageManager.shared)
 }
 
 struct AdminProfileListView: View {
     @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.colorScheme) private var colorScheme
     var item: AdminProfileList
     var body: some View {
         VStack{
             Divider()
-            HStack{
-                Image(systemName: item.icon)
-                    .font(.title2)
+            HStack(spacing: 12){
+                Image(item.iconForColorScheme(colorScheme))
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 24, height: 24)
                 VStack(alignment: .leading){
                     Text(item.title)
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
@@ -71,15 +72,25 @@ struct AdminProfileListView: View {
 }
 
 
-struct AdminProfileList: Identifiable, Hashable {
+struct AdminProfileList: Identifiable {
     let id = UUID()
+    var iconLight: String?
+    var iconDark: String?
     var icon: String
     var title: String
     var description: String
+    
+    func iconForColorScheme(_ colorScheme: ColorScheme) -> String {
+        if let light = iconLight, let dark = iconDark {
+            return colorScheme == .dark ? light : dark
+        }
+        return icon
+    }
+    
     static var adminProfileList: [AdminProfileList] = [
-        AdminProfileList(icon: "phone", title: "Phone", description: "096 999 7777"),
-        AdminProfileList(icon: "mappin.and.ellipse", title: "Location", description: "Phnom Penh"),
-        AdminProfileList(icon: "calendar", title: "Joined", description: "13-Nov-2023"),
+        AdminProfileList(iconLight: "phone_light", iconDark: "phone", icon: "phone", title: "Phone", description: "096 999 7777"),
+        AdminProfileList(iconLight: "location_light", iconDark: "location", icon: "location", title: "Location", description: "Phnom Penh"),
+        AdminProfileList(iconLight: "calendar_light", iconDark: "calendar", icon: "calendar", title: "Joined", description: "13-Nov-2023"),
     ]
 }
 
@@ -89,17 +100,20 @@ struct RulesDescription: View {
     var body: some View {
         VStack{
             HStack{
-                
+                Image("info")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 24, height: 24)
                 Text(languageManager.localizedString(forKey: role == .student ? "student_info" : "staff_info"))
                     .font(.custom(languageManager.getFont(),
                                   size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     .foregroundStyle(Color.secon.opacity(0.9))
-                    .padding(8)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10)
-                            .stroke(Color.blue.opacity(0.9), lineWidth: 1)
-                    )
             }
+            .padding(8)
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(Color.blue.opacity(0.9), lineWidth: 1)
+            )
         }
     }
 }

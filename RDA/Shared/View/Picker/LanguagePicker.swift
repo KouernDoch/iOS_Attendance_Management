@@ -40,13 +40,10 @@ struct LanguagePicker: View {
     var body: some View {
         VStack(spacing: 16){
             ForEach(languages){ lang in
-                Button(action: {
+                LanguageSelectItem(languageTitle: lang.languageTitle, languageIcon: lang.languageIcon, id: lang.id, selectedId: selectedLanguage){
                     currentLocale = lang.locale
                     selectedLanguage = lang.id
-                }, label: {
-                    LanguageSelectItem(languageTitle: lang.languageTitle, languageIcon: lang.languageIcon, id: lang.id, selectedId: selectedLanguage)
-                })
-                .buttonStyle(CustomButtonStyle())
+                }
             }
             PrimaryButton(title: languageManager.localizedString(forKey:  "select")){
                 if let locale = currentLocale{
@@ -92,20 +89,26 @@ struct LanguageSelectItem: View {
     var languageIcon: String
     var id: Int
     var selectedId: Int
+    var action: ()-> Void
     
     var body: some View {
-        HStack {
-            Image(languageIcon)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 24, height: 24)
-            Text(languageTitle == "khmer" ? "khmer" : languageTitle == "english" ? "english" : "korean")
-                .font(.custom(languageManager.getFont(),
-                              size: UIFont.preferredFont(forTextStyle: .body).pointSize))
-            Spacer()
+        Button(action: action){
+            HStack {
+                Image(languageIcon)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 24, height: 24)
+                Text(languageTitle == "khmer" ? "khmer" : languageTitle == "english" ? "english" : "korean")
+                    .font(.custom(languageManager.getFont(),
+                                  size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                Spacer()
+            }
+            .foregroundStyle(Color.blac)
+            .padding(.vertical, 12)
+            .padding(.horizontal, 24)
+            .frame(maxWidth: .infinity)
+            .background(id == selectedId ? Color.blue.opacity(0.1) : Color.clear)
+            .cornerRadius(12)
         }
-        .padding()
-        .background(id == selectedId ? Color.blue.opacity(0.1) : Color.clear)
-        .cornerRadius(12)
     }
 }

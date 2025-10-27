@@ -20,7 +20,7 @@ func checkInOutInfoCard(icon: String, title: String, time: Date?, geo: GeometryP
 //                .foregroundStyle(colorScheme == .dark ? .black : .black)
         }
         
-        Text(time != nil ? formatDate(time!) : "-- : --")
+        Text(time != nil ? formatDateTime(time!) : "-- : --")
             .font(.system(size: geo.size.width * 0.043))
             .fontWeight(.medium)
 //            .foregroundStyle(colorScheme == .dark ? .black : .black)
