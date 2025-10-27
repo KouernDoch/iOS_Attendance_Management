@@ -8,14 +8,14 @@
 import Foundation
 import SwiftUI
 
-@MainActor
+    @MainActor
 class AttendanceViewModel: ObservableObject {
     
     @Published var selectedFilters: Set<AttendanceStatus> = []
     @Published var filteredAttendanceData: [AttendanceRecord] = []
     @Published var searchText: String = ""
     
-    private let sampleAttendanceData: [AttendanceRecord] = [
+    private var sampleAttendanceData: [AttendanceRecord] = [
         AttendanceRecord(date: Date(), checkInTime: "07:40", checkOutTime: "17:00", status: .checkIn, isPermissionApproved: false),
         AttendanceRecord(date: Calendar.current.date(byAdding: .day, value: 0, to: Date()) ?? Date(), checkInTime: "09:15", checkOutTime: "17:30", status: .lateCheckIn, isPermissionApproved: false),
         AttendanceRecord(date: Calendar.current.date(byAdding: .day, value: -2, to: Date()) ?? Date(), checkInTime: "00:00", checkOutTime: "00:00", status: .permission, isPermissionApproved: true),
@@ -86,6 +86,20 @@ class AttendanceViewModel: ObservableObject {
             return attendance.checkInStatus == .missCheckIn || attendance.checkOutStatus == .missCheckOut
         default:
             return false
+        }
+    }
+    
+    func updateCheckInTime(for attendanceId: UUID, to time: String) {
+        if let index = sampleAttendanceData.firstIndex(where: { $0.id == attendanceId }) {
+            sampleAttendanceData[index].checkInTime = time
+            updateFilteredData()
+        }
+    }
+    
+    func updateCheckOutTime(for attendanceId: UUID, to time: String) {
+        if let index = sampleAttendanceData.firstIndex(where: { $0.id == attendanceId }) {
+            sampleAttendanceData[index].checkOutTime = time
+            updateFilteredData()
         }
     }
 }

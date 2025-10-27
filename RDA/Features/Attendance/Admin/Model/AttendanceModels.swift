@@ -28,12 +28,12 @@ import SwiftUI
 
 
 struct AttendanceRecord: Identifiable, Codable {
-    let id = UUID()
-    let date: Date
-    let checkInTime: String
-    let checkOutTime: String?
-    let status: AttendanceStatus
-    let isPermissionApproved: Bool
+    var id = UUID()
+    var date: Date
+    var checkInTime: String
+    var checkOutTime: String?
+    var status: AttendanceStatus
+    var isPermissionApproved: Bool
     
     enum CodingKeys: String, CodingKey {
         case date, checkInTime, checkOutTime, status, isPermissionApproved
