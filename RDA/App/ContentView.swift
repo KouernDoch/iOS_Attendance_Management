@@ -40,7 +40,7 @@ struct ContentView: View {
                 VStack {
                     CustomTabBar(selectedTab: $selectedTab, checkBio: $checkBio, role: role) {
                         isUnlockBio = false
-                        biometricManager.workwithbio {
+                        biometricManager.workWithBio{_ in 
                             isUnlockBio = true
                             print("Biometric authentication successful!")
                         }
