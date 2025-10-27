@@ -1,13 +1,9 @@
 
 
 import SwiftUI
+import Foundation
 
-struct Segment {
-    let color: Color
-    let proportion: Double
-}
-
-struct SegmentedRingGauge: View {
+struct SegmentedRingGaugeStaff: View {
     @Binding var score: Int
     @Environment(\.colorScheme) var colorScheme
     
@@ -18,12 +14,9 @@ struct SegmentedRingGauge: View {
     var geo: GeometryProxy
     
     var body: some View {
-//        GeometryReader { geo in
             
             // MARK: - Core Measurements
         let ringSize = geo.size.width
-        let centerPoint = CGPoint(x: ringSize / 2, y: geo.size.height / 2)
-        let progress = max(0.0, min(1.0, Double(score) / 5.0))
             let gapHalf = segmentGapFraction * 0.5
             
             // MARK: - Calculate Segment Start and End
@@ -38,16 +31,7 @@ struct SegmentedRingGauge: View {
                 }
                 return result
             }()
-            
-            // MARK: - Knob Color Based on Progress
-            let knobChangeColor: Color = {
-                if let match = startsAndEnds.first(where: { progress >= $0.start && progress <= $0.end }) {
-                    return match.color
-                } else {
-                    return .green
-                }
-            }()
-            
+                        
             ZStack {
                 ForEach(Array(startsAndEnds.enumerated()), id: \.offset) { _, item in
                     let startHalf = item.start * 0.5
@@ -60,58 +44,26 @@ struct SegmentedRingGauge: View {
                     
                     if visibleLen > 0 {
                         Circle()
-                            .trim(from: visibleStart.clamped(to: 0.0...0.5),
-                                  to: visibleEnd.clamped(to: 0.0...0.5))
+                            .trim(from: visibleStart, to: visibleEnd)
                             .stroke(item.color,
                                     style: StrokeStyle(lineWidth: geo.size.width * 0.06, lineCap: .round))
                             .rotationEffect(.degrees(180))
                             .frame(width: geo.size.width * 0.95)
                     }
                 }
-                                
-                let knobAngleDeg = 180.0 + progress * 180.0
-                let knobAngleRad = knobAngleDeg * Double.pi / 180.0
-                let ringPosition = (ringSize / 1.9) - (ringWidth / 2)
-                let knobX = centerPoint.x + CGFloat(cos(knobAngleRad)) * ringPosition
-                let knobY = centerPoint.y + CGFloat(sin(knobAngleRad)) * ringPosition
-
-                ZStack {
-                    Circle()
-                        .fill(knobChangeColor)
-                        .frame(width: ringSize * 0.12, height: ringSize * 0.12)
-                        .position(x: knobX, y: knobY)
-                        .shadow(color: .black.opacity(0.15), radius: 5)
-                        .animation(.easeInOut(duration: 0.45), value: score)
-                    
-                    Circle()
-                        .fill(.white)
-                        .frame(width: ringSize * 0.015, height: ringSize * 0.015)
-                        .position(x: knobX, y: knobY)
-                        .animation(.easeInOut(duration: 0.45), value: score)
-                }
 
                 Text("\(score)")
                     .font(.system(size: ringSize * 0.2, weight: .bold, design: .rounded))
                     .minimumScaleFactor(0.5)
                     .padding(.bottom, ringSize * 0.3)
-                    .foregroundColor(colorScheme == .dark ? .black : .black)
 
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
-//    }
 }
 
-
-// MARK: - For draw the trim correctly (0.0 -> 1.0) but we need it show only 0.0 -> 0.5 not using start -> end
-fileprivate extension Comparable {
-    func clamped(to range: ClosedRange<Self>) -> Self {
-        min(max(self, range.lowerBound), range.upperBound)
-    }
-}
-
-struct CreditAttendanceCard: View {
-    @State private var score = 3
+struct TotalAttendanceCard: View {
+    @State private var score = 27
     @Environment(\.colorScheme) var colorScheme
     
     var geo: GeometryProxy
@@ -122,16 +74,15 @@ struct CreditAttendanceCard: View {
                     .font(.system(size: geo.size.width * 0.04))
                     .font(.caption)
                     .foregroundColor(.gray)
-                Text("Credit Attendance")
+                Text("Total Attendance")
                     .font(.system(size: geo.size.width * 0.033, weight: .semibold))
-                    .foregroundColor(colorScheme == .dark ? .black : .black)
             }
             
             Divider()
             
             GeometryReader{ gaugeGeo in
                 ZStack{
-                    SegmentedRingGauge(
+                    SegmentedRingGaugeStaff(
                         score: $score,
                         segments: [
                             Segment(color: Color(red: 0.95, green: 0.4, blue: 0.5), proportion: 0.33),
@@ -146,12 +97,11 @@ struct CreditAttendanceCard: View {
                     .frame(width: geo.size.width * 0.33)
                     
                     VStack(spacing: 4) {
-                        Text("Your attitude score")
+                        Text("Your attendance")
                             .font(.system(size: geo.size.width * 0.035))
                             .fontWeight(.semibold)
-                            .foregroundColor(colorScheme == .dark ? .black : .black)
 
-                        Text("Updated Oct 06, 2025")
+                        Text("Updated \(formatDateInCard(Date()))")
                             .font(.system(size: geo.size.width * 0.028))
                             .foregroundColor(.gray)
                     }
@@ -163,7 +113,7 @@ struct CreditAttendanceCard: View {
         }
         .padding()
         .background(
-            RoundedRectangle(cornerRadius: 22)
+            RoundedRectangle(cornerRadius: 10)
                 .fill(Color.whi)
                 .fill(colorScheme == .dark ? .black : .white)
                 .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 6)
@@ -172,10 +122,10 @@ struct CreditAttendanceCard: View {
             RoundedRectangle(cornerRadius: 10)
                 .stroke(Color.gray.opacity(0.3), lineWidth: 1)
         )
-    }
-}
+    }}
+
 
 #Preview {
-    ContentView()
+    StaffHome()
         .environmentObject(LanguageManager.shared)
 }

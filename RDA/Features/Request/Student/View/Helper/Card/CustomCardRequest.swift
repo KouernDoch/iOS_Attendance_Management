@@ -20,7 +20,7 @@ struct CustomRequestCard: View {
     var desc: String = "Finish Design UI Figma Home Screen page"
     var date: String = "10 Dec 2025"
     var time: String = "2-hours"
-    var status : Status = .rejected
+    @Binding var status : Status
     var color: Color {
         switch status {
         case .approved:
@@ -42,7 +42,7 @@ struct CustomRequestCard: View {
                             .bold()
                         Spacer()
                         Button(action:{
-                            
+                            status = status == .approved ? .rejected : .approved
                         }){
                             Text(languageManager.localizedString(forKey: status.rawValue))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
@@ -99,6 +99,6 @@ struct CustomRequestCard: View {
 }
 
 #Preview {
-    CustomRequestCard()
+    CustomRequestCard(status: .constant(.pending))
         .environmentObject(LanguageManager.shared)
 }

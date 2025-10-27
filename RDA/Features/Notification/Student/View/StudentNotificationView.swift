@@ -13,20 +13,24 @@ struct StudentNotificationView: View {
                 NotificationTab(selectedTab: $selectedTab)
 
                 // notification container
-                ScrollView{
-                    switch selectedTab {
-                    case .all:
-                        AllTab()
-                    case .myRequest:
-                        MyRequestTab()
-                    case .permission:
-                        PermissionTab()
-                    case .leave:
-                        LeaveTab()
-                    case .overtime:
-                        OvertimeTab()
-                    }
+                TabView(selection: $selectedTab) {
+                    AllTab()
+                        .tag(NotificationTabStudent.all)
+
+                    MyRequestTab()
+                        .tag(NotificationTabStudent.myRequest)
+
+                    PermissionTab()
+                        .tag(NotificationTabStudent.permission)
+
+                    LeaveTab()
+                        .tag(NotificationTabStudent.leave)
+
+                    OvertimeTab()
+                        .tag(NotificationTabStudent.overtime)
                 }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                
             }
             .padding(.horizontal)
         }

@@ -2,22 +2,30 @@ import SwiftUI
 
 struct OvertimeTab: View {
     @StateObject private var notifications = StudentNotificationViewModel()
-    @Environment(\.colorScheme) var colorScheme
     
     var body: some View {
-        if notifications.notificationsMockData.isEmpty {
-            Image( colorScheme == .dark ? "none_notification_dark" : "none_notification_light")
-                .resizable()
-                .scaledToFit()
-        }else {
-            ForEach(notifications.notificationsMockData) { notification in
-                NotificationCard(
-                    description: notification.description,
-                    userName: notification.userName,
-                    userProfile: notification.userProfile,
-                    timeStemp: notification.timeStemp,
-                    isRead: notification.isRead)
-            }
+        if notifications.notificationsMockData.isEmpty{
+            NoneNotification()
+        }else{
+//            ScrollView(.vertical){
+//                LazyVStack(){
+//                    ForEach(notifications.notificationsMockData) { notification in
+//                        Button{
+//                           // call update status api
+//                        }label: {
+//                            NotificationCard(
+//                                description: notification.description,
+//                                userName: notification.userName,
+//                                userProfile: notification.userProfile,
+//                                timeStemp: notification.timeStemp,
+//                                isRead: notification.isRead
+//                            )
+//                        }
+//                    }
+//                }
+//            }
+            NoneNotification()
         }
+
     }
 }

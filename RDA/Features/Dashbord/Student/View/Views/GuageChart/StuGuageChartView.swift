@@ -2,7 +2,7 @@
 
 import SwiftUI
 
-struct GaugeChartView: View {
+struct StuGaugeChartView: View {
     let value: Double
     let maxValue: Double
     let backgroundColor: Color
@@ -81,11 +81,11 @@ struct GaugeChartView: View {
 }
 
 
-struct MultiGaugeView: View {
+struct StuMultiGaugeView: View {
     let gauges: [(value: Double, color: Color, statusLabel: String)] = [
-        (90, Color(red: 123/255, green: 221/255, blue: 123/255), "Present"), // Green
-        (12, Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255), "Late"),    // Orange
-        (5, Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255), "Absent")    // Red
+        (24, Color(red: 123/255, green: 221/255, blue: 123/255), "Present"), // Green
+        (2, Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255), "Late"),    // Orange
+        (2, Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255), "Absent")    // Red
     ]
     
     let gaugesBackgroundColor: [(value: Double, color: Color)] = [
@@ -101,7 +101,7 @@ struct MultiGaugeView: View {
                     HStack(spacing: 16) {
                         ForEach(0..<gauges.count, id: \.self) { item in
                             
-                            GaugeChartView(
+                            StuGaugeChartView(
                                 value: gauges[item].value,
                                 backgroundColor: gaugesBackgroundColor[item].color,
                                 foregroundColor: gauges[item].color,
@@ -127,5 +127,5 @@ struct MultiGaugeView: View {
 }
 
 #Preview {
-    MultiGaugeView()
+    StuMultiGaugeView()
 }

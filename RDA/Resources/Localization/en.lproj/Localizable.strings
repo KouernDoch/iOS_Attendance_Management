@@ -87,6 +87,11 @@
 
 
 //Profile screen
+"ok" = "OK";
+"confirm" = "Confirm";
+"cancel" = "Cancel";
+"are_you_sure_you_want_to_disable_push_notifications" = "Are you sure you want to disable push notifications?";
+
 "profile" = "Profile";
 "check_in_and_check_out" = "Check-in & Check-out";
 "course_time_and_privacy" = "Course Time and Activity";
@@ -108,6 +113,9 @@
 "student_info" = "Staff profile information is managed by school administration. contact your school office fore any updated needed.";
 "staff_info" = "Staff profile information is managed by school administration. Contact your school office for any updates needed.";
 // policy
+"policy" = "Policy";
+
+
 "Check-In/Check-Out Rules" = "Check-In/Check-Out Rules";
 "Information of attendance policies" = "Information of attendance policies";
 "Students must check in before 8:01 AM. Late check-in after this time will be marked as late." = "Students must check in before 8:01 AM. Late check-in after this time will be marked as late.";

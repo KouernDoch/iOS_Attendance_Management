@@ -31,8 +31,10 @@ struct HomeView: View {
                                             .resizable()
                                             .scaledToFit()
                                             .frame(width: geo.size.width * 0.05)
+                                            .foregroundColor(.blac)
+                                        
                                     }
-                                    MultiGaugeView()
+                                    AdminMultiGaugeView()
                                         .frame(height: geo.size.width * 0.31)
                                     
                                     VStack (alignment: .leading){
