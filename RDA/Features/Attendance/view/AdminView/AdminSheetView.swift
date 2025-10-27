@@ -162,7 +162,7 @@ struct AdminSheetView : View {
                             .frame(width: geometry.size.width*0.1, height: geometry.size.height*0.05)
                             .cornerRadius(8, corners: .allCorners)
                             .overlay(
-                                Image("calendar")
+                                Image(colorScheme == .light ? "calendar" : "calendar_light")
                                     .resizable()
                                     .scaledToFit()
                                     .frame(width: geometry.size.width*0.04)
@@ -211,7 +211,8 @@ struct AdminSheetView : View {
                         Text(selectFilterDateRight?.formattedWithDash ?? languageManager.localizedString(forKey: "please_select_date"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
                             .fontWeight(.medium)
-                            .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56) )
+                            .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56)
+                            )
                         
                         Spacer()
                         
@@ -220,11 +221,10 @@ struct AdminSheetView : View {
                             .frame(width: geometry.size.width*0.1, height: geometry.size.height*0.05)
                             .cornerRadius(8, corners: .allCorners)
                             .overlay(
-                                Image("calendar")
+                                Image(colorScheme == .light ? "calendar" : "calendar_light")
                                     .resizable()
                                     .scaledToFit()
                                     .frame(width: geometry.size.width*0.04)
-                                    .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
                             )
                     }
                 }
