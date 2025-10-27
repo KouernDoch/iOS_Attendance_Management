@@ -22,6 +22,19 @@ struct ForgotPassword: View {
                                                                                                          size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                         .opacity(0.4)
                         TextFieldEmail(value: $forgotPasswordViewModel.email)
+                            .overlay{
+                                if !forgotPasswordViewModel.isValidEmail && !forgotPasswordViewModel.email.isEmpty {
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.error.opacity(0.3), lineWidth: 1)
+                                } else {
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.clear, lineWidth: 1)
+                                }
+                            }
+                        if let error = forgotPasswordViewModel.errorMessage{
+                            Text("\(error)")
+                                .foregroundStyle(Color.error.opacity(0.8))
+                        }
                     }
                 }
                 PrimaryButton(title: forgotPasswordViewModel.isLoading ? "reseting_password" : "reset_password", action: {
