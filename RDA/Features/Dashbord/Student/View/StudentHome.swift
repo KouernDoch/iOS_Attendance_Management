@@ -10,11 +10,6 @@ struct StudentHome: View {
     @State private var checkInTime: Date? = nil
     @State private var checkOutTime: Date? = nil
     @State var role: UserRoles = .student
-
-    enum ActionType {
-        case checkIn
-        case checkOut
-    }
     
     var body: some View {
         GeometryReader { geo in
@@ -51,7 +46,7 @@ struct StudentHome: View {
                         Text("Attendance Summary")
                             .font(.system(size: geo.size.width * 0.04))
                             .padding(.vertical, geo.size.width * 0.03)
-                        MultiGaugeView()
+                        StuMultiGaugeView()
                             .frame(height: geo.size.width * 0.31)
                         
                         Text("Extra Activity")

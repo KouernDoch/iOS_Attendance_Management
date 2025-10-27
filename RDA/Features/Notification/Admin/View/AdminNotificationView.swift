@@ -13,18 +13,19 @@ struct AdminNotificationView: View {
                 NotificationTab(selectedTab: $selectedTab)
 
                 // notification container
-                ScrollView{
-                    switch selectedTab {
-                    case .all:
-                        AllTab()
-                    case .permission:
-                        PermissionTab()
-                    case .leave:
-                        LeaveTab()
-                    case .overtime:
-                        OvertimeTab()
-                    }
+                TabView(selection: $selectedTab) {
+                    AllTab()
+                        .tag(NotificationTabAdmin.all)
+                    PermissionTab()
+                        .tag(NotificationTabAdmin.permission)
+
+                    LeaveTab()
+                        .tag(NotificationTabAdmin.leave)
+
+                    OvertimeTab()
+                        .tag(NotificationTabAdmin.overtime)
                 }
+                .tabViewStyle(.page(indexDisplayMode: .never))
             }
             .padding(.horizontal)
         }

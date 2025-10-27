@@ -3,7 +3,7 @@
 import SwiftUI
 
 struct SwipeButtonView: View {
-    var currentAction: StudentHome.ActionType
+    var currentAction: ActionType
     @Binding var swipeOffset: CGFloat
     var onComplete: () -> Void
 

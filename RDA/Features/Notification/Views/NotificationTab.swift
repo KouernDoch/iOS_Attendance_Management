@@ -30,28 +30,40 @@ struct NotificationTab<T: CaseIterable & Hashable & RawRepresentable>: View wher
     @Binding var selectedTab: T
     
     var body: some View{
-        ScrollView(.horizontal, showsIndicators: false){
-            HStack(spacing: 16){
-                ForEach(T.allCases, id: \.self){ tab in
-                    Button{
-                        selectedTab = tab
-                    }label: {
-                        VStack(spacing: 4){
-                            Text(tab.rawValue)
-                                .font(.custom(languageManager.getFont(), size: 16))
-                                .fontWeight(selectedTab == tab ? .bold : .regular)
-                                .foregroundStyle(colorScheme == .light ? .black : .white)
-                            Rectangle()
-                                .fill(selectedTab == tab ? .secon : .clear)
-                                .frame(height: 4)
-                                .cornerRadius(2)
+        ScrollViewReader{ proxy in
+            ScrollView(.horizontal, showsIndicators: false){
+                HStack(spacing: 16){
+                    ForEach(T.allCases, id: \.self){ tab in
+                        Button{
+                            withAnimation {
+                                selectedTab = tab
+                                proxy.scrollTo(tab, anchor: .center)
+                            }
+                        }label: {
+                            VStack(spacing: 4){
+                                Text(tab.rawValue)
+                                    .font(.custom(languageManager.getFont(), size: 16))
+                                    .fontWeight(selectedTab == tab ? .bold : .regular)
+                                    .foregroundStyle(colorScheme == .light ? .black : .white)
+                                Rectangle()
+                                    .fill(selectedTab == tab ? .secon : .clear)
+                                    .frame(height: 4)
+                                    .cornerRadius(2)
+                            }
+                            .frame(width: 100,height: 35)
                         }
-                        .frame(width: 101,height: 35)
+                        .id(tab)
                     }
                 }
+                .padding(.vertical)
             }
-            .padding(.vertical)
+            .onChange(of: selectedTab) { _ ,newValue in
+                            withAnimation {
+                                proxy.scrollTo(newValue, anchor: .center)
+                            }
+                }
         }
+        
         // notification header (mark all as read)
         HStack{
             Text("recently")
@@ -70,3 +82,4 @@ struct NotificationTab<T: CaseIterable & Hashable & RawRepresentable>: View wher
         
     }
 }
+

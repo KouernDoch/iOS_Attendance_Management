@@ -11,7 +11,7 @@ struct AdminRequestView : View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     
-    @State private var tabname: String = "Permission"
+    @State private var tabname: String = "Leave"
     let tabNames: [String] = ["Leave","Permission", "Overtime"]
     @State private var isPopup: Bool = false
     @State private var showOvertimeRequest = false
@@ -30,10 +30,10 @@ struct AdminRequestView : View {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
-                    VStack(spacing: 16){
+                    VStack(spacing: 25){
                         HeaderComponentView(userRoles: $userRoles, geometry: geo)
                         
-                        VStack(spacing: 16) {
+                        VStack(spacing: 20) {
                             HStack(spacing: 10){
                                 ForEach(tabNames, id: \.self){ item in
                                     CustomTab(selectedTab: $tabname, tabName: item)
@@ -44,7 +44,7 @@ struct AdminRequestView : View {
                             .cornerRadius(12)
                             .shadow(radius: 3)
                             HStack{
-                                Text("Permission")
+                                Text(tabname)
                                 Spacer()
                                 Button(action : {
                                     isPresented.toggle()
@@ -58,7 +58,7 @@ struct AdminRequestView : View {
                             }
                             ScrollView(.vertical, showsIndicators: false){
                                 LazyVGrid(columns: columns, spacing: 16){
-                                    if(tabname == "Permission"){
+                                    if(tabname == "Permission" || tabname == "Leave"){
                                         ForEach(0..<7){ _ in
                                             NavigationLink(
                                                 destination: PermissionDetailView(role: UserRoles.admin)
