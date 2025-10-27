@@ -16,21 +16,24 @@ struct EditorView: View {
                             .resizable()
                             .scaledToFill()
                             .frame(width: 65, height: 65)
-                            .cornerRadius(100)
-                        VStack{
-                            Button(action: {
-                                choosingPhoto = true
-                            }, label: {
-                            Image(systemName: "camera")
+                            .overlay{
+                                RoundedRectangle(cornerRadius: 100)
+                                    .stroke(Color.whi, lineWidth: 2)
+                            }
+                            .clipShape(RoundedRectangle(cornerRadius: 100))
+                        VStack{                         Image(systemName: "camera")
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: 12, height: 12)
                                 .foregroundStyle(Color.black)
-                        })
+                                .onTapGesture {
+                                    choosingPhoto = true
+                                }
+                            
                         }
                         .padding(5)
                         .background(Color.white)
-                        .cornerRadius(.infinity)
+                        .cornerRadius(100)
                         .offset(x: 22, y: 22)
                         
                     }
@@ -38,6 +41,7 @@ struct EditorView: View {
                     UserProfile(imageUrl: $imageUrl, choosingPhoto: $choosingPhoto)
                 }
         }
+        .shadow(radius: 2)
         .sheet(isPresented: $choosingPhoto){
             VStack{
                 Button(action: {

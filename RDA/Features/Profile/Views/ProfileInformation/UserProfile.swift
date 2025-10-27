@@ -6,16 +6,19 @@ struct UserProfile: View {
     var body: some View {
         ZStack{
             KFImageView(imageUrl: imageUrl)
+                .overlay{
+                    RoundedRectangle(cornerRadius: 100)
+                        .stroke(Color.whi, lineWidth: 2)
+                }
             VStack{
-                Button(action: {
-                    choosingPhoto = true
-                }, label: {
-                    Image(systemName: "camera")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 12, height: 12)
-                        .foregroundStyle(Color.black)
-                })
+                Image(systemName: "camera")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 12, height: 12)
+                    .foregroundStyle(Color.black)
+                    .onTapGesture {
+                        choosingPhoto = true
+                    }
             }
             .padding(5)
             .background(Color.white)
