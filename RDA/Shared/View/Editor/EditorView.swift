@@ -10,9 +10,6 @@ struct EditorView: View {
     @State private var showingCamera: Bool = false
     var body: some View {
         VStack{
-            Button(action: {
-                choosingPhoto = true
-            }, label: {
                 if let selectImage = selectImage{
                     ZStack{
                         Image(uiImage: selectImage)
@@ -21,11 +18,15 @@ struct EditorView: View {
                             .frame(width: 65, height: 65)
                             .cornerRadius(100)
                         VStack{
+                            Button(action: {
+                                choosingPhoto = true
+                            }, label: {
                             Image(systemName: "camera")
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: 12, height: 12)
                                 .foregroundStyle(Color.black)
+                        })
                         }
                         .padding(5)
                         .background(Color.white)
@@ -34,9 +35,8 @@ struct EditorView: View {
                         
                     }
                 }else{
-                    UserProfile(imageUrl: $imageUrl)
+                    UserProfile(imageUrl: $imageUrl, choosingPhoto: $choosingPhoto)
                 }
-            })
         }
         .sheet(isPresented: $choosingPhoto){
             VStack{
@@ -45,11 +45,12 @@ struct EditorView: View {
                 }, label: {
                     Text("Take photo")
                 })
-                .sheet(isPresented: $showingCamera, content: {
+                .fullScreenCover(isPresented: $showingCamera, content: {
                     CameraView(image: $selectImage)
                         .onDisappear {
                             choosingPhoto = false
                         }
+                        .ignoresSafeArea(.all)
                 })
                 PhotosPicker(selection: $selectedItem, matching: .images, photoLibrary: .shared()){
                     Text("Select photo")
@@ -60,6 +61,8 @@ struct EditorView: View {
                         .cornerRadius(8)
                 }
             }
+            .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
         }
         .onChange(of: selectedItem) { previous, current in
             guard let newItem = current else { return }
