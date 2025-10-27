@@ -11,6 +11,14 @@ struct ScheduleCard: View {
     let duration: String
     let status: ScheduleStatus
     
+    let nameTitle: String = "Name"
+    let shiftTitle: String = "Shift"
+    let DayTypeTitle: String? = "Type"
+    let startTimeTitle: String = "Start from"
+    let endTimeTitle: String = "End at"
+    let durationTitle: String = "Duration"
+    
+    
     func statusColor(status: ScheduleStatus) -> Color {
         if status.rawValue == "Padding" {
             return .warning
@@ -36,7 +44,7 @@ struct ScheduleCard: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 10){
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("Name")
+                                    Text(nameTitle)
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.gra)
                                     Text(instructorName)
@@ -45,7 +53,7 @@ struct ScheduleCard: View {
                                         .foregroundColor(.black)
                                 }
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("Start from")
+                                    Text(startTimeTitle)
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.gra)
                                     Text(startTime)
@@ -61,7 +69,7 @@ struct ScheduleCard: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 10){
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("Shift")
+                                    Text(shiftTitle)
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.gra)
                                     Text(shift.rawValue)
@@ -70,7 +78,7 @@ struct ScheduleCard: View {
                                         .foregroundColor(.black)
                                 }
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("End at")
+                                    Text(endTimeTitle)
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.gra)
                                     Text(endTime)
@@ -86,16 +94,16 @@ struct ScheduleCard: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 10){
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("Type")
+                                    Text(DayTypeTitle ?? "Type")
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.gra)
                                     Text(weekdayType.rawValue)
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                         .fontWeight(.semibold)
                                         .foregroundColor(.black)
-                                }
+                                }.opacity(DayTypeTitle == nil ? 0 : 1)
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("Duration")
+                                    Text(durationTitle)
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.gra)
                                     Text("\(duration)-hours")
