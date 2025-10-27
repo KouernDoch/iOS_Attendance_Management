@@ -194,10 +194,9 @@ struct AdminSheetView : View {
                         )
                         .datePickerStyle(.graphical)
                         .labelsHidden()
-                        .blendMode(.destinationOver)
                         .padding()
                     }
-                    .frame(minWidth: 300, minHeight: 400)
+                    .frame(minWidth: geometry.size.width*0.9, minHeight: geometry.size.height*0.5)
                     .presentationCompactAdaptation(.popover)
                 }
                 
@@ -252,11 +251,11 @@ struct AdminSheetView : View {
                             ),
                             displayedComponents: .date
                         )
-                .datePickerStyle(.graphical)
+                        .datePickerStyle(.graphical)
                         .labelsHidden()
                         .padding()
                     }
-                    .frame(minWidth: 300, minHeight: 400)
+                    .frame(minWidth: geometry.size.width*0.9, minHeight: geometry.size.height*0.5)
                     .presentationCompactAdaptation(.popover)
                 }
 

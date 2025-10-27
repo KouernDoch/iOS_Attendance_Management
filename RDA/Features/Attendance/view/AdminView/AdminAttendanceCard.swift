@@ -148,7 +148,7 @@ struct AdminAttendanceCard : View {
 extension Date {
     func shortFormattedDate() -> String {
             let dateFormatter = DateFormatter()
-            dateFormatter.dateFormat = "dd/MM/yyyy" // Example format: "12/29/2025"
+            dateFormatter.dateFormat = "dd/MM/yyyy"
             return dateFormatter.string(from: self)
         }
 

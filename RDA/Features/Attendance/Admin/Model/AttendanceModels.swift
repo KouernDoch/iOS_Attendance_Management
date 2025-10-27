@@ -39,7 +39,6 @@ struct AttendanceRecord: Identifiable, Codable {
         case date, checkInTime, checkOutTime, status, isPermissionApproved
     }
     
-    // Computed properties for check-in and check-out status
     var checkInStatus: AttendanceStatus {
         if checkInTime == "00:00" {
             return isPermissionApproved ? .permission : .missCheckIn
