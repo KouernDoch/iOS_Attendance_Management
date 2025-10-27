@@ -20,10 +20,12 @@ struct AdminAttendanceCard : View {
     var checkRoles : SelectFilterRole = .student
  
     @State var studentName = "Moeurn Sovanara"
-    @State var instructorName = "Penh Seyha"
+    @State var instructorName = "Koeurn Doch"
 
     @State var studentPosition = "class_pvh"
     @State var staffPosition = "it_instructor"
+    
+    @Environment(\.colorScheme) var colorScheme: ColorScheme
     
     @EnvironmentObject var languageManager : LanguageManager
 
@@ -51,6 +53,7 @@ struct AdminAttendanceCard : View {
                                     .font(.custom(languageManager.getFont(),
                                                   size: geometry.size.width * 0.04))
                                     .fontWeight(.semibold)
+                                    .foregroundColor(colorScheme == .dark ? Color.black : Color.white)
                                 
                                 // Position
                                 Text(checkRoles == .student ? languageManager.localizedString(forKey: studentPosition) :languageManager.localizedString(forKey: staffPosition))
@@ -148,7 +151,7 @@ struct AdminAttendanceCard : View {
 extension Date {
     func shortFormattedDate() -> String {
             let dateFormatter = DateFormatter()
-            dateFormatter.dateFormat = "dd/MM/yyyy" // Example format: "12/29/2025"
+            dateFormatter.dateFormat = "dd/MM/yyyy"
             return dateFormatter.string(from: self)
         }
 

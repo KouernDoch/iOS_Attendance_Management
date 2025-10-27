@@ -10,7 +10,7 @@ struct ListItem: View {
             Image(icon ?? "")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 24, height: 24)
+                .frame(width: 28, height: 28)
             
             VStack(alignment: .leading, spacing: 8) {
                 Text(languageManager.localizedString(forKey: name))
