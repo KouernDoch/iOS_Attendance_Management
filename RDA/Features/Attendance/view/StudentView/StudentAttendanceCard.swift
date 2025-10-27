@@ -53,7 +53,6 @@ struct StudentAttendanceCard: View {
                         .padding(.top, 8)
 
                     HStack(spacing: 12) {
-                        // Check in
                         HStack {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12)
@@ -76,7 +75,6 @@ struct StudentAttendanceCard: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
 
-                        // Check Out
                         HStack {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12)

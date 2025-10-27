@@ -18,6 +18,7 @@ struct StudentRequestView : View {
     @State private var showLeaveRequest = false
     @State private var showPermissionRequest = false
     @State private var showFullScreen = false
+    @State private var statuses: [Status] = [.approved, .rejected, .approved, .pending, .approved, .rejected, .approved, .pending]
     var role: String? = "student"
     @State private var userRoles: UserRoles = .student
     let columns = [
@@ -40,8 +41,8 @@ struct StudentRequestView : View {
                         }
                         VStack(spacing: 20) {
                             HStack(spacing: 10){
-                                ForEach(tabNames, id: \.self){ item in
-                                    CustomTab(selectedTab: $tabname, tabName: item)
+                                ForEach(tabNames.indices, id: \.self) { index in
+                                    CustomTab(selectedTab: $tabname, tabName: tabNames[index])
                                 }
                             }
                             .padding(4)
@@ -51,53 +52,58 @@ struct StudentRequestView : View {
                             ScrollView(.vertical, showsIndicators: false){
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
-                                    if(tabname == "Leave"){
-                                        ForEach(0..<10){ _ in
+                                    if tabname == "Leave" {
+                                        ForEach(statuses.indices, id: \.self) { index in
                                             NavigationLink(
                                                 destination: LeaveDetailRequestView(role: userRoles)
-                                            ){
-                                                CustomRequestCard(title: "Leave Request", status: .approved)
+                                            ) {
+                                                CustomRequestCard(
+                                                    title: "Leave Request",
+                                                    status: $statuses[index]
+                                                )
                                             }
                                         }
                                     }
+
                                     if(tabname == "Permission"){
-                                        ForEach(0..<10){ _ in
+                                        ForEach(statuses.indices, id: \.self){ index in
                                             NavigationLink(
                                                 destination: PermissionDetailRequestView(role: userRoles)
                                             ){
-                                                CustomRequestCard(title: "Permission Request", status: .pending)
+                                                CustomRequestCard(title: "Permission Request", status: $statuses[index])
                                             }
                                         }
                                     }
                                     if(tabname == "Overtime"){
-                                        ForEach(0..<10){ _ in
+                                        ForEach(statuses.indices, id: \.self){ index in
                                             NavigationLink(
                                                 destination: OvertimeDetailRequestView(role: userRoles)
                                             ){
-                                                CustomRequestCard(title: "Overtime Request", status: .pending)
+                                                CustomRequestCard(title: "Overtime Request",status: $statuses[index])
                                             }
                                         }
                                     }
                                 }
                                 .padding(.vertical)
+                                .id(tabname)
                             }
                         }
                         .padding(.horizontal)
-                        .overlay(alignment: .bottomTrailing){
-                            ZStack(alignment: .bottomTrailing){
-                                if isPopup{
-                                    Color(.gra).opacity(0.5)
-                                        .ignoresSafeArea(.all)
-                                }
-                                PopupButton(
-                                    isPopup: $isPopup,
-                                    showOvertimeRequest: $showOvertimeRequest,
-                                    showLeaveRequest: $showLeaveRequest,
-                                    showPermissionRequest: $showPermissionRequest,
-                                    role: role ?? "staff"
-                                )
-                                .offset(y: 35)
+                    }
+                    .overlay(alignment: .bottomTrailing){
+                        ZStack(alignment: .bottomTrailing){
+                            if isPopup{
+                                Color(.gra).opacity(0.5)
+                                    .ignoresSafeArea(.all)
                             }
+                            PopupButton(
+                                isPopup: $isPopup,
+                                showOvertimeRequest: $showOvertimeRequest,
+                                showLeaveRequest: $showLeaveRequest,
+                                showPermissionRequest: $showPermissionRequest,
+                                role: role ?? "staff"
+                            )
+                            .offset(y: 35)
                         }
                     }
                 }
@@ -108,7 +114,7 @@ struct StudentRequestView : View {
 
 
 #Preview {
-    ContentView()
-    //StudentRequestView()
+    //ContentView()
+    StudentRequestView()
         .environmentObject(LanguageManager.shared)
 }

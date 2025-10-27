@@ -3,7 +3,7 @@
 import SwiftUI
 
 struct SuccessView: View {
-    var currentAction: StudentHome.ActionType
+    var currentAction: ActionType
     var onDone: () -> Void
 
     var body: some View {
@@ -17,7 +17,7 @@ struct SuccessView: View {
                 .fontWeight(.semibold)
                 .multilineTextAlignment(.center)
 
-            Text(formatDate(Date()))
+            Text(formatDateTime(Date()))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
 
