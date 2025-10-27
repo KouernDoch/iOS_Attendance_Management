@@ -8,23 +8,23 @@
 import Foundation
 import SwiftUI
 
-struct AttendanceModel {
-    var status: String
-    var checkIn : Date?
-    var checkOut: Date?
-    var date : Date
-    var isCheckInApproved : Bool?
-    var isCheckOutApproved : Bool?
-    
-    init(status: String, checkIn: Date? = nil, checkOut: Date? = nil, date: Date, isCheckInApproved: Bool? = nil, isCheckOutApproved: Bool? = nil) {
-        self.status = status
-        self.checkIn = checkIn
-        self.checkOut = checkOut
-        self.date = date
-        self.isCheckInApproved = isCheckInApproved
-        self.isCheckOutApproved = isCheckOutApproved
-    }
-}
+//struct AttendanceModel {
+//    var status: String
+//    var checkIn : Date?
+//    var checkOut: Date?
+//    var date : Date
+//    var isCheckInApproved : Bool?
+//    var isCheckOutApproved : Bool?
+//    
+//    init(status: String, checkIn: Date? = nil, checkOut: Date? = nil, date: Date, isCheckInApproved: Bool? = nil, isCheckOutApproved: Bool? = nil) {
+//        self.status = status
+//        self.checkIn = checkIn
+//        self.checkOut = checkOut
+//        self.date = date
+//        self.isCheckInApproved = isCheckInApproved
+//        self.isCheckOutApproved = isCheckOutApproved
+//    }
+//}
 
 
 struct AttendanceRecord: Identifiable, Codable {
@@ -87,7 +87,6 @@ struct AttendanceRecord: Identifiable, Codable {
         }
     }
     
-    // Check status when not Check-in and Check-out time replace by "00:00"
     var displayStatus: AttendanceStatus {
         if checkInTime == "00:00" {
             return checkInStatus

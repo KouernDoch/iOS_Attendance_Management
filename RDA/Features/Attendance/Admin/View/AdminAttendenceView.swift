@@ -99,7 +99,9 @@ struct AdminAttendenceView: View {
                             .padding(.horizontal)
                             .padding(.bottom )
                             .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                                Button {} label: {
+                                Button {
+//                                    viewModel.
+                                } label: {
                                     Text(languageManager.localizedString(forKey: "check_in"))
                                 }
                                 .foregroundColor(Color.prime)
