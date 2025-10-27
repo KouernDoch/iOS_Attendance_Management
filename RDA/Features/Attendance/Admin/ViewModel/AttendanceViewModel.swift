@@ -8,19 +8,19 @@
 import Foundation
 import SwiftUI
 
-@MainActor
+    @MainActor
 class AttendanceViewModel: ObservableObject {
     
     @Published var selectedFilters: Set<AttendanceStatus> = []
     @Published var filteredAttendanceData: [AttendanceRecord] = []
     @Published var searchText: String = ""
     
-    private let sampleAttendanceData: [AttendanceRecord] = [
+    private var sampleAttendanceData: [AttendanceRecord] = [
         AttendanceRecord(date: Date(), checkInTime: "07:40", checkOutTime: "17:00", status: .checkIn, isPermissionApproved: false),
         AttendanceRecord(date: Calendar.current.date(byAdding: .day, value: 0, to: Date()) ?? Date(), checkInTime: "09:15", checkOutTime: "17:30", status: .lateCheckIn, isPermissionApproved: false),
         AttendanceRecord(date: Calendar.current.date(byAdding: .day, value: -2, to: Date()) ?? Date(), checkInTime: "00:00", checkOutTime: "00:00", status: .permission, isPermissionApproved: true),
         AttendanceRecord(date: Calendar.current.date(byAdding: .day, value: -3, to: Date()) ?? Date(), checkInTime: "08:30", checkOutTime: "17:00", status: .checkIn, isPermissionApproved: false),
-        AttendanceRecord(date: Calendar.current.date(byAdding: .day, value: -4, to: Date()) ?? Date(), checkInTime: "00:00", checkOutTime: "00:00", status: .missCheckIn, isPermissionApproved: false),
+        AttendanceRecord(date: Calendar.current.date(byAdding: .day, value: -4, to: Date()) ?? Date(), checkInTime: "00:00", checkOutTime: "00:00", status: .missCheckIn, isPermissionApproved: true),
         AttendanceRecord(date: Calendar.current.date(byAdding: .day, value: -5, to: Date()) ?? Date(), checkInTime: "07:30", checkOutTime: "16:30", status: .checkIn, isPermissionApproved: false),
         AttendanceRecord(date: Calendar.current.date(byAdding: .day, value: -6, to: Date()) ?? Date(), checkInTime: "11:00", checkOutTime: "16:45", status: .lateCheckIn, isPermissionApproved: false)
     ]
@@ -53,7 +53,6 @@ class AttendanceViewModel: ObservableObject {
     private func updateFilteredData() {
         var filteredData = sampleAttendanceData
         
-        // filter logic
         if !selectedFilters.isEmpty {
             filteredData = sampleAttendanceData.filter { attendance in
                 for selectedFilter in selectedFilters {
@@ -89,6 +88,20 @@ class AttendanceViewModel: ObservableObject {
             return false
         }
     }
+    
+    func updateCheckInTime(for attendanceId: UUID, to time: String) {
+        if let index = sampleAttendanceData.firstIndex(where: { $0.id == attendanceId }) {
+            sampleAttendanceData[index].checkInTime = time
+            updateFilteredData()
+        }
+    }
+    
+    func updateCheckOutTime(for attendanceId: UUID, to time: String) {
+        if let index = sampleAttendanceData.firstIndex(where: { $0.id == attendanceId }) {
+            sampleAttendanceData[index].checkOutTime = time
+            updateFilteredData()
+        }
+    }
 }
 
 extension AttendanceViewModel {
@@ -106,7 +119,7 @@ extension AttendanceViewModel {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
         formatter.locale = Locale(identifier: "en_US_POSIX")
-
+        
         if let date = formatter.date(from: timeString) {
             let displayFormatter = DateFormatter()
             displayFormatter.dateFormat = "hh:mm a"
@@ -122,7 +135,7 @@ extension AttendanceViewModel {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
         formatter.locale = Locale(identifier: "en_US_POSIX")
-
+        
         if let date = formatter.date(from: timeString) {
             let displayFormatter = DateFormatter()
             displayFormatter.dateFormat = "hh:mm a"
@@ -138,7 +151,7 @@ extension AttendanceViewModel {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
         formatter.locale = Locale(identifier: "en_US_POSIX")
-
+        
         if let date = formatter.date(from: timeString) {
             let displayFormatter = DateFormatter()
             displayFormatter.dateFormat = "hh:mm a"

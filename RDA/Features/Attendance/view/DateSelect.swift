@@ -73,7 +73,7 @@ struct MonthCard: View {
             VStack(spacing: cardHeight * 0.05) {
                 Text(String(format: "%02d", monthNumber))
                     .font(.system(size: cardWidth * 0.35))
-                    .foregroundColor(isSelected ? .white : .primary)
+                    .foregroundColor(isSelected ? Color.white : Color.black)
                 Text(monthName)
                     .font(.system(size: cardWidth * 0.25))
                     .foregroundColor(isSelected ? .white : .black)
