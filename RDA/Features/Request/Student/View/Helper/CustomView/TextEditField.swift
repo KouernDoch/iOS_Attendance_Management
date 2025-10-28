@@ -7,6 +7,12 @@
 
 import SwiftUI
 
+extension View {
+    func hideKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+}
+
 struct TextEditField: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
@@ -16,6 +22,7 @@ struct TextEditField: View {
     @Binding var briefReason: String
     var isViewOnly: Bool = false
     var height: CGFloat = 150
+    @FocusState var isFocused: Bool
     var body: some View {
         VStack(alignment: .leading, spacing: 15){
             Text(languageManager.localizedString(forKey: label))
@@ -37,7 +44,21 @@ struct TextEditField: View {
                             .allowsHitTesting(false)
                             
                     } else{
-                        TextEditor(text: $briefReason)
+                        
+                        TextEditor(text: Binding(
+                            get: { briefReason },
+                            set: { newValue in
+                                if newValue.contains("\n") {
+                                    briefReason = newValue.replacingOccurrences(of: "\n", with: "")
+                                    isFocused = false // hide keyboard
+                                } else {
+                                    briefReason = newValue
+                                }
+                            } ))
+                            .onSubmit {
+                                hideKeyboard()
+                            }
+                            .focused($isFocused)
                             .foregroundStyle(.gray)
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                             .frame(height: 150)
@@ -70,6 +91,9 @@ struct TextEditField: View {
 }
 
 #Preview {
-    TextEditField(label: "Brief Reason", briefReasonPlaceholder: "", briefReason: .constant(""))
-        .environmentObject(LanguageManager.shared)
+//    @State var test: String = ""
+//    NavigationView{
+//        TextEditField(label: "Brief Reason", briefReasonPlaceholder: "", briefReason: $test)
+//            .environmentObject(LanguageManager.shared)
+//    }
 }

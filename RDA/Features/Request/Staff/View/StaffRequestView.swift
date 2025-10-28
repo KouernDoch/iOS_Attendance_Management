@@ -31,18 +31,14 @@ struct StaffRequestView : View {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
-                    VStack(spacing: 20){
-                        HeaderComponentView(userRoles: $userRoles, geometry: geo)
-                        
+                    VStack(spacing: 35){
                         VStack {
+                            HeaderComponentView(userRoles: $userRoles, geometry: geo)
                             DateSelect { selectedMonth in
                                 print("Filtering by month: \(selectedMonth)")
                             }
                         }
                         VStack(spacing: 20) {
-                            
-                            
-                            
                             HStack(spacing: 10){
                                 ForEach(tabNames, id: \.self){ item in
                                     CustomTab(selectedTab: $tabname, tabName: item)

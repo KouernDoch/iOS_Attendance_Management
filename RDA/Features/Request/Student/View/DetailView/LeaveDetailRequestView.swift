@@ -34,6 +34,7 @@ struct LeaveDetailRequestView: View {
     @State private var briefReason : String = ""
     @State private var isStartTimeSelected: Bool = false
     @State private var isEndTimeSelected: Bool = false
+    var status: Status = .approved
     
     var duration: String {
         let calendar = Calendar.current
@@ -154,60 +155,66 @@ struct LeaveDetailRequestView: View {
                             .foregroundStyle(.black)
                     }
                     
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        VStack{
-                            Button(action: {
-                                showPicker.toggle()
-                            }) {
-                                Image(systemName: "ellipsis")
-                                    .font(.system(size: 18))
-                                    .foregroundStyle(.black)
-                                    .padding(8)
-                                    .background(.clear)
-                                    .rotationEffect(Angle.degrees(90))
-                                    .background(Color.clear)
-                            }
-                        }
-                        .popover(isPresented: $showPicker, attachmentAnchor: .point(.bottom)) {
-                            VStack(spacing: 15) {
-                                Button(action:{
-                                    isEdit.toggle()
-                                    isDelete = false
-                                    showPicker = false
-                                }){
-                                    HStack{
-                                        Image(systemName: "pencil.and.list.clipboard")
-                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                            .foregroundStyle(.prime)
-                                        Text(languageManager.localizedString(forKey: "Edit"))
-                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                            .foregroundStyle(.blac)
-                                        Spacer()
-                                    }
-                                }
-                                Button(action:{
-                                    isEdit = false
-                                    isDelete = true
-                                    showPicker = false
-                                }){
-                                    HStack{
-                                        Image(systemName: "trash")
-                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                            .foregroundStyle(.error)
-                                        Text(languageManager.localizedString(forKey: "Delete"))
-                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                            .foregroundStyle(.blac)
-                                        Spacer()
-                                    }
+                    if(status == .pending){
+                        ToolbarItem(placement: .navigationBarTrailing) {
+                            VStack{
+                                Button(action: {
+                                    showPicker.toggle()
+                                }) {
+                                    Image(systemName: "ellipsis")
+                                        .font(.system(size: 18))
+                                        .foregroundStyle(.black)
+                                        .padding(8)
+                                        .background(.clear)
+                                        .rotationEffect(Angle.degrees(90))
+                                        .background(Color.clear)
                                 }
                             }
-                            .padding(.leading, 20)
-                            .padding()
-                            .frame(minWidth: 180)
-                            .presentationCompactAdaptation(.popover)
+                            .popover(isPresented: $showPicker, attachmentAnchor: .point(.bottom)) {
+                                VStack(spacing: 15) {
+                                    Button(action:{
+                                        isEdit.toggle()
+                                        isDelete = false
+                                        showPicker = false
+                                    }){
+                                        HStack{
+                                            Image(systemName: "pencil.and.list.clipboard")
+                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                .foregroundStyle(.prime)
+                                            Text(languageManager.localizedString(forKey: "Edit"))
+                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                .foregroundStyle(.blac)
+                                            Spacer()
+                                        }
+                                    }
+                                    Button(action:{
+                                        isEdit = false
+                                        isDelete = true
+                                        showPicker = false
+                                    }){
+                                        HStack{
+                                            Image(systemName: "trash")
+                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                .foregroundStyle(.error)
+                                            Text(languageManager.localizedString(forKey: "Delete"))
+                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                .foregroundStyle(.blac)
+                                            Spacer()
+                                        }
+                                    }
+                                }
+                                .padding(.leading, 20)
+                                .padding()
+                                .frame(minWidth: 180)
+                                .presentationCompactAdaptation(.popover)
+                            }
                         }
                     }
+                    
                 }
+            }
+            .onTapGesture {
+                hideKeyboard()
             }
         }
     }

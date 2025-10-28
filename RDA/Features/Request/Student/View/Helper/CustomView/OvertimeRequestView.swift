@@ -126,7 +126,7 @@ struct OvertimeRequestView: View {
                 
                 //Spacer()
             }
-            .padding(.top, -25)
+            .padding(.top, -15)
             .padding()
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
@@ -141,6 +141,9 @@ struct OvertimeRequestView: View {
                     }
                 }
             }
+        }
+        .onTapGesture {
+            hideKeyboard()
         }
     }
 }

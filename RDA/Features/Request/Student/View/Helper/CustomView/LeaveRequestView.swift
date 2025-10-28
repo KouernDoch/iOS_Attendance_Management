@@ -98,7 +98,7 @@ struct LeaveRequestView: View {
                 
                 Spacer()
             }
-            .padding(.top, -25)
+            .padding(.top, -15)
             .padding()
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar() {
@@ -113,6 +113,9 @@ struct LeaveRequestView: View {
                     }
                 }
             }
+        }
+        .onTapGesture {
+            hideKeyboard()
         }
     }
 }

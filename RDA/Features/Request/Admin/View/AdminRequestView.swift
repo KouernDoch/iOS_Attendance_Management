@@ -30,7 +30,7 @@ struct AdminRequestView : View {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
-                    VStack(spacing: 25){
+                    VStack(spacing: 35){
                         HeaderComponentView(userRoles: $userRoles, geometry: geo)
                         
                         VStack(spacing: 20) {

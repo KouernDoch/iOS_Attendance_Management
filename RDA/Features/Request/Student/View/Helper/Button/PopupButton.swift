@@ -17,22 +17,11 @@ struct PopupButton: View {
     @Binding var showLeaveRequest: Bool
     @Binding var showPermissionRequest: Bool
     let role : String
-    var requestTypes: [(String, String, String)] {
-        if role != "staff" {
-            return [
-                ("OvertimeRequest", "gauge.with.needle", "Overtime Request"),
-                ("LeaveRequest", "ipad.and.arrow.forward", "Leave Request"),
-                ("PermissionRequest", "text.document", "Permission Request")
-            ]
-        } else {
-            return [
-                ("LeaveRequest", "ipad.and.arrow.forward", "Leave Request"),
-                ("PermissionRequest", "text.document", "Permission Request")
-            ]
-        }
-    }
-    
-    
+    var requestTypes: [(String, String, String)] = [
+        ("OvertimeRequest", "gauge.with.needle", "Overtime Request"),
+        ("LeaveRequest", "ipad.and.arrow.forward", "Leave Request"),
+        ("PermissionRequest", "text.document", "Permission Request")
+    ]
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             

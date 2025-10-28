@@ -26,7 +26,6 @@ struct PermissionRequestView: View {
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.dismiss) private var dismiss
     
-    @StateObject var studentViewModel : StudentViewModel = StudentViewModel()
     @State private var category : String = ""
     @State private var isRotated = false
     @State private var showPopup = false
@@ -38,6 +37,7 @@ struct PermissionRequestView: View {
     @State private var shiftType: ShiftType = .defaultValue
     @State private var briefReason : String = ""
     @State private var isSelectedTime: Bool = false
+    //@FocusState private var isFocused: Bool = false
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     var timeLabel: String {
         switch category {
@@ -110,7 +110,7 @@ struct PermissionRequestView: View {
                         
                     }
                 }
-                .padding(.top, -25)
+                .padding(.top, -15)
                 .padding()
                 .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
@@ -126,8 +126,10 @@ struct PermissionRequestView: View {
                     }
                 }
                 .onAppear{
-                    print(studentViewModel.postRequestPermission())
                 }
+            }
+            .onTapGesture {
+                hideKeyboard()
             }
         }
     }
