@@ -232,3 +232,15 @@
 "Date type" = "날짜 유형";
 "select_date" = "날짜 선택";
 "Resend OTP" = "OTP 재전송";
+// Policy - additional keys found in PolicyViewModel
+"Late Arrival Policy" = "지각 정책";
+"choose your each languages" = "각 언어를 선택하세요";
+"Weekend: The extra class research  8:00AM - 6:00PM" = "주말: 추가 연구 수업 08:00 - 18:00";
+"Student need to extra research more than 2h." = "학생은 2시간 이상 추가 연구가 필요합니다.";
+"Under 2 hours marked early leave can ask 6 times per month and 2 hours up marked go outside." = "2시간 미만은 조퇴로 표시(월 6회 가능), 2시간 이상은 외출로 표시됩니다.";
+// Change Password - missing keys found in code
+"Invalid old password" = "기존 비밀번호가 올바르지 않습니다";
+"Password must include uppercase, lowercase, number (min 8 chars)" = "비밀번호는 대문자, 소문자, 숫자를 포함해야 하며 8자 이상이어야 합니다";
+"Passwords do not match" = "비밀번호가 일치하지 않습니다";
+"All field are require." = "모든 필드는 필수입니다";
+"Change password successfully." = "비밀번호가 성공적으로 변경되었습니다";
