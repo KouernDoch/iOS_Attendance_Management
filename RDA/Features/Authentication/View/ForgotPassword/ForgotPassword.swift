@@ -56,6 +56,9 @@ struct ForgotPassword: View {
                 VerifyOTP()
             }
         }
+        .onTapGesture {
+            self.hideKeyboard()
+        }
     }
 }
 

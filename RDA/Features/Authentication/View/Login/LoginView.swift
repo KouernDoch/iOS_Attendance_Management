@@ -67,7 +67,7 @@ struct LoginView: View {
                     })
                     .foregroundStyle(Color.white)
                     .cornerRadius(12)
-//                    .disabled(viewModel.isLoading || !viewModel.isFormValid)
+                    .disabled(viewModel.isLoading || !viewModel.isFormValid)
                     // Show login instructions
                     VStack(spacing: 4) {
                         Text("Test Login Credentials:")
@@ -98,6 +98,9 @@ struct LoginView: View {
                     showingAlert = true
                 }
             }
+        }
+        .onTapGesture {
+            self.hideKeyboard()
         }
     }
 }
