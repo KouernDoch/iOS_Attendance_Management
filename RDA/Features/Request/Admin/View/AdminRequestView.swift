@@ -83,7 +83,7 @@ struct AdminRequestView : View {
                         .sheet(isPresented: $isPresented){
                             ZStack{
                                 Color.whi.ignoresSafeArea()
-                                if(tabname == "Permission"){
+                                if(tabname == "Permission" || tabname == "Leave"){
                                     PermissionButtonSheet(geometry: geo)
                                         .presentationDetents([.height(500)])
                                         .presentationDragIndicator(.visible)
