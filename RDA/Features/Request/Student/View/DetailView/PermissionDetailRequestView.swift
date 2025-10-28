@@ -54,16 +54,19 @@ struct PermissionDetailRequestView : View {
         }
     }
     
+    
     var dateDuration: String {
         let calendar = Calendar.current
         let daysBetween = calendar.dateComponents([.day], from: selectedStartDate, to: selectedEndDate).day ?? 0
         
-        if daysBetween < 0 {
-            return "0 days"
-        } else if daysBetween == 0 {
+        if daysBetween == 0 {
             return "0 day"
-        } else {
+        } else if daysBetween == 1 {
+            return "\(daysBetween) day"
+        } else if daysBetween > 1 {
             return "\(daysBetween) days"
+        } else {
+            return ""
         }
     }
     
@@ -99,6 +102,8 @@ struct PermissionDetailRequestView : View {
     }
     
     var status : Status = .rejected
+    var permissionId: String = ""
+    @ObservedObject var permissionViewModel: PermissionViewModel
     
     var body: some View {
         GeometryReader { geometry in
@@ -141,8 +146,8 @@ struct PermissionDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-                                    DateView(label: "Start Date", selectedDate: "Apr 27, 2030", iconUrl: "calendar")
-                                    DateView(label: "End Date", selectedDate: "Apr 27, 2030", iconUrl: "calendar")
+                                    DateView(label: "Start Date", selectedDate: permissionViewModel.permissionDetail?.requestDate ?? " ", iconUrl: "calendar")
+                                    DateView(label: "End Date", selectedDate: permissionViewModel.permissionDetail?.requestDate ?? " ", iconUrl: "calendar")
                                 }
                             }
                             HStack{
@@ -151,11 +156,11 @@ struct PermissionDetailRequestView : View {
                                     VStack(alignment: .leading){
                                         Text(languageManager.localizedString(forKey: "request_type"))
                                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                        CategorySelectionPopup(selectedCategory: $category, geometry: geometry)
+                                        CategorySelectionPopup(selectedCategory: $category, geometry: geometry, typeRequest: "Permission Request")
                                     }
                                 } else {
                                     DurationLabel(duration: "10 days", isViewOnly: true)
-                                    DurationLabel(duration: "Leave Early", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
+                                    DurationLabel(duration: permissionViewModel.permissionDetail?.categoryType ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
                                 }
                             }
                             HStack{
@@ -189,14 +194,14 @@ struct PermissionDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-                                    DateView(label: "Start Time", selectedDate: "05:00 AM", iconUrl: "clock.arrow.circlepath")
-                                    DateView(label: "End Time", selectedDate: "05:00 AM", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "Start Time", selectedDate: permissionViewModel.permissionDetail?.requestTime ?? " ", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "End Time", selectedDate: permissionViewModel.permissionDetail?.requestTime ?? " ", iconUrl: "clock.arrow.circlepath")
                                 }
                             }
                             if isEdit {
                                 TextEditField(label: reasonType, briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $briefReason, isViewOnly: false)
                             } else{
-                                TextEditField(label: reasonType, briefReasonPlaceholder: "I am sick", briefReason: .constant(""), isViewOnly: true)
+                                TextEditField(label: reasonType, briefReasonPlaceholder: permissionViewModel.permissionDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true)
                             }
                             
                         }
@@ -293,13 +298,16 @@ struct PermissionDetailRequestView : View {
             .onTapGesture {
                 hideKeyboard()
             }
+            .onAppear{
+                permissionViewModel.getRequestPermissionByID(perimissionID: permissionId)
+            }
         }
     }
 }
 
 #Preview {
     NavigationStack{
-        PermissionDetailRequestView(role: UserRoles.admin)
+        PermissionDetailRequestView(role: UserRoles.admin, permissionViewModel: PermissionViewModel())
             .environmentObject(LanguageManager.shared)
     }
 }

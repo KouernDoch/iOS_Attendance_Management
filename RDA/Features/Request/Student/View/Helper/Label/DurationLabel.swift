@@ -28,7 +28,7 @@ struct DurationLabel : View {
                     VStack(alignment: .leading) {
                         Text(duration)
                             .foregroundStyle(.gra)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                     }
                     Spacer()
                     if(!isViewOnly){

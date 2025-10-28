@@ -69,7 +69,7 @@ struct StudentRequestView : View {
                                     if(tabname == "Permission"){
                                         ForEach(permissionViewModel.permissionResponseList, id: \.permissionID){ item in
                                             NavigationLink(
-                                                destination: PermissionDetailRequestView(role: userRoles)
+                                                destination: PermissionDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, permissionViewModel: permissionViewModel)
                                             ){
                                                 CustomRequestCard(title: item.categoryType, status: .constant(item.status))
                                             }

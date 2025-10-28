@@ -17,16 +17,19 @@ struct CustomSubmitRequestButton : View {
     let action: () -> Void
     var body: some View {
         Button(action:action){
-            Image(systemName: iconUrl)
-                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-            Text(languageManager.localizedString(forKey: title))
-                .padding(14)
+            HStack{
+                Image(systemName: iconUrl)
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                Text(languageManager.localizedString(forKey: title))
+                    .padding(14)
+            }
+            .foregroundStyle(.whi)
+            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+            .bold()
+            .frame(maxWidth: .infinity)
+            .background(.secon)
         }
-        .foregroundStyle(.whi)
-        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
         .bold()
-        .frame(maxWidth: .infinity)
-        .background(.secon)
         .cornerRadius(15)
     }
 }

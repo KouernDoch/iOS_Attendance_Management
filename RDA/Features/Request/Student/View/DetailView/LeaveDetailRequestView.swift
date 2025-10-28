@@ -40,12 +40,14 @@ struct LeaveDetailRequestView: View {
         let calendar = Calendar.current
         let daysBetween = calendar.dateComponents([.day], from: selectedStartDate, to: selectedEndDate).day ?? 0
         
-        if daysBetween < 0 {
-            return "0 days"
-        } else if daysBetween == 0 {
+        if daysBetween == 0 {
             return "0 day"
-        } else {
+        } else if daysBetween == 1 {
+            return "\(daysBetween) day"
+        } else if daysBetween > 1 {
             return "\(daysBetween) days"
+        } else {
+            return ""
         }
     }
 

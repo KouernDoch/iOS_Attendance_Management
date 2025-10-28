@@ -15,7 +15,8 @@ struct CalendaLabel: View {
     @Binding var selectedDate: Date
     @Binding var showDatePicker: Bool
     @State private var isDateSelected: Bool = false
-    @State private var initialDate: Date = Date()
+    @State private var initialDate: Date?
+    @State private var hasAppeared: Bool = false
     var body: some View {
         VStack(alignment: .leading, spacing: 15){
             Text(languageManager.localizedString(forKey: label))
@@ -25,7 +26,7 @@ struct CalendaLabel: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(isDateSelected ? selectedDate.formatted(.dateTime.month(.abbreviated).day().year()) : "mm/dd/yyyy")
                             .foregroundStyle(.gra)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                     }
                     Spacer()
                     Button(action:{
@@ -34,7 +35,7 @@ struct CalendaLabel: View {
                         }
                     }){
                         Image(systemName: "calendar")
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                             .foregroundStyle(.prime)
                     }
                     
@@ -45,13 +46,23 @@ struct CalendaLabel: View {
                 .background(.thinMaterial)
                 .cornerRadius(15)
                 .onChange(of: selectedDate) { oldValue, newValue in
-                    if newValue != initialDate {
+                    if let initial = initialDate {
+                        if !Calendar.current.isDate(newValue, inSameDayAs: initial) {
+                            isDateSelected = true
+                        }
+                    }
+                }
+                .onChange(of: showDatePicker) { oldValue, newValue in
+                    // When date picker closes, mark as selected if a date was chosen
+                    if !newValue && !isDateSelected {
                         isDateSelected = true
                     }
                 }
                 .onAppear {
-                    initialDate = Date()
-                    selectedDate = Date()
+                    if !hasAppeared {
+                        initialDate = selectedDate
+                        hasAppeared = true
+                    }
                 }
                 
             }

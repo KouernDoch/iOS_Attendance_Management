@@ -58,10 +58,11 @@ struct PermissionRequestView: View {
             ScrollView(showsIndicators: false){
                 VStack(spacing: 15){
                     CustomHeaderRequest(title: "Permission Request", caption: "Submit a request to access your location", warning: "10", permission: "0")
-                    
-                    CategorySelectionPopup(selectedCategory: $category, geometry: geo)
-                    
-                    
+                    VStack(alignment: .leading){
+                        Text(languageManager.localizedString(forKey: "Category"))
+                            .foregroundStyle(.blac)
+                        CategorySelectionPopup(selectedCategory: $category, geometry: geo, typeRequest: "Permission")
+                    }
                     VStack(alignment: .leading){
                         CalendaLabel(label: "Date", selectedDate: $selectedDate, showDatePicker: $showDatePicker)
                     }
