@@ -10,34 +10,38 @@ struct EditorView: View {
     @State private var showingCamera: Bool = false
     var body: some View {
         VStack{
-            Button(action: {
-                choosingPhoto = true
-            }, label: {
                 if let selectImage = selectImage{
                     ZStack{
                         Image(uiImage: selectImage)
                             .resizable()
                             .scaledToFill()
                             .frame(width: 65, height: 65)
-                            .cornerRadius(100)
-                        VStack{
-                            Image(systemName: "camera")
+                            .overlay{
+                                RoundedRectangle(cornerRadius: 100)
+                                    .stroke(Color.whi, lineWidth: 2)
+                            }
+                            .clipShape(RoundedRectangle(cornerRadius: 100))
+                        VStack{                         Image(systemName: "camera")
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: 12, height: 12)
                                 .foregroundStyle(Color.black)
+                                .onTapGesture {
+                                    choosingPhoto = true
+                                }
+                            
                         }
                         .padding(5)
                         .background(Color.white)
-                        .cornerRadius(.infinity)
+                        .cornerRadius(100)
                         .offset(x: 22, y: 22)
                         
                     }
                 }else{
-                    UserProfile(imageUrl: $imageUrl)
+                    UserProfile(imageUrl: $imageUrl, choosingPhoto: $choosingPhoto)
                 }
-            })
         }
+        .shadow(radius: 2)
         .sheet(isPresented: $choosingPhoto){
             VStack{
                 Button(action: {
@@ -45,11 +49,12 @@ struct EditorView: View {
                 }, label: {
                     Text("Take photo")
                 })
-                .sheet(isPresented: $showingCamera, content: {
+                .fullScreenCover(isPresented: $showingCamera, content: {
                     CameraView(image: $selectImage)
                         .onDisappear {
                             choosingPhoto = false
                         }
+                        .ignoresSafeArea(.all)
                 })
                 PhotosPicker(selection: $selectedItem, matching: .images, photoLibrary: .shared()){
                     Text("Select photo")
@@ -60,6 +65,8 @@ struct EditorView: View {
                         .cornerRadius(8)
                 }
             }
+            .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
         }
         .onChange(of: selectedItem) { previous, current in
             guard let newItem = current else { return }

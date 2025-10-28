@@ -8,38 +8,18 @@
 import Foundation
 import SwiftUI
 
-struct AttendanceModel {
-    var status: String
-    var checkIn : Date?
-    var checkOut: Date?
-    var date : Date
-    var isCheckInApproved : Bool?
-    var isCheckOutApproved : Bool?
-    
-    init(status: String, checkIn: Date? = nil, checkOut: Date? = nil, date: Date, isCheckInApproved: Bool? = nil, isCheckOutApproved: Bool? = nil) {
-        self.status = status
-        self.checkIn = checkIn
-        self.checkOut = checkOut
-        self.date = date
-        self.isCheckInApproved = isCheckInApproved
-        self.isCheckOutApproved = isCheckOutApproved
-    }
-}
-
-
 struct AttendanceRecord: Identifiable, Codable {
-    let id = UUID()
-    let date: Date
-    let checkInTime: String
-    let checkOutTime: String?
-    let status: AttendanceStatus
-    let isPermissionApproved: Bool
+    var id = UUID()
+    var date: Date
+    var checkInTime: String
+    var checkOutTime: String?
+    var status: AttendanceStatus
+    var isPermissionApproved: Bool
     
     enum CodingKeys: String, CodingKey {
         case date, checkInTime, checkOutTime, status, isPermissionApproved
     }
     
-    // Computed properties for check-in and check-out status
     var checkInStatus: AttendanceStatus {
         if checkInTime == "00:00" {
             return isPermissionApproved ? .permission : .missCheckIn
@@ -88,7 +68,6 @@ struct AttendanceRecord: Identifiable, Codable {
         }
     }
     
-    // Check status when not Check-in and Check-out time replace by "00:00"
     var displayStatus: AttendanceStatus {
         if checkInTime == "00:00" {
             return checkInStatus
