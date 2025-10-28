@@ -3,26 +3,6 @@ import SwiftUI
 struct ContentView: View {
     var biometricManager = BiometricManager.shared
     private let role: UserRoles = AuthViewModel().getUserRole()
-    init() {
-        let appearance = UINavigationBarAppearance()
-        appearance.configureWithDefaultBackground()
-        let titleFont = UIFont(name: LanguageManager().getFont(),
-                               size: UIFont.preferredFont(forTextStyle: .title2).pointSize)
-        ?? UIFont.preferredFont(forTextStyle: .title2)
-        
-        let largeTitleFont = UIFont(name: LanguageManager().getFont(),
-                                    size: UIFont.preferredFont(forTextStyle: .largeTitle).pointSize)
-        ?? UIFont.preferredFont(forTextStyle: .largeTitle)
-        
-        appearance.titleTextAttributes = [
-            .font: titleFont
-        ]
-        appearance.largeTitleTextAttributes = [
-            .font: largeTitleFont
-        ]
-        
-        UINavigationBar.appearance().standardAppearance = appearance
-    }
     
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
@@ -35,6 +15,10 @@ struct ContentView: View {
                 ZStack {
                     Color(colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
                     CheckScreenWithRole(selectedTab: $selectedTab, isUnlockBio: $isUnlockBio, role: role)
+                        .onChange(of: language.currentLocale) { oldValue, newValue in
+                            NavigationBarManager.shared.configureNavigationBar()
+                            NavigationBarManager.shared.refreshNavigationAppearance()
+                        }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 VStack {
