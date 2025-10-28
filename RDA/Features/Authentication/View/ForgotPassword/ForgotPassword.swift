@@ -33,8 +33,7 @@ struct ForgotPassword: View {
                                     }
                                 }
                             if let error = forgotPasswordViewModel.errorMessage{
-                                Text("\(error)")
-                                    .foregroundStyle(Color.error.opacity(0.8))
+                                ErrorMessage(message: error)
                             }
                         }
                     }
