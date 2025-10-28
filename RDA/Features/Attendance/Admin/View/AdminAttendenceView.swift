@@ -100,7 +100,9 @@ struct AdminAttendenceView: View {
                             .padding(.bottom )
                             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                                 Button {
-                                    viewModel.updateCheckInTime(for: attendance.id, to: "08:00")
+                                    withAnimation(.easeIn(duration: 0.5)) {
+                                        viewModel.updateCheckInTime(for: attendance.id, to: "08:00")
+                                    }
                                 } label: {
                                     Text(languageManager.localizedString(forKey: "check_in"))
                                 }
@@ -109,7 +111,9 @@ struct AdminAttendenceView: View {
                             }
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button {
-                                    viewModel.updateCheckOutTime(for: attendance.id, to: "17:00")
+                                    withAnimation(.easeIn(duration: 0.5)) {
+                                        viewModel.updateCheckOutTime(for: attendance.id, to: "17:00")
+                                    }
                                 } label: {
                                     Text(languageManager.localizedString(forKey: "check_out"))
                                 }
