@@ -13,28 +13,49 @@ class LocalNotificationManager{
             }
     }
     
-    // func for push
-    func sentNotification(date: Date){
+    func cancelNotifications(){
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        print("Cancel notification!")
+    }
+    
+    
+    func reminder(){
+        sentRemiderCheckinNotification()
+        sentRemiderCheckoutNotification()
+    }
+    
+    func sentRemiderCheckinNotification(){
         let content = UNMutableNotificationContent()
-        content.title = "Remider"
-        content.subtitle = "Get up plese"
+        content.title = "Good Morning ☀️"
+        content.subtitle = "Ready for a productive day?"
+        content.body = "Make sure to check in before 8:00 AM and earn your streak!"
         content.sound = .default
-        
-        // set time to push
-//        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
-        // set minit and hour
-        
-//        var date: DateComponents
-//        date.hour = 15
-//        date.minute = 59
-        let dateComponent = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
-        
-        let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponent, repeats: true)
-        
-        // request
+        // Set notification for 11:51
+        var dateComponents = DateComponents()
+        dateComponents.hour = 7
+        dateComponents.minute = 55
+
+        let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: trigger)
-        
-        // add request to notification center
+
+        UNUserNotificationCenter.current().add(request)
+    }
+    
+    func sentRemiderCheckoutNotification(){
+        let content = UNMutableNotificationContent()
+        content.title = "Time to Check Out ⏰"
+        content.subtitle = "You’ve done a great job today!"
+        content.body = "Don’t forget to check out before 5:00 PM to complete your day. 👏"
+        content.sound = .default
+
+        // Set notification for 11:51
+        var dateComponents = DateComponents()
+        dateComponents.hour = 16
+        dateComponents.minute = 55
+
+        let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
+        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: trigger)
+
         UNUserNotificationCenter.current().add(request)
     }
 }

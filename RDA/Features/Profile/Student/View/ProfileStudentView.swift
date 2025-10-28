@@ -7,7 +7,7 @@ struct ProfileStudentView: View{
     @StateObject var  policyViewModel = PolicyViewModel()
     @Environment(\.colorScheme) var colorScheme
     
-    @State var isPushNotification: Bool = false
+    @AppStorage("push_notification") var isPushNotification: Bool = true
     @State var isShowChangeLanguage: Bool = false
     @StateObject private var auth = Authentication.shared
     @State var imageUrl: String = "https://ik.imagekit.io/vfwwuqb8c/student5.png?updatedAt=1760629751498"

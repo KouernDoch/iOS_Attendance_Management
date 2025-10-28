@@ -3,6 +3,12 @@ import SwiftUI
 struct ContentView: View {
     var biometricManager = BiometricManager.shared
     private let role: UserRoles = AuthViewModel().getUserRole()
+    var notification: LocalNotificationManager = LocalNotificationManager()
+    
+    
+    init(){
+        notification.askPermission()
+    }
     
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
