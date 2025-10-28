@@ -1,27 +1,39 @@
 import Foundation
 import LocalAuthentication
 
-class BiometricManager: ObservableObject {
-    
-    static var shared = BiometricManager()
-    private init(){}
-    
-    private var context = LAContext()
-    
-    func isSupportBiometric()-> Bool {
-        return context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+final class BiometricManager: ObservableObject {
+    static let shared = BiometricManager()
+    private init() {}
+
+    // Check if device supports biometrics
+    func isSupportBiometric() -> Bool {
+        let context = LAContext()
+        var error: NSError?
+        return context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
     }
-    
+
+    // Get type of biometric Face ID / Touch ID
     func biometricType() -> LABiometryType {
+        let context = LAContext()
+        _ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
         return context.biometryType
     }
-    
-    func workwithbio(completionHandler: @escaping ()-> Void?){
-        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "You need to unlock your phone with touch id") { success, error in
-            if success{
-                completionHandler()
-            }else{
-                print("Error: \(String(describing: error))")
+
+    // Perform biometric authentication (scan every time)
+    func workWithBio(completionHandler: @escaping (Bool) -> Void) {
+        //  create a new LAContext everytime for each scan
+        let context = LAContext()
+        let reason = "Authenticate to continue"
+
+        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics,
+                               localizedReason: reason) { success, error in
+            DispatchQueue.main.async {
+                if success {
+                    completionHandler(true)
+                } else {
+                    print("Biometric error:", error?.localizedDescription ?? "Unknown error")
+                    completionHandler(false)
+                }
             }
         }
     }

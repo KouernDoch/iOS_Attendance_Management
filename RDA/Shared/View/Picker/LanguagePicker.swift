@@ -98,7 +98,7 @@ struct LanguageSelectItem: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 24, height: 24)
-                Text(languageTitle == "khmer" ? "khmer" : languageTitle == "english" ? "english" : "korean")
+                Text(languageManager.localizedString(forKey: languageTitle))
                     .font(.custom(languageManager.getFont(),
                                   size: UIFont.preferredFont(forTextStyle: .body).pointSize))
                 Spacer()
