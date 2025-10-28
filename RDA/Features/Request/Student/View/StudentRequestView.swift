@@ -24,6 +24,7 @@ struct StudentRequestView : View {
     let columns = [
         GridItem(.flexible())
     ]
+    @StateObject var permissionViewModel : PermissionViewModel = PermissionViewModel()
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -31,7 +32,7 @@ struct StudentRequestView : View {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
-                    VStack(spacing: 20){
+                    VStack(spacing: 35){
                         HeaderComponentView(userRoles: $userRoles, geometry: geo)
                         
                         VStack {
@@ -64,13 +65,13 @@ struct StudentRequestView : View {
                                             }
                                         }
                                     }
-
+                                    
                                     if(tabname == "Permission"){
-                                        ForEach(statuses.indices, id: \.self){ index in
+                                        ForEach(permissionViewModel.permissionResponseList, id: \.permissionID){ item in
                                             NavigationLink(
                                                 destination: PermissionDetailRequestView(role: userRoles)
                                             ){
-                                                CustomRequestCard(title: "Permission Request", status: $statuses[index])
+                                                CustomRequestCard(title: item.categoryType, status: .constant(item.status))
                                             }
                                         }
                                     }
@@ -107,6 +108,9 @@ struct StudentRequestView : View {
                         }
                     }
                 }
+            }
+            .onAppear {
+                permissionViewModel.getRequestPermission()
             }
         }
     }

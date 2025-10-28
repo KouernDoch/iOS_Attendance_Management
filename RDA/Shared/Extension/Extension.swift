@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 extension String {
     func capitalizingFirstLetter() -> String {
         return prefix(1).capitalized + dropFirst()
@@ -27,3 +28,4 @@ extension Binding where Value == String{
         return self
     }
 }
+

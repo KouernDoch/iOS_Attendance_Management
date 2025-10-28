@@ -122,6 +122,9 @@ struct ChangePassword: View {
                 }
             )
         }
+        .onTapGesture {
+            self.hideKeyboard()
+        }
     }
 }
 

@@ -106,6 +106,9 @@ struct VerifyOTP: View {
                 .animation(.easeInOut(duration: 0.2), value: status)
         }
         .frame(maxWidth: .infinity)
+        .onTapGesture {
+            self.hideKeyboard()
+        }
     }
 }
 

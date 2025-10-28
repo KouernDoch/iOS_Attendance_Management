@@ -14,12 +14,42 @@ struct LoginView: View {
                     .ignoresSafeArea(.all)
                 VStack(spacing: 16) {
                     LoginHeader()
-                    VStack(spacing: 12){
+                    VStack(alignment: .leading, spacing: 12){
                         // Email field
                         TextFieldEmail(value: $viewModel.email)
-                        
+                            .overlay{
+                                if !viewModel.isValidEmail && !viewModel.email.isEmpty {
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.error.opacity(0.3), lineWidth: 1)
+                                } else {
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.clear, lineWidth: 1)
+                                }
+                            }
+                        if !viewModel.isValidEmail && !viewModel.email.isEmpty {
+                            if let error = viewModel.emailError{
+                                Text("\(error)")
+                                    .foregroundStyle(Color.error.opacity(0.8))
+                            }
+                        }
                         // Password field
                         PasswordHide(isHide: $isHide, password: $viewModel.password)
+                            .overlay{
+                                if !viewModel.isValidPassword && !viewModel.password.isEmpty {
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.error.opacity(0.3), lineWidth: 1)
+                                } else {
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.clear, lineWidth: 1)
+                                }
+                            }
+                        if !viewModel.isValidPassword && !viewModel.password.isEmpty {
+                            if let error = viewModel.passwordError{
+                                Text("\(error)")
+                                    .foregroundStyle(Color.error.opacity(0.8))
+                            }
+                        }
+
                     }
                     HStack{
                         Spacer()
@@ -30,7 +60,7 @@ struct LoginView: View {
                         })
                         .buttonStyle(CustomButtonStyle())
                     }
-                    PrimaryButton(title: viewModel.isLoading ? "logining..." : "login", backgroundColor: viewModel.isFormValid && !viewModel.isLoading ? Color.prime : Color.gray, action: {
+                    PrimaryButton(title: viewModel.isLoading ? "loading..." : "login", backgroundColor: viewModel.isFormValid && !viewModel.isLoading ? Color.prime : Color.gray, action: {
                         Task {
                             await viewModel.login()
                         }
@@ -69,6 +99,9 @@ struct LoginView: View {
                 }
             }
         }
+        .onTapGesture {
+            self.hideKeyboard()
+        }
     }
 }
 
@@ -87,7 +120,7 @@ struct LoadingView: View{
                 ProgressView()
                     .scaleEffect(0.8)
             }
-            Text(whileLoading ? languageManager.localizedString(forKey: "logging_in...") : languageManager.localizedString(forKey: "login"))
+            Text(whileLoading ? languageManager.localizedString(forKey: "loading...") : languageManager.localizedString(forKey: "login"))
         }
     }
 }
