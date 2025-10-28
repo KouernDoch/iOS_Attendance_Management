@@ -1,18 +1,21 @@
 import SwiftUI
 
 struct LeaveTab: View {
-    @StateObject private var notifications = StudentNotificationViewModel()
-    @Environment(\.colorScheme) var colorScheme
+    let notifications: [NotificationModel]
+    @Binding var leaveNoticBadge: Int?
+    @State private var selectedNotification: NotificationModel?
+    @State private var userRoles: UserRoles = .student
     
     var body: some View {
-        if notifications.notificationsMockData.isEmpty{
+        if notifications.isEmpty{
             NoneNotification()
         }else{
             ScrollView(.vertical){
                 LazyVStack(){
-                    ForEach(notifications.notificationsMockData) { notification in
+                    ForEach(notifications) { notification in
                         Button{
                            // call update status api
+                            selectedNotification = notification
                         }label: {
                             NotificationCard(
                                 description: notification.description,
@@ -24,6 +27,12 @@ struct LeaveTab: View {
                         }
                     }
                 }
+                .onChange(of: notifications) { oldValue, newValue in
+                    leaveNoticBadge = notifications.count
+                }
+                .navigationDestination(item: $selectedNotification, destination: { _ in
+                    LeaveDetailRequestView(role: userRoles)
+                })
             }
         }
     }

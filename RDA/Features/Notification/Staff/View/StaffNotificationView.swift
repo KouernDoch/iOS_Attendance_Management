@@ -3,6 +3,13 @@ import SwiftUI
 struct StaffNotificationView: View {
     @Environment(\.colorScheme) var colorScheme
     @State private var selectedTab: NotificationTabStaff = .all
+    @StateObject private var notifications = StaffNotificationViewModel()
+    
+    @State var allNoticBadge: Int?
+    @State var myReqNoticBadge: Int?
+    @State var permissionNoticBadge: Int?
+    @State var leaveNoticBadge: Int?
+    @State var overtimeNoticBadge: Int?
     
     var body: some View {
         ZStack{
@@ -10,23 +17,37 @@ struct StaffNotificationView: View {
                 .ignoresSafeArea(.all)
             VStack{
                 // notification navigation
-                NotificationTab(selectedTab: $selectedTab)
+                NotificationTab(
+                    selectedTab: $selectedTab,
+                    allNoticBadge: allNoticBadge,
+                    myReqNoticBadge: myReqNoticBadge,
+                    permissionNoticBadge: permissionNoticBadge,
+                    leaveNoticBadge: leaveNoticBadge,
+                    overtimeNoticBadge: overtimeNoticBadge
+                )
 
                 // notification container
                 TabView(selection: $selectedTab) {
-                    AllTab()
+                    AllTab(
+                        notifications: notifications.notificationsMockData,
+                        allNoticBadge: $allNoticBadge
+                    )
                         .tag(NotificationTabStaff.all)
 
-                    MyRequestTab()
+                    MyRequestTab(notifications: notifications.notificationsMockData,
+                                 myReqNoticBadge: $myReqNoticBadge
+                    )
                         .tag(NotificationTabStaff.myRequest)
 
-                    PermissionTab()
+                    PermissionTab(notifications: notifications.notificationsMockData,
+                                  permissionNoticBadge: $permissionNoticBadge
+                        )
                         .tag(NotificationTabStaff.permission)
 
-                    LeaveTab()
+                    LeaveTab(notifications: notifications.notificationsMockData, leaveNoticBadge: $leaveNoticBadge)
                         .tag(NotificationTabStaff.leave)
 
-                    OvertimeTab()
+                    OvertimeTab(notifications: notifications.notificationsMockData, overtimeNoticBadge: $overtimeNoticBadge)
                         .tag(NotificationTabStaff.overtime)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))

@@ -1,19 +1,23 @@
 import SwiftUI
 
 struct AllTab: View {
-    @StateObject private var notifications = StudentNotificationViewModel()
-    @Environment(\.colorScheme) var colorScheme
+    @State var notifications: [NotificationModel]
+    @Binding var allNoticBadge: Int?
+    @State private var selectedNotification: NotificationModel?
+    @State private var userRoles: UserRoles = .student
     
     var body: some View {
-        if notifications.notificationsMockData.isEmpty{
+        if notifications.isEmpty{
             NoneNotification()
         }else{
             ScrollView(.vertical){
                 LazyVStack(){
-                    ForEach(notifications.notificationsMockData) { notification in
-                        Button{
-                           // call update status api
-                        }label: {
+                    ForEach(Array(notifications.enumerated()), id: \.element.id) { index, notification in
+                        Button {
+                            notifications[index].isRead = true
+                            allNoticBadge = notifications.filter { !$0.isRead }.count
+                            selectedNotification = notification
+                        } label: {
                             NotificationCard(
                                 description: notification.description,
                                 userName: notification.userName,
@@ -25,6 +29,12 @@ struct AllTab: View {
                     }
                 }
             }
+            .onChange(of: notifications) { oldValue, newValue in
+                allNoticBadge = notifications.count
+            }
+            .navigationDestination(item: $selectedNotification, destination: { _ in
+                PermissionDetailRequestView( role: userRoles)
+            })
         }
     }
 }
