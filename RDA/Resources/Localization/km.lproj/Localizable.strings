@@ -21,7 +21,7 @@
 //home screen
 "statistic" = "ស្ថិតិ";
 "credit_attendance" = "វត្តមានក្រេឌីត";
-"your_attitude_score_is" = "ពិន្ទុអាកប្បកិរិយារបស់អ្នកគឺ";
+"your_attitude_score" = "ពិន្ទុអាកប្បកិរិយារបស់អ្នក";
 "attendance_summary" = "សង្ខេបវត្តមាន";
 "extra_activity" = "សកម្មភាពបន្ថែម";
 "date" = "កាលបរិច្ឆេទ";
@@ -41,6 +41,18 @@
 "request_permission" = "ស្នើសុំការអនុញ្ញាត";
 "reason" = "មូលហេតុ";
 "shift" = "វេន";
+"today_staff_attendance" = "វត្តមានបុគ្គលិកថ្ងៃនេះ";
+"today_request_permission" = "សំណើសុំការអនុញ្ញាតនៅថ្ងៃនេះ";
+"present" = "វត្តមាន";
+"late" = "យឺត";
+"absent" = "អវត្តមាន";
+"total_attendance" = "វត្តមានសរុប";
+"your_attendance" = "វត្តមានរបស់អ្នក";
+"updated" = "បានធ្វើបច្ចុប្បន្នភាព";
+"attendance" = "វត្តមាន";
+"done" = "បានបញ្ចប់";
+"instructor_name" = "ឈ្មោះគ្រូបង្រៀន";
+"complete_overtime" = "ធ្វើម៉ោងបន្ថែមបានសម្រេច";
 
 // Attendance screen
 "list_attendance" = "បញ្ជីវត្តមាន";

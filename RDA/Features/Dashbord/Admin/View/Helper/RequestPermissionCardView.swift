@@ -39,7 +39,6 @@ struct requestPermissionCard: View {
                     Text(languageManager.localizedString(forKey: name))
                         .font(.system(size: geo.size.width * 0.045))
                         .fontWeight(.semibold)
-                        .foregroundColor(.black)
                     
                     Text(languageManager.localizedString(forKey: className))
                         .font(.system(size: geo.size.width * 0.034))
@@ -80,7 +79,6 @@ struct requestPermissionCard: View {
                                 
                                 Text(languageManager.localizedString(forKey: date))
                                     .font(.system(size: geo.size.width * 0.033))
-                                    .foregroundColor(.black)
                             }
                             .padding(.bottom, 10)
                             
