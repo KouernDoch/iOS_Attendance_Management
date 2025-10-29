@@ -28,8 +28,7 @@ struct LoginView: View {
                             }
                         if !viewModel.isValidEmail && !viewModel.email.isEmpty {
                             if let error = viewModel.emailError{
-                                Text("\(error)")
-                                    .foregroundStyle(Color.error.opacity(0.8))
+                                ErrorMessage(message: error)
                             }
                         }
                         // Password field
@@ -45,11 +44,9 @@ struct LoginView: View {
                             }
                         if !viewModel.isValidPassword && !viewModel.password.isEmpty {
                             if let error = viewModel.passwordError{
-                                Text("\(error)")
-                                    .foregroundStyle(Color.error.opacity(0.8))
+                                ErrorMessage(message: error)
                             }
                         }
-
                     }
                     HStack{
                         Spacer()
@@ -60,14 +57,15 @@ struct LoginView: View {
                         })
                         .buttonStyle(CustomButtonStyle())
                     }
-                    PrimaryButton(title: viewModel.isLoading ? "loading..." : "login", backgroundColor: viewModel.isFormValid && !viewModel.isLoading ? Color.prime : Color.gray, action: {
+                    PrimaryButton(title: viewModel.isLoading ? "loading..." : "login", backgroundColor: viewModel.isFormValid && !viewModel.isLoading ? Color.prime : Color.prime.opacity(0.4), action: {
                         Task {
                             await viewModel.login()
                         }
                     })
                     .foregroundStyle(Color.white)
                     .cornerRadius(12)
-                    .disabled(viewModel.isLoading || !viewModel.isFormValid)
+                    .disabled(isDisable)
+                    .opacity(isDisable ? 0.5 : 1)
                     // Show login instructions
                     VStack(spacing: 4) {
                         Text("Test Login Credentials:")
@@ -101,6 +99,9 @@ struct LoginView: View {
         }
         .onTapGesture {
             self.hideKeyboard()
+        }
+        var isDisable: Bool{
+            return viewModel.isLoading || !viewModel.isValidEmail ||  !viewModel.isValidPassword
         }
     }
 }
