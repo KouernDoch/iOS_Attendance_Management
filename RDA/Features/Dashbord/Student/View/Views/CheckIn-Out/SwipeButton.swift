@@ -52,3 +52,8 @@ struct SwipeButtonView: View {
         .frame(width: 300, height: 60)
     }
 }
+
+#Preview {
+    ContentView()
+        .environmentObject(LanguageManager.shared)
+}

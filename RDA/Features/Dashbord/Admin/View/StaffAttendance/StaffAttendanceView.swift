@@ -39,7 +39,7 @@ struct StaffAttendanceView: View {
                 .font(.system(size: sizeResponsive * 0.2, weight: .bold, design: .rounded))
                 .padding(.bottom, geo.size.width * 0.05)
             
-            Text("Present")
+            Text("present")
                 .font(.system(size: geo.size.width * 0.05))
                 .padding(.top, geo.size.width * 0.21)
 

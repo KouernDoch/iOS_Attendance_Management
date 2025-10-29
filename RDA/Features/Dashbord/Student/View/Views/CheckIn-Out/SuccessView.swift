@@ -22,7 +22,7 @@ struct SuccessView: View {
                 .foregroundColor(.secondary)
 
             Button(action: onDone) {
-                Text("Done")
+                Text("done")
                     .font(.headline)
                     .foregroundColor(.white)
                     .padding(.horizontal, 30)
@@ -45,3 +45,7 @@ struct SuccessView: View {
 
 }
 
+#Preview {
+    ContentView()
+        .environmentObject(LanguageManager.shared)
+}
