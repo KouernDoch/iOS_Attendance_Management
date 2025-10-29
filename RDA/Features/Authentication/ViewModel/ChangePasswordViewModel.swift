@@ -26,7 +26,7 @@ class ChangePasswordViewModel: ObservableObject {
     private func setupValidation() {
         // Validate old password
         $oldPassword
-            .debounce(for: 0.3, scheduler: RunLoop.main)
+            .debounce(for: 1, scheduler: RunLoop.main)
             .map { !$0.isEmpty && $0.count >= 6 }
             .assign(to: \.isValidOldPassword, on: self)
             .store(in: &cancellables)
