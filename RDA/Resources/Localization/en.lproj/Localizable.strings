@@ -21,7 +21,7 @@
 // home screen
 "statistic" = "Statistic";
 "credit_attendance" = "Credit Attendance";
-"your_attitude_score_is" = "Your attitude score is";
+"your_attitude_score" = "Your attitude score";
 "attendance_summary" = "Attendance Summary";
 "extra_activity" = "Extra Activity";
 "date" = "Date";
@@ -41,6 +41,18 @@
 "request_permission" = "Request Permission";
 "reason" = "Reason";
 "shift" = "Shift";
+"today_staff_attendance" = "Today Staff's Attendance";
+"today_request_permission" = "Today Request Permission";
+"present" = "Present";
+"late" = "Late";
+"absent" = "Absent";
+"total_attendance" = "Total Attendance";
+"your_attendance" = "Your attendance";
+"updated" = "Updated";
+"attendance" = "Attendance";
+"done" = "Done";
+"instructor_name" = "Instractor Name";
+"complete_overtime" = "Complete Overtime";
 
 // Attendance screen
 "list_attendance" = "List Attendance";

@@ -21,7 +21,7 @@ struct StaffHome: View {
                     VStack(alignment: .leading){
                         OneLineWeekView(geo: geo)
                         
-                        Text("Attendance")
+                        Text("attendance")
                             .font(.system(size: geo.size.width * 0.04))
                             .padding(.vertical, geo.size.width * 0.03)
                         Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
@@ -45,13 +45,13 @@ struct StaffHome: View {
                         }
                         
                         
-                        Text("Attendance Summary")
+                        Text("attendance_summary")
                             .font(.system(size: geo.size.width * 0.04))
                             .padding(.vertical, geo.size.width * 0.03)
                         StaffMultiGaugeView()
                             .frame(height: geo.size.width * 0.31)
                         
-                        Text("Extra Activity")
+                        Text("extra_activity")
                             .font(.system(size: geo.size.width * 0.04))
                             .padding(.vertical, geo.size.width * 0.03)
                         ExtraActivityCardView(geo: geo)
@@ -130,6 +130,8 @@ struct StaffHome: View {
 
 
 #Preview {
-    StaffHome()
+//    StaffHome()
+//        .environmentObject(LanguageManager.shared)
+    ContentView()
         .environmentObject(LanguageManager.shared)
 }

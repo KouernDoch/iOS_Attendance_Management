@@ -33,7 +33,7 @@ struct ScheduleCard: View {
         GeometryReader { geometry in
             HStack(spacing: 0) {
                 Rectangle()
-                    .fill(statusColor(status: status))
+                    .fill(statusColor(status: status ))
                     .frame(width: 5)
                     .cornerRadius(3)
                     .padding()

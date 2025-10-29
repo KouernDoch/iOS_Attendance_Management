@@ -21,7 +21,7 @@
 // home screen
 "statistic" = "통계";
 "credit_attendance" = "출석 학점";
-"your_attitude_score_is" = "당신의 태도 점수는";
+"your_attitude_score" = "당신의 태도 점수는";
 "attendance_summary" = "출석 요약";
 "extra_activity" = "추가 활동";
 "date" = "날짜";
@@ -41,6 +41,18 @@
 "request_permission" = "허가 요청";
 "reason" = "사유";
 "shift" = "근무조";
+"today_staff_attendance" = "오늘 직원 출석";
+"today_request_permission" = "오늘 허가를 요청합니다";
+"present" = "출석";
+"late" = "지각";
+"absent" = "결석";
+"total_attendance" = "총 출석 수";
+"your_attendance" = "당신의 출석";
+"updated" = "업데이트됨";
+"attendance" = "출석";
+"done" = "완료";
+"instructor_name" = "강사 이름";
+"complete_overtime" = "초과 근무 완료";
 
 // Attendance Screen student
 "list_attendance" = "출석 목록";

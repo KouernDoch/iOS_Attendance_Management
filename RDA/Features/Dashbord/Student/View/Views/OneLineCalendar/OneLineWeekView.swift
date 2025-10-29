@@ -36,7 +36,7 @@ struct OneLineWeekView: View {
                             .foregroundStyle(isToday ? Color.white : .black)
                             .frame(
                                 width: geo.size.width * 0.09,
-                                height: geo.size.width * 0.12
+                                height: geo.size.width * 0.13
                             )
                             .background(
                                 isToday
