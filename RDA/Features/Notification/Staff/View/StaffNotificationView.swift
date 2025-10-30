@@ -19,11 +19,11 @@ struct StaffNotificationView: View {
                 // notification navigation
                 NotificationTab(
                     selectedTab: $selectedTab,
-                    allNoticBadge: notifications.unreadCount,
-                    myReqNoticBadge: notifications.unreadCount,
-                    permissionNoticBadge: notifications.unreadCount,
-                    leaveNoticBadge: notifications.unreadCount,
-                    overtimeNoticBadge: notifications.unreadCount
+                    allNoticBadge: $allNoticBadge,
+                    myReqNoticBadge: $myReqNoticBadge,
+                    permissionNoticBadge: $permissionNoticBadge,
+                    leaveNoticBadge: $leaveNoticBadge,
+                    overtimeNoticBadge: $overtimeNoticBadge
                 )
 
                 // notification container

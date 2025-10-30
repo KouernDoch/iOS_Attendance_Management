@@ -10,7 +10,7 @@ enum NotificationTabStudent: String, CaseIterable{
 
 enum NotificationTabAdmin: String, CaseIterable{
     case all = "All"
-    case permission = "Permission'"
+    case permission = "Permission"
     case leave = "Leave"
     case overtime = "Overtime"
 }
@@ -29,27 +29,35 @@ struct NotificationTab<T: CaseIterable & Hashable & RawRepresentable>: View wher
     @EnvironmentObject var languageManager: LanguageManager
     @Binding var selectedTab: T
     
-    @State var allNoticBadge: Int?
-    @State var myReqNoticBadge: Int?
-    @State var permissionNoticBadge: Int?
-    @State var leaveNoticBadge: Int?
-    @State var overtimeNoticBadge: Int?
+    @Binding var allNoticBadge: Int?
+    @Binding var myReqNoticBadge: Int?
+    @Binding var permissionNoticBadge: Int?
+    @Binding var leaveNoticBadge: Int?
+    @Binding var overtimeNoticBadge: Int?
     
-    @StateObject private var notifications = StudentNotificationViewModel()
+    @StateObject private var notifications = AdminNotificationViewModel()
     
     func badgeCount(for tab: T) -> Int {
-        switch tab.rawValue {
-        case "all":
-            return allNoticBadge ?? 0
-        case "my_request":
-            return myReqNoticBadge ?? 0
-        case "permission":
-            return permissionNoticBadge ?? 0
-        case "leave":
-            return leaveNoticBadge ?? 0
+        switch tab {
+        case _ as NotificationTabStudent:
+            if let studentTab = tab as? NotificationTabStudent {
+                switch studentTab {
+                case .all:
+                    return allNoticBadge ?? 0
+                case .myRequest:
+                    return myReqNoticBadge ?? 0
+                case .permission:
+                    return permissionNoticBadge ?? 0
+                case .leave:
+                    return leaveNoticBadge ?? 0
+                case .overtime:
+                    return overtimeNoticBadge ?? 0
+                }
+            }
         default:
-            return overtimeNoticBadge ?? 0
+            break
         }
+        return 0
     }
 
     var body: some View{
@@ -66,9 +74,18 @@ struct NotificationTab<T: CaseIterable & Hashable & RawRepresentable>: View wher
                             VStack(spacing: 4){
                                 HStack{
                                     Text(tab.rawValue)
-                                        .font(.custom(languageManager.getFont(), size: 16))
-                                        .fontWeight(selectedTab == tab ? .bold : .regular)
-                                        .foregroundStyle(colorScheme == .light ? .black : .white)
+                                        .font(
+                                            .custom(
+                                                languageManager.getFont(),
+                                                size: 16
+                                            )
+                                        )
+                                        .fontWeight(
+                                            selectedTab == tab ? .bold : .regular
+                                        )
+                                        .foregroundStyle(
+                                            colorScheme == .light ? .black : .white
+                                        )
                                         .padding(.horizontal,5)
                                     if badgeCount(for: tab) != 0 {
                                         Text("\(badgeCount(for: tab))")
@@ -84,17 +101,20 @@ struct NotificationTab<T: CaseIterable & Hashable & RawRepresentable>: View wher
                                     .cornerRadius(2)
                             }
                             .padding(.horizontal, 6)
-//                            .frame(width: 150,height: 35)
+                            // .frame(width: 150,height: 35)
                         }
                         .id(tab)
                     }
                 }
                 .padding(.vertical)
             }
+            .onReceive(notifications.$notificationsMockData) { _ in
+                allNoticBadge = notifications.notificationsMockData.filter { !$0.isRead }.count
+            }
             .onChange(of: selectedTab) { _ ,newValue in
-                    withAnimation {
-                        proxy.scrollTo(newValue, anchor: .center)
-                    }
+                withAnimation {
+                    proxy.scrollTo(newValue, anchor: .center)
+                }
             }
         }
         
@@ -108,13 +128,13 @@ struct NotificationTab<T: CaseIterable & Hashable & RawRepresentable>: View wher
             Button{
                 // action to mark all as read
                 for index in notifications.notificationsMockData.indices {
-                        notifications.notificationsMockData[index].isRead = true
-                    }
-                    allNoticBadge = 0
-                    myReqNoticBadge = 0
-                    permissionNoticBadge = 0
-                    leaveNoticBadge = 0
-                    overtimeNoticBadge = 0
+                    notifications.notificationsMockData[index].isRead = true
+                }
+                allNoticBadge = 0
+                myReqNoticBadge = 0
+                permissionNoticBadge = 0
+                leaveNoticBadge = 0
+                overtimeNoticBadge = 0
             }label: {
                 Text("Mark All as Read")
                     .font(.custom(languageManager.getFont(), size: 14))

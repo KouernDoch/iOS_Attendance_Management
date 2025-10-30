@@ -19,11 +19,11 @@ struct AdminNotificationView: View {
                 // notification navigation
                 NotificationTab(
                     selectedTab: $selectedTab,
-                    allNoticBadge: notifications.unreadCount,
-                    myReqNoticBadge: nil,
-                    permissionNoticBadge: notifications.unreadCount,
-                    leaveNoticBadge: notifications.unreadCount,
-                    overtimeNoticBadge: notifications.unreadCount
+                    allNoticBadge: $allNoticBadge,
+                    myReqNoticBadge: .constant(nil),
+                    permissionNoticBadge: $permissionNoticBadge,
+                    leaveNoticBadge: $leaveNoticBadge,
+                    overtimeNoticBadge: $overtimeNoticBadge
                 )
 
                 // notification container
