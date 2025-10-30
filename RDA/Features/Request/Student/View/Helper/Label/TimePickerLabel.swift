@@ -43,7 +43,7 @@ struct TimePickerLabel: View {
                         }
                     }){
                         Image(systemName: "timer")
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                             .foregroundStyle(.prime)
                     }
                     

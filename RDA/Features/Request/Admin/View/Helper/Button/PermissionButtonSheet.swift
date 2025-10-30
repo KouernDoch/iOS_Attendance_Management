@@ -197,7 +197,7 @@ struct PermissionButtonSheet : View {
                         .labelsHidden()
                         .padding()
                     }
-                    .frame(minWidth: 300, minHeight: 400)
+                    .frame(minWidth: 400, minHeight: 400)
                     .presentationCompactAdaptation(.popover)
                 }
                 
@@ -258,7 +258,7 @@ struct PermissionButtonSheet : View {
                         .labelsHidden()
                         .padding()
                     }
-                    .frame(minWidth: 300, minHeight: 400)
+                    .frame(minWidth: 400, minHeight: 400)
                     .presentationCompactAdaptation(.popover)
                 }
                 
