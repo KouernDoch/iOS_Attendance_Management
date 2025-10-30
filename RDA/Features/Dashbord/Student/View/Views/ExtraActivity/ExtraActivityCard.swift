@@ -3,19 +3,12 @@
 
 import SwiftUI
 
-struct ExtraActivity: Identifiable {
-    var id = UUID()
-    
-    let date: String
-    let instructorName: String
-    let attendee: Int
-    let overtimeType: String
-}
-
 struct ExtraActivityCardView: View {
     
     var geo: GeometryProxy
     @Environment(\.colorScheme) var colorScheme
+    
+    @State var isSelectedActivity: ExtraActivity?
         
     let activities: [ExtraActivity] = [
         ExtraActivity(date: "Oct 23, 2025", instructorName: "Cher Doch", attendee: 9, overtimeType: "Weekend"),
@@ -28,7 +21,16 @@ struct ExtraActivityCardView: View {
         VStack(spacing: 15){
             ForEach(activities) { activity in
                 extraActivityCardView(date: activity.date, instructorName: activity.instructorName, attendee: activity.attendee, overtimeType: activity.overtimeType, geo: geo, colorScheme: colorScheme)
+                    .onTapGesture {
+                        isSelectedActivity = activity
+                    }
             }
+            .sheet(item: $isSelectedActivity, content: {activity in
+                VStack(spacing: 12) {
+                    OvertimeSheet(geo : geo)
+                        .presentationDetents([.fraction(0.85)])
+                }
+            })
         }
     }
 }
@@ -45,11 +47,9 @@ func extraActivityCardView(date: String, instructorName: String, attendee: Int, 
                     .padding(.bottom, 4)
                     .font(.system(size: geo.size.width * 0.042))
                     .opacity(0.5)
-//                    .foregroundStyle(colorScheme == .dark ? .black : .black)
                 Text(date)
                     .font(.system(size: geo.size.width * 0.043))
                     .fontWeight(.bold)
-//                    .foregroundStyle(colorScheme == .dark ? .black : .black)
 
             }
             
@@ -60,8 +60,6 @@ func extraActivityCardView(date: String, instructorName: String, attendee: Int, 
                 .foregroundColor(Color(red: 0.2588, green: 0.6471, blue: 0.9608))
                 .padding(.horizontal, 20)
                 .padding(.vertical, 9)
-//                .padding(.horizontal, geo.size.width * 0.04)
-//                .padding(.vertical, geo.size.width * 0.02)
                 .background(Color(red: 0.2588, green: 0.6471, blue: 0.9608).opacity(0.12))
                 .cornerRadius(10)
         }
@@ -71,50 +69,43 @@ func extraActivityCardView(date: String, instructorName: String, attendee: Int, 
         
         HStack{
             VStack(alignment: .leading){
-                Text("Instractor Name")
+                Text("instructor_name")
                     .padding(.bottom, 4)
                     .font(.system(size: geo.size.width * 0.04))
                     .opacity(0.5)
-//                    .foregroundStyle(colorScheme == .dark ? .black : .black)
 
                 Text(instructorName)
                     .font(.system(size: geo.size.width * 0.043))
                     .fontWeight(.bold)
-//                    .foregroundStyle(colorScheme == .dark ? .black : .black)
             }
             
             Spacer()
             
             VStack(alignment: .leading){
-                Text("Attendee")
+                Text("attendee")
                     .padding(.bottom, 4)
                     .font(.system(size: geo.size.width * 0.04))
                     .opacity(0.5)
-                    .foregroundStyle(colorScheme == .dark ? .black : .black)
 
                 Text(String(attendee))
                     .font(.system(size: geo.size.width * 0.043))
                     .fontWeight(.bold)
-//                    .foregroundStyle(colorScheme == .dark ? .black : .black)
             }
             
             Spacer()
             
             VStack(alignment: .leading){
-                Text("Type")
+                Text("type")
                     .padding(.bottom, 4)
                     .font(.system(size: geo.size.width * 0.04))
                     .opacity(0.5)
-//                    .foregroundStyle(colorScheme == .dark ? .black : .black)
 
                 Text(overtimeType)
                     .font(.system(size: geo.size.width * 0.043))
                     .fontWeight(.bold)
-//                    .foregroundStyle(colorScheme == .dark ? .black : .black)
             }
         }
     }
-//    .padding(geo.size.width * 0.05)
     .padding(20)
     .background(.whi)
     .cornerRadius(22)

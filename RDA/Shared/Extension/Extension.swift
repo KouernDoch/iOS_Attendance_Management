@@ -17,6 +17,9 @@ extension View{
             .disabled(condtion)
             .opacity(condtion ? 0.6 : 1)
     }
+    func hideKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
 }
 extension Binding where Value == String{
     func limit(_ length: Int)-> Self{

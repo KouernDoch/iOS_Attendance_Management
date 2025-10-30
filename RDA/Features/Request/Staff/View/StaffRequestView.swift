@@ -21,6 +21,7 @@ struct StaffRequestView : View {
     @State private var statuses: [Status] = [.approved, .rejected, .approved, .pending, .approved, .rejected, .approved, .pending]
     var role: String? = "staff"
     @State private var userRoles: UserRoles = .student
+    @StateObject private var permissionViewModel: PermissionViewModel = PermissionViewModel()
     let columns = [
         GridItem(.flexible())
     ]
@@ -68,7 +69,7 @@ struct StaffRequestView : View {
                                     if(tabname == "Permission"){
                                         ForEach(statuses.indices, id: \.self){ index in
                                             NavigationLink(
-                                                destination: PermissionDetailRequestView(role: userRoles)
+                                                destination: PermissionDetailRequestView(role: userRoles, permissionViewModel: permissionViewModel)
                                             ){
                                                 CustomRequestCard(title: "Permission Request", status: $statuses[index])
                                             }

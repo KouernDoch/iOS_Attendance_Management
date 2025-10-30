@@ -21,17 +21,11 @@ struct DatePickerPopup: View {
             DatePicker(
                 languageManager.localizedString(forKey: "Select Date"),
                 selection: $selectedDate,
-                in: Date()..., // Disable past dates
+                in: Calendar.current.startOfDay(for: Date())...,
                 displayedComponents: [.date]
             )
             .datePickerStyle(.graphical)
             .labelsHidden()
-            .onChange(of: selectedDate) { oldValue, newValue in
-                // Ensure selected date is not in the past
-                if newValue < Date() {
-                    selectedDate = Date()
-                }
-            }
             .padding(16)
             HStack {
                 Spacer()
