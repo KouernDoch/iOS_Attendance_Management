@@ -60,7 +60,9 @@ struct FormDownloadExcell : View {
                     Button(action: {
                         showPicker = true
                     }){
-                            Spacer()
+                        Text("Select Date")
+                            .foregroundStyle(.gra)
+                        Spacer()
                             Image(systemName: "calendar")
                                 .foregroundColor(.gray)
                                 .frame(width: 20,height: 20)
@@ -69,14 +71,18 @@ struct FormDownloadExcell : View {
                         .background(Color.gray.opacity(0.1))
                         .cornerRadius(8)
                 }
-                .popover(isPresented: $showPicker) {
-                    DatePicker(
-                        "Select Date",
-                        selection: $selectedDate,
-                        displayedComponents: .date
-                    )
-                    .labelsHidden()
-                    .datePickerStyle(.compact)
+                .popover(isPresented: $showPicker, attachmentAnchor: .point(.topLeading)) {
+                    VStack{
+                        DatePicker(
+                            "Select Date",
+                            selection: $selectedDate,
+                            displayedComponents: .date
+                        )
+                        .labelsHidden()
+                        .datePickerStyle(.graphical)
+                    }
+                    .frame(width: 350)
+                    .presentationCompactAdaptation(.popover)
                 }
                 VStack(alignment: .leading) {
                     Text("Status")
