@@ -2,7 +2,8 @@ import SwiftUI
 
 struct ContentView: View {
     var biometricManager = BiometricManager.shared
-    private let role: UserRoles = AuthViewModel().getUserRole()
+//    private let role: UserRoles = AuthViewModel().getUserRole()
+    private let role: UserRoles = .admin
     var notification: LocalNotificationManager = LocalNotificationManager()
     
     
@@ -12,7 +13,7 @@ struct ContentView: View {
     
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
-    @State private var selectedTab = 0
+    @State private var selectedTab = 4
     @State var checkBio = true
     @State var isUnlockBio: Bool = false
     var body: some View {

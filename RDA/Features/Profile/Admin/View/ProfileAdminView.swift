@@ -19,7 +19,7 @@ struct ProfileAdminView: View{
     var role: UserRoles = .admin
     
     var body: some View {
-        NavigationStack{
+        NavigationView{
             VStack(alignment: .leading){
                 List{
                     VStack(alignment: .leading){
@@ -29,14 +29,15 @@ struct ProfileAdminView: View{
                     .listRowInsets(.none)
                     .padding(.vertical, 6)
                     SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
-                    PrimaryButtonWithLoading(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, whileLoading: $authViewModel.isLoading, action: {
-                        Task{
-                            auth.logout()
-                        }
-                    })
-                    .listRowInsets(EdgeInsets())
-                    .padding(.vertical, 12)
-                    .listRowBackground(Color.clear)
+                    PrimaryButton(title: "Hello", action: {})
+                    PrimaryButton(title: "Hello", action: {})
+                    PrimaryButton(title: "Hello", action: {})
+                    PrimaryButton(title: "Hello", action: {})
+                    PrimaryButton(title: "Hello", action: {})
+                    PrimaryButton(title: "Hello", action: {})
+                    PrimaryButton(title: "Hello", action: {})
+                    PrimaryButton(title: "Hello", action: {})
+                    PrimaryButton(title: "Hello", action: {})
                 }
                 .scrollIndicators(.hidden)
                 .listStyle(.insetGrouped)
@@ -45,6 +46,47 @@ struct ProfileAdminView: View{
         }
         .onAppear {
             loadUserData()
+        }
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Menu {
+                    Button(action: {
+                        // Set rule action
+                    }) {
+                        Label {
+                            Text("Set rule")
+                        } icon: {
+                            Image("set_role_icon")
+                                .renderingMode(.original)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 38, height: 38)
+                        }
+                    }
+
+                    Button(role: .destructive, action: {
+                        Task { auth.logout() }
+                    }) {
+                        Label {
+                            Text("Sign out")
+                        } icon: {
+                            Image("logout_icon")
+                                .renderingMode(.original)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 38, height: 38)
+                        }
+                    }
+                    .menuStyle(.automatic)
+                    .shadow(radius: 4)
+                } label: {
+                    Image("more")
+                        .renderingMode(.original)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 24, height: 24)
+                }
+            }
         }
         .navigationTitle(languageManager.localizedString(forKey: "profile"))
     }
@@ -57,6 +99,17 @@ struct ProfileAdminView: View{
     }
 }
 #Preview {
-    ProfileAdminView()
+    ContentView()
         .environmentObject(LanguageManager.shared)
+}
+
+struct ImageAsset: View {
+    var image: String?
+    var size: CGFloat?
+    var body: some View {
+        Image(image ?? "")
+            .resizable()
+            .scaledToFit()
+            .frame(width: size ?? 24, height: size ?? 24)
+    }
 }
