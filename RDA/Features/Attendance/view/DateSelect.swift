@@ -88,31 +88,12 @@ struct MonthCard: View {
                     
                     if colorScheme == .dark {
                         RoundedRectangle(cornerRadius: cardWidth * 0.2)
-                            .fill(
-                                LinearGradient(
-                                    colors: [
-                                        Color.cyan.opacity(isSelected ? 0.5 : 0.25),
-                                        Color.prime.opacity(isSelected ? 0.8 : 0.2),
-                                        Color.cyan.opacity(0.1)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
+                            .fill(isSelected ? Color.prime : Color.clear)
                             .opacity(isSelected ? 1 : 0.5)
                             .animation(.easeInOut(duration: 0.3), value: isSelected)
                     } else {
                         RoundedRectangle(cornerRadius: cardWidth * 0.2, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: [
-                                        Color.white,
-                                        Color.gray.opacity(0.05)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
+                            .fill(Color.white.opacity(0.01))
                     }
                 }
             )
