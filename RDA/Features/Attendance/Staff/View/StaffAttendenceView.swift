@@ -11,7 +11,7 @@ struct StaffAttendenceView: View {
         NavigationStack{
             GeometryReader { geometry in
                 ZStack {
-                    VStack(spacing: 0) {
+                    VStack(spacing: 15) {
                         HeaderComponentView(userRoles: $userRoles, geometry: geometry)
                         
                             VStack(alignment: .leading, spacing: 15) {
@@ -44,7 +44,7 @@ struct StaffAttendenceView: View {
                                             }
                                         }
                                         label: {
-                                            Image("Filter")
+                                            Image(colorScheme == .dark ? "WhiteFilter" : "Filter")
                                                 .resizable()
                                                 .scaledToFit()
                                                 .frame(width: geometry.size.width * 0.05)

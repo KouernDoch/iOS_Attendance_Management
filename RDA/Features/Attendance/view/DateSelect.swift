@@ -73,7 +73,7 @@ struct MonthCard: View {
         Button(action: onTap) {
             VStack(spacing: cardHeight * 0.05) {
                 Text(String(format: "%02d", monthNumber))
-                    .font(.system(size: cardWidth * 0.35, weight: .bold))
+                    .font(.system(size: cardWidth * 0.35))
                     .foregroundColor(isSelected ? .white : (colorScheme == .dark ? .white : .black))
                 
                 Text(monthName)
@@ -101,6 +101,7 @@ struct MonthCard: View {
                 RoundedRectangle(cornerRadius: cardWidth * 0.2, style: .continuous)
                     .stroke(isSelected ? Color.blue.opacity(0.3) : Color.gray.opacity(0.3) ,lineWidth: isSelected ? 1.2 : 0.8)
             )
+            .shadow(color: .gray.opacity(0.08), radius: 5, x: 0, y: 0)
         }
         .buttonStyle(PlainButtonStyle())
     }

@@ -46,7 +46,7 @@ struct StudentAttendenceView: View {
                                         }
                                     }
                                     label: {
-                                        Image("Filter")
+                                        Image(colorScheme == .dark ? "WhiteFilter" : "Filter")
                                             .resizable()
                                             .scaledToFit()
                                             .frame(width: geometry.size.width * 0.05)
