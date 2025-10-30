@@ -29,8 +29,11 @@ struct StudentAllTab: View {
                     }
                 }
             }
+            .onAppear {
+                allNoticBadge = notifications.filter { !$0.isRead }.count
+            }
             .onChange(of: notifications) { oldValue, newValue in
-                allNoticBadge = notifications.count
+                allNoticBadge = notifications.filter { !$0.isRead }.count
             }
             .navigationDestination(item: $selectedNotification, destination: { _ in
                 PermissionDetailRequestView(role: UserRoles.admin, permissionViewModel: PermissionViewModel())

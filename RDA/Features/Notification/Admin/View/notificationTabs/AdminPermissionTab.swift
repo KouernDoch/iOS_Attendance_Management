@@ -29,8 +29,11 @@ struct AdminPermissionTab: View {
                     }
                 }
             }
+            .onAppear {
+                permissionNoticBadge = notifications.filter { !$0.isRead }.count
+            }
             .onChange(of: notifications) {
-                permissionNoticBadge = notifications.count
+                permissionNoticBadge = notifications.filter { !$0.isRead }.count
             }
             .navigationDestination(item: $selectedNotification, destination: { _ in
                 OvertimeDetailRequestView(role: userRoles)

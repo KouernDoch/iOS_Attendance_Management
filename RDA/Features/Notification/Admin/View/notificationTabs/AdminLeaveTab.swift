@@ -28,8 +28,11 @@ struct AdminLeaveTab: View {
                         }
                     }
                 }
+                .onAppear {
+                    leaveNoticBadge = notifications.filter { !$0.isRead }.count
+                }
                 .onChange(of: notifications) { oldValue, newValue in
-                    leaveNoticBadge = notifications.count
+                    leaveNoticBadge = notifications.filter { !$0.isRead }.count
                 }
                 .navigationDestination(item: $selectedNotification, destination: { _ in
                     LeaveDetailRequestView(role: userRoles)

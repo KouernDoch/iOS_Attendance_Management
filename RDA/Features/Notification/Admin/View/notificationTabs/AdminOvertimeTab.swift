@@ -28,8 +28,11 @@ struct AdminOvertimeTab: View {
                         }
                     }
                 }
+                .onAppear {
+                    overtimeNoticBadge = notifications.filter { !$0.isRead }.count
+                }
                 .onChange(of: notifications) { oldValue, newValue in
-                    overtimeNoticBadge = notifications.count
+                    overtimeNoticBadge = notifications.filter { !$0.isRead }.count
                 }
                 .navigationDestination(item: $selectedNotification, destination: { _ in
                     OvertimeDetailRequestView(role: userRoles)

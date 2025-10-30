@@ -17,7 +17,7 @@ struct StaffNotificationView: View {
                 .ignoresSafeArea(.all)
             VStack{
                 // notification navigation
-                NotificationTab(
+                StaffNotificationTab(
                     selectedTab: $selectedTab,
                     allNoticBadge: $allNoticBadge,
                     myReqNoticBadge: $myReqNoticBadge,
