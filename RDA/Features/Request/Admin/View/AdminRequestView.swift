@@ -30,7 +30,7 @@ struct AdminRequestView : View {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
-                    VStack(spacing: 25){
+                    VStack(spacing: 35){
                         HeaderComponentView(userRoles: $userRoles, geometry: geo)
                         
                         VStack(spacing: 20) {
@@ -83,7 +83,7 @@ struct AdminRequestView : View {
                         .sheet(isPresented: $isPresented){
                             ZStack{
                                 Color.whi.ignoresSafeArea()
-                                if(tabname == "Permission"){
+                                if(tabname == "Permission" || tabname == "Leave"){
                                     PermissionButtonSheet(geometry: geo)
                                         .presentationDetents([.height(500)])
                                         .presentationDragIndicator(.visible)

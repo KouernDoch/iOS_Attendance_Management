@@ -16,16 +16,25 @@ struct CategorySelectionPopup: View {
     @Binding var selectedCategory: String
     @State private var showMenu = false
     @State private var selectMenu = ""
-    
     var geometry : GeometryProxy
-    let categories = [
-        ("Late Check-In", "clock.badge.exclamationmark"),
-        ("Leave Early", "clock.badge.checkmark"),
-        ("Take Leave", "person.crop.circle"),
-        ("Ask Permission", "cross.case"),
-        ("Go outside", "exclamationmark.triangle"),
-    ]
-    
+    var typeRequest: String
+    var categories: [(String, String)] {
+        
+        if typeRequest == "Leave Request" {
+            return [
+                ("SPECIAL_LEAVE", "clock.badge.exclamationmark"),
+                ("ANNUAL_LEAVE", "clock.badge.checkmark"),
+                ("SICK_LEAVE", "person.crop.circle"),
+            ]
+        } else {
+            return [
+                ("Late Check-In", "clock.badge.exclamationmark"),
+                ("Leave Early", "clock.badge.checkmark"),
+                ("Ask Permission", "cross.case"),
+                ("Go outside", "exclamationmark.triangle"),
+            ]
+        }
+    }
     var body: some View {
         Menu {
             ForEach(categories.indices, id: \.self) { index in
@@ -66,7 +75,7 @@ struct CategorySelectionPopup: View {
 
 #Preview {
     GeometryReader{ geo in
-        CategorySelectionPopup(selectedCategory: .constant("") , geometry: geo)
+        CategorySelectionPopup(selectedCategory: .constant("") , geometry: geo, typeRequest: "Permission")
     }
 //    CategorySelectionPopup(
 //        isPopup: .constant(true),

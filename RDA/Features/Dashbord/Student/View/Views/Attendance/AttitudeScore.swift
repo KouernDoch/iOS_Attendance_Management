@@ -117,11 +117,11 @@ struct CreditAttendanceCard: View {
     var body: some View {
         VStack (alignment: .leading){
             VStack(alignment: .leading) {
-                Text("Statistics")
+                Text("statistic")
                     .font(.system(size: geo.size.width * 0.04))
                     .font(.caption)
                     .foregroundColor(.gray)
-                Text("Credit Attendance")
+                Text("credit_attendance")
                     .font(.system(size: geo.size.width * 0.033, weight: .semibold))
             }
             
@@ -144,11 +144,11 @@ struct CreditAttendanceCard: View {
                     .frame(width: geo.size.width * 0.33)
                     
                     VStack(spacing: 4) {
-                        Text("Your attitude score")
+                        Text("your_attitude_score")
                             .font(.system(size: geo.size.width * 0.035))
                             .fontWeight(.semibold)
 
-                        Text("Updated \(formatDateInCard(Date()))")
+                        Text("updated \(formatDateInCard(Date()))")
                             .font(.system(size: geo.size.width * 0.028))
                             .foregroundColor(.gray)
                     }

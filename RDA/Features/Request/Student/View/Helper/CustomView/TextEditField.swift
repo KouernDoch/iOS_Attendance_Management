@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+
 struct TextEditField: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
@@ -16,6 +17,7 @@ struct TextEditField: View {
     @Binding var briefReason: String
     var isViewOnly: Bool = false
     var height: CGFloat = 150
+    @FocusState var isFocused: Bool
     var body: some View {
         VStack(alignment: .leading, spacing: 15){
             Text(languageManager.localizedString(forKey: label))
@@ -37,28 +39,49 @@ struct TextEditField: View {
                             .allowsHitTesting(false)
                             
                     } else{
-                        TextEditor(text: $briefReason)
+                        ZStack(alignment: .topLeading) {
+                            TextEditor(text: Binding(
+                                get: { briefReason },
+                                set: { newValue in
+                                    if newValue.contains("\n") {
+                                        let filtered = newValue.replacingOccurrences(of: "\n", with: "")
+                                        DispatchQueue.main.async {
+                                            briefReason = filtered
+                                            isFocused = false
+                                        }
+                                    } else {
+                                        briefReason = newValue
+                                    }
+                                }
+                            ))
+                            .onSubmit {
+                                hideKeyboard()
+                            }
+                            .focused($isFocused)
                             .foregroundStyle(.gray)
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                            .scrollContentBackground(.hidden)
+                            .padding()
                             .frame(height: 150)
-                            .overlay{
+                            .background(.thinMaterial)
+                            .cornerRadius(15)
+                            
+                            // Placeholder on top, only shown when empty
+                            if briefReason.isEmpty {
                                 VStack {
-                                    
                                     HStack {
-                                        Text(languageManager.localizedString(forKey: briefReason.isEmpty ? briefReasonPlaceholder : briefReason))
+                                        Text(languageManager.localizedString(forKey: briefReasonPlaceholder))
                                             .foregroundColor(.gray)
                                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                                         Spacer()
-                                        
                                     }
-                                    
                                     Spacer()
                                 }
                                 .padding()
                                 .background(.thinMaterial)
-                                .cornerRadius(15)
                                 .allowsHitTesting(false)
                             }
+                        }
                     }
                     
                 }
@@ -70,6 +93,9 @@ struct TextEditField: View {
 }
 
 #Preview {
-    TextEditField(label: "Brief Reason", briefReasonPlaceholder: "", briefReason: .constant(""))
-        .environmentObject(LanguageManager.shared)
+//    @State var test: String = ""
+//    NavigationView{
+//        TextEditField(label: "Brief Reason", briefReasonPlaceholder: "ddkkddklslakdkl", briefReason: $test)
+//            .environmentObject(LanguageManager.shared)
+//    }
 }

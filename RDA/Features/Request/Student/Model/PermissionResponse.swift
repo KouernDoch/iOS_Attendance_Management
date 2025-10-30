@@ -13,15 +13,24 @@ struct PermissionResponse : Codable {
 }
 
 struct PermissionPayload : Codable {
+    let items: [Item]
+    let pagination: Pagination
+}
+
+struct Item: Codable {
     let permissionID: String
     let appUser: AppUser
-    let categoryType, requestDate, leaveTime, arriveTime: String
-    let shift, reason, status, createdAt: String
-    let updatedAt: String
+    let categoryType, requestDate: String
+    let leaveTime: String?
+    let shift: String
+    let reason: String
+    let status: Status
+    let createdAt, updatedAt: String
+    let adminResponseDTO: AdminResponseDTO?
 
     enum CodingKeys: String, CodingKey {
         case permissionID = "permissionId"
-        case appUser, categoryType, requestDate, leaveTime, arriveTime, shift, reason, status, createdAt, updatedAt
+        case appUser, categoryType, requestDate, leaveTime, shift, reason, status, createdAt, updatedAt, adminResponseDTO
     }
 }
 
@@ -36,6 +45,10 @@ struct AppUser: Codable {
     }
 }
 
+struct AdminResponseDTO: Codable {
+    let responseDialog: String
+}
+
 struct UserInfor: Codable {
     let role: String
     let imageURL: String
@@ -47,3 +60,14 @@ struct UserInfor: Codable {
         case university
     }
 }
+
+struct Pagination: Codable {
+    let totalElements, currentPage, pageSize, totalPages: Int
+}
+enum Status: String, Codable, CaseIterable {
+    case pending = "PENDING"
+    case approved = "APPROVED"
+    case rejected = "REJECTED"
+}
+
+

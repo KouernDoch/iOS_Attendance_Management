@@ -28,6 +28,15 @@ class ScheduleViewModel: ObservableObject{
             weekdayType: DayType.Weekday,
             duration: "4:00",
             status: ScheduleStatus.Assinged
+        ),
+        ScheduleModel(
+            instructorName: "Cher Seyha",
+            shift: Shift.Morning,
+            startTime: "08:00 am",
+            endTime: "12:00 pm",
+            weekdayType: DayType.Weekday,
+            duration: "4:00",
+            status: ScheduleStatus.Assinged
         )
     ]
 }

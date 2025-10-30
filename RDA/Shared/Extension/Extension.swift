@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 extension String {
     func capitalizingFirstLetter() -> String {
         return prefix(1).capitalized + dropFirst()
@@ -16,6 +17,9 @@ extension View{
             .disabled(condtion)
             .opacity(condtion ? 0.6 : 1)
     }
+    func hideKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
 }
 extension Binding where Value == String{
     func limit(_ length: Int)-> Self{
@@ -27,3 +31,4 @@ extension Binding where Value == String{
         return self
     }
 }
+

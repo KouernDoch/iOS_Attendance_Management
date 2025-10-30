@@ -21,6 +21,7 @@ struct StaffRequestView : View {
     @State private var statuses: [Status] = [.approved, .rejected, .approved, .pending, .approved, .rejected, .approved, .pending]
     var role: String? = "staff"
     @State private var userRoles: UserRoles = .student
+    @StateObject private var permissionViewModel: PermissionViewModel = PermissionViewModel()
     let columns = [
         GridItem(.flexible())
     ]
@@ -31,18 +32,14 @@ struct StaffRequestView : View {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
-                    VStack(spacing: 20){
-                        HeaderComponentView(userRoles: $userRoles, geometry: geo)
-                        
+                    VStack(spacing: 35){
                         VStack {
+                            HeaderComponentView(userRoles: $userRoles, geometry: geo)
                             DateSelect { selectedMonth in
                                 print("Filtering by month: \(selectedMonth)")
                             }
                         }
                         VStack(spacing: 20) {
-                            
-                            
-                            
                             HStack(spacing: 10){
                                 ForEach(tabNames, id: \.self){ item in
                                     CustomTab(selectedTab: $tabname, tabName: item)
@@ -72,7 +69,7 @@ struct StaffRequestView : View {
                                     if(tabname == "Permission"){
                                         ForEach(statuses.indices, id: \.self){ index in
                                             NavigationLink(
-                                                destination: PermissionDetailRequestView(role: userRoles)
+                                                destination: PermissionDetailRequestView(role: userRoles, permissionViewModel: permissionViewModel)
                                             ){
                                                 CustomRequestCard(title: "Permission Request", status: $statuses[index])
                                             }

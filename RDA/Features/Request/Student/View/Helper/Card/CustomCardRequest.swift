@@ -8,11 +8,11 @@
 import SwiftUI
 import Foundation
 
-enum Status: String {
-    case approved = "Approved"
-    case rejected = "Rejected"
-    case pending = "Pending"
-}
+//enum Status: String {
+//    case approved = "Approved"
+//    case rejected = "Rejected"
+//    case pending = "Pending"
+//}
 struct CustomRequestCard: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme

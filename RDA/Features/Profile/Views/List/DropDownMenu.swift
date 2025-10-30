@@ -10,7 +10,7 @@ struct DropDownMenu<Content: View>: View {
         DisclosureGroup(isExpanded: $isExpanded) {
             content()
         }label: {
-            ListItem(icon: icon, name: hint, description: policyInfo)
+            ListItem(icon: icon, name: hint, description: policyInfo, size: 36)
         }
         .disclosureGroupStyle(CustomDisclosureGroupStyle())
     }

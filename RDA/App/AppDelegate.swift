@@ -4,6 +4,17 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     static var orientationLock = UIInterfaceOrientationMask.portrait
     
     
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        
+        // Configure navigation bar appearance
+        NavigationBarManager.shared.configureNavigationBar()
+        
+        // Set up notification center delegate
+        UNUserNotificationCenter.current().delegate = self
+        
+        return true
+    }
+    
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         completionHandler([.sound, .banner, .badge, .list])
     }

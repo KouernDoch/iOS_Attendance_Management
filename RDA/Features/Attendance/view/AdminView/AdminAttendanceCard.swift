@@ -53,7 +53,7 @@ struct AdminAttendanceCard : View {
                                     .font(.custom(languageManager.getFont(),
                                                   size: geometry.size.width * 0.04))
                                     .fontWeight(.semibold)
-                                    .foregroundColor(colorScheme == .dark ? Color.black : Color.white)
+                                    .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
                                 
                                 // Position
                                 Text(checkRoles == .student ? languageManager.localizedString(forKey: studentPosition) :languageManager.localizedString(forKey: staffPosition))
