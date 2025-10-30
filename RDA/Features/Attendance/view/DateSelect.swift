@@ -67,36 +67,45 @@ struct MonthCard: View {
     let cardHeight: CGFloat
     let geometry: GeometryProxy
     let onTap: () -> Void
+    @Environment(\.colorScheme) var colorScheme: ColorScheme
     
     var body: some View {
         Button(action: onTap) {
             VStack(spacing: cardHeight * 0.05) {
                 Text(String(format: "%02d", monthNumber))
-                    .font(.system(size: cardWidth * 0.35))
-                    .foregroundColor(isSelected ? Color.white : Color.black)
+                    .font(.system(size: cardWidth * 0.35, weight: .bold))
+                    .foregroundColor(isSelected ? .white : (colorScheme == .dark ? .white : .black))
+                
                 Text(monthName)
-                    .font(.system(size: cardWidth * 0.25))
-                    .foregroundColor(isSelected ? .white : .black)
+                    .font(.system(size: cardWidth * 0.25, weight: .semibold))
+                    .foregroundColor(isSelected ? .white : (colorScheme == .dark ? .white.opacity(0.9) : .black))
             }
             .frame(width: cardWidth, height: cardHeight)
             .background(
-                RoundedRectangle(cornerRadius: cardWidth * 0.2)
-                    .fill(isSelected ? Color.blue : Color.white)
+                ZStack {
+                    RoundedRectangle(cornerRadius: cardWidth * 0.2)
+                        .fill(.ultraThinMaterial)
+                    
+                    if colorScheme == .dark {
+                        RoundedRectangle(cornerRadius: cardWidth * 0.2)
+                            .fill(isSelected ? Color.prime : Color.clear)
+                            .opacity(isSelected ? 1 : 0.5)
+                            .animation(.easeInOut(duration: 0.3), value: isSelected)
+                    } else if colorScheme == .light {
+                        RoundedRectangle(cornerRadius: cardWidth * 0.2)
+                            .fill(isSelected ? Color.prime : Color.white)
+                    }
+                }
             )
             .overlay(
-                RoundedRectangle(cornerRadius: cardWidth * 0.2)
-                    .stroke(isSelected ? Color.blue : Color.gray.opacity(0.4), lineWidth: isSelected ? 1 : 0.5)
-            )
-            .shadow(
-                color: .black.opacity(0.09),
-                radius: geometry.size.width * 0.01,
-                x: 0,
-                y: geometry.size.width * 0.01
+                RoundedRectangle(cornerRadius: cardWidth * 0.2, style: .continuous)
+                    .stroke(isSelected ? Color.blue.opacity(0.3) : Color.gray.opacity(0.3) ,lineWidth: isSelected ? 1.2 : 0.8)
             )
         }
         .buttonStyle(PlainButtonStyle())
     }
 }
+
 
 #Preview {
     VStack(spacing: 20) {

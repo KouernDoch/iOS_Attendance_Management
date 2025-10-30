@@ -2,7 +2,8 @@ import SwiftUI
 
 struct ContentView: View {
     var biometricManager = BiometricManager.shared
-    private let role: UserRoles = AuthViewModel().getUserRole()
+//    private let role: UserRoles = AuthViewModel().getUserRole()
+    private let role: UserRoles = .admin
     var notification: LocalNotificationManager = LocalNotificationManager()
     
     
@@ -42,11 +43,11 @@ struct ContentView: View {
                 if biometricManager.isSupportBiometric(){
                     switch biometricManager.biometricType(){
                     case .faceID:
-                        print("FaceID")
+                        print("Working with FaceID")
                         self.checkBio = true
                         break;
                     case .touchID:
-                        print("TouchID")
+                        print("Working with TouchID")
                         self.checkBio = false
                         break;
                     default:

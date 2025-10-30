@@ -10,6 +10,7 @@ import SwiftUI
 
 
 struct AdminAttendanceCard : View {
+    let fullName: String
     let date: Date
     let checkInTime: String
     let checkInStatus: String
@@ -19,7 +20,6 @@ struct AdminAttendanceCard : View {
     
     var checkRoles : SelectFilterRole = .student
  
-    @State var studentName = "Moeurn Sovanara"
     @State var instructorName = "Koeurn Doch"
 
     @State var studentPosition = "class_pvh"
@@ -49,7 +49,7 @@ struct AdminAttendanceCard : View {
                             
                             VStack(alignment: .leading, spacing: 5) {
                                 // Name
-                                Text(checkRoles == .student ? studentName : instructorName)
+                                Text(checkRoles == .student ? fullName : instructorName)
                                     .font(.custom(languageManager.getFont(),
                                                   size: geometry.size.width * 0.04))
                                     .fontWeight(.semibold)
@@ -59,7 +59,7 @@ struct AdminAttendanceCard : View {
                                 Text(checkRoles == .student ? languageManager.localizedString(forKey: studentPosition) :languageManager.localizedString(forKey: staffPosition))
                                     .font(.custom(languageManager.getFont(),
                                                   size: geometry.size.width * 0.035))
-                                    .foregroundColor(.black)
+                                    .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
                             }
                         }
                         
@@ -69,7 +69,7 @@ struct AdminAttendanceCard : View {
                             .font(.custom(languageManager.getFont(),
                                           size: geometry.size.width * 0.04))
                             .fontWeight(.medium)
-                            .foregroundColor(.black)
+                            .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
                     }
                     .padding(.bottom, 10)
                     
@@ -78,7 +78,7 @@ struct AdminAttendanceCard : View {
                         HStack {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(Color.blue.opacity(0.1))
+                                    .fill(colorScheme == .dark ? Color.blue.opacity(0.2) : Color.blue.opacity(0.1))
                                     .frame(width: geometry.size.width * 0.1, height: geometry.size.width * 0.1)
                                 Image("Check-In")
                                     .resizable()
@@ -88,7 +88,7 @@ struct AdminAttendanceCard : View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(checkInTime)
                                     .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
-                                    .foregroundColor(.black)
+                                    .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
                                 Text(checkInStatus)
                                     .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                     .fontWeight(.semibold)
@@ -101,7 +101,7 @@ struct AdminAttendanceCard : View {
                         HStack {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(Color.blue.opacity(0.1))
+                                    .fill(colorScheme == .dark ? Color.blue.opacity(0.2) : Color.blue.opacity(0.1))
                                     .frame(width: geometry.size.width * 0.1, height: geometry.size.width * 0.1)
                                 Image("Check-out")
                                     .resizable()
@@ -111,7 +111,7 @@ struct AdminAttendanceCard : View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(checkOutTime)
                                     .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
-                                    .foregroundColor(.black)
+                                    .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
                                 Text(checkOutStatus)
                                     .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                     .fontWeight(.semibold)
@@ -123,9 +123,12 @@ struct AdminAttendanceCard : View {
                     .padding(.bottom, 5)
                 }
                 .padding(.horizontal)
-                .background(Color.white)
             }
-            .background(Color.white)
+            .background(colorScheme == .dark ? Color.clear : Color.white)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(colorScheme == .dark ? Color.white.opacity(0.6) : Color.clear, lineWidth: 1)
+            )
             .cornerRadius(12)
             .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
         }
@@ -160,6 +163,7 @@ extension Date {
 #Preview {
     VStack(spacing: 12) {
         AdminAttendanceCard(
+            fullName: "Moeurn Sovanara",
             date: Date(),
             checkInTime: "07:20 AM",
             checkInStatus: "Check-In",
@@ -168,6 +172,7 @@ extension Date {
             color: .prime
         )
         AdminAttendanceCard(
+            fullName: "Sou Phallin",
             date: Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date(),
             checkInTime: "07:20 AM",
             checkInStatus: "Check-In",
@@ -177,6 +182,7 @@ extension Date {
         )
 
         AdminAttendanceCard(
+            fullName: "Nhanh Kimson",
             date: Calendar.current.date(byAdding: .day, value: -2, to: Date()) ?? Date(),
             checkInTime: "08:20 AM",
             checkInStatus: "Late Check-In",
@@ -186,6 +192,7 @@ extension Date {
         )
 
         AdminAttendanceCard(
+            fullName: "Y MengSea",
             date: Calendar.current.date(byAdding: .day, value: -3, to: Date()) ?? Date(),
             checkInTime: "00:00 AM",
             checkInStatus: "Miss Check-In",

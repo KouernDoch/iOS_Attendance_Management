@@ -11,7 +11,7 @@ struct StaffAttendenceView: View {
         NavigationStack{
             GeometryReader { geometry in
                 ZStack {
-                    VStack(spacing: 20) {
+                    VStack(spacing: 0) {
                         HeaderComponentView(userRoles: $userRoles, geometry: geometry)
                         
                             VStack(alignment: .leading, spacing: 15) {
