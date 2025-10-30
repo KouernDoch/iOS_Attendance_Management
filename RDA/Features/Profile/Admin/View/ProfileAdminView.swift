@@ -18,8 +18,10 @@ struct ProfileAdminView: View{
     @State private var isScrollingUp: Bool = false
     var role: UserRoles = .admin
     
+    @State var isShowSetRule: Bool = false
+    
     var body: some View {
-        NavigationView{
+        NavigationStack{
             VStack(alignment: .leading){
                 List{
                     VStack(alignment: .leading){
@@ -29,15 +31,9 @@ struct ProfileAdminView: View{
                     .listRowInsets(.none)
                     .padding(.vertical, 6)
                     SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
-                    PrimaryButton(title: "Hello", action: {})
-                    PrimaryButton(title: "Hello", action: {})
-                    PrimaryButton(title: "Hello", action: {})
-                    PrimaryButton(title: "Hello", action: {})
-                    PrimaryButton(title: "Hello", action: {})
-                    PrimaryButton(title: "Hello", action: {})
-                    PrimaryButton(title: "Hello", action: {})
-                    PrimaryButton(title: "Hello", action: {})
-                    PrimaryButton(title: "Hello", action: {})
+                    FormDownloadExcell()
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
                 }
                 .scrollIndicators(.hidden)
                 .listStyle(.insetGrouped)
@@ -51,7 +47,7 @@ struct ProfileAdminView: View{
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
                     Button(action: {
-                        // Set rule action
+                        isShowSetRule = true
                     }) {
                         Label {
                             Text("Set rule")
@@ -89,6 +85,9 @@ struct ProfileAdminView: View{
             }
         }
         .navigationTitle(languageManager.localizedString(forKey: "profile"))
+        .navigationDestination(isPresented: $isShowSetRule) {
+            SetRule()
+        }
     }
     private func loadUserData() {
         if let user = authViewModel.getCurrentUserFromDefaults() {
