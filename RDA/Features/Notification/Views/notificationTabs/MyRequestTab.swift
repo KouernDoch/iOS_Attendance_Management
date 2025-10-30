@@ -31,7 +31,7 @@ struct MyRequestTab: View {
                     myReqNoticBadge = notifications.count
                 }
                 .navigationDestination(item: $selectedNotification, destination: { _ in
-                    PermissionDetailRequestView( role: userRoles)
+                    PermissionDetailRequestView(role: UserRoles.admin, permissionViewModel: PermissionViewModel())
                 })
             }
         }
