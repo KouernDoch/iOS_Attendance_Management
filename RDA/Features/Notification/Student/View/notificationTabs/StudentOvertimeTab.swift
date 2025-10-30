@@ -1,9 +1,9 @@
 import SwiftUI
 
-struct LeaveTab: View {
-    let notifications: [NotificationModel]
-    @Binding var leaveNoticBadge: Int?
-    @State private var selectedNotification: NotificationModel?
+struct StudentOvertimeTab: View {
+    @State var notifications: [StudentNotificationModel]
+    @Binding var overtimeNoticBadge: Int?
+    @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
     
     var body: some View {
@@ -12,11 +12,12 @@ struct LeaveTab: View {
         }else{
             ScrollView(.vertical){
                 LazyVStack(){
-                    ForEach(notifications) { notification in
-                        Button{
-                           // call update status api
+                    ForEach(Array(notifications.enumerated()), id: \.element.id) { index, notification in
+                        Button {
+                            notifications[index].isRead = true
+                            overtimeNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
-                        }label: {
+                        } label: {
                             NotificationCard(
                                 description: notification.description,
                                 userName: notification.userName,
@@ -28,12 +29,13 @@ struct LeaveTab: View {
                     }
                 }
                 .onChange(of: notifications) { oldValue, newValue in
-                    leaveNoticBadge = notifications.count
+                    overtimeNoticBadge = notifications.count
                 }
                 .navigationDestination(item: $selectedNotification, destination: { _ in
-                    LeaveDetailRequestView(role: userRoles)
+                    OvertimeDetailRequestView(role: userRoles)
                 })
             }
         }
+
     }
 }

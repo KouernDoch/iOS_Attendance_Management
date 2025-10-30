@@ -1,9 +1,9 @@
 import SwiftUI
 
-struct MyRequestTab: View {
-    let notifications: [NotificationModel]
+struct StudentMyRequestTab: View {
+    @State var notifications: [StudentNotificationModel]
     @Binding var myReqNoticBadge: Int?
-    @State private var selectedNotification: NotificationModel?
+    @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
     
     var body: some View {
@@ -12,11 +12,12 @@ struct MyRequestTab: View {
         }else{
             ScrollView(.vertical){
                 LazyVStack(){
-                    ForEach(notifications) { notification in
-                        Button{
-                           // call update status api
+                    ForEach(Array(notifications.enumerated()), id: \.element.id) { index, notification in
+                        Button {
+                            notifications[index].isRead = true
+                            myReqNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
-                        }label: {
+                        } label: {
                             NotificationCard(
                                 description: notification.description,
                                 userName: notification.userName,

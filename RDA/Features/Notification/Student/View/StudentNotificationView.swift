@@ -4,6 +4,7 @@ struct StudentNotificationView: View {
     @Environment(\.colorScheme) var colorScheme
     @State private var selectedTab: NotificationTabStudent = .all
     @StateObject private var notifications = StudentNotificationViewModel()
+    
     @State var allNoticBadge: Int?
     @State var myReqNoticBadge: Int?
     @State var permissionNoticBadge: Int?
@@ -18,28 +19,28 @@ struct StudentNotificationView: View {
                 // notification navigation
                 NotificationTab(
                     selectedTab: $selectedTab,
-                    allNoticBadge: notifications.notificationsMockData.count,
-                    myReqNoticBadge: notifications.notificationsMockData.count,
-                    permissionNoticBadge: notifications.notificationsMockData.count,
-                    leaveNoticBadge: notifications.notificationsMockData.count,
-                    overtimeNoticBadge: notifications.notificationsMockData.count
+                    allNoticBadge: notifications.unreadCount,
+                    myReqNoticBadge: notifications.unreadCount,
+                    permissionNoticBadge: notifications.unreadCount,
+                    leaveNoticBadge: notifications.unreadCount,
+                    overtimeNoticBadge: notifications.unreadCount
                 )
 
                 // notification container
                 TabView(selection: $selectedTab) {
-                    AllTab(notifications: notifications.notificationsMockData, allNoticBadge: $allNoticBadge)
+                    StudentAllTab(notifications: notifications.notificationsMockData, allNoticBadge: $allNoticBadge)
                         .tag(NotificationTabStudent.all)
 
-                    MyRequestTab(notifications: notifications.notificationsMockData, myReqNoticBadge: $myReqNoticBadge)
+                    StudentMyRequestTab(notifications: notifications.notificationsMockData, myReqNoticBadge: $myReqNoticBadge)
                         .tag(NotificationTabStudent.myRequest)
 
-                    PermissionTab(notifications: notifications.notificationsMockData, permissionNoticBadge: $permissionNoticBadge)
+                    StudentPermissionTab(notifications: notifications.notificationsMockData, permissionNoticBadge: $permissionNoticBadge)
                         .tag(NotificationTabStudent.permission)
 
-                    LeaveTab(notifications: notifications.notificationsMockData, leaveNoticBadge: $leaveNoticBadge)
+                    StudentLeaveTab(notifications: notifications.notificationsMockData, leaveNoticBadge: $leaveNoticBadge)
                         .tag(NotificationTabStudent.leave)
 
-                    OvertimeTab(notifications: notifications.notificationsMockData,
+                    StudentOvertimeTab(notifications: notifications.notificationsMockData,
                     overtimeNoticBadge: $overtimeNoticBadge)
                         .tag(NotificationTabStudent.overtime)
                 }

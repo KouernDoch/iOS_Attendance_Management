@@ -19,27 +19,27 @@ struct AdminNotificationView: View {
                 // notification navigation
                 NotificationTab(
                     selectedTab: $selectedTab,
-                    allNoticBadge: allNoticBadge,
+                    allNoticBadge: notifications.unreadCount,
                     myReqNoticBadge: nil,
-                    permissionNoticBadge: permissionNoticBadge,
-                    leaveNoticBadge:leaveNoticBadge,
-                    overtimeNoticBadge: overtimeNoticBadge
+                    permissionNoticBadge: notifications.unreadCount,
+                    leaveNoticBadge: notifications.unreadCount,
+                    overtimeNoticBadge: notifications.unreadCount
                 )
 
                 // notification container
                 TabView(selection: $selectedTab) {
-                    AllTab(notifications: notifications.notificationsMockData
+                    AdminAllTab(notifications: notifications.notificationsMockData
                            ,allNoticBadge: $allNoticBadge)
                         .tag(NotificationTabAdmin.all)
-                    PermissionTab(notifications: notifications.notificationsMockData, permissionNoticBadge: $permissionNoticBadge)
+                    AdminPermissionTab(notifications: notifications.notificationsMockData, permissionNoticBadge: $permissionNoticBadge)
                         .tag(NotificationTabAdmin.permission)
 
-                    LeaveTab(notifications: notifications.notificationsMockData,
+                    AdminLeaveTab(notifications: notifications.notificationsMockData,
                              leaveNoticBadge: $leaveNoticBadge
                     )
                         .tag(NotificationTabAdmin.leave)
 
-                    OvertimeTab(notifications: notifications.notificationsMockData,
+                    AdminOvertimeTab(notifications: notifications.notificationsMockData,
                                 overtimeNoticBadge: $overtimeNoticBadge
                     )
                         .tag(NotificationTabAdmin.overtime)

@@ -1,9 +1,9 @@
 import SwiftUI
 
-struct AllTab: View {
-    @State var notifications: [NotificationModel]
-    @Binding var allNoticBadge: Int?
-    @State private var selectedNotification: NotificationModel?
+struct StudentLeaveTab: View {
+    @State var notifications: [StudentNotificationModel]
+    @Binding var leaveNoticBadge: Int?
+    @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
     
     var body: some View {
@@ -15,7 +15,7 @@ struct AllTab: View {
                     ForEach(Array(notifications.enumerated()), id: \.element.id) { index, notification in
                         Button {
                             notifications[index].isRead = true
-                            allNoticBadge = notifications.filter { !$0.isRead }.count
+                            leaveNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
                             NotificationCard(
@@ -28,13 +28,13 @@ struct AllTab: View {
                         }
                     }
                 }
+                .onChange(of: notifications) { oldValue, newValue in
+                    leaveNoticBadge = notifications.count
+                }
+                .navigationDestination(item: $selectedNotification, destination: { _ in
+                    LeaveDetailRequestView(role: userRoles)
+                })
             }
-            .onChange(of: notifications) { oldValue, newValue in
-                allNoticBadge = notifications.count
-            }
-            .navigationDestination(item: $selectedNotification, destination: { _ in
-                PermissionDetailRequestView(role: UserRoles.admin, permissionViewModel: PermissionViewModel())
-            })
         }
     }
 }
