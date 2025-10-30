@@ -11,7 +11,9 @@ import Combine
 class PermissionViewModel : ObservableObject {
     @Published var permissionRequestList: PermissionPayload?
     @Published var permissionResponse: PermissionResponse?
+    @Published var permissionDetailResponse: PermissionDetailResponse?
     @Published var permissionResponseList: [Item] = []
+    @Published var permissionDetail : PermissionDetail?
     @Published var errorMessage: String?
     @Published var isLoading: Bool = false
         
@@ -34,6 +36,24 @@ class PermissionViewModel : ObservableObject {
                 print("✅ Successfully fetched \(permissionResponse.payload.items.count) items")
                 self?.permissionResponse = permissionResponse
                 self?.permissionResponseList = permissionResponse.payload.items
+            })
+            .store(in: &cancellables)
+    }
+    func getRequestPermissionByID(perimissionID: String) {
+        isLoading = true
+        errorMessage = nil
+        
+        service.getPermissionByID(permissionID: perimissionID)
+            .sink(receiveCompletion: { [weak self] completion in
+                self?.isLoading = false
+                if case let .failure(error) = completion {
+                    print("❌ Error fetching permissions: \(error)")
+                    self?.errorMessage = error.localizedDescription
+                }
+            }, receiveValue: { [weak self] permissionDetailResponse in
+                print("✅ Successfully fetched \(permissionDetailResponse) items")
+                self?.permissionDetailResponse = permissionDetailResponse
+                self?.permissionDetail = permissionDetailResponse.payload
             })
             .store(in: &cancellables)
     }

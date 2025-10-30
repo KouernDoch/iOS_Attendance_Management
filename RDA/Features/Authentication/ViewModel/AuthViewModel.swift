@@ -32,27 +32,6 @@ final class AuthViewModel: ObservableObject {
         setupValidation()
     }
     
-    
-//    
-//        .map { email -> Bool in
-//            guard !email.isEmpty else { return true } // not error when empty
-//            let emailRegex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}"
-//            return NSPredicate(format: "SELF MATCHES %@", emailRegex).evaluate(with: email)
-//        }
-//        .sink { [weak self] isValid in
-//            guard let self = self else { return }
-//            self.isValidEmail = isValid
-//            // only show error if user has typed something
-//            if !self.email.isEmpty {
-//                self.errorMessage = isValid ? nil : "Invalid email format"
-//            } else {
-//                self.errorMessage = nil
-//            }
-//        }
-//        .store(in: &cancellables)
-
-    
-    
     func setupValidation(){
         $email
             .dropFirst()

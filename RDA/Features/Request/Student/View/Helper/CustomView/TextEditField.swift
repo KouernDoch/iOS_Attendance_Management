@@ -7,11 +7,6 @@
 
 import SwiftUI
 
-extension View {
-    func hideKeyboard() {
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-    }
-}
 
 struct TextEditField: View {
     @EnvironmentObject var languageManager: LanguageManager
@@ -44,42 +39,49 @@ struct TextEditField: View {
                             .allowsHitTesting(false)
                             
                     } else{
-                        
-                        TextEditor(text: Binding(
-                            get: { briefReason },
-                            set: { newValue in
-                                if newValue.contains("\n") {
-                                    briefReason = newValue.replacingOccurrences(of: "\n", with: "")
-                                    isFocused = false // hide keyboard
-                                } else {
-                                    briefReason = newValue
+                        ZStack(alignment: .topLeading) {
+                            TextEditor(text: Binding(
+                                get: { briefReason },
+                                set: { newValue in
+                                    if newValue.contains("\n") {
+                                        let filtered = newValue.replacingOccurrences(of: "\n", with: "")
+                                        DispatchQueue.main.async {
+                                            briefReason = filtered
+                                            isFocused = false
+                                        }
+                                    } else {
+                                        briefReason = newValue
+                                    }
                                 }
-                            } ))
+                            ))
                             .onSubmit {
                                 hideKeyboard()
                             }
                             .focused($isFocused)
                             .foregroundStyle(.gray)
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                            .scrollContentBackground(.hidden)
+                            .padding()
                             .frame(height: 150)
-                            .overlay{
+                            .background(.thinMaterial)
+                            .cornerRadius(15)
+                            
+                            // Placeholder on top, only shown when empty
+                            if briefReason.isEmpty {
                                 VStack {
-                                    
                                     HStack {
-                                        Text(languageManager.localizedString(forKey: briefReason.isEmpty ? briefReasonPlaceholder : briefReason))
+                                        Text(languageManager.localizedString(forKey: briefReasonPlaceholder))
                                             .foregroundColor(.gray)
                                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                                         Spacer()
-                                        
                                     }
-                                    
                                     Spacer()
                                 }
                                 .padding()
                                 .background(.thinMaterial)
-                                .cornerRadius(15)
                                 .allowsHitTesting(false)
                             }
+                        }
                     }
                     
                 }
@@ -93,7 +95,7 @@ struct TextEditField: View {
 #Preview {
 //    @State var test: String = ""
 //    NavigationView{
-//        TextEditField(label: "Brief Reason", briefReasonPlaceholder: "", briefReason: $test)
+//        TextEditField(label: "Brief Reason", briefReasonPlaceholder: "ddkkddklslakdkl", briefReason: $test)
 //            .environmentObject(LanguageManager.shared)
 //    }
 }

@@ -34,7 +34,7 @@ struct TimePickerLabel: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(isSelectedTime ? selectedCheckInTime.formatted(date: .omitted, time: .shortened) : "--:--")
                             .foregroundStyle(.gra)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                     }
                     Spacer()
                     Button(action:{

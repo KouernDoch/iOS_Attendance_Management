@@ -20,7 +20,9 @@ struct PermissionPayload : Codable {
 struct Item: Codable {
     let permissionID: String
     let appUser: AppUser
-    let categoryType, requestDate, leaveTime, shift: String
+    let categoryType, requestDate: String
+    let leaveTime: String?
+    let shift: String
     let reason: String
     let status: Status
     let createdAt, updatedAt: String
