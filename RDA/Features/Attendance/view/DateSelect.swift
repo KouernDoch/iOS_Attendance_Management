@@ -91,35 +91,16 @@ struct MonthCard: View {
                             .fill(isSelected ? Color.prime : Color.clear)
                             .opacity(isSelected ? 1 : 0.5)
                             .animation(.easeInOut(duration: 0.3), value: isSelected)
-                    } else {
-                        RoundedRectangle(cornerRadius: cardWidth * 0.2, style: .continuous)
-                            .fill(Color.white.opacity(0.01))
+                    } else if colorScheme == .light {
+                        RoundedRectangle(cornerRadius: cardWidth * 0.2)
+                            .fill(isSelected ? Color.prime : Color.white)
                     }
                 }
             )
             .overlay(
                 RoundedRectangle(cornerRadius: cardWidth * 0.2, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(colorScheme == .dark ? 0.5 : 0.3),
-                                Color.clear
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: isSelected ? 1.2 : 0.8
-                    )
+                    .stroke(isSelected ? Color.blue.opacity(0.3) : Color.gray.opacity(0.3) ,lineWidth: isSelected ? 1.2 : 0.8)
             )
-            .shadow(
-                color: (colorScheme == .dark
-                        ? (isSelected ? Color.blue.opacity(0.2) : Color.cyan.opacity(0.1))
-                        : Color.black.opacity(0.1)),
-                radius: isSelected ? 18 : 10,
-                x: 0,
-                y: isSelected ? 7 : 6
-            )
-            .animation(.easeInOut(duration: 0.3), value: isSelected)
         }
         .buttonStyle(PlainButtonStyle())
     }

@@ -10,6 +10,7 @@ import SwiftUI
 
 
 struct AdminAttendanceCard : View {
+    let fullName: String
     let date: Date
     let checkInTime: String
     let checkInStatus: String
@@ -19,7 +20,6 @@ struct AdminAttendanceCard : View {
     
     var checkRoles : SelectFilterRole = .student
  
-    @State var studentName = "Moeurn Sovanara"
     @State var instructorName = "Koeurn Doch"
 
     @State var studentPosition = "class_pvh"
@@ -49,7 +49,7 @@ struct AdminAttendanceCard : View {
                             
                             VStack(alignment: .leading, spacing: 5) {
                                 // Name
-                                Text(checkRoles == .student ? studentName : instructorName)
+                                Text(checkRoles == .student ? fullName : instructorName)
                                     .font(.custom(languageManager.getFont(),
                                                   size: geometry.size.width * 0.04))
                                     .fontWeight(.semibold)
@@ -163,6 +163,7 @@ extension Date {
 #Preview {
     VStack(spacing: 12) {
         AdminAttendanceCard(
+            fullName: "Moeurn Sovanara",
             date: Date(),
             checkInTime: "07:20 AM",
             checkInStatus: "Check-In",
@@ -171,6 +172,7 @@ extension Date {
             color: .prime
         )
         AdminAttendanceCard(
+            fullName: "Sou Phallin",
             date: Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date(),
             checkInTime: "07:20 AM",
             checkInStatus: "Check-In",
@@ -180,6 +182,7 @@ extension Date {
         )
 
         AdminAttendanceCard(
+            fullName: "Nhanh Kimson",
             date: Calendar.current.date(byAdding: .day, value: -2, to: Date()) ?? Date(),
             checkInTime: "08:20 AM",
             checkInStatus: "Late Check-In",
@@ -189,6 +192,7 @@ extension Date {
         )
 
         AdminAttendanceCard(
+            fullName: "Y MengSea",
             date: Calendar.current.date(byAdding: .day, value: -3, to: Date()) ?? Date(),
             checkInTime: "00:00 AM",
             checkInStatus: "Miss Check-In",

@@ -2,8 +2,8 @@ import SwiftUI
 
 struct ContentView: View {
     var biometricManager = BiometricManager.shared
-    private let role: UserRoles = AuthViewModel().getUserRole()
-//    private let role: UserRoles = .admin
+//    private let role: UserRoles = AuthViewModel().getUserRole()
+    private let role: UserRoles = .admin
     var notification: LocalNotificationManager = LocalNotificationManager()
     
     
