@@ -87,6 +87,7 @@ struct AdminAttendenceView: View {
                         
                         ForEach(viewModel.filteredAttendanceData, id: \.id) { attendance in
                             AdminAttendanceCard(
+                                fullName: attendance.fullName,
                                 date: attendance.date,
                                 checkInTime: viewModel.formatCheckInTime(attendance.checkInTime),
                                 checkInStatus: attendance.checkInStatus.text,
