@@ -59,7 +59,7 @@ struct AdminAttendanceCard : View {
                                 Text(checkRoles == .student ? languageManager.localizedString(forKey: studentPosition) :languageManager.localizedString(forKey: staffPosition))
                                     .font(.custom(languageManager.getFont(),
                                                   size: geometry.size.width * 0.035))
-                                    .foregroundColor(.black)
+                                    .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
                             }
                         }
                         
@@ -69,7 +69,7 @@ struct AdminAttendanceCard : View {
                             .font(.custom(languageManager.getFont(),
                                           size: geometry.size.width * 0.04))
                             .fontWeight(.medium)
-                            .foregroundColor(.black)
+                            .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
                     }
                     .padding(.bottom, 10)
                     
@@ -78,7 +78,7 @@ struct AdminAttendanceCard : View {
                         HStack {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(Color.blue.opacity(0.1))
+                                    .fill(colorScheme == .dark ? Color.blue.opacity(0.2) : Color.blue.opacity(0.1))
                                     .frame(width: geometry.size.width * 0.1, height: geometry.size.width * 0.1)
                                 Image("Check-In")
                                     .resizable()
@@ -88,7 +88,7 @@ struct AdminAttendanceCard : View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(checkInTime)
                                     .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
-                                    .foregroundColor(.black)
+                                    .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
                                 Text(checkInStatus)
                                     .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                     .fontWeight(.semibold)
@@ -101,7 +101,7 @@ struct AdminAttendanceCard : View {
                         HStack {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(Color.blue.opacity(0.1))
+                                    .fill(colorScheme == .dark ? Color.blue.opacity(0.2) : Color.blue.opacity(0.1))
                                     .frame(width: geometry.size.width * 0.1, height: geometry.size.width * 0.1)
                                 Image("Check-out")
                                     .resizable()
@@ -111,7 +111,7 @@ struct AdminAttendanceCard : View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(checkOutTime)
                                     .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
-                                    .foregroundColor(.black)
+                                    .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
                                 Text(checkOutStatus)
                                     .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                     .fontWeight(.semibold)
@@ -123,9 +123,12 @@ struct AdminAttendanceCard : View {
                     .padding(.bottom, 5)
                 }
                 .padding(.horizontal)
-                .background(Color.white)
             }
-            .background(Color.white)
+            .background(colorScheme == .dark ? Color.clear : Color.white)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(colorScheme == .dark ? Color.white.opacity(0.6) : Color.clear, lineWidth: 1)
+            )
             .cornerRadius(12)
             .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
         }
