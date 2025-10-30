@@ -2,6 +2,10 @@
 import SwiftUI
 
 struct StudentHome: View {
+    @EnvironmentObject var languageManager: LanguageManager
+    
+    @StateObject var attendanceViewModel: AttendanceViewModel = AttendanceViewModel()
+    
     @State private var isVerified = false
     @State private var showSuccessMessage = false
     @State private var currentAction: ActionType = .checkIn
@@ -10,6 +14,8 @@ struct StudentHome: View {
     @State private var checkInTime: Date? = nil
     @State private var checkOutTime: Date? = nil
     @State var role: UserRoles = .student
+    
+    var isUnlocked: Bool?
         
     var body: some View {
         GeometryReader { geo in
@@ -19,8 +25,7 @@ struct StudentHome: View {
                     ScrollView{
                         VStack(alignment: .leading){
                             OneLineWeekView(geo: geo)
-                            
-                            Text("attendance")
+                            Text(languageManager.localizedString(forKey: "attendance"))
                                 .font(.system(size: geo.size.width * 0.04))
                                 .padding(.vertical, geo.size.width * 0.03)
                             Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
@@ -42,15 +47,12 @@ struct StudentHome: View {
                                     }
                                 }
                             }
-                            
-                            
-                            Text("attendance_summary")
+                            Text(languageManager.localizedString(forKey: "attendance_summary"))
                                 .font(.system(size: geo.size.width * 0.04))
                                 .padding(.vertical, geo.size.width * 0.03)
                             StuMultiGaugeView()
                                 .frame(height: geo.size.width * 0.31)
-                            
-                            Text("extra_activity")
+                            Text(languageManager.localizedString(forKey: "extra_activity"))
                                 .font(.system(size: geo.size.width * 0.04))
                                 .padding(.vertical, geo.size.width * 0.03)
                             ExtraActivityCardView(geo: geo)
@@ -59,21 +61,8 @@ struct StudentHome: View {
                         .padding(.horizontal)
                         
                     }
-                    
-                    
                     VStack{
-                        
-                        if !isVerified {
-                            VerifyButton {
-                                withAnimation {
-                                    isVerified = true
-                                    showSuccessMessage = false
-                                    swipeOffset = 0
-                                }
-                            }
-                        }
-                        
-                        if isVerified && !showSuccessMessage {
+                        if (isUnlocked ?? false && !showSuccessMessage) {
                             SwipeButtonView(
                                 currentAction: currentAction,
                                 swipeOffset: $swipeOffset,
@@ -83,7 +72,6 @@ struct StudentHome: View {
                         
                     }
                     .background(.clear)
-                                        
                 }
                 .scrollIndicators(.hidden)
                 

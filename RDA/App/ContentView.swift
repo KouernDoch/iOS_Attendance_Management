@@ -42,11 +42,11 @@ struct ContentView: View {
                 if biometricManager.isSupportBiometric(){
                     switch biometricManager.biometricType(){
                     case .faceID:
-                        print("FaceID")
+                        print("Working with FaceID")
                         self.checkBio = true
                         break;
                     case .touchID:
-                        print("TouchID")
+                        print("Working with TouchID")
                         self.checkBio = false
                         break;
                     default:
