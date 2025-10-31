@@ -9,6 +9,10 @@
 /* Begin PBXBuildFile section */
 		185D4C2F2EB31D700088A218 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 185D4C2E2EB31D700088A218 /* Kingfisher */; };
 		185D4C322EB31D820088A218 /* SwiftKeychainWrapper in Frameworks */ = {isa = PBXBuildFile; productRef = 185D4C312EB31D820088A218 /* SwiftKeychainWrapper */; };
+		FA6828152EB472CE00624BC0 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = FA6828142EB472CE00624BC0 /* GoogleService-Info.plist */; };
+		FAF94B882EB3D747006AF04E /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = FAF94B872EB3D747006AF04E /* FirebaseAnalytics */; };
+		FAF94B8A2EB3D747006AF04E /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = FAF94B892EB3D747006AF04E /* FirebaseCore */; };
+		FAF94B8C2EB3D747006AF04E /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = FAF94B8B2EB3D747006AF04E /* FirebaseMessaging */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -32,6 +36,7 @@
 		181AC5DA2E8CE41C006F60EC /* RDA.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RDA.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		181AC5E72E8CE41E006F60EC /* RDATests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RDATests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		181AC5F12E8CE41E006F60EC /* RDAUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RDAUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FA6828142EB472CE00624BC0 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -59,6 +64,9 @@
 			files = (
 				185D4C322EB31D820088A218 /* SwiftKeychainWrapper in Frameworks */,
 				185D4C2F2EB31D700088A218 /* Kingfisher in Frameworks */,
+				FAF94B8C2EB3D747006AF04E /* FirebaseMessaging in Frameworks */,
+				FAF94B8A2EB3D747006AF04E /* FirebaseCore in Frameworks */,
+				FAF94B882EB3D747006AF04E /* FirebaseAnalytics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -86,6 +94,7 @@
 				181AC5EA2E8CE41E006F60EC /* RDA AppTests */,
 				181AC5F42E8CE41E006F60EC /* RDA AppUITests */,
 				181AC5DB2E8CE41C006F60EC /* Products */,
+				FA6828142EB472CE00624BC0 /* GoogleService-Info.plist */,
 			);
 			sourceTree = "<group>";
 		};
@@ -121,6 +130,9 @@
 			packageProductDependencies = (
 				185D4C2E2EB31D700088A218 /* Kingfisher */,
 				185D4C312EB31D820088A218 /* SwiftKeychainWrapper */,
+				FAF94B872EB3D747006AF04E /* FirebaseAnalytics */,
+				FAF94B892EB3D747006AF04E /* FirebaseCore */,
+				FAF94B8B2EB3D747006AF04E /* FirebaseMessaging */,
 			);
 			productName = RDA;
 			productReference = 181AC5DA2E8CE41C006F60EC /* RDA.app */;
@@ -210,6 +222,7 @@
 			packageReferences = (
 				185D4C2D2EB31D6F0088A218 /* XCRemoteSwiftPackageReference "Kingfisher" */,
 				185D4C302EB31D810088A218 /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */,
+				FAF94B862EB3D747006AF04E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 181AC5DB2E8CE41C006F60EC /* Products */;
@@ -228,6 +241,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FA6828152EB472CE00624BC0 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -415,9 +429,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = RDA/RDA.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 62EMNW6G6D;
+				DEVELOPMENT_TEAM = WWH2BXD4W3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "RDA-Info.plist";
@@ -437,7 +452,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.kshrd.rda.0001;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kshrd.rda.001;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -450,9 +465,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = RDA/RDA.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 62EMNW6G6D;
+				DEVELOPMENT_TEAM = WWH2BXD4W3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "RDA-Info.plist";
@@ -472,7 +488,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.kshrd.rda.0001;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kshrd.rda.001;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -610,6 +626,14 @@
 				minimumVersion = 4.0.1;
 			};
 		};
+		FAF94B862EB3D747006AF04E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.5.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -622,6 +646,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 185D4C302EB31D810088A218 /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */;
 			productName = SwiftKeychainWrapper;
+		};
+		FAF94B872EB3D747006AF04E /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FAF94B862EB3D747006AF04E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
+		};
+		FAF94B892EB3D747006AF04E /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FAF94B862EB3D747006AF04E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		FAF94B8B2EB3D747006AF04E /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FAF94B862EB3D747006AF04E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

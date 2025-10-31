@@ -1,6 +1,11 @@
 import Foundation
 import UIKit
-class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate{
+import UserNotifications
+import FirebaseCore
+import FirebaseAnalytics
+import FirebaseMessaging
+
+class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate, MessagingDelegate{
     static var orientationLock = UIInterfaceOrientationMask.portrait
     
     
@@ -21,5 +26,37 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 
     func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
         return AppDelegate.orientationLock
+    } 
+    
+    // implement remote push notification
+    func application(_ application: UIApplication, willFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert,.badge,.sound]) { success, error in
+            if success {
+                DispatchQueue.main.async {
+                    application.registerForRemoteNotifications()
+                }
+            }
+           
+        }
+        
+        FirebaseApp.configure()
+        Messaging.messaging().delegate = self
+        
+        return true
     }
+    
+    // assign apn token to device token
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        Messaging.messaging().apnsToken = deviceToken
+        
+        // log device token
+        let token = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
+        print("device token",token)
+    }
+    
+    // handle fcm token
+    func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
+        print("fcm token: \(fcmToken ?? "no fcm token")")
+    }
+    
 }

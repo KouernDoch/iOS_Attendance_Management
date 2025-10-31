@@ -4,6 +4,8 @@
 <dict>
 	<key></key>
 	<string></string>
+	<key>FirebaseAppDelegateProxyEnabled</key>
+	<false/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
@@ -14,6 +16,11 @@
 		<string>KantumruyPro-VariableFont_wght.ttf</string>
 		<string>NotoSans-VariableFont_wdth,wght.ttf</string>
 		<string>NotoSansKR-VariableFont_wght.ttf</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+		<string>voip</string>
 	</array>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
