@@ -425,7 +425,11 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_NSCameraUsageDescription = "We need to take photos to add to our app ";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "You need to unlock your phone with FaceID";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "We need your location to monitor your attendance at school.";
+				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = ">We need your location to monitor your attendance at school.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "We need your location to verify if you are in school.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We  need to access to your photos to add them to our app";
+				INFOPLIST_KEY_NSPrincipalClass = "";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -460,7 +464,11 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_NSCameraUsageDescription = "We need to take photos to add to our app ";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "You need to unlock your phone with FaceID";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "We need your location to monitor your attendance at school.";
+				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = ">We need your location to monitor your attendance at school.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "We need your location to verify if you are in school.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We  need to access to your photos to add them to our app";
+				INFOPLIST_KEY_NSPrincipalClass = "";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
