@@ -22,9 +22,9 @@ struct CategorySelectionPopup: View {
         
         if typeRequest == "Leave Request" {
             return [
-                ("SPECIAL_LEAVE", "clock.badge.exclamationmark"),
-                ("ANNUAL_LEAVE", "clock.badge.checkmark"),
-                ("SICK_LEAVE", "person.crop.circle"),
+                ("Special Leave", "clock.badge.exclamationmark"),
+                ("Annual Leave", "clock.badge.checkmark"),
+                ("Sick Leave", "person.crop.circle"),
             ]
         } else {
             return [

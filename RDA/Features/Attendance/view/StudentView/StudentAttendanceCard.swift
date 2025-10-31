@@ -36,6 +36,7 @@ struct StudentAttendanceCard: View {
     let color: Color
     
     @EnvironmentObject var languageManager : LanguageManager
+    @Environment(\.colorScheme) var colorScheme : ColorScheme
 
     var body: some View {
         GeometryReader { geometry in
@@ -49,14 +50,14 @@ struct StudentAttendanceCard: View {
                     Text(date)
                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.045))
                         .fontWeight(.semibold)
-                        .foregroundColor(.black)
+                        .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
                         .padding(.top, 8)
 
                     HStack(spacing: 12) {
                         HStack {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(Color.blue.opacity(0.1))
+                                    .fill(colorScheme == .dark ? Color.prime.opacity(0.3) : Color.blue.opacity(0.1))
                                     .frame(width: geometry.size.width * 0.1, height: geometry.size.width * 0.1)
                                 Image("Check-In")
                                     .resizable()
@@ -66,7 +67,7 @@ struct StudentAttendanceCard: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(checkInTime)
                                     .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
-                                    .foregroundColor(.black)
+                                    .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
                                 Text(checkInStatus)
                                     .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                     .fontWeight(.semibold)
@@ -78,7 +79,7 @@ struct StudentAttendanceCard: View {
                         HStack {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(Color.blue.opacity(0.1))
+                                    .fill(colorScheme == .dark ? Color.prime.opacity(0.3) : Color.prime.opacity(0.1))
                                     .frame(width: geometry.size.width * 0.1, height: geometry.size.width * 0.1)
                                 Image("Check-out")
                                     .resizable()
@@ -88,7 +89,7 @@ struct StudentAttendanceCard: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(checkOutTime)
                                     .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
-                                    .foregroundColor(.black)
+                                    .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
                                 Text(checkOutStatus)
                                     .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                     .fontWeight(.semibold)
@@ -100,9 +101,12 @@ struct StudentAttendanceCard: View {
                     .padding(.bottom, 10)
                 }
                 .padding(.horizontal)
-                .background(Color.white)
             }
-            .background(Color.white)
+            .background(colorScheme == .dark ? Color.clear : Color.white)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(colorScheme == .dark ? Color.white.opacity(0.6) : Color.clear, lineWidth: 1)
+            )
             .cornerRadius(12)
             .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
         }

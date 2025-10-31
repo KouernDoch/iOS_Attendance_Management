@@ -15,6 +15,10 @@ struct SetRule: View {
                         policyInfo: "You can set your rules",
                         content: { Text("Coming soon") }
                     )
+                    .padding(12)
+                    .background(Color.whi)
+                    .cornerRadius(12)
+                    .shadow(radius: 2)
                     CardLinkRow()
                     NotificationSettingsSection()
                     WarningChannelsSection()
