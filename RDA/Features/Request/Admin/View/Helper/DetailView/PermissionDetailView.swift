@@ -12,7 +12,7 @@ struct PermissionDetailView : View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.dismiss) private var dismiss
     
-    var requestDetailType = "Overtime"
+    var requestDetailType = "Permission Request"
     var reasonType: String = "Brief Reason"
     var role: UserRoles
     var status : Status = .rejected
@@ -58,18 +58,14 @@ struct PermissionDetailView : View {
                             Divider()
                             
                             HStack{
-                                DateView(label: "Start Date", selectedDate: "24 Dec, 2025", iconUrl: "calendar")
-                                DateView(label: "End Date", selectedDate: "24 Dec, 2025", iconUrl: "calendar")
-                            }
-                            HStack{
+                                DateView(label: "Date", selectedDate: "24 Dec, 2025", iconUrl: "calendar")
                                 DurationLabel(duration: "2 hours", isViewOnly: true)
-                                DurationLabel(duration: "Leave Early", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
                             }
                             HStack{
+                                DurationLabel(duration: "Leave Early", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
                                 DateView(label: "Start At", selectedDate: "05:00 AM", iconUrl: "clock.arrow.circlepath")
-                                DateView(label: "End At", selectedDate: "05:00 AM", iconUrl: "clock.arrow.circlepath")
                             }
-                            TextEditField(label: "Reason", briefReasonPlaceholder: "I am sick", briefReason: .constant(""), isViewOnly: true, height: 90)
+                            TextEditField(label: "Reason", briefReasonPlaceholder: "I am sick", briefReason: .constant(""), isViewOnly: true, height: 170)
                         }
                         .padding()
                         .padding(.top, 20)

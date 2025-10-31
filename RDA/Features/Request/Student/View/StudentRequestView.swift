@@ -25,6 +25,97 @@ struct StudentRequestView : View {
         GridItem(.flexible())
     ]
     @StateObject var permissionViewModel : PermissionViewModel = PermissionViewModel()
+    
+    let listPermission: [Item] = (1...10).map { i in
+        let user = AppUser(
+            userID: UUID().uuidString,
+            fullName: "User \(i)",
+            email: "user\(i)@example.com",
+            userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP"),
+            createdAt: "2025-10-01T09:00:00Z",
+            updatedAt: "2025-10-30T09:00:00Z"
+        )
+        
+        let adminResponse = i % 2 == 0 ? AdminResponseDTO(responseDialog: "Approved by Admin \(i)") : nil
+        
+        return Item(
+            permissionID: UUID().uuidString,
+            appUser: user,
+            categoryType: ["Leave Early", "LATE", "Go Outside"].randomElement()!,
+            requestDate: "2025-10-\(String(format: "%02d", i))",
+            leaveTime: i % 2 == 0 ? "14:00" : nil,
+            shift: ["MORNING", "AFTERNOON", "NIGHT"].randomElement()!,
+            reason: "Reason \(i) — Personal or urgent matter.",
+            status: [Status.pending, .approved, .rejected].randomElement()!,
+            createdAt: "2025-10-01T09:00:00Z",
+            updatedAt: "2025-10-30T09:00:00Z",
+            adminResponseDTO: adminResponse
+        )
+    }
+    
+    let leave: [Item] = (1...10).map { i in
+        let user = AppUser(
+            userID: UUID().uuidString,
+            fullName: "User \(i)",
+            email: "user\(i)@example.com",
+            userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP"),
+            createdAt: "2025-10-01T09:00:00Z",
+            updatedAt: "2025-10-30T09:00:00Z"
+        )
+        
+        let adminResponse = i % 2 == 0 ? AdminResponseDTO(responseDialog: "Approved by Admin \(i)") : nil
+        
+        return Item(
+            permissionID: UUID().uuidString,
+            appUser: user,
+            categoryType: ["Special Leave", "Annual Leave", "Sick Leave"].randomElement()!,
+            requestDate: "2025-10-\(String(format: "%02d", i))",
+            leaveTime: i % 2 == 0 ? "14:00" : nil,
+            shift: ["MORNING", "AFTERNOON", "NIGHT"].randomElement()!,
+            reason: "Reason \(i) — Personal or urgent matter.",
+            status: [Status.pending, .approved, .rejected].randomElement()!,
+            createdAt: "2025-10-01T09:00:00Z",
+            updatedAt: "2025-10-30T09:00:00Z",
+            adminResponseDTO: adminResponse
+        )
+    }
+    
+    let overtimelist: [PayloadItem] = (1...10).map { i in
+        let startHour = Int.random(in: 17...19)
+        let endHour = startHour + Int.random(in: 1...3)
+        
+        let startedTime = EdTime(hour: startHour, minute: 0, second: 0, nano: 0)
+        let endedTime = EdTime(hour: endHour, minute: 0, second: 0, nano: 0)
+        
+        let user = CurrentUserInfo(
+            userID: UUID().uuidString,
+            fullName: "Employee \(i)",
+            email: "employee\(i)@company.com",
+            userInfo: UserInfoOvertime(
+                additionalProp1: AdditionalProp(),
+                additionalProp2: AdditionalProp(),
+                additionalProp3: AdditionalProp()
+            ),
+            createdAt: "2025-10-01T09:00:00Z",
+            updatedAt: "2025-10-30T09:00:00Z"
+        )
+        
+        return PayloadItem(
+            overtimeID: UUID().uuidString,
+            requestTime: "2025-10-\(String(format: "%02d", i))T08:00:00Z",
+            startedTime: startedTime,
+            endedTime: endedTime,
+            objective: "Finish project module \(i)",
+            duration: "\(endHour - startHour) hours",
+            status: ["PENDING", "APPROVED", "REJECTED"].randomElement()!,
+            isWeekDay: Bool.random(),
+            rejectionReason: i % 3 == 0 ? "Overtime not required on this day" : "",
+            currentUser: user,
+            createdAt: "2025-10-01T09:00:00Z",
+            updatedAt: "2025-10-30T09:00:00Z"
+        )
+    }
+    
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -33,11 +124,12 @@ struct StudentRequestView : View {
                         .ignoresSafeArea(.all)
                     
                     VStack(spacing: 35){
-                        HeaderComponentView(userRoles: $userRoles, geometry: geo)
-                        
-                        VStack {
-                            DateSelect { selectedMonth in
-                                print("Filtering by month: \(selectedMonth)")
+                        VStack{
+                            HeaderComponentView(userRoles: $userRoles, geometry: geo)
+                            VStack {
+                                DateSelect { selectedMonth in
+                                    print("Filtering by month: \(selectedMonth)")
+                                }
                             }
                         }
                         VStack(spacing: 20) {
@@ -54,36 +146,42 @@ struct StudentRequestView : View {
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
                                     if tabname == "Leave" {
-                                        ForEach(statuses.indices, id: \.self) { index in
+                                        ForEach(/*permissionViewModel.permissionResponseList*/
+                                            leave, id: \.permissionID){ item in
                                             NavigationLink(
-                                                destination: LeaveDetailRequestView(role: userRoles)
-                                            ) {
-                                                CustomRequestCard(
-                                                    title: "Leave Request",
-                                                    status: $statuses[index]
-                                                )
+                                                destination: PermissionDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, permissionViewModel: permissionViewModel)
+                                            ){
+                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.leaveTime ?? "2-houre", status: .constant(item.status))
                                             }
                                         }
                                     }
                                     
                                     if(tabname == "Permission"){
-                                        ForEach(permissionViewModel.permissionResponseList, id: \.permissionID){ item in
+                                        ForEach(/*permissionViewModel.permissionResponseList*/
+                                            listPermission, id: \.permissionID){ item in
                                             NavigationLink(
                                                 destination: PermissionDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, permissionViewModel: permissionViewModel)
                                             ){
-                                                CustomRequestCard(title: item.categoryType, status: .constant(item.status))
+                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.leaveTime ?? "2-houre", status: .constant(item.status))
                                             }
                                         }
                                     }
-                                    if(tabname == "Overtime"){
-                                        ForEach(statuses.indices, id: \.self){ index in
+                                    if tabname == "Overtime" {
+                                        ForEach(overtimelist, id: \.overtimeID) { item in
                                             NavigationLink(
                                                 destination: OvertimeDetailRequestView(role: userRoles)
-                                            ){
-                                                CustomRequestCard(title: "Overtime Request",status: $statuses[index])
+                                            ) {
+                                                CustomRequestCard(
+                                                    title: "Overtime",
+                                                    desc: item.objective,
+                                                    date: item.requestTime,
+                                                    time: item.duration, // remove quotes!
+                                                    status: .constant(Status(rawValue: item.status) ?? .pending)
+                                                )
                                             }
                                         }
                                     }
+
                                 }
                                 .padding(.vertical)
                                 .id(tabname)

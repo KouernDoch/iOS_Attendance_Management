@@ -1,10 +1,10 @@
 import SwiftUI
 
-struct AdminNotificationModel: Identifiable, Codable {
+struct AdminNotificationModel: Identifiable, Codable, Hashable {
     var id = UUID()
     let description: String
     let userName: String
     let userProfile: String
     let timeStemp: String
-    let isRead: Bool
+    var isRead: Bool
 }

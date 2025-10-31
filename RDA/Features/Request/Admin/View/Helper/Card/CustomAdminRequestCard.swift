@@ -17,7 +17,8 @@ struct CustomAdminRequestCard: View {
     var time : String = "12:00 PM"
     var date : String = "10 Dec, 2025"
     var role : String = "student"
-    @State private var status: Status = .rejected
+    @Binding var status: Status
+    @State private var showStatusPopup = false
     var color: Color {
         switch status {
         case .approved:
@@ -52,7 +53,9 @@ struct CustomAdminRequestCard: View {
                             .bold()
                         Spacer()
                         Button(action:{
-                            status = status == .approved ? .rejected : .approved
+                            if(status == .pending){
+                                showStatusPopup = true
+                            }
                         }){
                             Text(languageManager.localizedString(forKey: status.rawValue))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
@@ -105,12 +108,78 @@ struct CustomAdminRequestCard: View {
         )
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .shadow(radius: 0.2)
+        
+        .popover(isPresented: $showStatusPopup, attachmentAnchor: .point(.bottom)) {
+            VStack(alignment: .leading,spacing: 15) {
+                Text("Select Status")
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title3).pointSize))
+                    .bold()
+                    .padding(.top, 10)
+                    .padding(.horizontal)
+                
+                Divider()
+                
+                VStack(spacing: 12) {
+                    // Approve Button
+                    Button(action: {
+                        status = .approved
+                        showStatusPopup = false
+                    }) {
+                        HStack {
+                            Text("✅")
+                            Text(languageManager.localizedString(forKey: Status.approved.rawValue))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                            Spacer()
+                        }
+                        .foregroundStyle(.blac)
+                        .padding()
+                        .background(Color.prime.opacity(0.1))
+                        .cornerRadius(10)
+                    }
+                    
+                    // Reject Button
+                    Button(action: {
+                        status = .rejected
+                        showStatusPopup = false
+                    }) {
+                        HStack {
+                            Text("❌")
+                            Text(languageManager.localizedString(forKey: Status.rejected.rawValue))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                            Spacer()
+                        }
+                        .foregroundStyle(.blac)
+                        .padding()
+                        .background(Color.error.opacity(0.1))
+                        .cornerRadius(10)
+                    }
+                    
+                    // Cancel Button
+                    Button(action: {
+                        showStatusPopup = false
+                    }) {
+                        Text("Cancel")
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                            .foregroundStyle(.gra)
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .background(Color.gray.opacity(0.1))
+                            .cornerRadius(10)
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.bottom, 10)
+            }
+            .frame(minWidth: 300)
+            .presentationCompactAdaptation(.popover)
+        }
+        
     }
 }
 
 #Preview {
-    CustomAdminRequestCard()
-        .padding()
-        .environmentObject(LanguageManager.shared)
-        //.background(.red)
+//    CustomAdminRequestCard()
+//        .padding()
+//        .environmentObject(LanguageManager.shared)
+//        //.background(.red)
 }

@@ -20,7 +20,7 @@ struct StaffHome: View {
                 ScrollView{
                     VStack(alignment: .leading){
                         OneLineWeekView(geo: geo)
-                        
+                            .padding(.top)
                         Text("attendance")
                             .font(.system(size: geo.size.width * 0.04))
                             .padding(.vertical, geo.size.width * 0.03)
