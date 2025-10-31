@@ -76,7 +76,7 @@ struct SegmentedRingGauge: View {
                         .animation(.easeInOut(duration: 0.45), value: score)
                 }
                 Text("\(score)")
-                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .callout).pointSize))
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
                     .fontWeight(.bold)
                     .minimumScaleFactor(0.5)
                     .padding(.bottom, ringSize * 0.3)

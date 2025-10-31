@@ -84,33 +84,56 @@ struct AdminGaugeChartView: View {
 
 
 struct AdminMultiGaugeView: View {
-    let gauges: [(value: Double, color: Color, statusLabel: String)] = [
-        (90, Color(red: 123/255, green: 221/255, blue: 123/255), "Present"), // Green
-        (12, Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255), "Late"),    // Orange
-        (5, Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255), "Absent")    // Red
-    ]
     
-    let gaugesBackgroundColor: [(value: Double, color: Color)] = [
-        (60, Color(red: 123/255, green: 221/255, blue: 123/255).opacity(0.2)), // Green
-        (80, Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255).opacity(0.2)), // Orange
-        (40, Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255).opacity(0.2))  // Red
-    ]
+    let totalStudents: Double = 100
+    let lateCount: Double = 12
+    let absentCount: Double = 5
+    
+    //color
+    let presentColor: Color = Color(red: 123/255, green: 221/255, blue: 123/255)
+    let lateColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255)
+    let absentColor: Color = Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255)
+    
+    //backgrond colorr
+    let presentBGColor: Color = Color(red: 123/255, green: 221/255, blue: 123/255).opacity(0.2)
+    let lateBGColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255).opacity(0.2)
+    let absentBGColor: Color = Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255).opacity(0.2)
         
     var body: some View {
+        
+        let presentCount: Double = totalStudents - (lateCount + absentCount)
+
         GeometryReader { geo in
             VStack(alignment: .center){
                 Group {
                     HStack(spacing: 16) {
-                        ForEach(0..<gauges.count, id: \.self) { item in
-                            
-                            AdminGaugeChartView(
-                                value: gauges[item].value,
-                                backgroundColor: gaugesBackgroundColor[item].color,
-                                foregroundColor: gauges[item].color,
-                                valueColor: gauges[item].color,
-                                statusLabel: gauges[item].statusLabel
-                            )
-                        }
+                        AdminGaugeChartView(
+                            value: presentCount,
+                            maxValue: totalStudents,
+                            backgroundColor: presentBGColor,
+                            foregroundColor: presentColor,
+                            valueColor: presentColor,
+                            statusLabel: "Present"
+                        )
+                        
+                        AdminGaugeChartView(
+                            value: lateCount,
+                            maxValue: totalStudents,
+                            backgroundColor: lateBGColor,
+                            foregroundColor: lateColor,
+                            valueColor: lateColor,
+                            statusLabel: "Late"
+                        )
+
+                        AdminGaugeChartView(
+                            value: absentCount,
+                            maxValue: totalStudents,
+                            backgroundColor: absentBGColor,
+                            foregroundColor: absentColor,
+                            valueColor: absentColor,
+                            statusLabel: "Absent"
+                        )
+
                     }
                 }
                 .frame(height: geo.size.width * 0.25)

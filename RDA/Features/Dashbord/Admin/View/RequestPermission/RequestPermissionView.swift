@@ -12,12 +12,16 @@ struct RequestPermissionCardView: View {
     ]
     
     var geo: GeometryProxy
-
+    var role: UserRoles
     
     var body: some View {
         
         ForEach(requestPermission) { permission in
-            requestPermissionCard(geo: geo, profile: permission.profile, name: permission.name, className: permission.className, status: permission.status, date: permission.date, shiftStatus: permission.shiftStatus, reason: permission.reason, colorScheme: colorScheme)
+            NavigationLink(
+                destination: PermissionDetailView(role: UserRoles.admin)
+            ){
+                requestPermissionCard(geo: geo, profile: permission.profile, name: permission.name, className: permission.className, status: permission.status, date: permission.date, shiftStatus: permission.shiftStatus, reason: permission.reason, colorScheme: colorScheme)
+            }
         }
     }
 }

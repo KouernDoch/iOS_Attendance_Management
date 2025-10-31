@@ -16,23 +16,16 @@ struct StaffGaugeChartView: View {
     @State private var animatedValue: Double = 0
     
     init(
-        value: Double? = nil,
-//        maxValue: Double,
+        value: Double,
+        maxValue: Double,
         backgroundColor: Color = Color.gray.opacity(0.3),
         foregroundColor: Color = Color.gray,
         showValue: Bool = true,
         valueColor: Color = Color(red: 0x46/255, green: 0xB4/255, blue: 0x79/255),
         statusLabel: String = "Count"
     ) {
-        let today = Date()
-        let calendar = Calendar.current
-                
-        let currentDay = Double(calendar.component(.day, from: today))
-        let totalDays = Double(calendar.daysInMonth(for: today))
-                
-        self.value = value ?? currentDay  // ✅ Automatically today’s day
-        self.maxValue = totalDays         // ✅ Total days in current month
-        
+        self.value = value
+        self.maxValue = maxValue
         self.backgroundColor = backgroundColor
         self.foregroundColor = foregroundColor
         self.showValue = showValue
@@ -101,20 +94,28 @@ struct StaffMultiGaugeView: View {
     let presentBGColor: Color = Color(red: 123/255, green: 221/255, blue: 123/255).opacity(0.2)
     let lateBGColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255).opacity(0.2)
     let absentBGColor: Color = Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255).opacity(0.2)
-    
-    
+        
     var body: some View {
         GeometryReader { geo in
             
+            let today = Date()
+            let calendar = Calendar.current
 
-            let lateCount: Double = 2
+            let currentDay = Double(calendar.component(.day, from: today))
+            let totalDays = Double(calendar.daysInMonth(for: today))
+            
+            let lateCount: Double = 1
             let absentCount: Double = 0
+            
+            let presentCount = max(0, currentDay - (lateCount + absentCount))
             
             VStack(alignment: .center){
                 Group {
                     HStack(spacing: 16) {
                         
                         StaffGaugeChartView(
+                            value: presentCount,
+                            maxValue: totalDays,
                             backgroundColor: presentBGColor,
                             foregroundColor: presentColor,
                             valueColor: presentColor,
@@ -123,6 +124,7 @@ struct StaffMultiGaugeView: View {
                         
                         StaffGaugeChartView(
                             value: lateCount,
+                            maxValue: totalDays,
                             backgroundColor: lateBGColor,
                             foregroundColor: lateColor,
                             valueColor: lateColor,
@@ -131,6 +133,7 @@ struct StaffMultiGaugeView: View {
 
                         StaffGaugeChartView(
                             value: absentCount,
+                            maxValue: totalDays,
                             backgroundColor: absentBGColor,
                             foregroundColor: absentColor,
                             valueColor: absentColor,
