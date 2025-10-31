@@ -8,6 +8,9 @@
 "edit_button" = "편집";
 "done" = "완료";
 
+// Authentication
+"distance_to_school_message" = "학교까지 거리: %.2f m → %@";
+
 // admin header
 "welcom_back_admin" = "다시 오신 것을 환영합니다, Admin";
 "attendance_management_dashboard" = "출석 관리 대시보드";
@@ -185,6 +188,14 @@
 "october" = "10월";
 "november" = "11월";
 "december" = "12월";
+
+"mon" = "월";
+"tue" = "화";
+"wed" = "수";
+"thu" = "목";
+"fri" = "금";
+"sat" = "토";
+"sun" = "일";
 
 // Attendance status
 "late" = "지각";

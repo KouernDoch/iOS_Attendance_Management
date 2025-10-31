@@ -62,13 +62,20 @@ struct ContentView: View {
                         break;
                     }
                 }else{
-                    print("device not support biometric!")
+                    print("device doesn't support biometric!")
                 }
             }
-            .alert(language.localizedString(forKey: "You are outside school!\(tracker.distanceToSchool)m from schol"), isPresented: $showingAlert) {
-                Button("OK", role: .cancel) {
-                    
-                }
+            .alert(
+                Text(
+                    String(
+                        format: language.localizedString(forKey: "distance_to_school_message"),
+                        tracker.distanceToSchool,
+                        tracker.isInSchool ? "🏫" : "🚶‍♂️"
+                    )
+                ),
+                isPresented: $showingAlert
+            ) {
+                Button(language.localizedString(forKey: "ok"), role: .cancel) { }
             }
         }
     }

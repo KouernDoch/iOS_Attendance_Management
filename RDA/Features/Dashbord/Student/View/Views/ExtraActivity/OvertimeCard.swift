@@ -81,9 +81,6 @@ struct OvertimeCard: View {
                             }
                         }
                         .padding(.horizontal)
-                        .frame(width: .infinity, alignment: .leading)
-                        
-                        // day type and end duration
                         HStack {
                             VStack(alignment: .leading, spacing: 10){
                                 VStack(alignment: .leading, spacing: 3) {
@@ -107,8 +104,6 @@ struct OvertimeCard: View {
                             }
                         }
                         .padding(.horizontal)
-                        .frame(width: .infinity , alignment: .leading)
-
                     }
                     .padding(.bottom, 10)
                 }
