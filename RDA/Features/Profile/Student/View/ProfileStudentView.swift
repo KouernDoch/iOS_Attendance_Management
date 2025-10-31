@@ -21,30 +21,30 @@ struct ProfileStudentView: View{
     
     var body: some View {
         NavigationStack{
-            VStack(alignment: .leading){
-                ScrollView{
+            ScrollView{
+                VStack(alignment: .leading){
                     VStack(alignment: .leading){
-                        VStack(alignment: .leading){
-                            ProfileInformation(role: role, imageUrl: $imageUrl, name: $name, email: $email)
-                                .frame(maxWidth: .infinity)
-                        }
-                        .padding()
-                        .background(Color.whi)
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 15)
-                                .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
-                        }
-                        SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
-                        PolicySection(policies: policyViewModel.mockPolicies)
-                        PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
-                            auth.logout()
-                        })
-                        .padding(.bottom)
-                        .padding(.top, 8)
+                        ProfileInformation(role: role, imageUrl: $imageUrl, name: $name, email: $email)
+                            .frame(maxWidth: .infinity)
                     }
-                    .padding(.horizontal)
+                    .padding()
+                    .background(Color.whi)
+                    .cornerRadius(12)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 15)
+                            .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+                    }
+                    SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
+                    PolicySection(policies: policyViewModel.mockPolicies)
+                    PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
+                        auth.logout()
+                    })
+                    .padding(.bottom)
+                    .padding(.top, 8)
                 }
+                .padding(.horizontal)
             }
+            .scrollIndicators(.hidden)
         }
         .navigationTitle(languageManager.localizedString(forKey:  "profile"))
         .onAppear {

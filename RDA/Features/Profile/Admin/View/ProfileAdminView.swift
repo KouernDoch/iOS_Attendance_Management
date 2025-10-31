@@ -22,23 +22,28 @@ struct ProfileAdminView: View{
     
     var body: some View {
         NavigationStack{
+            ScrollView{
+
             VStack(alignment: .leading){
-                List{
-                    VStack(alignment: .leading){
+                                    VStack(alignment: .leading){
                         ProfileInformation(role: .admin, imageUrl: $imageUrl, name: $name, email: $email)
                             .frame(maxWidth: .infinity)
                     }
-                    .listRowInsets(.none)
-                    .padding(.vertical, 6)
+                    .padding()
+                    .background(Color.whi)
+                    .cornerRadius(12)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 15)
+                            .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+                    }
                     SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
                     FormDownloadExcell()
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
+                    .padding(.bottom)
+                    .padding(.top, 8)
                 }
-                .scrollIndicators(.hidden)
-                .listStyle(.insetGrouped)
-                .listRowSpacing(8)
+                .padding(.horizontal)
             }
+            .scrollIndicators(.hidden)
         }
         .onAppear {
             loadUserData()

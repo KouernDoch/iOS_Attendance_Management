@@ -12,7 +12,7 @@ struct ContentView: View {
     
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
-    @State private var selectedTab = 4
+    @State private var selectedTab = 0
     @State var checkBio = true
     @State var isUnlockBio: Bool = false
     
@@ -26,7 +26,7 @@ struct ContentView: View {
             VStack(spacing: 0){
                 ZStack {
                     Color(colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
-                    CheckScreenWithRole(selectedTab: $selectedTab, isUnlockBio: .constant(isAllowToCheck), role: .student)
+                    CheckScreenWithRole(selectedTab: $selectedTab, isUnlockBio: .constant(isAllowToCheck), role: role)
                         .onChange(of: language.currentLocale) { oldValue, newValue in
                             NavigationBarManager.shared.configureNavigationBar()
                             NavigationBarManager.shared.refreshNavigationAppearance()

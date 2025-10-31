@@ -34,6 +34,7 @@ struct SettingSection: View {
             .tint(.prime)
             .padding()
             .background(Color.whi)
+            .cornerRadius(12)
             .overlay {
                 RoundedRectangle(cornerRadius: 15)
                 .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))}
@@ -55,6 +56,7 @@ struct SettingSection: View {
             .buttonStyle(PlainButtonStyle())
             .padding()
             .background(Color.whi)
+            .cornerRadius(12)
             .overlay {
                 RoundedRectangle(cornerRadius: 15)
                     .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
@@ -74,6 +76,7 @@ struct SettingSection: View {
                     }
                     .padding()
                     .background(Color.whi)
+                    .cornerRadius(12)
                     .overlay {
                         RoundedRectangle(cornerRadius: 15)
                         .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))}
@@ -91,6 +94,7 @@ struct SettingSection: View {
                     }
                     .padding()
                     .background(Color.whi)
+                    .cornerRadius(12)
                     .overlay {
                         RoundedRectangle(cornerRadius: 15)
                             .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
