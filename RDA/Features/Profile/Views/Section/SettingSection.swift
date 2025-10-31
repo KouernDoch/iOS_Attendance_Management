@@ -32,6 +32,11 @@ struct SettingSection: View {
                 .environmentObject(LanguageManager.shared)
             })
             .tint(.prime)
+            .padding()
+            .background(Color.whi)
+            .overlay {
+                RoundedRectangle(cornerRadius: 15)
+                .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))}
             Button {
                 isShowChangeLanguage = true
             } label: {
@@ -48,19 +53,50 @@ struct SettingSection: View {
                 }
             }
             .buttonStyle(PlainButtonStyle())
+            .padding()
+            .background(Color.whi)
+            .overlay {
+                RoundedRectangle(cornerRadius: 15)
+                    .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+            }
             .sheet(isPresented: $isShowChangeLanguage) {
                 ChanngeLanguageItem()
             }
-            NavigationLink{
-                ChangePassword()
-            } label: {
-                ListItem(icon: colorScheme == .dark ? "key_light" : "key", name: "change_password", description: "You_can_change_your_current_password")
-            }
-            NavigationLink{
-                ColorSchemePicker()
-            } label: {
-                ListItem(icon: colorScheme == .light ? "dark" : "light", name: "appearance", description: "appearance_description")
-            }
+                NavigationLink{
+                    ChangePassword()
+                } label: {
+                    HStack{
+                        ListItem(icon: colorScheme == .dark ? "key_light" : "key", name: "change_password", description: "You_can_change_your_current_password")
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .opacity(0.5)
+                    }
+                    .padding()
+                    .background(Color.whi)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 15)
+                        .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))}
+                }
+                .buttonStyle(CustomButtonStyle())
+                NavigationLink{
+                    ColorSchemePicker()
+                } label: {
+                    HStack{
+                        ListItem(icon: colorScheme == .light ? "dark" : "light", name: "appearance", description: "appearance_description")
+                        Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .opacity(0.5)
+                    }
+                    .padding()
+                    .background(Color.whi)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 15)
+                            .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+                    }
+                }
+                .buttonStyle(CustomButtonStyle())
         } header: {
             Text(languageManager.localizedString(forKey: "settings").capitalized)
                 .font(.custom(languageManager.getFont(),
@@ -100,6 +136,6 @@ struct SettingSection: View {
 }
 
 #Preview{
-    ProfileStaffView()
+    ProfileStudentView()
         .environmentObject(LanguageManager.shared)
 }
