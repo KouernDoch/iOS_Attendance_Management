@@ -16,13 +16,13 @@ class AttendanceViewModel: ObservableObject {
     @Published var searchText: String = ""
     
     private var sampleAttendanceData: [AttendanceRecord] = [
-        AttendanceRecord(date: Date(), checkInTime: "07:40", checkOutTime: "17:00", status: .checkIn, isPermissionApproved: false),
-        AttendanceRecord(date: Calendar.current.date(byAdding: .day, value: 0, to: Date()) ?? Date(), checkInTime: "09:15", checkOutTime: "17:30", status: .lateCheckIn, isPermissionApproved: false),
-        AttendanceRecord(date: Calendar.current.date(byAdding: .day, value: -2, to: Date()) ?? Date(), checkInTime: "00:00", checkOutTime: "00:00", status: .permission, isPermissionApproved: true),
-        AttendanceRecord(date: Calendar.current.date(byAdding: .day, value: -3, to: Date()) ?? Date(), checkInTime: "08:30", checkOutTime: "17:00", status: .checkIn, isPermissionApproved: false),
-        AttendanceRecord(date: Calendar.current.date(byAdding: .day, value: -4, to: Date()) ?? Date(), checkInTime: "00:00", checkOutTime: "00:00", status: .missCheckIn, isPermissionApproved: true),
-        AttendanceRecord(date: Calendar.current.date(byAdding: .day, value: -5, to: Date()) ?? Date(), checkInTime: "07:30", checkOutTime: "16:30", status: .checkIn, isPermissionApproved: false),
-        AttendanceRecord(date: Calendar.current.date(byAdding: .day, value: -6, to: Date()) ?? Date(), checkInTime: "11:00", checkOutTime: "16:45", status: .lateCheckIn, isPermissionApproved: false)
+        AttendanceRecord(fullName: "Moeurn Sovanara", date: Date(), checkInTime: "07:40", checkOutTime: "17:00", status: .checkIn, isPermissionApproved: false),
+        AttendanceRecord(fullName: "Nhanh Kimson",date: Calendar.current.date(byAdding: .day, value: 0, to: Date()) ?? Date(), checkInTime: "09:15", checkOutTime: "17:30", status: .lateCheckIn, isPermissionApproved: false),
+        AttendanceRecord(fullName: "Y MengSea",date: Calendar.current.date(byAdding: .day, value: -2, to: Date()) ?? Date(), checkInTime: "00:00", checkOutTime: "00:00", status: .permission, isPermissionApproved: true),
+        AttendanceRecord(fullName: "Sou Phallin",date: Calendar.current.date(byAdding: .day, value: -3, to: Date()) ?? Date(), checkInTime: "08:30", checkOutTime: "17:00", status: .checkIn, isPermissionApproved: false),
+        AttendanceRecord(fullName: "Eang Kimlong",date: Calendar.current.date(byAdding: .day, value: -4, to: Date()) ?? Date(), checkInTime: "00:00", checkOutTime: "00:00", status: .missCheckIn, isPermissionApproved: true),
+        AttendanceRecord(fullName: "Norn So Chetra",date: Calendar.current.date(byAdding: .day, value: -5, to: Date()) ?? Date(), checkInTime: "07:30", checkOutTime: "16:30", status: .checkIn, isPermissionApproved: false),
+        AttendanceRecord(fullName: "San Simaneth",date: Calendar.current.date(byAdding: .day, value: -6, to: Date()) ?? Date(), checkInTime: "11:00", checkOutTime: "16:45", status: .lateCheckIn, isPermissionApproved: false)
     ]
     
     let filterOptions: [AttendanceStatus] = [.checkIn, .lateCheckIn, .permission, .missCheckIn]
@@ -65,12 +65,11 @@ class AttendanceViewModel: ObservableObject {
         }
         
         if !searchText.isEmpty {
+            let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             filteredData = filteredData.filter { attendance in
-                // for add logic
-                return true
+                attendance.fullName.lowercased().contains(query)
             }
         }
-        
         filteredAttendanceData = filteredData
     }
     

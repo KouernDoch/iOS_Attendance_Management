@@ -9,14 +9,14 @@ struct CheckScreenWithRole: View {
             if role == .admin{
                 HomeView(isUnlocked: $isUnlockBio)
             }else if(role == .student){
-                StudentHome()
+                StudentHome(isUnlocked: isUnlockBio)
             }else{
                 StaffHome()
             }
         case 1:
-            if role == .student{
+            if role == .admin{
                 AdminAttendenceView()
-            }else if(role == .staff) {
+            }else if(role == .student) {
                 StudentAttendenceView()
             } else {
                 StaffAttendenceView()

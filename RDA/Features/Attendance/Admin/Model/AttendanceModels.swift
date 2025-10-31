@@ -10,6 +10,7 @@ import SwiftUI
 
 struct AttendanceRecord: Identifiable, Codable {
     var id = UUID()
+    var fullName: String
     var date: Date
     var checkInTime: String
     var checkOutTime: String?
@@ -17,7 +18,7 @@ struct AttendanceRecord: Identifiable, Codable {
     var isPermissionApproved: Bool
     
     enum CodingKeys: String, CodingKey {
-        case date, checkInTime, checkOutTime, status, isPermissionApproved
+        case fullName, date, checkInTime, checkOutTime, status, isPermissionApproved
     }
     
     var checkInStatus: AttendanceStatus {

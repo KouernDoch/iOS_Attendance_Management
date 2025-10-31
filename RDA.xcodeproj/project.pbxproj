@@ -7,8 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		187921CF2EAA587400B4510A /* SwiftKeychainWrapper in Frameworks */ = {isa = PBXBuildFile; productRef = 187921CE2EAA587400B4510A /* SwiftKeychainWrapper */; };
-		187921D22EAA58E700B4510A /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 187921D12EAA58E700B4510A /* Kingfisher */; };
+		185D4C2F2EB31D700088A218 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 185D4C2E2EB31D700088A218 /* Kingfisher */; };
+		185D4C322EB31D820088A218 /* SwiftKeychainWrapper in Frameworks */ = {isa = PBXBuildFile; productRef = 185D4C312EB31D820088A218 /* SwiftKeychainWrapper */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,8 +57,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				187921D22EAA58E700B4510A /* Kingfisher in Frameworks */,
-				187921CF2EAA587400B4510A /* SwiftKeychainWrapper in Frameworks */,
+				185D4C322EB31D820088A218 /* SwiftKeychainWrapper in Frameworks */,
+				185D4C2F2EB31D700088A218 /* Kingfisher in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -119,8 +119,8 @@
 			);
 			name = RDA;
 			packageProductDependencies = (
-				187921CE2EAA587400B4510A /* SwiftKeychainWrapper */,
-				187921D12EAA58E700B4510A /* Kingfisher */,
+				185D4C2E2EB31D700088A218 /* Kingfisher */,
+				185D4C312EB31D820088A218 /* SwiftKeychainWrapper */,
 			);
 			productName = RDA;
 			productReference = 181AC5DA2E8CE41C006F60EC /* RDA.app */;
@@ -208,8 +208,8 @@
 			mainGroup = 181AC5D12E8CE41C006F60EC;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				187921CD2EAA587400B4510A /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */,
-				187921D02EAA58E700B4510A /* XCRemoteSwiftPackageReference "Kingfisher" */,
+				185D4C2D2EB31D6F0088A218 /* XCRemoteSwiftPackageReference "Kingfisher" */,
+				185D4C302EB31D810088A218 /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 181AC5DB2E8CE41C006F60EC /* Products */;
@@ -425,7 +425,11 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_NSCameraUsageDescription = "We need to take photos to add to our app ";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "You need to unlock your phone with FaceID";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "We need your location to monitor your attendance at school.";
+				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = ">We need your location to monitor your attendance at school.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "We need your location to verify if you are in school.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We  need to access to your photos to add them to our app";
+				INFOPLIST_KEY_NSPrincipalClass = "";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -460,7 +464,11 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_NSCameraUsageDescription = "We need to take photos to add to our app ";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "You need to unlock your phone with FaceID";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "We need your location to monitor your attendance at school.";
+				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = ">We need your location to monitor your attendance at school.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "We need your location to verify if you are in school.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We  need to access to your photos to add them to our app";
+				INFOPLIST_KEY_NSPrincipalClass = "";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -594,7 +602,15 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		187921CD2EAA587400B4510A /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */ = {
+		185D4C2D2EB31D6F0088A218 /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 8.6.1;
+			};
+		};
+		185D4C302EB31D810088A218 /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/jrendel/SwiftKeychainWrapper.git";
 			requirement = {
@@ -602,26 +618,18 @@
 				minimumVersion = 4.0.1;
 			};
 		};
-		187921D02EAA58E700B4510A /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/onevcat/Kingfisher.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 8.6.0;
-			};
-		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		187921CE2EAA587400B4510A /* SwiftKeychainWrapper */ = {
+		185D4C2E2EB31D700088A218 /* Kingfisher */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 187921CD2EAA587400B4510A /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */;
-			productName = SwiftKeychainWrapper;
-		};
-		187921D12EAA58E700B4510A /* Kingfisher */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 187921D02EAA58E700B4510A /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			package = 185D4C2D2EB31D6F0088A218 /* XCRemoteSwiftPackageReference "Kingfisher" */;
 			productName = Kingfisher;
+		};
+		185D4C312EB31D820088A218 /* SwiftKeychainWrapper */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 185D4C302EB31D810088A218 /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */;
+			productName = SwiftKeychainWrapper;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
