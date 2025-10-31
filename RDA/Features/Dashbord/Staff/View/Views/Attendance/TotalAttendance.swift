@@ -64,8 +64,8 @@ struct SegmentedRingGaugeStaff: View {
 
 struct TotalAttendanceCard: View {
     
-    let presentCount: Double = 1
-    let lateCount: Double = 1
+    let presentCount: Double
+    let lateCount: Double
     
     var totalAttendance: Double{
         presentCount + lateCount
@@ -135,6 +135,6 @@ struct TotalAttendanceCard: View {
 
 
 #Preview {
-    ContentView()
+    StaffHome()
         .environmentObject(LanguageManager.shared)
 }
