@@ -3,9 +3,6 @@ import SwiftUI
 
 struct StudentHome: View {
     @EnvironmentObject var languageManager: LanguageManager
-    
-    @StateObject var attendanceViewModel: AttendanceViewModel = AttendanceViewModel()
-    
     @State private var isVerified = false
     @State private var showSuccessMessage = false
     @State private var currentAction: ActionType = .checkIn

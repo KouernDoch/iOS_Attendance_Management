@@ -200,6 +200,17 @@ extension Date {
             checkOutStatus: "Miss Check-Out",
             color: .red
         )
+        
+        AdminAttendanceCard(
+            fullName: "Tun Seng Ngoun",
+            date: Date(),
+            checkInTime: "00:00 AM",
+            checkInStatus: "Miss Check-In",
+            checkOutTime: "00:00 PM",
+            checkOutStatus: "Miss Check-Out",
+            color: .prime
+        )
+        
     }
     .environmentObject(LanguageManager.shared)
 }

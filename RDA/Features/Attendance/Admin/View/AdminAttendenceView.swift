@@ -3,7 +3,7 @@ import Foundation
 
 struct AdminAttendenceView: View {
     @EnvironmentObject var languageManager: LanguageManager
-    @StateObject private var viewModel = AttendanceViewModel()
+    @StateObject private var adminViewModel = AdminAttendanceViewModel()
     @State private var userRoles: UserRoles = .admin
     @State private var isPresented: Bool = false
     @Environment(\.colorScheme) var colorScheme: ColorScheme
@@ -26,7 +26,7 @@ struct AdminAttendenceView: View {
                         if userRoles == .admin {
                             HStack {
                                 ZStack(alignment: .leading) {
-                                    if viewModel.searchText.isEmpty {
+                                    if adminViewModel.searchText.isEmpty {
                                         Text(languageManager.localizedString(forKey: "search_anything"))
                                             .foregroundColor(colorScheme == .dark ? .white.opacity(0.7) : .gray)
                                             .padding(.leading, 62)
@@ -40,7 +40,7 @@ struct AdminAttendenceView: View {
                                             .foregroundColor(.gray)
                                             .padding(.leading, 20)
                                         
-                                        TextField("", text: $viewModel.searchText)
+                                        TextField("", text: $adminViewModel.searchText)
                                             .font(.custom(languageManager.getFont(),
                                                           size: geometry.size.width * 0.04))
                                             .foregroundColor(colorScheme == .dark ? .white : .black)
@@ -85,14 +85,14 @@ struct AdminAttendenceView: View {
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
                         
-                        ForEach(viewModel.filteredAttendanceData, id: \.id) { attendance in
+                        ForEach(adminViewModel.filteredAttendanceData, id: \.id) { attendance in
                             AdminAttendanceCard(
                                 fullName: attendance.fullName,
                                 date: attendance.date,
-                                checkInTime: viewModel.formatCheckInTime(attendance.checkInTime),
+                                checkInTime: adminViewModel.formatCheckInTime(attendance.checkInTime),
                                 checkInStatus: attendance.checkInStatus.text,
                                 checkOutTime: attendance.checkOutTime != nil && attendance.checkOutTime != "00:00"
-                                    ? viewModel.formatCheckOutTime(attendance.checkOutTime!)
+                                    ? adminViewModel.formatCheckOutTime(attendance.checkOutTime!)
                                     : "00:00 PM",
                                 checkOutStatus: attendance.checkOutStatus.text,
                                 color: attendance.checkInStatus.color
@@ -102,7 +102,7 @@ struct AdminAttendenceView: View {
                             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                                 Button {
                                     withAnimation(.easeIn(duration: 0.5)) {
-                                        viewModel.updateCheckInTime(for: attendance.id, to: "08:00")
+                                        adminViewModel.updateCheckInTime(for: attendance.id, to: "08:00")
                                     }
                                 } label: {
                                     Text(languageManager.localizedString(forKey: "check_in"))
@@ -113,7 +113,7 @@ struct AdminAttendenceView: View {
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button {
                                     withAnimation(.easeIn(duration: 0.5)) {
-                                        viewModel.updateCheckOutTime(for: attendance.id, to: "17:00")
+                                        adminViewModel.updateCheckOutTime(for: attendance.id, to: "17:00")
                                     }
                                 } label: {
                                     Text(languageManager.localizedString(forKey: "check_out"))
@@ -129,8 +129,8 @@ struct AdminAttendenceView: View {
                     .listStyle(.plain)
                 }
             }
-            .onChange(of: viewModel.searchText) { _, newValue in
-                viewModel.updateSearchText(newValue)
+            .onChange(of: adminViewModel.searchText) { _, newValue in
+                adminViewModel.updateSearchText(newValue)
             }
         }
         .onTapGesture{

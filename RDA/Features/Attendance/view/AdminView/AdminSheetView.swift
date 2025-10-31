@@ -155,10 +155,10 @@ struct AdminSheetView : View {
                             .frame(width: geometry.size.width*0.1, height: geometry.size.height*0.05)
                             .cornerRadius(8, corners: .allCorners)
                             .overlay(
-                                Image(colorScheme == .light ? "calendar" : "calendar_light")
+                                Image("calendar")
                                     .resizable()
                                     .scaledToFit()
-                                    .frame(width: geometry.size.width*0.04)
+                                    .frame(width: geometry.size.width*0.06)
                             )
                     }
                 }
@@ -216,10 +216,10 @@ struct AdminSheetView : View {
                             .frame(width: geometry.size.width*0.1, height: geometry.size.height*0.05)
                             .cornerRadius(8, corners: .allCorners)
                             .overlay(
-                                Image(colorScheme == .light ? "calendar" : "calendar_light")
+                                Image("calendar")
                                     .resizable()
                                     .scaledToFit()
-                                    .frame(width: geometry.size.width*0.04)
+                                    .frame(width: geometry.size.width*0.06)
                             )
                     }
                 }
