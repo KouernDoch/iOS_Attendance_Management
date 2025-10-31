@@ -10,7 +10,7 @@ struct NotificationCard: View {
     var timeStemp: String
     var isRead: Bool
     
-    var body: some View {
+var body: some View {
         HStack{
             HStack{
                 KFImageView(imageUrl: userProfile)

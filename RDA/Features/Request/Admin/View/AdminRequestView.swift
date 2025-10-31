@@ -20,6 +20,7 @@ struct AdminRequestView : View {
     @State private var showFullScreen = false
     @State private var isPresented = false
     @State private var userRoles: UserRoles = .admin
+    @State private var statuses: [Status] = [.approved, .rejected, .approved, .pending, .approved, .rejected, .approved, .pending]
     let columns = [
         GridItem(.flexible())
     ]
@@ -58,26 +59,37 @@ struct AdminRequestView : View {
                             }
                             ScrollView(.vertical, showsIndicators: false){
                                 LazyVGrid(columns: columns, spacing: 16){
-                                    if(tabname == "Permission" || tabname == "Leave"){
-                                        ForEach(0..<7){ _ in
+                                    if(tabname == "Leave"){
+                                        ForEach(statuses.indices, id: \.self){ index in
+                                            NavigationLink(
+                                                destination: LeaveDetailView(requestDetailType: "Leave Request" ,role: UserRoles.admin)
+                                            ){
+                                                CustomAdminRequestCard(title: "Leave Request", status: $statuses[index] )
+                                            }
+                                        }
+                                    }
+                                    if(tabname == "Permission"){
+                                        ForEach(statuses.indices, id: \.self){ index in
                                             NavigationLink(
                                                 destination: PermissionDetailView(role: UserRoles.admin)
                                             ){
-                                                CustomAdminRequestCard()
+                                                CustomAdminRequestCard(title: "Leave Early", status: $statuses[index])
                                             }
                                         }
-                                    } else {
-                                        ForEach(0..<7){ _ in
+                                    }
+                                    if(tabname == "Overtime"){
+                                        ForEach(statuses.indices, id: \.self){ index in
                                             NavigationLink(
                                                 destination: OvertimeDetailView(role: userRoles)
                                             ){
-                                                CustomOvertimeCard()
+                                                CustomOvertimeCard(status: $statuses[index])
                                             }
                                         }
                                     }
                                 }
                                 .padding(.vertical)
                             }
+                            .id(tabname)
                         }
                         .padding(.horizontal)
                         .sheet(isPresented: $isPresented){

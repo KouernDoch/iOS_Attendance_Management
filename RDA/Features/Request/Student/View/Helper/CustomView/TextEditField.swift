@@ -28,7 +28,7 @@ struct TextEditField: View {
                         VStack(alignment: .leading){
                             Text(briefReasonPlaceholder)
                                 .foregroundStyle(.gray)
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                                 .frame(maxWidth: .infinity, maxHeight: 150, alignment: .topLeading)
                             Spacer()
                         }
@@ -43,15 +43,8 @@ struct TextEditField: View {
                             TextEditor(text: Binding(
                                 get: { briefReason },
                                 set: { newValue in
-                                    if newValue.contains("\n") {
-                                        let filtered = newValue.replacingOccurrences(of: "\n", with: "")
-                                        DispatchQueue.main.async {
-                                            briefReason = filtered
-                                            isFocused = false
-                                        }
-                                    } else {
+                                    
                                         briefReason = newValue
-                                    }
                                 }
                             ))
                             .onSubmit {
@@ -59,20 +52,20 @@ struct TextEditField: View {
                             }
                             .focused($isFocused)
                             .foregroundStyle(.gray)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                             .scrollContentBackground(.hidden)
                             .padding()
                             .frame(height: 150)
                             .background(.thinMaterial)
                             .cornerRadius(15)
                             
-                            // Placeholder on top, only shown when empty
+                            
                             if briefReason.isEmpty {
                                 VStack {
                                     HStack {
                                         Text(languageManager.localizedString(forKey: briefReasonPlaceholder))
                                             .foregroundColor(.gray)
-                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                                         Spacer()
                                     }
                                     Spacer()

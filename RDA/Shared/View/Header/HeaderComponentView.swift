@@ -53,7 +53,15 @@ struct HeaderComponentView: View {
             
             Spacer()
             
-            NavigationLink(destination: StudentNotificationView()){
+            NavigationLink(destination:{
+                if userRoles == .student {
+                    StudentNotificationView()
+                } else if userRoles == .staff {
+                    StaffNotificationView()
+                } else {
+                    AdminNotificationView()
+                }
+            }){
                 Image(colorScheme == .dark ? "notification_white" : "notification")
                     .resizable()
                     .scaledToFit()
