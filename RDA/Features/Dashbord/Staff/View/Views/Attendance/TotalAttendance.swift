@@ -126,6 +126,6 @@ struct TotalAttendanceCard: View {
 
 
 #Preview {
-    StaffHome()
+    ContentView()
         .environmentObject(LanguageManager.shared)
 }
