@@ -33,12 +33,12 @@ struct OvertimeSheet: View {
                 
                 Spacer()
                 
-                Text("Approved")
+                Text("Panding")
                     .font(.subheadline)
                     .padding(.vertical, geo.size.width * 0.019)
                     .padding(.horizontal, geo.size.width * 0.08)
-                    .foregroundColor(.secon)
-                    .background(.secon.opacity(0.1))
+                    .foregroundColor(.warning)
+                    .background(.warning.opacity(0.15))
                     .cornerRadius(geo.size.width * 0.025)
             }
             
@@ -56,7 +56,7 @@ struct OvertimeSheet: View {
             Button(action: {
                 
             }, label: {
-                Text("complete_overtime")
+                Text("join_overtime")
                     .font(.headline)
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity, maxHeight: geo.size.width * 0.13)

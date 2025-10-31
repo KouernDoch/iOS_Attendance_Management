@@ -52,7 +52,7 @@
 "attendance" = "출석";
 "done" = "완료";
 "instructor_name" = "강사 이름";
-"complete_overtime" = "초과 근무 완료";
+"join_overtime" = "초과 근무 참여";
 
 // Attendance Screen student
 "list_attendance" = "출석 목록";

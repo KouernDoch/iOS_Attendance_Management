@@ -52,7 +52,7 @@
 "attendance" = "Attendance";
 "done" = "Done";
 "instructor_name" = "Instractor Name";
-"complete_overtime" = "Complete Overtime";
+"join_overtime" = "Join Overtime";
 
 // Attendance screen
 "list_attendance" = "List Attendance";
