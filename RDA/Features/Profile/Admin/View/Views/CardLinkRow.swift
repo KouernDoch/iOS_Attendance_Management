@@ -19,9 +19,9 @@ struct CardLinkRow: View {
         .padding()
         .overlay {
             RoundedRectangle(cornerRadius: 16)
-                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 1)
+                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
         }
-        .background(Color.white)
+        .background(colorScheme == .dark ? Color.clear : Color.white)
         .cornerRadius(16)
     }
 }

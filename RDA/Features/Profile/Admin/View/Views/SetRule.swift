@@ -4,6 +4,11 @@ struct SetRule: View {
     @State private var expandedSection: String? = nil
     @Environment(\.colorScheme) var colorScheme : ColorScheme
     
+    @State private var text: String = ""
+    let placeholder: String = "add your message"
+    
+    @StateObject var languageManager = LanguageManager()
+    
     var body: some View {
         NavigationStack{
             ZStack {
@@ -18,14 +23,35 @@ struct SetRule: View {
                             icon: "setRuleWarning",
                             policyInfo: "You can set your rules",
                             size: 27,
-                            content: { Text("Coming soon") }
+                            content: {
+                                ZStack(alignment: .topLeading){
+                                    TextEditor(text: $text)
+                                        .frame(minHeight: 120)
+                                        .padding(8)
+                                        .overlay {
+                                            if colorScheme == .dark{
+                                                RoundedRectangle(cornerRadius: 16)
+                                                    .stroke(Color.white.opacity(0.3), lineWidth: 1)
+                                            } else if colorScheme == .light {
+                                                RoundedRectangle(cornerRadius: 16)
+                                                    .stroke(Color.black.opacity(0.3), lineWidth: 1)
+
+                                            }
+                                        }
+                                    if text.isEmpty {
+                                        Text(languageManager.localizedString(forKey: placeholder))
+                                            .foregroundStyle(.gray)
+                                            .padding(16)
+                                    }
+                                }
+                            }
                         )
                         .padding()
                         .overlay {
                             RoundedRectangle(cornerRadius: 16)
-                                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 1)
+                                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
                         }
-                        .background(Color.white)
+                        .background(colorScheme == .dark ? Color.clear : Color.white)
                         .cornerRadius(16)
                         
                         CardLinkRow()
@@ -34,6 +60,7 @@ struct SetRule: View {
                     }
                     .padding()
                 }
+                .scrollIndicators(.hidden)
             }
         }
     }

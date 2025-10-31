@@ -50,6 +50,7 @@ struct TimeSettingsSection: View {
                         VStack(alignment: .leading, spacing: 8){
                             Text(languageManager.localizedString(forKey: "Start time"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
                             TimePickerLabel(labelName: "", selectedCheckInTime: $startTime, isSelectedTime: $hasStart, showTimePicker: $showStartPicker)
                         }
                                             
@@ -123,9 +124,9 @@ struct TimeSettingsSection: View {
         .padding()
         .overlay {
             RoundedRectangle(cornerRadius: 16)
-                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 1)
+                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
         }
-        .background(Color.white)
+        .background(colorScheme == .dark ? Color.clear : Color.white)
         .cornerRadius(16)
     }
 }

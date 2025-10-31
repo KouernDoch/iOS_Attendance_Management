@@ -2,10 +2,11 @@ import SwiftUI
 
 struct SetRulesView: View {
     @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.colorScheme) var colorScheme : ColorScheme
     var body: some View {
         ScrollView{
             VStack(alignment: .leading, spacing: 12){
-                VStack(spacing: 0){
+                VStack(spacing: 0) {
                     NavigationLink(destination: RuleEditorScreen(title: "Set Overtime Rule", fieldTitle: "Overtime rule", placeholder: "Add your overtime rule")) {
                         RulesRow(title: "Set Overtime Rule", subtitle: "Set and edit permission rule")
                     }
@@ -17,11 +18,15 @@ struct SetRulesView: View {
                     }
                 }
                 .padding(12)
-                .background(Color.whi)
-                .cornerRadius(12)
-                .shadow(color: Color.black.opacity(0.1),radius: 2, x: 0, y: 1)
+                .background(colorScheme == .dark ? Color.clear : Color.white)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(colorScheme == .dark ? Color.white.opacity(0.6) : Color.gray.opacity(0.3), lineWidth: 1)
+                }
+                .cornerRadius(16)
             }
             .padding()
+            
         }
         .navigationTitle(Text(languageManager.localizedString(forKey: "Set Rules")))
         .navigationBarTitleDisplayMode(.inline)
@@ -48,12 +53,13 @@ struct RulesRow: View {
                 .foregroundStyle(Color.gra)
         }
         .padding(.vertical, 10)
-        .contentShape(Rectangle())
     }
 }
 
 struct RuleEditorScreen: View {
     @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.colorScheme) var colorScheme: ColorScheme
+    
     let title: String
     let fieldTitle: String
     let placeholder: String
@@ -69,9 +75,11 @@ struct RuleEditorScreen: View {
                         TextEditor(text: $text)
                             .frame(minHeight: 120)
                             .padding(8)
-                            .background(Color.whi)
-                            .cornerRadius(10)
-                            .shadow(color: .black, radius: 1)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 16)
+                                    .stroke(colorScheme == .dark ? Color.white.opacity(0.5) : Color.gray.opacity(0.3), lineWidth: 1)
+                            }
+                        
                         if text.isEmpty {
                             Text(languageManager.localizedString(forKey: placeholder))
                                 .foregroundStyle(.gray)

@@ -37,9 +37,9 @@ struct NotificationSettingsSection: View {
         .padding()
         .overlay {
             RoundedRectangle(cornerRadius: 16)
-                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 1)
+                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
         }
-        .background(Color.white)
+        .background(colorScheme == .dark ? Color.clear : Color.white)
         .cornerRadius(16)
         .shadow(color: Color.black.opacity(0.1) ,radius: 0.5, x: 0, y: 0.5)
     }
