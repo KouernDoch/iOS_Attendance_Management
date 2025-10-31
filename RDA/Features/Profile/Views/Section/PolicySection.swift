@@ -25,6 +25,13 @@ struct PolicySection: View {
                         DropDownContent(policy: policy.policyContent)
                     }
                 )
+                .padding()
+                .background(Color.whi)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 15)
+                        .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+                }
+                .clipShape(                       RoundedRectangle(cornerRadius: 15))
             }
         }  header: {
             Text(languageManager.localizedString(forKey: "policy"))
@@ -35,6 +42,6 @@ struct PolicySection: View {
     }
 }
 #Preview{
-    ProfileStaffView()
+    ContentView()
         .environmentObject(LanguageManager.shared)
 }

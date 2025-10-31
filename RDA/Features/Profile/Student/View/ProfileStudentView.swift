@@ -22,26 +22,28 @@ struct ProfileStudentView: View{
     var body: some View {
         NavigationStack{
             VStack(alignment: .leading){
-                List{
+                ScrollView{
                     VStack(alignment: .leading){
-                        ProfileInformation(role: role, imageUrl: $imageUrl, name: $name, email: $email)
-                            .frame(maxWidth: .infinity)
+                        VStack(alignment: .leading){
+                            ProfileInformation(role: role, imageUrl: $imageUrl, name: $name, email: $email)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .padding()
+                        .background(Color.whi)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 15)
+                                .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+                        }
+                        SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
+                        PolicySection(policies: policyViewModel.mockPolicies)
+                        PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
+                            auth.logout()
+                        })
+                        .padding(.bottom)
+                        .padding(.top, 8)
                     }
-                    .listRowInsets(.none)
-                    .padding(.vertical, 6)
-                    SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
-                    PolicySection(policies: policyViewModel.mockPolicies)
-                    
-                    PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
-                        auth.logout()
-                    })
-                    .listRowInsets(EdgeInsets())
-                    .padding(.vertical, 12)
-                    .listRowBackground(Color.clear)
+                    .padding(.horizontal)
                 }
-                .scrollIndicators(.hidden)
-                .listStyle(.insetGrouped)
-                .listRowSpacing(8)
             }
         }
         .navigationTitle(languageManager.localizedString(forKey:  "profile"))
