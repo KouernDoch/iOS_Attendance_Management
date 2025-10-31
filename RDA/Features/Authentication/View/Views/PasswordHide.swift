@@ -15,11 +15,20 @@ struct PasswordHide: View {
                 }
                 Button(action: {
                     isHide.toggle()
-                }, label: {
-                    Image(systemName: isHide ? "eye" : "eye.slash")
-                        .padding(.trailing, 12)
-                })
+                }) {
+                    HStack {
+                        Image(isHide ? "close_eye" : "eye")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: 20)
+                            .clipped()
+                    }
+                }
                 .buttonStyle(CustomButtonStyle())
+                .frame(width: 30, height: 49)
+                .padding(.trailing, 12)
+                .background(Color.background)
+                .cornerRadius(12)
             }
         }
     }
@@ -41,11 +50,22 @@ struct PasswordHideWhiteBackground: View {
                 Button(action: {
                     isHide.toggle()
                 }, label: {
-                    Image(systemName: isHide ? "eye" : "eye.slash")
-                        .padding(.trailing, 12)
+                    Image(isHide ? "close_eye" : "eye")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: 20)
+                        .clipped()
                 })
                 .buttonStyle(CustomButtonStyle())
+                .frame(width: 30, height: 49)
+                .padding(.trailing, 12)
+                .background(Color.background)
+                .cornerRadius(12)
             }
         }
     }
+}
+#Preview{
+    LoginView()
+        .environmentObject(LanguageManager.shared)
 }
