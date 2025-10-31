@@ -13,10 +13,6 @@ struct DropDownMenu<Content: View>: View {
             ListItem(icon: icon, name: hint, description: policyInfo, size: 36)
         }
         .disclosureGroupStyle(CustomDisclosureGroupStyle())
-        .padding(12)
-        .background(Color.whi)
-        .cornerRadius(12)
-        .shadow(radius: 2)
     }
 }
 
