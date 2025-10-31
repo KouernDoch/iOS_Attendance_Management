@@ -50,13 +50,16 @@ struct LeaveDetailRequestView: View {
             return ""
         }
     }
-
+    
+    var permissionId: String = ""
+    //@ObservedObject var permissionViewModel: PermissionViewModel
+    @ObservedObject var mockDataViewModel: MockDataViewModel
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(userRoles: .constant(.student), geometry: geometry)
+                        CustomToolBarProfile(geometry: geometry, fullname: mockDataViewModel.leaveDetail?.appUser.fullName ?? "", studentClass: mockDataViewModel.leaveDetail?.appUser.userInfo.university ?? "", status: mockDataViewModel.leaveDetail?.status ?? .pending)
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Request Information"))
@@ -224,7 +227,7 @@ struct LeaveDetailRequestView: View {
 
 #Preview {
     NavigationStack{
-        LeaveDetailRequestView(role: UserRoles.student)
+        LeaveDetailRequestView(role: UserRoles.student, mockDataViewModel: MockDataViewModel())
             .environmentObject(LanguageManager.shared)
     }
 }

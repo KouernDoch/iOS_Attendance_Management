@@ -23,7 +23,8 @@ struct OvertimePayload: Codable {
 struct PayloadItem: Codable {
     let overtimeID, requestTime: String
     let startedTime, endedTime: EdTime
-    let objective, duration, status: String
+    let objective, duration: String
+    let status: Status
     let isWeekDay: Bool
     let rejectionReason: String
     let currentUser: CurrentUserInfo

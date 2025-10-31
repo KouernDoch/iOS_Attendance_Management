@@ -31,7 +31,7 @@ struct PermissionDetailView : View {
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(userRoles: .constant(.student), geometry: geometry)
+                        CustomToolBarProfile(geometry: geometry)
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             HStack{

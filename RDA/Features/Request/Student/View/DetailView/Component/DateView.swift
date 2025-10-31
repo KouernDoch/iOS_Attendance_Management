@@ -14,6 +14,19 @@ struct DateView: View {
     let label: String
     let selectedDate: String
     var iconUrl: String = "calendar"
+    
+    private var formattedDate: String {
+        let inputFormatter = ISO8601DateFormatter()
+        let outputFormatter = DateFormatter()
+        outputFormatter.dateFormat = "MM/dd/yyyy"
+        
+        if let date = inputFormatter.date(from: selectedDate) {
+            return outputFormatter.string(from: date)
+        } else {
+            return selectedDate
+        }
+    }
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 15){
             Text(languageManager.localizedString(forKey: label))
@@ -25,7 +38,7 @@ struct DateView: View {
                         .foregroundStyle(.prime)
                     
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(selectedDate)
+                        Text(languageManager.localizedString(forKey: formattedDate))
                             .foregroundStyle(.gra)
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                     }

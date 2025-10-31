@@ -34,23 +34,22 @@ struct CustomRequestCard: View {
     }
     var body: some View {
         HStack(spacing: 0){
-            VStack(alignment: .leading, spacing: 10){
-                VStack(alignment: .leading, spacing: 5){
+            VStack(alignment: .leading, spacing: 15){
+                VStack(alignment: .leading, spacing: 15){
                     HStack(alignment: .top){
                         Text(languageManager.localizedString(forKey: title))
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                             .foregroundStyle(.blac)
                             .bold()
                         Spacer()
                         Button(action:{
-                            if(status == .pending) {
-                                showStatusPopup = true
-                            }
+//                            if(status == .pending) {
+//                                showStatusPopup = true
+//                            }
                         }){
                             Text(languageManager.localizedString(forKey: status.rawValue))
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                                 .foregroundStyle(color)
-                                .bold()
                                 .padding(5)
                                 .padding(.horizontal,3)
                                 .overlay{
@@ -63,7 +62,7 @@ struct CustomRequestCard: View {
                     }
                     
                     Text(languageManager.localizedString(forKey: desc))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                         .foregroundStyle(.gra)
                         .lineLimit(1)
                 }
@@ -71,14 +70,20 @@ struct CustomRequestCard: View {
                     HStack{
                         Image(systemName: "calendar")
                             .foregroundStyle(.secon)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                            .fontWeight(.medium)
                         Text(languageManager.localizedString(forKey: date))
                             .foregroundStyle(.gra)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     }
                     HStack{
                         Image(systemName: "gauge.with.needle")
                             .foregroundStyle(.secon)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                            .fontWeight(.medium)
                         Text(languageManager.localizedString(forKey: time))
                             .foregroundStyle(.gra)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     }
                 }
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
@@ -89,7 +94,7 @@ struct CustomRequestCard: View {
             .background(
                 ZStack(alignment: .leading){
                     RoundedRectangle(cornerRadius: 14)
-                        .fill(Color.white)
+                        .fill(Color.whi)
                     Rectangle()
                         .fill(color)
                         .frame(width: 14)

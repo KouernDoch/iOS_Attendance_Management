@@ -101,16 +101,17 @@ struct PermissionDetailRequestView : View {
         return String(format: "%02d:%02d", hours, minutes)
     }
     
-    var status : Status = .rejected
+    var status : Status = .pending
     var permissionId: String = ""
-    @ObservedObject var permissionViewModel: PermissionViewModel
+    //@ObservedObject var permissionViewModel: PermissionViewModel
+    @ObservedObject var mockDataViewModel: MockDataViewModel
     
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(userRoles: .constant(.student), geometry: geometry)
+                        CustomToolBarProfile(geometry: geometry, fullname: mockDataViewModel.permissionDetail?.appUser.fullName ?? "", studentClass: mockDataViewModel.permissionDetail?.appUser.userInfo.university ?? "", status: mockDataViewModel.permissionDetail?.status ?? .pending)
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Request Information"))
@@ -119,19 +120,6 @@ struct PermissionDetailRequestView : View {
                                 .bold()
                             HStack{
                                 if isEdit {
-                                    VStack{
-                                        CalendaLabel( label: "Start Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
-                                    }
-                                    .popover(isPresented: $showStartDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
-                                        VStack{
-                                            DatePickerPopup(
-                                                isPresented: $showStartDatePicker,
-                                                selectedDate: $selectedStartDate
-                                            )
-                                        }
-                                        .frame(minWidth: 300)
-                                        .presentationCompactAdaptation(.popover)
-                                    }
                                     VStack{
                                         CalendaLabel( label: "Date", selectedDate: $selectedEndDate, showDatePicker: $showEndDatePicker)
                                     }
@@ -145,27 +133,6 @@ struct PermissionDetailRequestView : View {
                                         .frame(minWidth: 300)
                                         .presentationCompactAdaptation(.popover)
                                     }
-                                } else {
-                                    DateView(label: "Date", selectedDate: permissionViewModel.permissionDetail?.requestDate ?? " ", iconUrl: "calendar")
-                                    DurationLabel(duration: "10 days", isViewOnly: true)
-                                }
-                            }
-                            HStack{
-                                if isEdit {
-                                    DurationLabel(duration: duration)
-                                    VStack(alignment: .leading){
-                                        Text(languageManager.localizedString(forKey: "request_type"))
-                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                        CategorySelectionPopup(selectedCategory: $category, geometry: geometry, typeRequest: "Permission Request")
-                                    }
-                                } else {
-                                    DurationLabel(duration: permissionViewModel.permissionDetail?.categoryType ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
-                                    FieldView(labelName: "Shift", text: "Morning")
-                                    DateView(label: "Time", selectedDate: permissionViewModel.permissionDetail?.requestTime ?? " ", iconUrl: "clock.arrow.circlepath")
-                                }
-                            }
-                            HStack{
-                                if isEdit {
                                     VStack{
                                         TimePickerLabel(labelName: "Time", selectedCheckInTime: $selectedStartTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
                                     }
@@ -181,13 +148,46 @@ struct PermissionDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-                                    FieldView(labelName: "Shift", text: "Morning")
+                                    DateView(label: "Date", selectedDate: mockDataViewModel.permissionDetail?.requestDate ?? " ", iconUrl: "calendar")
+                                    DurationLabel(duration: "10 days", isViewOnly: true)
+                                }
+                            }
+                            
+                            HStack{
+                                if isEdit {
+                                    VStack(alignment: .leading){
+                                        Text(languageManager.localizedString(forKey: "Shift"))
+                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                        HStack(spacing: 70) {
+                                            TickLabelView(shiftType: $shiftType, label: ShiftType.morning)
+                                            TickLabelView(shiftType: $shiftType, label: ShiftType.afternoon)
+                                            VStack{
+                                                
+                                            }
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                    }
+                                } else {
+                                    FieldView(labelName: "Shift", text: mockDataViewModel.permissionDetail?.shift ?? "")
+                                    DateView(label: "Time", selectedDate: mockDataViewModel.permissionDetail?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
+                                }
+                            }
+                            HStack{
+                                if isEdit {
+                                    
+                                    VStack(alignment: .leading){
+                                        Text(languageManager.localizedString(forKey: "request_type"))
+                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                        CategorySelectionPopup(selectedCategory: $category, geometry: geometry, typeRequest: "Permission Request")
+                                    }
+                                } else {
+                                    DurationLabel(duration: mockDataViewModel.permissionDetail?.categoryType ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
                                 }
                             }
                             if isEdit {
-                                TextEditField(label: reasonType, briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $briefReason, isViewOnly: false)
+                                TextEditField(label: reasonType, briefReasonPlaceholder: mockDataViewModel.permissionDetail?.reason ?? " ", briefReason: $briefReason, isViewOnly: false)
                             } else{
-                                TextEditField(label: reasonType, briefReasonPlaceholder: permissionViewModel.permissionDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true)
+                                TextEditField(label: reasonType, briefReasonPlaceholder: mockDataViewModel.permissionDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true)
                             }
                             
                         }
@@ -285,7 +285,8 @@ struct PermissionDetailRequestView : View {
                 hideKeyboard()
             }
             .onAppear{
-                permissionViewModel.getRequestPermissionByID(perimissionID: permissionId)
+//                permissionViewModel.getRequestPermissionByID(perimissionID: permissionId)
+                mockDataViewModel.getPermissionById(permissionId)
             }
         }
     }
@@ -293,7 +294,7 @@ struct PermissionDetailRequestView : View {
 
 #Preview {
     NavigationStack{
-        PermissionDetailRequestView(role: UserRoles.admin, permissionViewModel: PermissionViewModel())
+        PermissionDetailRequestView(role: UserRoles.admin, /*permissionViewModel: PermissionViewModel()*/ mockDataViewModel: MockDataViewModel())
             .environmentObject(LanguageManager.shared)
     }
 }

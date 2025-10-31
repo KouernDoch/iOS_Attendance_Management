@@ -38,7 +38,7 @@ struct LeaveDetailView : View {
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(userRoles: .constant(.student), geometry: geometry)
+                        CustomToolBarProfile(geometry: geometry)
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             HStack{
@@ -46,21 +46,6 @@ struct LeaveDetailView : View {
                                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                     .foregroundStyle(.prime)
                                 Spacer()
-                                Button(action:{
-                                    
-                                }){
-                                    Text(languageManager.localizedString(forKey: status.rawValue))
-                                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                                        .foregroundStyle(color)
-                                        .bold()
-                                        .padding(5)
-                                        .padding(.horizontal,3)
-                                        .overlay{
-                                            RoundedRectangle(cornerRadius: 10)
-                                                .fill(color.opacity(0.1))
-                                                .stroke(Color(color), lineWidth: 1)
-                                        }
-                                }
                             }
                             Divider()
                             

@@ -90,6 +90,7 @@ struct AdminRequestView : View {
                                 .padding(.vertical)
                             }
                             .id(tabname)
+                            .padding(.top, -10)
                         }
                         .padding(.horizontal)
                         .sheet(isPresented: $isPresented){
