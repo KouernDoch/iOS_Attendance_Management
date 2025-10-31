@@ -101,7 +101,9 @@ struct LeaveDetailRequestView: View {
                             
                             HStack{
                                 DurationLabel(duration: isEdit ? duration : "10 days", isViewOnly: true)
+                                FieldView(labelName: "Shift", text: "Morning")
                             }
+                            DurationLabel(duration: "Leave Early", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
                             HStack{
                                 if isEdit {
                                     VStack(alignment: .leading){
@@ -113,8 +115,6 @@ struct LeaveDetailRequestView: View {
                                             
                                         }
                                     }
-                                } else {
-                                    FieldView(labelName: "Shift", text: "Morning")
                                 }
                             }
                             HStack{

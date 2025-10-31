@@ -15,7 +15,8 @@ struct CustomOvertimeCard : View {
     var endTime : String = "12:00 PM"
     var date : String = "10 Dec, 2025"
     var member : String = "5/10"
-    @State private var status : Status = .rejected
+    @Binding var status: Status
+    @State private var showStatusPopup = false
     var color: Color {
         switch status {
         case .approved:
@@ -32,7 +33,7 @@ struct CustomOvertimeCard : View {
                 .frame(width: 3.5, height: 100)
                 .foregroundStyle(color)
                 .cornerRadius(15)
-            HStack(spacing: 35){
+            HStack(spacing: 30){
                 VStack(alignment: .leading, spacing: 10){
                     
                     Text(languageManager.localizedString(forKey: "Stand By Instructor"))
@@ -81,30 +82,18 @@ struct CustomOvertimeCard : View {
                         .foregroundStyle(.gra)
                     
                     Button(action:{
-                        status = status == .approved ? .rejected : .approved
+                        if(status == .pending){
+                            showStatusPopup = true
+                        }
                     }){
                         Text(languageManager.localizedString(forKey: status.rawValue))
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                             .foregroundStyle(color)
                             .bold()
-//                            .padding(5)
-//                            .padding(.horizontal,3)
-//                            .overlay{
-//                                RoundedRectangle(cornerRadius: 10)
-//                                    .fill(color.opacity(0.1))
-//                                    .stroke(Color(color), lineWidth: 1)
-//                            }
                     }
-                    
-//                    Text(languageManager.localizedString(forKey: status.rawValue))
-//                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-//                        .foregroundStyle(color)
-//                        .bold()
                 }
             }
         }
-//        .padding(.vertical, 10)
-//        .padding(.horizontal)
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
@@ -115,11 +104,77 @@ struct CustomOvertimeCard : View {
         )
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .shadow(radius: 0.2)
+        
+        .popover(isPresented: $showStatusPopup, attachmentAnchor: .point(.bottom)) {
+            VStack(alignment: .leading,spacing: 15) {
+                Text("Select Status")
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title3).pointSize))
+                    .bold()
+                    .padding(.top, 10)
+                    .padding(.horizontal)
+                
+                Divider()
+                
+                VStack(spacing: 12) {
+                    // Approve Button
+                    Button(action: {
+                        status = .approved
+                        showStatusPopup = false
+                    }) {
+                        HStack {
+                            Text("✅")
+                            Text(languageManager.localizedString(forKey: Status.approved.rawValue))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                            Spacer()
+                        }
+                        .foregroundStyle(.blac)
+                        .padding()
+                        .background(Color.prime.opacity(0.1))
+                        .cornerRadius(10)
+                    }
+                    
+                    // Reject Button
+                    Button(action: {
+                        status = .rejected
+                        showStatusPopup = false
+                    }) {
+                        HStack {
+                            Text("❌")
+                            Text(languageManager.localizedString(forKey: Status.rejected.rawValue))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                            Spacer()
+                        }
+                        .foregroundStyle(.blac)
+                        .padding()
+                        .background(Color.error.opacity(0.1))
+                        .cornerRadius(10)
+                    }
+                    
+                    // Cancel Button
+                    Button(action: {
+                        showStatusPopup = false
+                    }) {
+                        Text("Cancel")
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                            .foregroundStyle(.gra)
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .background(Color.gray.opacity(0.1))
+                            .cornerRadius(10)
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.bottom, 10)
+            }
+            .frame(minWidth: 300)
+            .presentationCompactAdaptation(.popover)
+        }
+        
     }
 }
 
 
 #Preview {
-    CustomOvertimeCard()
+    CustomOvertimeCard(status: .constant(.pending))
         .environmentObject(LanguageManager.shared)
 }

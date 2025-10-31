@@ -16,16 +16,23 @@ struct StaffGaugeChartView: View {
     @State private var animatedValue: Double = 0
     
     init(
-        value: Double,
-        maxValue: Double = 100,
+        value: Double? = nil,
+//        maxValue: Double,
         backgroundColor: Color = Color.gray.opacity(0.3),
         foregroundColor: Color = Color.gray,
         showValue: Bool = true,
         valueColor: Color = Color(red: 0x46/255, green: 0xB4/255, blue: 0x79/255),
         statusLabel: String = "Count"
     ) {
-        self.value = value
-        self.maxValue = maxValue
+        let today = Date()
+        let calendar = Calendar.current
+                
+        let currentDay = Double(calendar.component(.day, from: today))
+        let totalDays = Double(calendar.daysInMonth(for: today))
+                
+        self.value = value ?? currentDay  // ✅ Automatically today’s day
+        self.maxValue = totalDays         // ✅ Total days in current month
+        
         self.backgroundColor = backgroundColor
         self.foregroundColor = foregroundColor
         self.showValue = showValue
@@ -84,33 +91,52 @@ struct StaffGaugeChartView: View {
 
 
 struct StaffMultiGaugeView: View {
-    let gauges: [(value: Double, color: Color, statusLabel: String)] = [
-        (25, Color(red: 123/255, green: 221/255, blue: 123/255), "Present"), // Green
-        (2, Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255), "Late"),    // Orange
-        (1, Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255), "Absent")    // Red
-    ]
     
-    let gaugesBackgroundColor: [(value: Double, color: Color)] = [
-        (60, Color(red: 123/255, green: 221/255, blue: 123/255).opacity(0.2)), // Green
-        (80, Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255).opacity(0.2)), // Orange
-        (40, Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255).opacity(0.2))  // Red
-    ]
-        
+    // progress color
+    let presentColor: Color = Color(red: 123/255, green: 221/255, blue: 123/255)
+    let lateColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255)
+    let absentColor: Color = Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255)
+    
+    // background colorr
+    let presentBGColor: Color = Color(red: 123/255, green: 221/255, blue: 123/255).opacity(0.2)
+    let lateBGColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255).opacity(0.2)
+    let absentBGColor: Color = Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255).opacity(0.2)
+    
+    
     var body: some View {
         GeometryReader { geo in
+            
+
+            let lateCount: Double = 2
+            let absentCount: Double = 0
+            
             VStack(alignment: .center){
                 Group {
                     HStack(spacing: 16) {
-                        ForEach(0..<gauges.count, id: \.self) { item in
-                            
-                            StaffGaugeChartView(
-                                value: gauges[item].value,
-                                backgroundColor: gaugesBackgroundColor[item].color,
-                                foregroundColor: gauges[item].color,
-                                valueColor: gauges[item].color,
-                                statusLabel: gauges[item].statusLabel
-                            )
-                        }
+                        
+                        StaffGaugeChartView(
+                            backgroundColor: presentBGColor,
+                            foregroundColor: presentColor,
+                            valueColor: presentColor,
+                            statusLabel: "Present"
+                        )
+                        
+                        StaffGaugeChartView(
+                            value: lateCount,
+                            backgroundColor: lateBGColor,
+                            foregroundColor: lateColor,
+                            valueColor: lateColor,
+                            statusLabel: "Late"
+                        )
+
+                        StaffGaugeChartView(
+                            value: absentCount,
+                            backgroundColor: absentBGColor,
+                            foregroundColor: absentColor,
+                            valueColor: absentColor,
+                            statusLabel: "Absent"
+                        )
+
                     }
                 }
                 .frame(height: geo.size.width * 0.25)

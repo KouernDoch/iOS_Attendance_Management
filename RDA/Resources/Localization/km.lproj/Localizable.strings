@@ -52,7 +52,7 @@
 "attendance" = "វត្តមាន";
 "done" = "បានបញ្ចប់";
 "instructor_name" = "ឈ្មោះគ្រូបង្រៀន";
-"complete_overtime" = "ធ្វើម៉ោងបន្ថែមបានសម្រេច";
+"join_overtime" = "ចូលរួមធ្វើម៉ោងបន្ថែម";
 
 // Attendance screen
 "list_attendance" = "បញ្ជីវត្តមាន";

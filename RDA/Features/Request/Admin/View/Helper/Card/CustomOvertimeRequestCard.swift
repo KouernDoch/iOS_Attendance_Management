@@ -77,8 +77,6 @@ struct CustomOvertimeRequestCard : View {
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
             }
         }
-//        .padding(.vertical, 10)
-//        .padding(.horizontal)
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
@@ -89,6 +87,7 @@ struct CustomOvertimeRequestCard : View {
         )
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .shadow(radius: 1)
+        
     }
 }
 

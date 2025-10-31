@@ -133,7 +133,7 @@ struct PermissionDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                     VStack{
-                                        CalendaLabel( label: "End Date", selectedDate: $selectedEndDate, showDatePicker: $showEndDatePicker)
+                                        CalendaLabel( label: "Date", selectedDate: $selectedEndDate, showDatePicker: $showEndDatePicker)
                                     }
                                     .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomLeading)) {
                                         VStack{
@@ -146,8 +146,8 @@ struct PermissionDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-                                    DateView(label: "Start Date", selectedDate: permissionViewModel.permissionDetail?.requestDate ?? " ", iconUrl: "calendar")
-                                    DateView(label: "End Date", selectedDate: permissionViewModel.permissionDetail?.requestDate ?? " ", iconUrl: "calendar")
+                                    DateView(label: "Date", selectedDate: permissionViewModel.permissionDetail?.requestDate ?? " ", iconUrl: "calendar")
+                                    DurationLabel(duration: "10 days", isViewOnly: true)
                                 }
                             }
                             HStack{
@@ -159,14 +159,15 @@ struct PermissionDetailRequestView : View {
                                         CategorySelectionPopup(selectedCategory: $category, geometry: geometry, typeRequest: "Permission Request")
                                     }
                                 } else {
-                                    DurationLabel(duration: "10 days", isViewOnly: true)
                                     DurationLabel(duration: permissionViewModel.permissionDetail?.categoryType ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
+                                    FieldView(labelName: "Shift", text: "Morning")
+                                    DateView(label: "Time", selectedDate: permissionViewModel.permissionDetail?.requestTime ?? " ", iconUrl: "clock.arrow.circlepath")
                                 }
                             }
                             HStack{
                                 if isEdit {
                                     VStack{
-                                        TimePickerLabel(labelName: "Start Time", selectedCheckInTime: $selectedStartTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
+                                        TimePickerLabel(labelName: "Time", selectedCheckInTime: $selectedStartTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
                                     }
                                     .popover(isPresented: $showStartTimePicker, attachmentAnchor: .point(.bottomTrailing)) {
                                         VStack{
@@ -179,23 +180,8 @@ struct PermissionDetailRequestView : View {
                                         .frame(minWidth: 300)
                                         .presentationCompactAdaptation(.popover)
                                     }
-                                    VStack{
-                                        TimePickerLabel(labelName: "End Time", selectedCheckInTime: $selectedEndTime, isSelectedTime: $isEndTimeSelected, showTimePicker: $showEndTimePicker)
-                                    }
-                                    .popover(isPresented: $showEndTimePicker, attachmentAnchor: .point(.bottomLeading)) {
-                                        VStack{
-                                            TimePickerPopup(
-                                                isPresented: $showEndTimePicker,
-                                                selectedTime: $selectedEndTime,
-                                                isSelectedTime: $isEndTimeSelected
-                                            )
-                                        }
-                                        .frame(minWidth: 300)
-                                        .presentationCompactAdaptation(.popover)
-                                    }
                                 } else {
-                                    DateView(label: "Start Time", selectedDate: permissionViewModel.permissionDetail?.requestTime ?? " ", iconUrl: "clock.arrow.circlepath")
-                                    DateView(label: "End Time", selectedDate: permissionViewModel.permissionDetail?.requestTime ?? " ", iconUrl: "clock.arrow.circlepath")
+                                    FieldView(labelName: "Shift", text: "Morning")
                                 }
                             }
                             if isEdit {

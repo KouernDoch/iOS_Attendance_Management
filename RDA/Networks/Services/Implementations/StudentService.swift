@@ -17,7 +17,7 @@ class StudentService {
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "accept")
         request.setValue(
-            "Bearer eyJhbGciOiJIUzUxMiJ9.eyJ1aWQiOiI5MWE2YTE1OC0zMDhlLTQwYTAtOTMzZC0zOTg4YThhOGM5YTMiLCJkaWQiOiJYWFhYWFhYWC1YWFhYWFhYWFhYWFhYWCIsInN1YiI6InRyYUBnbWFpbC5jb20iLCJpYXQiOjE3NjE2Mzk1NjYsImV4cCI6MTc2MTY0Njc2Nn0.4dj2WLPShW3jdrdzSoD1rGxf1PLlNvRGS-wozJ7QRt0qkHAjh0hdrFpRj567bROavO4DfY2R0Gzrtjy8gjUYbw",
+            "Bearer eyJhbGciOiJIUzUxMiJ9.eyJ1aWQiOiI5MWE2YTE1OC0zMDhlLTQwYTAtOTMzZC0zOTg4YThhOGM5YTMiLCJkaWQiOiJYWFhYWFhYWC1YWFhYWFhYWFhYWFhYWCIsInN1YiI6InRyYUBnbWFpbC5jb20iLCJpYXQiOjE3NjE4MDYwMjMsImV4cCI6MTc2MTgxMzIyM30.D4J5uOV3vtyaBbGDh0JHQ44bT4SjbM3P03amWXIUodfcgkZOBvoAubEAiWpVF_WQ6gj-SVQYiqeMb4iXCDugow",
             forHTTPHeaderField: "Authorization"
         )
         
