@@ -4,6 +4,8 @@
 import SwiftUI
 
 struct StaffHome: View {
+    @EnvironmentObject var languageManager: LanguageManager
+    
     @State private var isVerified = false
     @State private var showSuccessMessage = false
     @State private var currentAction: ActionType = .checkIn
@@ -12,98 +14,73 @@ struct StaffHome: View {
     @State private var checkInTime: Date? = nil
     @State private var checkOutTime: Date? = nil
     @State var role: UserRoles = .student
-    
+    var isUnlocked: Bool?
     var body: some View {
         GeometryReader { geo in
-            VStack{
-                HeaderComponentView(userRoles: $role, geometry: geo)
-                ScrollView{
-                    VStack(alignment: .leading){
+            ZStack{
+                VStack(alignment: .center){
+                    HeaderComponentView(userRoles: $role, geometry: geo)
+                    ScrollView{
                         OneLineWeekView(geo: geo)
-                            .padding(.top)
-                        Text("attendance")
-                            .font(.system(size: geo.size.width * 0.04))
-                            .padding(.vertical, geo.size.width * 0.03)
-                        Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
-                            GridRow {
-                                TotalAttendanceCard(geo: geo)
-                                Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
-                                    GridRow {
-                                        CheckInInfoView(
-                                            geo: geo,
-                                            checkInTime: checkInTime
-                                        )
-                                    }
-                                    GridRow {
-                                        CheckOutInfoView(
-                                            geo: geo,
-                                            checkOutTime: checkOutTime
-                                        )
+                            .padding(.vertical)
+                        VStack(alignment: .leading, spacing: 16){
+                            Text(languageManager.localizedString(forKey: "attendance"))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .fontWeight(.semibold)
+                            Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
+                                GridRow {
+                                    TotalAttendanceCard(geo: geo)
+                                    Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
+                                        GridRow {
+                                            CheckInInfoView(
+                                                geo: geo,
+                                                checkInTime: checkInTime
+                                            )
+                                        }
+                                        GridRow {
+                                            CheckOutInfoView(
+                                                geo: geo,
+                                                checkOutTime: checkOutTime
+                                            )
+                                        }
                                     }
                                 }
                             }
+                            Text(languageManager.localizedString(forKey: "attendance_summary"))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .fontWeight(.semibold)
+                            StuMultiGaugeView()
+                                .frame(height: geo.size.width * 0.31)
+                            Text(languageManager.localizedString(forKey: "extra_activity"))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .fontWeight(.semibold)
+                            ExtraActivityCardView(geo: geo)
+                            
                         }
-                        
-                        
-                        Text("attendance_summary")
-                            .font(.system(size: geo.size.width * 0.04))
-                            .padding(.vertical, geo.size.width * 0.03)
-                        StaffMultiGaugeView()
-                            .frame(height: geo.size.width * 0.31)
-                        
-                        Text("extra_activity")
-                            .font(.system(size: geo.size.width * 0.04))
-                            .padding(.vertical, geo.size.width * 0.03)
-                        ExtraActivityCardView(geo: geo)
-                        
-                        
+                        .padding(.horizontal)
+                        .padding(.bottom)
                     }
-                    .padding(.horizontal)
-                    
-                }
-                
-                
-                VStack {
-                    if !isVerified {
-                        VerifyButton {
-                            withAnimation {
-                                isVerified = true
-                                showSuccessMessage = false
-                                swipeOffset = 0
-                            }
+                    VStack{
+                        if (isUnlocked ?? false && !showSuccessMessage) {
+                            SwipeButtonView(
+                                currentAction: currentAction,
+                                swipeOffset: $swipeOffset,
+                                onComplete: performAction
+                            )
                         }
                     }
-                    
-                    
-
-                    if isVerified && !showSuccessMessage {
-                        SwipeButtonView(
-                            currentAction: currentAction,
-                            swipeOffset: $swipeOffset,
-                            onComplete: performAction
-                        )
-                    }
-                    
+                    .background(.clear)
                 }
-                .frame(width: geo.size.width, alignment: .center)
-                .offset(y: geo.size.height * 0.86)
+                .scrollIndicators(.hidden)
                 
-                VStack{
-                    if showSuccessMessage {
-                        SuccessView(currentAction: currentAction, onDone: handleDone)
-                    }
+                if showSuccessMessage {
+                    SuccessView(currentAction: currentAction, onDone: handleDone)
                 }
-                .frame(alignment: .center)
-                .offset(x: geo.size.width * 0.14, y: geo.size.height * 0.3)
-                
-                
             }
-            .scrollIndicators(.hidden)
         }
     }
-        
-        // MARK: - Handle Swipe
-        private func performAction() {
+            
+    private func performAction() {
             withAnimation(.spring()) {
                 swipeOffset = 250
             }
@@ -118,7 +95,6 @@ struct StaffHome: View {
                 }
             }
         }
-        
         private func handleDone() {
             withAnimation {
                 showSuccessMessage = false
@@ -130,8 +106,8 @@ struct StaffHome: View {
 
 
 #Preview {
-//    StaffHome()
-//        .environmentObject(LanguageManager.shared)
-    ContentView()
+    StaffHome()
         .environmentObject(LanguageManager.shared)
+//    ContentView()
+//        .environmentObject(LanguageManager.shared)
 }

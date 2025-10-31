@@ -8,6 +8,10 @@
 "edit_button" = "Edit";
 "done" = "Done";
 
+// Authentication
+"distance_to_school_message" = "Distance to school: %.2f m → %@";
+
+
 // admin header
 "welcom_back_admin" = "Welcom Back, Admin";
 "attendance_management_dashboard" = "Attendance Management Dashboard";
@@ -198,6 +202,14 @@
 "october" = "October";
 "november" = "November";
 "december" = "December";
+
+"mon" = "Mon";
+"tue" = "Tue";
+"wed" = "Wed";
+"thu" = "Thu";
+"fri" = "Fri";
+"sat" = "Sat";
+"sun" = "Sun";
 
 // Attendance status
 "late" = "Late";

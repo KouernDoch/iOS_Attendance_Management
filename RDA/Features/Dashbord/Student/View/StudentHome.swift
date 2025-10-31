@@ -17,15 +17,15 @@ struct StudentHome: View {
     var body: some View {
         GeometryReader { geo in
             ZStack{
-                VStack{
+                VStack(alignment: .center){
                     HeaderComponentView(userRoles: $role, geometry: geo)
                     ScrollView{
-                        VStack(alignment: .leading){
-                            OneLineWeekView(geo: geo)
-                                .padding(.top)
+                        OneLineWeekView(geo: geo)
+                            .padding(.vertical)
+                        VStack(alignment: .leading, spacing: 16){
                             Text(languageManager.localizedString(forKey: "attendance"))
-                                .font(.system(size: geo.size.width * 0.04))
-                                .padding(.vertical, geo.size.width * 0.03)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .fontWeight(.semibold)
                             Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
                                 GridRow {
                                     CreditAttendanceCard(geo: geo)
@@ -46,18 +46,18 @@ struct StudentHome: View {
                                 }
                             }
                             Text(languageManager.localizedString(forKey: "attendance_summary"))
-                                .font(.system(size: geo.size.width * 0.04))
-                                .padding(.vertical, geo.size.width * 0.03)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .fontWeight(.semibold)
                             StuMultiGaugeView()
                                 .frame(height: geo.size.width * 0.31)
                             Text(languageManager.localizedString(forKey: "extra_activity"))
-                                .font(.system(size: geo.size.width * 0.04))
-                                .padding(.vertical, geo.size.width * 0.03)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .fontWeight(.semibold)
                             ExtraActivityCardView(geo: geo)
                             
                         }
                         .padding(.horizontal)
-                        
+                        .padding(.bottom)
                     }
                     VStack{
                         if (isUnlocked ?? false && !showSuccessMessage) {
@@ -67,7 +67,6 @@ struct StudentHome: View {
                                 onComplete: performAction
                             )
                         }
-                        
                     }
                     .background(.clear)
                 }
@@ -76,13 +75,11 @@ struct StudentHome: View {
                 if showSuccessMessage {
                     SuccessView(currentAction: currentAction, onDone: handleDone)
                 }
-
             }
         }
     }
-        
-        // MARK: - Handle Swipe
-        private func performAction() {
+            
+    private func performAction() {
             withAnimation(.spring()) {
                 swipeOffset = 250
             }
@@ -97,7 +94,6 @@ struct StudentHome: View {
                 }
             }
         }
-        
         private func handleDone() {
             withAnimation {
                 showSuccessMessage = false

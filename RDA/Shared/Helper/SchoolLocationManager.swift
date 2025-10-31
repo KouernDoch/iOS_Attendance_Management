@@ -1,39 +1,3 @@
-//import Foundation
-//import CoreLocation
-//import SwiftUI
-//
-//class RealTimeSchoolTracker: NSObject, ObservableObject, CLLocationManagerDelegate {
-//    private let locationManager = CLLocationManager()
-//    @Published var userLocation: CLLocationCoordinate2D?
-//    @Published var isInSchool = false
-//    @Published var distanceToSchool: Double = 0
-//    
-//    private let schoolCoordinate = CLLocationCoordinate2D(latitude: 11.560701, longitude: 104.877266)
-//    private let radius: Double = 7.0
-//
-//    override init() {
-//        super.init()
-//        locationManager.delegate = self
-//        locationManager.desiredAccuracy = kCLLocationAccuracyBestForNavigation
-//        locationManager.requestAlwaysAuthorization()
-//        locationManager.startUpdatingLocation()
-//    }
-//
-//    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-//        guard let newLocation = locations.last else { return }
-//
-//        let school = CLLocation(latitude: schoolCoordinate.latitude, longitude: schoolCoordinate.longitude)
-//        let distance = newLocation.distance(from: school)
-//        let inside = distance <= radius
-//
-//        DispatchQueue.main.async {
-//            self.userLocation = newLocation.coordinate
-//            self.distanceToSchool = distance
-//            self.isInSchool = inside
-//        }
-//    }
-//}
-
 import Foundation
 import CoreLocation
 import SwiftUI
@@ -47,8 +11,7 @@ class RealTimeSchoolTracker: NSObject, ObservableObject, CLLocationManagerDelega
     
     private let schoolCoordinate = CLLocationCoordinate2D(latitude: 11.575752, longitude: 104.889410)
     
-    private let radius: Double = 50
-    
+    private let radius: Double = 15
     
     override init() {
         super.init()

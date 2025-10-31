@@ -3,10 +3,13 @@
 "request" = "សំណើរ";
 "notification" = "សារដំណឹង";
 "profile" = "ពត៌មានផ្ទាល់ខ្លួន";
-"test" = "ការរចនាក្ដារចុចខ្មែរទំនើបសម្រាប់បង្កើនល្បឿនវាយអក្សរជាមួយនឹងការរចនាថ្មី។ ប្លង់ក្ដារចុចថ្មី គាំទ្រភាសារ៉ូម៉ាំងទៅជាភាសាខ្មែរ ជាមួយនឹងការបែងចែកពាក្យដោយស្វ័យប្រវត្តិដោយប្រើការសិក្សាស៊ីជម្រៅ(Deep learning)។";
 "welcome_message" = "សូមស្វាគមន៍";
 "edit_button" = "កែប្រែ";
 "done" = "រួចរាល់";
+
+// Authentication
+"distance_to_school_message" = "ចម្ងាយពីសាលា៖ %.2f ម៉ែត្រ → %@";
+
 // admin header
 "welcom_back_admin" = "សូមស្វាគមន៍​​ Admin";
 "attendance_management_dashboard" = "ផ្ទាំងគ្រប់គ្រងវត្តមាន";
@@ -197,6 +200,14 @@
 "october" = "តុលា";
 "november" = "វិច្ឆិកា";
 "december" = "ធ្នូ";
+
+"mon" = "ចន្ទ";
+"tue" = "អង្គារ";
+"wed" = "ពុធ";
+"thu" = "ព្រហ";
+"fri" = "សុក្រ";
+"sat" = "សៅរ៍";
+"sun" = "អាទិត្យ";
 
 
 //Attendance status
