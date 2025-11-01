@@ -39,6 +39,7 @@ struct requestPermissionCard: View {
                     Text(languageManager.localizedString(forKey: name))
                         .font(.system(size: geo.size.width * 0.045))
                         .fontWeight(.semibold)
+                        .foregroundColor(.blac)
                     
                     Text(languageManager.localizedString(forKey: className))
                         .font(.system(size: geo.size.width * 0.034))
@@ -79,6 +80,7 @@ struct requestPermissionCard: View {
                                 
                                 Text(languageManager.localizedString(forKey: date))
                                     .font(.system(size: geo.size.width * 0.033))
+                                    .foregroundColor(.blac)
                             }
                             .padding(.bottom, 10)
                             
@@ -89,6 +91,7 @@ struct requestPermissionCard: View {
                                 
                                 Text(languageManager.localizedString(forKey: shiftStatus))
                                     .font(.custom(languageManager.getFont(), size:  geo.size.width * 0.033))
+                                    .foregroundColor(.blac)
                             }
                         }
                         .frame(width: geo.size.width * 0.27)
@@ -99,9 +102,12 @@ struct requestPermissionCard: View {
                                 Text(languageManager.localizedString(forKey: "Reason"))
                                     .font(.system(size: geo.size.width * 0.037))
                                     .foregroundColor(Color(red: 0.4588, green: 0.4588, blue: 0.4588))
-                                
-                                Text(languageManager.localizedString(forKey: reason))
-                                    .font(.system(size: geo.size.width * 0.03))
+                                VStack{
+                                    Text(languageManager.localizedString(forKey: reason))
+                                        .font(.system(size: geo.size.width * 0.03))
+                                        .foregroundColor(.blac)
+                                }
+                                .multilineTextAlignment(.leading)
                             }
                         }
                     }

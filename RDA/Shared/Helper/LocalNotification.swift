@@ -45,10 +45,9 @@ class LocalNotificationManager{
         let content = UNMutableNotificationContent()
         content.title = "Time to Check Out ⏰"
         content.subtitle = "You’ve done a great job today!"
-        content.body = "Don’t forget to check out before 5:00 PM to complete your day. 👏"
+        content.body = "Don’t forget to check out after 5:00 PM to complete your day. 👏"
         content.sound = .default
 
-        // Set notification for 11:51
         var dateComponents = DateComponents()
         dateComponents.hour = 16
         dateComponents.minute = 55

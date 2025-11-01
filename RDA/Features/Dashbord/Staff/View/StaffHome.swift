@@ -14,9 +14,33 @@ struct StaffHome: View {
     @State private var checkInTime: Date? = nil
     @State private var checkOutTime: Date? = nil
     @State var role: UserRoles = .student
+    
+    // progress color
+    let presentColor: Color = Color(red: 123/255, green: 221/255, blue: 123/255)
+    let lateColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255)
+    let absentColor: Color = Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255)
+    
+    // background colorr
+    let presentBGColor: Color = Color(red: 123/255, green: 221/255, blue: 123/255).opacity(0.2)
+    let lateBGColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255).opacity(0.2)
+    let absentBGColor: Color = Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255).opacity(0.2)
+
+    
     var isUnlocked: Bool?
     var body: some View {
         GeometryReader { geo in
+            
+            let today = Date()
+            let calendar = Calendar.current
+
+            let currentDay = Double(calendar.component(.day, from: today))
+            let totalDays = Double(calendar.daysInMonth(for: today))
+            
+            let lateCount: Double = 1
+            let absentCount: Double = 0
+            
+            let presentCount = max(0, currentDay - (lateCount + absentCount))
+            
             ZStack{
                 VStack(alignment: .center){
                     HeaderComponentView(userRoles: $role, geometry: geo)
@@ -29,7 +53,7 @@ struct StaffHome: View {
                                 .fontWeight(.semibold)
                             Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
                                 GridRow {
-                                    TotalAttendanceCard(geo: geo)
+                                    TotalAttendanceCard(presentCount: presentCount, lateCount: lateCount, geo: geo)
                                     Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
                                         GridRow {
                                             CheckInInfoView(
@@ -49,8 +73,47 @@ struct StaffHome: View {
                             Text(languageManager.localizedString(forKey: "attendance_summary"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
-                            StuMultiGaugeView()
-                                .frame(height: geo.size.width * 0.31)
+//                            StaffMultiGaugeView()
+//                                .frame(height: geo.size.width * 0.31)
+                            HStack (spacing: 20){
+                                StaffGaugeChartView(
+                                    value: presentCount,
+                                    maxValue: totalDays,
+                                    backgroundColor: presentBGColor,
+                                    foregroundColor: presentColor,
+                                    valueColor: presentColor,
+                                    statusLabel: "Present"
+                                )
+                                
+                                StaffGaugeChartView(
+                                    value: lateCount,
+                                    maxValue: totalDays,
+                                    backgroundColor: lateBGColor,
+                                    foregroundColor: lateColor,
+                                    valueColor: lateColor,
+                                    statusLabel: "Late"
+                                )
+                                
+                                StaffGaugeChartView(
+                                    value: absentCount,
+                                    maxValue: totalDays,
+                                    backgroundColor: absentBGColor,
+                                    foregroundColor: absentColor,
+                                    valueColor: absentColor,
+                                    statusLabel: "Absent"
+                                )
+                            }
+                            .frame(height: geo.size.width * 0.25)
+                            .padding()
+                            .background(Color.whi)
+                            
+                            .cornerRadius(20)
+                            .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 6)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 20)
+                                    .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                            )
+                            
                             Text(languageManager.localizedString(forKey: "extra_activity"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)

@@ -1,5 +1,6 @@
 import SwiftUI
 struct PasswordHide: View {
+    @Environment(\.colorScheme) var colorScheme
     @Binding var isHide: Bool
     @Binding var password: String
     var color: Color = .background
@@ -9,15 +10,15 @@ struct PasswordHide: View {
         HStack{
             ZStack(alignment: .trailing){
                 if isHide{
-                    TextFieldSecure(value: $password, label: label ?? "Password")
+                    TextFieldSecure(value: $password, trailingPadding: 38, label: label ?? "Password")
                 }else{
-                    TextFieldBase(value: $password, label: label ?? "Password")
+                    TextFieldBase(value: $password, trailingPadding: 38, label: label ?? "Password")
                 }
                 Button(action: {
                     isHide.toggle()
                 }) {
                     HStack {
-                        Image(isHide ? "close_eye" : "eye")
+                        Image(isHide ? (colorScheme == .dark ? "close_eye_light" : "close_eye") : (colorScheme == .dark ? "eye_light" : "eye"))
                             .resizable()
                             .scaledToFit()
                             .frame(maxWidth: 20)
@@ -27,13 +28,13 @@ struct PasswordHide: View {
                 .buttonStyle(CustomButtonStyle())
                 .frame(width: 30, height: 49)
                 .padding(.trailing, 12)
-                .background(Color.background)
                 .cornerRadius(12)
             }
         }
     }
 }
 struct PasswordHideWhiteBackground: View {
+    @Environment(\.colorScheme) var colorScheme
     @Binding var isHide: Bool
     @Binding var password: String
     var color: Color = .whi
@@ -43,14 +44,14 @@ struct PasswordHideWhiteBackground: View {
         HStack{
             ZStack(alignment: .trailing){
                 if isHide{
-                    TextFieldSecureWhiteBackground(color: color, value: $password, label: label ?? "Password")
+                    TextFieldSecureWhiteBackground(color: color, value: $password, trailingPadding: 38, label: label ?? "Password")
                 }else{
-                    TextFieldBackground(color: color, value: $password, label: label ?? "Password")
+                    TextFieldBackground(color: color, value: $password, trailingPadding: 38, label: label ?? "Password")
                 }
                 Button(action: {
                     isHide.toggle()
                 }, label: {
-                    Image(isHide ? "close_eye" : "eye")
+                    Image(isHide ? (colorScheme == .dark ? "close_eye_light" : "close_eye") : (colorScheme == .dark ? "eye_light" : "eye"))
                         .resizable()
                         .scaledToFit()
                         .frame(maxWidth: 20)
@@ -59,7 +60,6 @@ struct PasswordHideWhiteBackground: View {
                 .buttonStyle(CustomButtonStyle())
                 .frame(width: 30, height: 49)
                 .padding(.trailing, 12)
-                .background(Color.background)
                 .cornerRadius(12)
             }
         }

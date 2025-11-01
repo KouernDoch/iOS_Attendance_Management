@@ -1,5 +1,6 @@
 import SwiftUI
 struct CheckScreenWithRole: View {
+    @EnvironmentObject var language: LanguageManager
     @Binding var selectedTab: Int
     @Binding var isUnlockBio: Bool
     var role: UserRoles

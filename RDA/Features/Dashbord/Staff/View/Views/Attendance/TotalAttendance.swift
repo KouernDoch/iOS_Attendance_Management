@@ -4,7 +4,7 @@ import SwiftUI
 import Foundation
 
 struct SegmentedRingGaugeStaff: View {
-    @Binding var score: Int
+    @Binding var totalAttendance: Double
     @Environment(\.colorScheme) var colorScheme
     
     var segments: [Segment]
@@ -52,7 +52,7 @@ struct SegmentedRingGaugeStaff: View {
                     }
                 }
 
-                Text("\(score)")
+                Text("\(totalAttendance, specifier: "%.0f")")
                     .font(.system(size: ringSize * 0.2, weight: .bold, design: .rounded))
                     .minimumScaleFactor(0.5)
                     .padding(.bottom, ringSize * 0.3)
@@ -63,7 +63,14 @@ struct SegmentedRingGaugeStaff: View {
 }
 
 struct TotalAttendanceCard: View {
-    @State private var score = 27
+    
+    let presentCount: Double
+    let lateCount: Double
+    
+    var totalAttendance: Double{
+        presentCount + lateCount
+    }
+    
     @Environment(\.colorScheme) var colorScheme
     
     var geo: GeometryProxy
@@ -82,8 +89,9 @@ struct TotalAttendanceCard: View {
             
             GeometryReader{ gaugeGeo in
                 ZStack{
+                    
                     SegmentedRingGaugeStaff(
-                        score: $score,
+                        totalAttendance: .constant(totalAttendance), // binding constant
                         segments: [
                             Segment(color: Color(red: 0.95, green: 0.4, blue: 0.5), proportion: 0.33),
                             Segment(color: Color(red: 0.99, green: 0.6, blue: 0.7), proportion: 0.16),
@@ -95,6 +103,7 @@ struct TotalAttendanceCard: View {
                         geo: gaugeGeo
                     )
                     .frame(width: geo.size.width * 0.33)
+
                     
                     VStack(spacing: 4) {
                         Text("your_attendance")
@@ -126,6 +135,6 @@ struct TotalAttendanceCard: View {
 
 
 #Preview {
-    ContentView()
+    StaffHome()
         .environmentObject(LanguageManager.shared)
 }

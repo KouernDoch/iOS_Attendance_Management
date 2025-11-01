@@ -97,7 +97,7 @@ struct HomeView: View {
                                             .padding(.vertical, geo.size.width * 0.03)
                                         
                                         VStack (spacing: 15){
-                                            RequestPermissionCardView(geo: geo)
+                                            RequestPermissionCardView(geo: geo, role: .admin)
                                             
                                         }
                                         

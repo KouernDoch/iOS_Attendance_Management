@@ -4,72 +4,46 @@ struct ChangePassword: View {
     @StateObject private var viewModel = ChangePasswordViewModel()
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
-    
+
     @State private var isHideOld = true
     @State private var isHideNew = true
     @State private var isHideConfirm = true
     @State private var isNavigateToLogin = false
-    
     @State private var showErrorSheet = false
-    
+
     var body: some View {
         NavigationStack {
-            ScrollView{
+            ScrollView {
                 ZStack {
                     Color(colorScheme == .light ? .background : .clear).ignoresSafeArea()
-                    
                     VStack(alignment: .leading, spacing: 16) {
                         VStack(alignment: .leading, spacing: 12) {
-                            // OLD PASSWORD
-                            Text(languageManager.localizedString(forKey: "old_password"))
-                                .font(.custom(languageManager.getFont(),
-                                              size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                            
-                            PasswordHideWhiteBackground(
-                                isHide: $isHideOld,
+                            PasswordSectionView(
+                                titleKey: "old_password",
                                 password: $viewModel.oldPassword,
-                                label: languageManager.localizedString(forKey: "old_password")
+                                isHide: $isHideOld,
+                                isValid: viewModel.isValidOldPassword,
+                                errorMessage: "Invalid old password",
+                                colorScheme: colorScheme
                             )
-                            
-                            if !viewModel.isValidOldPassword && !viewModel.oldPassword.isEmpty {
-                                Text("Invalid old password")
-                                    .foregroundColor(.red)
-                                    .font(.caption)
-                            }
-                            
-                            // NEW PASSWORD
-                            Text(languageManager.localizedString(forKey: "new_password"))
-                                .font(.custom(languageManager.getFont(),
-                                              size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                            
-                            PasswordHideWhiteBackground(
-                                isHide: $isHideNew,
+
+                            PasswordSectionView(
+                                titleKey: "new_password",
                                 password: $viewModel.newPassword,
-                                label: languageManager.localizedString(forKey: "new_password")
+                                isHide: $isHideNew,
+                                isValid: viewModel.isValidNewPassword,
+                                errorMessage: "Password must include uppercase, lowercase, number (min 8 chars)",
+                                colorScheme: colorScheme
                             )
-                            
-                            if !viewModel.isValidNewPassword && !viewModel.newPassword.isEmpty {
-                                Text("Password must include uppercase, lowercase, number (min 8 chars)")
-                                    .foregroundColor(.red)
-                                    .font(.caption)
-                            }
-                            
-                            // CONFIRM PASSWORD
-                            Text(languageManager.localizedString(forKey: "confirm_password"))
-                                .font(.custom(languageManager.getFont(),
-                                              size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                            
-                            PasswordHideWhiteBackground(
-                                isHide: $isHideConfirm,
+
+                            PasswordSectionView(
+                                titleKey: "confirm_password",
                                 password: $viewModel.confirmPassword,
-                                label: languageManager.localizedString(forKey: "confirm_password")
+                                isHide: $isHideConfirm,
+                                isValid: viewModel.isValidConfirmPassword,
+                                errorMessage: "Passwords do not match",
+                                colorScheme: colorScheme
                             )
-                            
-                            if !viewModel.isValidConfirmPassword && !viewModel.confirmPassword.isEmpty {
-                                Text("Passwords do not match")
-                                    .foregroundColor(.red)
-                                    .font(.caption)
-                            }
                         }
                         .padding(12)
                         .background(
@@ -81,42 +55,40 @@ struct ChangePassword: View {
                             RoundedRectangle(cornerRadius: 12)
                                 .stroke(Color.gray.opacity(0.3), lineWidth: 1)
                         )
-                        
-                        // BUTTON
+
                         PrimaryButton(
                             title: viewModel.isLoading
                             ? languageManager.localizedString(forKey: "loading...")
-                            : languageManager.localizedString(forKey: "update_password"),
-                            action: {
-                                Task{
-                                    await viewModel.changePassword()
-                                    if viewModel.errorMessage != nil {
-                                        showErrorSheet = true
-                                    }
+                            : languageManager.localizedString(forKey: "update_password")
+                        ) {
+                            Task {
+                                await viewModel.changePassword()
+                                if viewModel.errorMessage != nil {
+                                    showErrorSheet = true
                                 }
                             }
-                        )
-                        .opacity(!viewModel.isLoading ? 1 : 0.5)
+                        }
+                        .opacity(viewModel.isLoading ? 0.5 : 1)
                         .disabled(viewModel.isLoading)
+
                         Spacer()
                     }
                     .padding(.horizontal)
-                    .navigationDestination(isPresented: $isNavigateToLogin) {
-                        ProfileAdminView()
-                    }
                 }
-                .navigationBarBackButtonHidden(true)
-                .toolbar {
-                    ToolbarItem(placement: .navigationBarLeading) {
-                        CustomBackButtonView(icon: "arrow.left")
-                    }
+            }
+            .navigationDestination(isPresented: $isNavigateToLogin) {
+                ProfileAdminView()
+            }
+            .navigationBarBackButtonHidden(true)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    CustomBackButtonView(icon: "arrow.left")
                 }
             }
             .alert(isPresented: $showErrorSheet) {
                 Alert(
                     title: Text(languageManager.localizedString(forKey: "error")),
-                    message: Text(viewModel.errorMessage ?? languageManager.localizedString(forKey: "something_went_wrong"))
-                        .foregroundStyle(Color.red),
+                    message: Text(viewModel.errorMessage ?? languageManager.localizedString(forKey: "something_went_wrong")),
                     dismissButton: .default(Text(languageManager.localizedString(forKey: "close"))) {
                         showErrorSheet = false
                         viewModel.errorMessage = nil
@@ -124,8 +96,9 @@ struct ChangePassword: View {
                 )
             }
             .onTapGesture {
-                self.hideKeyboard()
+                hideKeyboard()
             }
+            .background(Color.background)
         }
     }
 }
@@ -133,4 +106,40 @@ struct ChangePassword: View {
 #Preview {
     ChangePassword()
         .environmentObject(LanguageManager())
+}
+
+struct PasswordSectionView: View {
+    @EnvironmentObject var languageManager: LanguageManager
+    var titleKey: String
+    @Binding var password: String
+    @Binding var isHide: Bool
+    var isValid: Bool
+    var errorMessage: String?
+    var colorScheme: ColorScheme
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(languageManager.localizedString(forKey: titleKey))
+                .font(.custom(languageManager.getFont(),
+                              size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+
+            PasswordHideWhiteBackground(
+                isHide: $isHide,
+                password: $password,
+                label: languageManager.localizedString(forKey: titleKey)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(
+                        !isValid && !password.isEmpty ? Color.error.opacity(0.3) : Color.clear,
+                        lineWidth: 1
+                    )
+            )
+            if !isValid && !password.isEmpty, let errorMessage = errorMessage {
+                Text(errorMessage)
+                    .foregroundColor(.red)
+                    .font(.caption)
+            }
+        }
+        .padding(.vertical, 4)
+    }
 }

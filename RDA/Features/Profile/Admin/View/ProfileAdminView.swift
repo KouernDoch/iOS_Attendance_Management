@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 struct ProfileAdminView: View{
     @StateObject var languageManager: LanguageManager = LanguageManager()
     @StateObject var authViewModel = AuthViewModel()
@@ -22,23 +21,27 @@ struct ProfileAdminView: View{
     
     var body: some View {
         NavigationStack{
-            VStack(alignment: .leading){
-                List{
+            ScrollView{
+                VStack(alignment: .leading){
                     VStack(alignment: .leading){
                         ProfileInformation(role: .admin, imageUrl: $imageUrl, name: $name, email: $email)
                             .frame(maxWidth: .infinity)
                     }
-                    .listRowInsets(.none)
-                    .padding(.vertical, 6)
+                    .padding()
+                    .background(Color.whi)
+                    .cornerRadius(12)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 15)
+                            .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+                    }
                     SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
                     FormDownloadExcell()
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
+                        .padding(.bottom)
+                        .padding(.top, 8)
                 }
-                .scrollIndicators(.hidden)
-                .listStyle(.insetGrouped)
-                .listRowSpacing(8)
+                .padding(.horizontal)
             }
+            .scrollIndicators(.hidden)
         }
         .onAppear {
             loadUserData()
@@ -59,7 +62,7 @@ struct ProfileAdminView: View{
                                 .frame(width: 38, height: 38)
                         }
                     }
-
+                    
                     Button(role: .destructive, action: {
                         Task { auth.logout() }
                     }) {
@@ -84,10 +87,10 @@ struct ProfileAdminView: View{
                 }
             }
         }
-        .navigationTitle(languageManager.localizedString(forKey: "profile"))
         .navigationDestination(isPresented: $isShowSetRule) {
             SetRule()
         }
+        .navigationTitle(languageManager.localizedString(forKey: "profile"))
     }
     private func loadUserData() {
         if let user = authViewModel.getCurrentUserFromDefaults() {
