@@ -47,14 +47,20 @@ class LocalNotificationManager{
         content.subtitle = "You’ve done a great job today!"
         content.body = "Don’t forget to check out after 5:00 PM to complete your day. 👏"
         content.sound = .default
+        
+        let weekdays = [2,3,4,5,6, 7]
+      
+        for weekday in weekdays {
+            var dateComponents = DateComponents()
+            dateComponents.hour = 16
+            dateComponents.minute = 32
+            dateComponents.weekday = weekday
 
-        var dateComponents = DateComponents()
-        dateComponents.hour = 16
-        dateComponents.minute = 55
-
-        let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
-        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: trigger)
-
-        UNUserNotificationCenter.current().add(request)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
+            let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: trigger)
+            UNUserNotificationCenter.current().add(request)
+        }
+        
+        
     }
 }
