@@ -89,7 +89,7 @@ struct StudentRequestView : View {
                                                     title: "Overtime",
                                                     desc: item.objective,
                                                     date: item.requestTime,
-                                                    time: item.duration, // remove quotes!
+                                                    time: item.duration, 
                                                     status: .constant(item.status)
                                                 )
                                             }
