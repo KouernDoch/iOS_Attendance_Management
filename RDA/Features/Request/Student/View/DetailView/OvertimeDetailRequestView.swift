@@ -248,7 +248,7 @@ struct OvertimeDetailRequestView : View {
                 hideKeyboard()
             }
             .onAppear{
-                mockDataViewModel.getOvertimeById(id: overtimeId)
+                mockDataViewModel.getOvertimeById(overtimeId)
             }
         }
     }

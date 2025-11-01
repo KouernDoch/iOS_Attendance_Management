@@ -230,7 +230,7 @@ struct LeaveDetailRequestView: View {
                 hideKeyboard()
             }
             .onAppear{
-                mockDataViewModel.getLeaveById(id: permissionId)
+                mockDataViewModel.getLeaveById(permissionId)
             }
         }
     }

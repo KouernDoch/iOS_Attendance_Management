@@ -113,8 +113,8 @@ struct AdminRequestView : View {
                 }
             }
             .onAppear{
-                mockDataViewModel.getPermissionData()
-                mockDataViewModel.getLeaveData()
+//                mockDataViewModel.getPermissionData()
+//                mockDataViewModel.getLeaveData()
             }
         }
     }
