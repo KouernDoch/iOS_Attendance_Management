@@ -267,3 +267,10 @@
 "Passwords do not match" = "비밀번호가 일치하지 않습니다";
 "All field are require." = "모든 필드는 필수입니다";
 "Change password successfully." = "비밀번호가 성공적으로 변경되었습니다";
+
+// PIN Code
+"set_pin" = "PIN 설정";
+"please_set_up_a_pin_to_proceed" = "계속하려면 PIN을 설정해주세요";
+"switch_to_6_digits" = "6자리로 전환";
+"switch_to_4_digits" = "4자리로 전환";
+"enter_your_pin_to_swipe" = "스와이프하려면 PIN을 입력하세요";

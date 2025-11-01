@@ -35,7 +35,6 @@ struct VerifyOTP: View {
                             .background(colorScheme == .dark ? Color.gra.opacity(0.5) : Color.background)
                             .focused($isKeyboardShowing)
                             .font(.custom(languageManager.getEngilshFont(), size: UIFont.labelFontSize))
-                        
                     })
                     .contentShape(Rectangle())
                     .onTapGesture {
