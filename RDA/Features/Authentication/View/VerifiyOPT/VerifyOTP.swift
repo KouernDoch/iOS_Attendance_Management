@@ -35,7 +35,6 @@ struct VerifyOTP: View {
                             .background(colorScheme == .dark ? Color.gra.opacity(0.5) : Color.background)
                             .focused($isKeyboardShowing)
                             .font(.custom(languageManager.getEngilshFont(), size: UIFont.labelFontSize))
-                        
                     })
                     .contentShape(Rectangle())
                     .onTapGesture {
@@ -102,10 +101,13 @@ struct VerifyOTP: View {
             let status = (isKeyboardShowing && otpViewModel.otp.count == index)
             
             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .stroke(status ? .blac : .gra, lineWidth: status ? 1 : 0.5)
+                .stroke(status ? .prime : .gra, lineWidth: status ? 1 : 0.5)
                 .animation(.easeInOut(duration: 0.2), value: status)
         }
         .frame(maxWidth: .infinity)
+        .onTapGesture {
+            self.hideKeyboard()
+        }
     }
 }
 

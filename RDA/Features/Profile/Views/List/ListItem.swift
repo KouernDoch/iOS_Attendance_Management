@@ -4,13 +4,13 @@ struct ListItem: View {
     var icon: String?
     var name: String
     var description: String?
-    
+    var size: CGFloat = 22
     var body: some View {
         HStack(spacing: 16) {
             Image(icon ?? "")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 28, height: 28)
+                .frame(width: size, height: size)
             
             VStack(alignment: .leading, spacing: 8) {
                 Text(languageManager.localizedString(forKey: name))

@@ -7,7 +7,7 @@ struct ProfileStudentView: View{
     @StateObject var  policyViewModel = PolicyViewModel()
     @Environment(\.colorScheme) var colorScheme
     
-    @State var isPushNotification: Bool = false
+    @AppStorage("push_notification") var isPushNotification: Bool = true
     @State var isShowChangeLanguage: Bool = false
     @StateObject private var auth = Authentication.shared
     @State var imageUrl: String = "https://ik.imagekit.io/vfwwuqb8c/student5.png?updatedAt=1760629751498"
@@ -21,28 +21,30 @@ struct ProfileStudentView: View{
     
     var body: some View {
         NavigationStack{
-            VStack(alignment: .leading){
-                List{
+            ScrollView{
+                VStack(alignment: .leading){
                     VStack(alignment: .leading){
                         ProfileInformation(role: role, imageUrl: $imageUrl, name: $name, email: $email)
                             .frame(maxWidth: .infinity)
                     }
-                    .listRowInsets(.none)
-                    .padding(.vertical, 6)
+                    .padding()
+                    .background(Color.whi)
+                    .cornerRadius(12)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 15)
+                            .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+                    }
                     SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
                     PolicySection(policies: policyViewModel.mockPolicies)
-                    
                     PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
                         auth.logout()
                     })
-                    .listRowInsets(EdgeInsets())
-                    .padding(.vertical, 12)
-                    .listRowBackground(Color.clear)
+                    .padding(.bottom)
+                    .padding(.top, 8)
                 }
-                .scrollIndicators(.hidden)
-                .listStyle(.insetGrouped)
-                .listRowSpacing(8)
+                .padding(.horizontal)
             }
+            .scrollIndicators(.hidden)
         }
         .navigationTitle(languageManager.localizedString(forKey:  "profile"))
         .onAppear {

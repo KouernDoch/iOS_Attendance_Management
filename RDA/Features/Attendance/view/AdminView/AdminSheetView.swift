@@ -15,16 +15,9 @@ extension Date {
 }
 
 struct AdminSheetView : View {
+
     
-    @State private var selectFilterDateLeft: Date? = nil
-    @State private var selectFilterDateRight: Date? = nil
-    @State private var showPickerLeft = false
-    @State private var showPickerRight = false
-    @State private var showMenu = false
-    @State private var selectMenu = ""
-    @State private var selectedClass = ""
-    @State private var selectedInstructor = ""
-    @State private var selectedStatus = ""
+    @StateObject private var adminSheetViewModel = AdminSheetViewModel()
     
     @Environment(\.colorScheme) var colorScheme : ColorScheme
     @EnvironmentObject var languageManager : LanguageManager
@@ -35,39 +28,39 @@ struct AdminSheetView : View {
     
     private func resetRole() {
         selectFilterRole = .student
-        selectMenu = ""
-        selectedClass = ""
-        selectedInstructor = ""
-        selectedStatus = ""
+        adminSheetViewModel.selectMenu = ""
+        adminSheetViewModel.selectedClass = ""
+        adminSheetViewModel.selectedInstructor = ""
+        adminSheetViewModel.selectedStatus = ""
     }
     
     private func resetDateRange() {
-        selectFilterDateLeft = nil
-        selectFilterDateRight = nil
-        showPickerLeft = false
-        showPickerRight = false
+        adminSheetViewModel.selectFilterDateLeft = nil
+        adminSheetViewModel.selectFilterDateRight = nil
+        adminSheetViewModel.showPickerLeft = false
+        adminSheetViewModel.showPickerRight = false
     }
     
     private func resetDepartment() {
-        selectMenu = ""
-        selectedClass = ""
-        selectedInstructor = ""
+        adminSheetViewModel.selectMenu = ""
+        adminSheetViewModel.selectedClass = ""
+        adminSheetViewModel.selectedInstructor = ""
     }
     
     private func resetStatus() {
-        selectedStatus = ""
+        adminSheetViewModel.selectedStatus = ""
     }
     
     private func resetAll() {
         selectFilterRole = .student
-        selectMenu = ""
-        selectedClass = ""
-        selectedInstructor = ""
-        selectedStatus = ""
-        selectFilterDateLeft = nil
-        selectFilterDateRight = nil
-        showPickerLeft = false
-        showPickerRight = false
+        adminSheetViewModel.selectMenu = ""
+        adminSheetViewModel.selectedClass = ""
+        adminSheetViewModel.selectedInstructor = ""
+        adminSheetViewModel.selectedStatus = ""
+        adminSheetViewModel.selectFilterDateLeft = nil
+        adminSheetViewModel.selectFilterDateRight = nil
+        adminSheetViewModel.showPickerLeft = false
+        adminSheetViewModel.showPickerRight = false
     }
     
     var body: some View {
@@ -90,9 +83,9 @@ struct AdminSheetView : View {
                 
                 Button(action : {
                     selectFilterRole = .student
-                    selectMenu = ""
-                    selectedClass = ""
-                    selectedInstructor = ""
+                    adminSheetViewModel.selectMenu = ""
+                    adminSheetViewModel.selectedClass = ""
+                    adminSheetViewModel.selectedInstructor = ""
                 }){
                     if selectFilterRole == .student{
                         Image(systemName: "checkmark")
@@ -114,9 +107,9 @@ struct AdminSheetView : View {
                 
                 Button(action : {
                     selectFilterRole = .staff
-                    selectMenu = ""
-                    selectedClass = ""
-                    selectedInstructor = ""
+                    adminSheetViewModel.selectMenu = ""
+                    adminSheetViewModel.selectedClass = ""
+                    adminSheetViewModel.selectedInstructor = ""
                 }){
                     if selectFilterRole == .staff {
                         Image(systemName: "checkmark")
@@ -147,11 +140,11 @@ struct AdminSheetView : View {
             
             HStack{
                 Button(action : {
-                    showPickerLeft.toggle()
-                    showPickerRight = false
+                    adminSheetViewModel.showPickerLeft.toggle()
+                    adminSheetViewModel.showPickerRight = false
                 }){
                     HStack{
-                        Text(selectFilterDateLeft?.formattedWithDash ?? languageManager.localizedString(forKey: "please_select_date"))
+                        Text(adminSheetViewModel.selectFilterDateLeft?.formattedWithDash ?? languageManager.localizedString(forKey: "please_select_date"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
                             .fontWeight(.medium)
                             .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56) )
@@ -162,10 +155,10 @@ struct AdminSheetView : View {
                             .frame(width: geometry.size.width*0.1, height: geometry.size.height*0.05)
                             .cornerRadius(8, corners: .allCorners)
                             .overlay(
-                                Image(colorScheme == .light ? "calendar" : "calendar_light")
+                                Image("calendar")
                                     .resizable()
                                     .scaledToFit()
-                                    .frame(width: geometry.size.width*0.04)
+                                    .frame(width: geometry.size.width*0.06)
                             )
                     }
                 }
@@ -177,7 +170,7 @@ struct AdminSheetView : View {
                     RoundedRectangle(cornerRadius: geometry.size.width*0.03)
                         .stroke(Color.gray.opacity(0.4), lineWidth:0.5)
                     )
-                .popover(isPresented: $showPickerLeft, attachmentAnchor: .point(.bottom)) {
+                .popover(isPresented: $adminSheetViewModel.showPickerLeft, attachmentAnchor: .point(.bottom)) {
                     VStack {
                         Text(languageManager.localizedString(forKey: "select_start_date"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
@@ -187,9 +180,11 @@ struct AdminSheetView : View {
                         DatePicker(
                             "",
                             selection: Binding(
-                                get: { selectFilterDateLeft ?? Date() },
-                                set: { selectFilterDateLeft = $0 }
+                                get: { adminSheetViewModel.selectFilterDateLeft ?? Date() },
+                                set: { newDate in adminSheetViewModel.selectFilterDateLeft = newDate
+                                    adminSheetViewModel.handleAutoEndDateSelection(newStartDate: newDate) }
                             ),
+                            in:...Date(),
                             displayedComponents: .date
                         )
                         .datePickerStyle(.graphical)
@@ -203,12 +198,12 @@ struct AdminSheetView : View {
                 
                 Button(action : {
                     withAnimation{
-                        showPickerRight.toggle()
-                        showPickerLeft = false
+                        adminSheetViewModel.showPickerRight.toggle()
+                        adminSheetViewModel.showPickerLeft = false
                     }
                 }){
                     HStack{
-                        Text(selectFilterDateRight?.formattedWithDash ?? languageManager.localizedString(forKey: "please_select_date"))
+                        Text(adminSheetViewModel.selectFilterDateRight?.formattedWithDash ?? languageManager.localizedString(forKey: "please_select_date"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
                             .fontWeight(.medium)
                             .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56)
@@ -221,13 +216,15 @@ struct AdminSheetView : View {
                             .frame(width: geometry.size.width*0.1, height: geometry.size.height*0.05)
                             .cornerRadius(8, corners: .allCorners)
                             .overlay(
-                                Image(colorScheme == .light ? "calendar" : "calendar_light")
+                                Image("calendar")
                                     .resizable()
                                     .scaledToFit()
-                                    .frame(width: geometry.size.width*0.04)
+                                    .frame(width: geometry.size.width*0.06)
                             )
                     }
                 }
+                .disabled(adminSheetViewModel.selectFilterDateLeft == nil || adminSheetViewModel.startDateIsToday())
+                .opacity(adminSheetViewModel.selectFilterDateLeft == nil || adminSheetViewModel.startDateIsToday() ? 0.5 : 1)
                 .padding(10)
                 .frame(maxWidth: .infinity)
                 .background(Color.gray.opacity(0.05))
@@ -236,7 +233,7 @@ struct AdminSheetView : View {
                     RoundedRectangle(cornerRadius: geometry.size.width*0.03)
                         .stroke(Color.gray.opacity(0.4), lineWidth: 0.5)
                     )
-                .popover(isPresented: $showPickerRight, attachmentAnchor: .point(.bottom)) {
+                .popover(isPresented: $adminSheetViewModel.showPickerRight, attachmentAnchor: .point(.bottom)) {
                     VStack {
                         Text(languageManager.localizedString(forKey: "select_end_date"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
@@ -246,9 +243,10 @@ struct AdminSheetView : View {
                         DatePicker(
                             "",
                             selection: Binding(
-                                get: { selectFilterDateRight ?? Date() },
-                                set: { selectFilterDateRight = $0 }
+                                get: { adminSheetViewModel.selectFilterDateRight ?? Date() },
+                                set: { adminSheetViewModel.selectFilterDateRight = $0 }
                             ),
+                            in: (adminSheetViewModel.minEndDate())...Date(),
                             displayedComponents: .date
                         )
                         .datePickerStyle(.graphical)
@@ -275,24 +273,24 @@ struct AdminSheetView : View {
                  if selectFilterRole == .student {
                     Menu {
                          Button("Class PVH") {
-                             selectedClass = "Class PVH"
-                             selectMenu = selectedClass
+                             adminSheetViewModel.selectedClass = "Class PVH"
+                             adminSheetViewModel.selectMenu = adminSheetViewModel.selectedClass
                          }
                          Button("Class SR") {
-                             selectedClass = "Class SR"
-                             selectMenu = selectedClass
+                             adminSheetViewModel.selectedClass = "Class SR"
+                             adminSheetViewModel.selectMenu = adminSheetViewModel.selectedClass
                          }
                          Button("Class KPS") {
-                             selectedClass = "Class KPS"
-                             selectMenu = selectedClass
+                             adminSheetViewModel.selectedClass = "Class KPS"
+                             adminSheetViewModel.selectMenu = adminSheetViewModel.selectedClass
                          }
                          Button("Class PP") {
-                             selectedClass = "Class PP"
-                             selectMenu = selectedClass
+                             adminSheetViewModel.selectedClass = "Class PP"
+                             adminSheetViewModel.selectMenu = adminSheetViewModel.selectedClass
                          }
                      } label: {
                          HStack{
-                             Text(selectMenu.isEmpty ? languageManager.localizedString(forKey: "select_class") : selectMenu)
+                             Text(adminSheetViewModel.selectMenu.isEmpty ? languageManager.localizedString(forKey: "select_class") : adminSheetViewModel.selectMenu)
                                  .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
                                  .fontWeight(.medium)
                                  .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
@@ -322,12 +320,12 @@ struct AdminSheetView : View {
                  } else if selectFilterRole == .staff {
                      Menu {
                          Button("IT Instructor") {
-                             selectedInstructor = "IT Instructor"
-                             selectMenu = selectedInstructor
+                             adminSheetViewModel.selectedInstructor = "IT Instructor"
+                             adminSheetViewModel.selectMenu = adminSheetViewModel.selectedInstructor
                          }
                      } label: {
                          HStack{
-                             Text(selectMenu.isEmpty ? languageManager.localizedString(forKey: "select_department") : selectMenu)
+                             Text(adminSheetViewModel.selectMenu.isEmpty ? languageManager.localizedString(forKey: "select_department") : adminSheetViewModel.selectMenu)
                                  .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
                                  .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
                                  .fontWeight(.medium)
@@ -372,20 +370,20 @@ struct AdminSheetView : View {
             
             Menu {
                  Button("On Time") {
-                     selectedStatus = "On Time"
+                     adminSheetViewModel.selectedStatus = "On Time"
                  }
                  Button("Late") {
-                     selectedStatus = "Late"
+                     adminSheetViewModel.selectedStatus = "Late"
                  }
                  Button("Permission") {
-                     selectedStatus = "Permission"
+                     adminSheetViewModel.selectedStatus = "Permission"
                  }
                  Button("Miss Check") {
-                     selectedStatus = "Miss Check"
+                     adminSheetViewModel.selectedStatus = "Miss Check"
                  }
              } label: {
                  HStack{
-                     Text(selectedStatus.isEmpty ? languageManager.localizedString(forKey: "select_status") : selectedStatus)
+                     Text(adminSheetViewModel.selectedStatus.isEmpty ? languageManager.localizedString(forKey: "select_status") : adminSheetViewModel.selectedStatus)
                          .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
                          .fontWeight(.medium)
                          .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
@@ -468,6 +466,10 @@ struct AdminSheetView : View {
 
 enum SelectFilterRole {
     case staff, student
+}
+
+enum ValidationState {
+    case valid, invalid(message : String)
 }
 
 

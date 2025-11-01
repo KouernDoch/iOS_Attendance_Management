@@ -1,32 +1,21 @@
-
-
 import SwiftUI
-
 struct Segment {
     let color: Color
     let proportion: Double
 }
-
 struct SegmentedRingGauge: View {
+    @EnvironmentObject var languageManager: LanguageManager
     @Binding var score: Int
     @Environment(\.colorScheme) var colorScheme
-    
     var segments: [Segment]
     var ringWidth: CGFloat = 18
     var segmentGapFraction: Double = 0.012
-    
     var geo: GeometryProxy
-    
     var body: some View {
-//        GeometryReader { geo in
-            
-            // MARK: - Core Measurements
         let ringSize = geo.size.width
         let centerPoint = CGPoint(x: ringSize / 2, y: geo.size.height / 2)
         let progress = max(0.0, min(1.0, Double(score) / 5.0))
             let gapHalf = segmentGapFraction * 0.5
-            
-            // MARK: - Calculate Segment Start and End
             let total = segments.reduce(0) { $0 + $1.proportion }
             let startsAndEnds: [(start: Double, end: Double, color: Color)] = {
                 var result: [(Double, Double, Color)] = []
@@ -38,8 +27,6 @@ struct SegmentedRingGauge: View {
                 }
                 return result
             }()
-            
-            // MARK: - Knob Color Based on Progress
             let knobChangeColor: Color = {
                 if let match = startsAndEnds.first(where: { progress >= $0.start && progress <= $0.end }) {
                     return match.color
@@ -47,7 +34,6 @@ struct SegmentedRingGauge: View {
                     return .green
                 }
             }()
-            
             ZStack {
                 ForEach(Array(startsAndEnds.enumerated()), id: \.offset) { _, item in
                     let startHalf = item.start * 0.5
@@ -89,20 +75,16 @@ struct SegmentedRingGauge: View {
                         .position(x: knobX, y: knobY)
                         .animation(.easeInOut(duration: 0.45), value: score)
                 }
-
                 Text("\(score)")
-                    .font(.system(size: ringSize * 0.2, weight: .bold, design: .rounded))
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
+                    .fontWeight(.bold)
                     .minimumScaleFactor(0.5)
                     .padding(.bottom, ringSize * 0.3)
-
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
-//    }
 }
 
-
-// MARK: - For draw the trim correctly (0.0 -> 1.0) but we need it show only 0.0 -> 0.5 not using start -> end
 fileprivate extension Comparable {
     func clamped(to range: ClosedRange<Self>) -> Self {
         min(max(self, range.lowerBound), range.upperBound)
@@ -110,6 +92,7 @@ fileprivate extension Comparable {
 }
 
 struct CreditAttendanceCard: View {
+    @EnvironmentObject var languageManager: LanguageManager
     @State private var score = 3
     @Environment(\.colorScheme) var colorScheme
     
@@ -117,16 +100,13 @@ struct CreditAttendanceCard: View {
     var body: some View {
         VStack (alignment: .leading){
             VStack(alignment: .leading) {
-                Text("Statistics")
-                    .font(.system(size: geo.size.width * 0.04))
-                    .font(.caption)
-                    .foregroundColor(.gray)
-                Text("Credit Attendance")
-                    .font(.system(size: geo.size.width * 0.033, weight: .semibold))
+                Text(languageManager.localizedString(forKey: "statistic"))
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .callout).pointSize))
+                    .fontWeight(.semibold)
+                Text(languageManager.localizedString(forKey: "credit_attendance"))
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
             }
-            
             Divider()
-            
             GeometryReader{ gaugeGeo in
                 ZStack{
                     SegmentedRingGauge(
@@ -144,17 +124,14 @@ struct CreditAttendanceCard: View {
                     .frame(width: geo.size.width * 0.33)
                     
                     VStack(spacing: 4) {
-                        Text("Your attitude score")
-                            .font(.system(size: geo.size.width * 0.035))
+                        Text(languageManager.localizedString(forKey: "your_attitude_score"))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                             .fontWeight(.semibold)
-
-                        Text("Updated \(formatDateInCard(Date()))")
-                            .font(.system(size: geo.size.width * 0.028))
-                            .foregroundColor(.gray)
+                        Text("updated \(formatDateInCard(Date()))")
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                     }
                     .offset(y: 35)
                 }
-
             }
 
         }

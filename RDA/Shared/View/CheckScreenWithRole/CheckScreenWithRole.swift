@@ -1,5 +1,6 @@
 import SwiftUI
 struct CheckScreenWithRole: View {
+    @EnvironmentObject var language: LanguageManager
     @Binding var selectedTab: Int
     @Binding var isUnlockBio: Bool
     var role: UserRoles
@@ -8,13 +9,15 @@ struct CheckScreenWithRole: View {
         case 0:
             if role == .admin{
                 HomeView(isUnlocked: $isUnlockBio)
+            }else if(role == .student){
+                StudentHome(isUnlocked: isUnlockBio)
             }else{
-                StudentHome()
+                StaffHome(isUnlocked: isUnlockBio)
             }
         case 1:
-            if role == .student{
+            if role == .admin{
                 AdminAttendenceView()
-            }else if(role == .staff) {
+            }else if(role == .student) {
                 StudentAttendenceView()
             } else {
                 StaffAttendenceView()

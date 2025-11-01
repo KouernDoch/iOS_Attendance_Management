@@ -100,18 +100,24 @@ struct RulesDescription: View {
     var body: some View {
         VStack{
             HStack{
-                Image("info")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 24, height: 24)
+                VStack{
+                    Image("info")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 20, height: 20)
+                        .padding(.top, 2)
+                    Spacer()
+                }
                 Text(languageManager.localizedString(forKey: role == .student ? "student_info" : "staff_info"))
                     .font(.custom(languageManager.getFont(),
                                   size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     .foregroundStyle(Color.secon.opacity(0.9))
             }
-            .padding(8)
+            .frame(maxWidth: .infinity)
+            .padding()
             .overlay(
                 RoundedRectangle(cornerRadius: 10)
+                    .fill(Color.prime.opacity(0.1))
                     .stroke(Color.blue.opacity(0.9), lineWidth: 1)
             )
         }

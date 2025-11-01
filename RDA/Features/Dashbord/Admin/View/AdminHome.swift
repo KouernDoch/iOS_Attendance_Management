@@ -7,6 +7,11 @@ struct HomeView: View {
     @State var role: UserRoles = .admin
     @Binding var isUnlocked: Bool
     
+    @State var isSelected: Bool = false
+    
+    let filterOptions: [String] = ["PVH", "KPS", "BTB", "PP", "SR"]
+    @State var selectedFilters: Set<String> = []
+
     var body: some View {
         GeometryReader{ geo in
             VStack{
@@ -21,24 +26,39 @@ struct HomeView: View {
                                 
                                 VStack(alignment: .leading){
                                     HStack{
-                                        Text("Today Student's Attendance")
+                                        Text("today_students_attendance")
                                             .font(.system(size: geo.size.width * 0.045))
                                             .padding(.vertical, geo.size.width * 0.03)
                                         
                                         Spacer()
                                         
-                                        Image(systemName: "slider.horizontal.3")
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(width: geo.size.width * 0.05)
-                                            .foregroundColor(.blac)
-                                        
+                                        Menu(content: {
+                                            ForEach(filterOptions, id: \.self) { item in
+                                                Button(action: {
+                                                    if selectedFilters.contains(item) {
+                                                        selectedFilters.remove(item)
+                                                    } else {
+                                                        selectedFilters.insert(item)
+                                                    }
+                                                }, label: {
+                                                    Image(systemName: selectedFilters.contains(item) ? "checkmark.square.fill" : "square")
+                                                    Text(item)
+                                                })
+                                            }
+                                        }, label: {
+                                            Image(systemName: "slider.horizontal.3")
+                                                .resizable()
+                                                .scaledToFit()
+                                                .frame(width: geo.size.width * 0.05)
+                                                .foregroundColor(.black)
+                                        })
                                     }
+
                                     AdminMultiGaugeView()
                                         .frame(height: geo.size.width * 0.31)
                                     
                                     VStack (alignment: .leading){
-                                        Text("Today Staff's Attendance")
+                                        Text("today_staff_attendance")
                                             .font(.system(size: geo.size.width * 0.045))
                                             .padding(.vertical, geo.size.width * 0.03)
                                         
@@ -72,12 +92,12 @@ struct HomeView: View {
                                     }
                                     
                                     VStack (alignment: .leading){
-                                        Text("Today Request Permission")
+                                        Text("today_request_permission")
                                             .font(.system(size: geo.size.width * 0.045))
                                             .padding(.vertical, geo.size.width * 0.03)
                                         
                                         VStack (spacing: 15){
-                                            RequestPermissionCardView(geo: geo)
+                                            RequestPermissionCardView(geo: geo, role: .admin)
                                             
                                         }
                                         
@@ -88,7 +108,6 @@ struct HomeView: View {
                                 
                             }
                             .padding(.horizontal)
-                            .padding(.bottom)
                         }
                     }
                 }

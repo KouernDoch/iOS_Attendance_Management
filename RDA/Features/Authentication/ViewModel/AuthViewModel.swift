@@ -21,37 +21,16 @@ final class AuthViewModel: ObservableObject {
     
     private let userInfoKey = "userInfo"
     private var cacellables = Set<AnyCancellable>()
-    private let mockUsers: [String: (email: String, password: String, role: String, fullName: String)] = [
-        "admin": (email: "admin@gmail.com", password: "Admin123", role: "admin", fullName: "Admin User"),
-        "student": (email: "student@gmail.com", password: "Student123", role: "student", fullName: "Student User"),
-        "staff": (email: "staff@gmail.com", password: "Staff123", role: "staff", fullName: "Staff User")
+    private let mockUsers: [String: (email: String, password: String, role: String, fullName: String, imageUrl: String)] = [
+        "admin": (email: "admin@gmail.com", password: "Admin123", role: "admin", fullName: "Korea software HRD center", imageUrl: "https://ik.imagekit.io/qpan0syzt/images.png?updatedAt=1761920438268"),
+        "student": (email: "student@gmail.com", password: "Student123", role: "student", fullName: "Nhanh Kimson", imageUrl: "https://ik.imagekit.io/vfwwuqb8c/student5.png?updatedAt=1760629751498"),
+        "staff": (email: "staff@gmail.com", password: "Staff123", role: "staff", fullName: "Kouern Doch", imageUrl: "https://ik.imagekit.io/qpan0syzt/photo_2022-03-02_18-06-48.jpg?updatedAt=1761920346404")
     ]
     
     init() {
         loadPersistedUser()
         setupValidation()
     }
-    
-    
-//    
-//        .map { email -> Bool in
-//            guard !email.isEmpty else { return true } // not error when empty
-//            let emailRegex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}"
-//            return NSPredicate(format: "SELF MATCHES %@", emailRegex).evaluate(with: email)
-//        }
-//        .sink { [weak self] isValid in
-//            guard let self = self else { return }
-//            self.isValidEmail = isValid
-//            // only show error if user has typed something
-//            if !self.email.isEmpty {
-//                self.errorMessage = isValid ? nil : "Invalid email format"
-//            } else {
-//                self.errorMessage = nil
-//            }
-//        }
-//        .store(in: &cancellables)
-
-    
     
     func setupValidation(){
         $email
@@ -74,10 +53,6 @@ final class AuthViewModel: ObservableObject {
                     self.emailError = nil
                 }
             }
-        
-        
-        
-//            .assign(to: \.isValidEmail, on: self)
             .store(in: &cancellables)
         
         $password
@@ -99,7 +74,6 @@ final class AuthViewModel: ObservableObject {
                     self.passwordError = nil
                 }
             }
-//            .assign(to: \.isValidPassword, on: self)
             .store(in: &cancellables)
     }
     
@@ -118,7 +92,7 @@ final class AuthViewModel: ObservableObject {
         try? await Task.sleep(nanoseconds: 1_200_000_000)
         for (_, userData) in mockUsers {
             if email.lowercased() == userData.email.lowercased() && password == userData.password {
-                let mockUser = createMockUser(role: userData.role, fullName: userData.fullName, email: userData.email)
+                let mockUser = createMockUser(role: userData.role, fullName: userData.fullName, email: userData.email, imageUrl: userData.imageUrl)
                 currentUser = mockUser
                 isAuthenticated = true
                 persistCurrentUserToDefaults(mockUser)
@@ -138,10 +112,10 @@ final class AuthViewModel: ObservableObject {
         isLoading = false
     }
     
-    private func createMockUser(role: String, fullName: String, email: String) -> CurrentUser {
+    private func createMockUser(role: String, fullName: String, email: String, imageUrl: String) -> CurrentUser {
         let mockUserInfo = UserInfo(
             role: role,
-            imageURL: "https://ik.imagekit.io/vfwwuqb8c/student5.png?updatedAt=1760629751498",
+            imageURL: imageUrl,
             university: "Institute of Technology of Cambodia"
         )
         

@@ -8,6 +8,10 @@
 "edit_button" = "Edit";
 "done" = "Done";
 
+// Authentication
+"distance_to_school_message" = "Distance to school: %.2f m → %@";
+
+
 // admin header
 "welcom_back_admin" = "Welcom Back, Admin";
 "attendance_management_dashboard" = "Attendance Management Dashboard";
@@ -21,7 +25,7 @@
 // home screen
 "statistic" = "Statistic";
 "credit_attendance" = "Credit Attendance";
-"your_attitude_score_is" = "Your attitude score is";
+"your_attitude_score" = "Your attitude score";
 "attendance_summary" = "Attendance Summary";
 "extra_activity" = "Extra Activity";
 "date" = "Date";
@@ -41,6 +45,18 @@
 "request_permission" = "Request Permission";
 "reason" = "Reason";
 "shift" = "Shift";
+"today_staff_attendance" = "Today Staff's Attendance";
+"today_request_permission" = "Today Request Permission";
+"present" = "Present";
+"late" = "Late";
+"absent" = "Absent";
+"total_attendance" = "Total Attendance";
+"your_attendance" = "Your attendance";
+"updated" = "Updated";
+"attendance" = "Attendance";
+"done" = "Done";
+"instructor_name" = "Instractor Name";
+"join_overtime" = "Join Overtime";
 
 // Attendance screen
 "list_attendance" = "List Attendance";
@@ -187,6 +203,14 @@
 "november" = "November";
 "december" = "December";
 
+"mon" = "Mon";
+"tue" = "Tue";
+"wed" = "Wed";
+"thu" = "Thu";
+"fri" = "Fri";
+"sat" = "Sat";
+"sun" = "Sun";
+
 // Attendance status
 "late" = "Late";
 "permission" = "Permission";
@@ -245,3 +269,25 @@
 "Date type" = "Date type";
 "select_date" = "Select date";
 "Resend OTP" = "Resend OTP";
+// Policy - additional keys found in PolicyViewModel
+"Late Arrival Policy" = "Late Arrival Policy";
+"choose your each languages" = "Choose your language";
+"Weekend: The extra class research  8:00AM - 6:00PM" = "Weekend: Extra research class 8:00 AM - 6:00 PM";
+"Student need to extra research more than 2h." = "Students need to do extra research for more than 2 hours.";
+"Under 2 hours marked early leave can ask 6 times per month and 2 hours up marked go outside." = "Under 2 hours is marked as early leave (allowed up to 6 times/month); 2 hours or more is marked as going outside.";
+// Change Password - missing keys found in code
+"Invalid old password" = "Invalid old password";
+"Password must include uppercase, lowercase, number (min 8 chars)" = "Password must include uppercase, lowercase, number (min 8 chars)";
+"Passwords do not match" = "Passwords do not match";
+"All field are require." = "All field are require.";
+"Change password successfully." = "Change password successfully.";
+
+
+// PIN Code
+"set_pin" = "Set PIN";
+"please_set_up_a_pin_to_proceed" = "Please set up a PIN to proceed";
+"switch_to_6_digits" = "Switch to 6-digits";
+"switch_to_4_digits" = "Switch to 4-digits";
+"enter_your_pin_to_swipe" = "Enter your PIN to swipe";
+
+

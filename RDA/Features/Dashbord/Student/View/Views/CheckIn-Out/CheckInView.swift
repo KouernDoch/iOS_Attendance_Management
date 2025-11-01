@@ -35,4 +35,5 @@ struct CheckInInfoView: View {
 
 #Preview {
     StudentHome()
+        .environmentObject(LanguageManager.shared)
 }

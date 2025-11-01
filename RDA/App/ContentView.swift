@@ -3,45 +3,44 @@ import SwiftUI
 struct ContentView: View {
     var biometricManager = BiometricManager.shared
     private let role: UserRoles = AuthViewModel().getUserRole()
-    init() {
-        let appearance = UINavigationBarAppearance()
-        appearance.configureWithDefaultBackground()
-        let titleFont = UIFont(name: LanguageManager().getFont(),
-                               size: UIFont.preferredFont(forTextStyle: .title2).pointSize)
-        ?? UIFont.preferredFont(forTextStyle: .title2)
-        
-        let largeTitleFont = UIFont(name: LanguageManager().getFont(),
-                                    size: UIFont.preferredFont(forTextStyle: .largeTitle).pointSize)
-        ?? UIFont.preferredFont(forTextStyle: .largeTitle)
-        
-        appearance.titleTextAttributes = [
-            .font: titleFont
-        ]
-        appearance.largeTitleTextAttributes = [
-            .font: largeTitleFont
-        ]
-        
-        UINavigationBar.appearance().standardAppearance = appearance
+    var notification: LocalNotificationManager = LocalNotificationManager()
+    @StateObject private var tracker = RealTimeSchoolTracker()
+
+    init(){
+        notification.askPermission()
     }
     
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
-    @State private var selectedTab = 0
+    @State private var selectedTab = 4
     @State var checkBio = true
     @State var isUnlockBio: Bool = false
+    
+    private var isAllowToCheck: Bool {
+            tracker.isInSchool && isUnlockBio
+        }
+    @State private var showingAlert = false
+    
     var body: some View {
         NavigationStack {
             VStack(spacing: 0){
                 ZStack {
                     Color(colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
-                    CheckScreenWithRole(selectedTab: $selectedTab, isUnlockBio: $isUnlockBio, role: role)
+                    CheckScreenWithRole(selectedTab: $selectedTab, isUnlockBio: .constant(isAllowToCheck), role: role)
+                        .onChange(of: language.currentLocale) { oldValue, newValue in
+                            NavigationBarManager.shared.configureNavigationBar()
+                            NavigationBarManager.shared.refreshNavigationAppearance()
+                        }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 VStack {
                     CustomTabBar(selectedTab: $selectedTab, checkBio: $checkBio, role: role) {
                         isUnlockBio = false
-                        biometricManager.workWithBio{_ in 
+                        biometricManager.workWithBio{_ in
                             isUnlockBio = true
+                            if !tracker.isInSchool{
+                                showingAlert = true
+                            }
                             print("Biometric authentication successful!")
                         }
                     }
@@ -52,19 +51,31 @@ struct ContentView: View {
                 if biometricManager.isSupportBiometric(){
                     switch biometricManager.biometricType(){
                     case .faceID:
-                        print("FaceID")
+                        print("Working with FaceID")
                         self.checkBio = true
                         break;
                     case .touchID:
-                        print("TouchID")
+                        print("Working with TouchID")
                         self.checkBio = false
                         break;
                     default:
                         break;
                     }
                 }else{
-                    print("device not support biometric!")
+                    print("device doesn't support biometric!")
                 }
+            }
+            .alert(
+                Text(
+                    String(
+                        format: language.localizedString(forKey: "distance_to_school_message"),
+                        tracker.distanceToSchool,
+                        tracker.isInSchool ? "🏫" : "🚶‍♂️"
+                    )
+                ),
+                isPresented: $showingAlert
+            ) {
+                Button(language.localizedString(forKey: "ok"), role: .cancel) { }
             }
         }
     }

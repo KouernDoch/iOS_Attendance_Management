@@ -3,10 +3,13 @@
 "request" = "សំណើរ";
 "notification" = "សារដំណឹង";
 "profile" = "ពត៌មានផ្ទាល់ខ្លួន";
-"test" = "ការរចនាក្ដារចុចខ្មែរទំនើបសម្រាប់បង្កើនល្បឿនវាយអក្សរជាមួយនឹងការរចនាថ្មី។ ប្លង់ក្ដារចុចថ្មី គាំទ្រភាសារ៉ូម៉ាំងទៅជាភាសាខ្មែរ ជាមួយនឹងការបែងចែកពាក្យដោយស្វ័យប្រវត្តិដោយប្រើការសិក្សាស៊ីជម្រៅ(Deep learning)។";
 "welcome_message" = "សូមស្វាគមន៍";
 "edit_button" = "កែប្រែ";
 "done" = "រួចរាល់";
+
+// Authentication
+"distance_to_school_message" = "ចម្ងាយពីសាលា៖ %.2f ម៉ែត្រ → %@";
+
 // admin header
 "welcom_back_admin" = "សូមស្វាគមន៍​​ Admin";
 "attendance_management_dashboard" = "ផ្ទាំងគ្រប់គ្រងវត្តមាន";
@@ -21,7 +24,7 @@
 //home screen
 "statistic" = "ស្ថិតិ";
 "credit_attendance" = "វត្តមានក្រេឌីត";
-"your_attitude_score_is" = "ពិន្ទុអាកប្បកិរិយារបស់អ្នកគឺ";
+"your_attitude_score" = "ពិន្ទុអាកប្បកិរិយារបស់អ្នក";
 "attendance_summary" = "សង្ខេបវត្តមាន";
 "extra_activity" = "សកម្មភាពបន្ថែម";
 "date" = "កាលបរិច្ឆេទ";
@@ -41,6 +44,18 @@
 "request_permission" = "ស្នើសុំការអនុញ្ញាត";
 "reason" = "មូលហេតុ";
 "shift" = "វេន";
+"today_staff_attendance" = "វត្តមានបុគ្គលិកថ្ងៃនេះ";
+"today_request_permission" = "សំណើសុំការអនុញ្ញាតនៅថ្ងៃនេះ";
+"present" = "វត្តមាន";
+"late" = "យឺត";
+"absent" = "អវត្តមាន";
+"total_attendance" = "វត្តមានសរុប";
+"your_attendance" = "វត្តមានរបស់អ្នក";
+"updated" = "បានធ្វើបច្ចុប្បន្នភាព";
+"attendance" = "វត្តមាន";
+"done" = "បានបញ្ចប់";
+"instructor_name" = "ឈ្មោះគ្រូបង្រៀន";
+"join_overtime" = "ចូលរួមធ្វើម៉ោងបន្ថែម";
 
 // Attendance screen
 "list_attendance" = "បញ្ជីវត្តមាន";
@@ -186,6 +201,14 @@
 "november" = "វិច្ឆិកា";
 "december" = "ធ្នូ";
 
+"mon" = "ចន្ទ";
+"tue" = "អង្គារ";
+"wed" = "ពុធ";
+"thu" = "ព្រហ";
+"fri" = "សុក្រ";
+"sat" = "សៅរ៍";
+"sun" = "អាទិត្យ";
+
 
 //Attendance status
 "late" = "យឺត";
@@ -245,3 +268,23 @@
 "Date type" = "ប្រភេទកាលបរិច្ឆេទ";
 "select_date" = "ជ្រើសរើសកាលបរិច្ឆេទ";
 "Resend OTP" = "ផ្ញើ OTP ឡើងវិញ";
+// Policy - additional keys found in PolicyViewModel
+"Late Arrival Policy" = "គោលការណ៍មកយឺត";
+"choose your each languages" = "ជ្រើសរើសភាសារបស់អ្នក";
+"Weekend: The extra class research  8:00AM - 6:00PM" = "ចុងសប្តាហ៍៖ ថ្នាក់ស្រាវជ្រាវបន្ថែម 8:00 ព្រឹក - 6:00 ល្ងាច";
+"Student need to extra research more than 2h." = "សិស្សត្រូវការស្រាវជ្រាវបន្ថែមលើសពី 2 ម៉ោង";
+"Under 2 hours marked early leave can ask 6 times per month and 2 hours up marked go outside." = "ក្រោម 2 ម៉ោងត្រូវដាក់សម្គាល់ថាចេញមុន (អនុញ្ញាត 6 ដង/ខែ); 2 ម៉ោងឡើងត្រូវសម្គាល់ថាចេញក្រៅ";
+// Change Password - missing keys found in code
+"Invalid old password" = "ពាក្យសម្ងាត់ចាស់មិនត្រឹមត្រូវ";
+"Password must include uppercase, lowercase, number (min 8 chars)" = "ពាក្យសម្ងាត់ត្រូវមានអក្សរធំ អក្សរតូច និងលេខ (យ៉ាងហោចណាស់ 8 តួអក្សរ)";
+"Passwords do not match" = "ពាក្យសម្ងាត់មិនត្រូវគ្នា";
+"All field are require." = "គ្រប់វាលត្រូវតែបំពេញ";
+"Change password successfully." = "ប្តូរពាក្យសម្ងាត់បានជោគជ័យ";
+
+// PIN Code
+"set_pin" = "កំណត់លេខសម្ងាត់";
+"please_set_up_a_pin_to_proceed" = "សូមកំណត់លេខសម្ងាត់មួយដើម្បីបន្ត";
+"switch_to_6_digits" = "ប្ដូរទៅជា ៦ ខ្ទង់";
+"switch_to_4_digits" = "ប្ដូរទៅជា ៤ ខ្ទង់";
+"enter_your_pin_to_swipe" = "បញ្ចូលលេខសម្ងាត់របស់អ្នកដើម្បី Swipe";
+

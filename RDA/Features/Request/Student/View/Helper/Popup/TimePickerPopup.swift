@@ -26,8 +26,9 @@ struct TimePickerPopup: View {
             .datePickerStyle(.wheel)
             .labelsHidden()
             .padding(.horizontal, 8)
+            .background(.white)
+            .cornerRadius(16, corners: [.topLeft, .topRight])
             .padding(.top, 8)
-            .background(.thinMaterial)
             HStack {
                 Spacer()
                 Button(action: {
@@ -39,20 +40,18 @@ struct TimePickerPopup: View {
                     Text(languageManager.localizedString(forKey: "Done"))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                         .foregroundColor(.prime)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(.clear)
-                        .clipShape(.capsule)
+                        .padding()
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.bottom, 8)
-            .background(.thinMaterial)
+            .background(.white)
+            .cornerRadius(16, corners: [.bottomLeft,.bottomRight])
         }
     }
 }
 
 #Preview {
-    TimePickerPopup(isPresented: .constant(true), selectedTime: .constant(Date()), isSelectedTime: .constant(false))
+//    TimePickerPopup(isPresented: .constant(true), selectedTime: .constant(Date()), isSelectedTime: .constant(false))
+//        .environmentObject(LanguageManager.shared)
+    SetRule()
         .environmentObject(LanguageManager.shared)
 }
