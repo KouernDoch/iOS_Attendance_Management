@@ -82,6 +82,9 @@ struct StudentHome: View {
     private func performAction() {
             withAnimation(.spring()) {
                 swipeOffset = 250
+                if showSuccessMessage == false {
+                    swipeOffset = 0
+                }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 withAnimation {
