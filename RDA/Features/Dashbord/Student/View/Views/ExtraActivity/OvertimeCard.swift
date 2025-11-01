@@ -38,20 +38,20 @@ struct OvertimeCard: View {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(nameTitle)
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.029))
-                                        .foregroundColor(.black.opacity(0.6))
+                                        .foregroundColor(.blac.opacity(0.6))
                                     Text(instructorName)
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.032))
                                         .fontWeight(.semibold)
-                                        .foregroundColor(.black)
+                                        .foregroundColor(.blac)
                                 }
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(startTimeTitle)
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.029))
-                                        .foregroundColor(.black.opacity(0.6))
+                                        .foregroundColor(.blac.opacity(0.6))
                                     Text(startTime)
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.032))
                                         .fontWeight(.semibold)
-                                        .foregroundColor(.black)
+                                        .foregroundColor(.blac)
                                 }
                             }
                         }
@@ -63,20 +63,20 @@ struct OvertimeCard: View {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(shiftTitle)
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.029))
-                                        .foregroundColor(.black.opacity(0.6))
+                                        .foregroundColor(.blac.opacity(0.6))
                                     Text(shift)
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.032))
                                         .fontWeight(.semibold)
-                                        .foregroundColor(.black)
+                                        .foregroundColor(.blac)
                                 }
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(endTimeTitle)
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.029))
-                                        .foregroundColor(.black.opacity(0.6))
+                                        .foregroundColor(.blac.opacity(0.6))
                                     Text(endTime )
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.032))
                                         .fontWeight(.semibold)
-                                        .foregroundColor(.black)
+                                        .foregroundColor(.blac)
                                 }
                             }
                         }
@@ -86,20 +86,20 @@ struct OvertimeCard: View {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(DayTypeTitle ?? "Type")
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.029))
-                                        .foregroundColor(.black.opacity(0.6))
+                                        .foregroundColor(.blac.opacity(0.6))
                                     Text(weekdayType)
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.032))
                                         .fontWeight(.semibold)
-                                        .foregroundColor(.black)
+                                        .foregroundColor(.blac)
                                 }.opacity(DayTypeTitle == nil ? 0 : 1)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(durationTitle)
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.029))
-                                        .foregroundColor(.black.opacity(0.6))
+                                        .foregroundColor(.blac.opacity(0.6))
                                     Text("\(duration )h")
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.032))
                                         .fontWeight(.semibold)
-                                        .foregroundColor(.black)
+                                        .foregroundColor(.blac)
                                 }
                             }
                         }
@@ -108,9 +108,9 @@ struct OvertimeCard: View {
                     .padding(.bottom, 10)
                 }
                 .padding(.horizontal)
-                .background(Color.white)
+                .background(Color.whi)
             }
-            .background(Color.white)
+            .background(.whi)
             .cornerRadius(12)
             .shadow(color: Color.black.opacity(0.08), radius: 4, x: 0, y: 2)
         }

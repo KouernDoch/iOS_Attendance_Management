@@ -56,7 +56,7 @@ struct extraActivityCardView: View {
                         .font(.system(size: geo.size.width * 0.042))
                         .opacity(0.5)
                     Text(languageManager.localizedString(forKey: date))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                 }
                 Spacer()
                 Text(languageManager.localizedString(forKey: "overtime"))

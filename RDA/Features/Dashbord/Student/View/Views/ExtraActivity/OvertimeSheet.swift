@@ -51,18 +51,17 @@ struct OvertimeSheet: View {
                     }
                     
                 }
+                Button(action: {
+                    
+                }, label: {
+                    Text("join_overtime")
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+                        .background(.secon)
+                        .cornerRadius(geo.size.width * 0.03)
+                })
             }
-            
-            Button(action: {
-                
-            }, label: {
-                Text("join_overtime")
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity, maxHeight: geo.size.width * 0.13)
-                    .background(.secon)
-                    .cornerRadius(geo.size.width * 0.03)
-            })
         }
         .padding(.horizontal)
     }
