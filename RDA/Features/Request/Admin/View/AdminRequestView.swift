@@ -24,6 +24,7 @@ struct AdminRequestView : View {
     let columns = [
         GridItem(.flexible())
     ]
+    @StateObject var mockDataViewModel = MockDataViewModel()
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -60,20 +61,20 @@ struct AdminRequestView : View {
                             ScrollView(.vertical, showsIndicators: false){
                                 LazyVGrid(columns: columns, spacing: 16){
                                     if(tabname == "Leave"){
-                                        ForEach(statuses.indices, id: \.self){ index in
+                                        ForEach(mockDataViewModel.leaveList, id:\.permissionID){ item in
                                             NavigationLink(
-                                                destination: LeaveDetailView(requestDetailType: "Leave Request" ,role: UserRoles.admin)
+                                                destination: LeaveDetailView(requestDetailType: "Leave Request" ,role: UserRoles.admin, permissionId: item.permissionID, mockLeaveDetailData: mockDataViewModel)
                                             ){
-                                                CustomAdminRequestCard(title: "Leave Request", status: $statuses[index] )
+                                                CustomAdminRequestCard( name: item.appUser.fullName, title: "Leave Request", decs: item.reason, imageProfile: "student1", time: item.leaveTime ?? "", date: item.requestDate, status: .constant(item.status))
                                             }
                                         }
                                     }
                                     if(tabname == "Permission"){
-                                        ForEach(statuses.indices, id: \.self){ index in
+                                        ForEach(mockDataViewModel.permissionList, id: \.permissionID){ item in
                                             NavigationLink(
-                                                destination: PermissionDetailView(role: UserRoles.admin)
+                                                destination: PermissionDetailView(role: UserRoles.admin, permissionId: item.permissionID, mockPermissionDetailData: mockDataViewModel)
                                             ){
-                                                CustomAdminRequestCard(title: "Leave Early", status: $statuses[index])
+                                                CustomAdminRequestCard( name: item.appUser.fullName, title: "Leave Request", decs: item.reason, imageProfile: "student2", time: item.leaveTime ?? "", date: item.requestDate, status: .constant(item.status))
                                             }
                                         }
                                     }
@@ -90,6 +91,7 @@ struct AdminRequestView : View {
                                 .padding(.vertical)
                             }
                             .id(tabname)
+                            .padding(.top, -10)
                         }
                         .padding(.horizontal)
                         .sheet(isPresented: $isPresented){
@@ -109,6 +111,10 @@ struct AdminRequestView : View {
                         }
                     }
                 }
+            }
+            .onAppear{
+                mockDataViewModel.getPermissionData()
+                mockDataViewModel.getLeaveData()
             }
         }
     }

@@ -26,12 +26,14 @@ struct PermissionDetailView : View {
             return .warning
         }
     }
+    var permissionId: String = ""
+    @ObservedObject var mockPermissionDetailData: MockDataViewModel
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(userRoles: .constant(.student), geometry: geometry)
+                        CustomToolBarProfile(geometry: geometry, fullname: mockPermissionDetailData.leaveDetail?.appUser.fullName ?? "", studentClass: mockPermissionDetailData.leaveDetail?.appUser.userInfo.university ?? "", status: mockPermissionDetailData.leaveDetail?.status ?? .pending, imageUrl: "student2")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             HStack{
@@ -39,33 +41,18 @@ struct PermissionDetailView : View {
                                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                     .foregroundStyle(.prime)
                                 Spacer()
-                                Button(action:{
-                                    
-                                }){
-                                    Text(languageManager.localizedString(forKey: status.rawValue))
-                                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                                        .foregroundStyle(color)
-                                        .bold()
-                                        .padding(5)
-                                        .padding(.horizontal,3)
-                                        .overlay{
-                                            RoundedRectangle(cornerRadius: 10)
-                                                .fill(color.opacity(0.1))
-                                                .stroke(Color(color), lineWidth: 1)
-                                        }
-                                }
                             }
                             Divider()
                             
                             HStack{
-                                DateView(label: "Date", selectedDate: "24 Dec, 2025", iconUrl: "calendar")
-                                DurationLabel(duration: "2 hours", isViewOnly: true)
+                                DateView(label: "Date", selectedDate: mockPermissionDetailData.permissionDetail?.requestDate ?? "", iconUrl: "calendar")
+                                DurationLabel(duration: mockPermissionDetailData.permissionDetail?.requestTime ?? "" , isViewOnly: true)
                             }
                             HStack{
-                                DurationLabel(duration: "Leave Early", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
-                                DateView(label: "Start At", selectedDate: "05:00 AM", iconUrl: "clock.arrow.circlepath")
+                                DurationLabel(duration: mockPermissionDetailData.permissionDetail?.categoryType ?? "", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
+                                DateView(label: "Time", selectedDate: mockPermissionDetailData.permissionDetail?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
                             }
-                            TextEditField(label: "Reason", briefReasonPlaceholder: "I am sick", briefReason: .constant(""), isViewOnly: true, height: 170)
+                            TextEditField(label: "Reason", briefReasonPlaceholder: mockPermissionDetailData.permissionDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 170)
                         }
                         .padding()
                         .padding(.top, 20)
@@ -111,13 +98,16 @@ struct PermissionDetailView : View {
                     
                 }
             }
+            .onAppear{
+                mockPermissionDetailData.getPermissionById(permissionId)
+            }
         }
     }
 }
 
 #Preview {
     NavigationView{
-        PermissionDetailView(role: UserRoles.admin)
+        PermissionDetailView(role: UserRoles.admin, mockPermissionDetailData:  MockDataViewModel())
             .environmentObject(LanguageManager.shared)
     }
 }

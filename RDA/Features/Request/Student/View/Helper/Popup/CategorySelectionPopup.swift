@@ -54,7 +54,7 @@ struct CategorySelectionPopup: View {
          } label: {
              HStack{
                  Text(selectMenu.isEmpty ? languageManager.localizedString(forKey: "select_category") : selectMenu)
-                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                      .fontWeight(.medium)
                      .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
                      .lineLimit(1)

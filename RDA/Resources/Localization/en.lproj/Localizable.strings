@@ -281,3 +281,13 @@
 "Passwords do not match" = "Passwords do not match";
 "All field are require." = "All field are require.";
 "Change password successfully." = "Change password successfully.";
+
+
+// PIN Code
+"set_pin" = "Set PIN";
+"please_set_up_a_pin_to_proceed" = "Please set up a PIN to proceed";
+"switch_to_6_digits" = "Switch to 6-digits";
+"switch_to_4_digits" = "Switch to 4-digits";
+"enter_your_pin_to_swipe" = "Enter your PIN to swipe";
+
+

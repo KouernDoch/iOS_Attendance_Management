@@ -33,12 +33,14 @@ struct LeaveDetailView : View {
             return .warning
         }
     }
+    var permissionId: String = ""
+    @ObservedObject var mockLeaveDetailData: MockDataViewModel
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(userRoles: .constant(.student), geometry: geometry)
+                        CustomToolBarProfile(geometry: geometry, fullname: mockLeaveDetailData.leaveDetail?.appUser.fullName ?? "", studentClass: mockLeaveDetailData.leaveDetail?.appUser.userInfo.university ?? "", status: mockLeaveDetailData.leaveDetail?.status ?? .pending, imageUrl: "student1")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             HStack{
@@ -46,35 +48,20 @@ struct LeaveDetailView : View {
                                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                     .foregroundStyle(.prime)
                                 Spacer()
-                                Button(action:{
-                                    
-                                }){
-                                    Text(languageManager.localizedString(forKey: status.rawValue))
-                                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                                        .foregroundStyle(color)
-                                        .bold()
-                                        .padding(5)
-                                        .padding(.horizontal,3)
-                                        .overlay{
-                                            RoundedRectangle(cornerRadius: 10)
-                                                .fill(color.opacity(0.1))
-                                                .stroke(Color(color), lineWidth: 1)
-                                        }
-                                }
                             }
                             Divider()
                             
                             HStack{
-                                DateView(label: "Start Date", selectedDate: "24 Dec, 2025", iconUrl: "calendar")
-                                DateView(label: "End Date", selectedDate: "24 Dec, 2025", iconUrl: "calendar")
+                                DateView(label: "Date", selectedDate: mockLeaveDetailData.leaveDetail?.requestDate ?? "", iconUrl: "calendar")
+                                DateView(label: "Time", selectedDate: mockLeaveDetailData.leaveDetail?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
                                 
                             }
                             HStack{
                                 DurationLabel(duration: "2 hours", isViewOnly: true)
-                                FieldView(labelName: "Shift", text: "Morning")
+                                FieldView(labelName: "Shift", text: mockLeaveDetailData.leaveDetail?.shift ?? "")
                             }
-                            DurationLabel(duration: "Leave Early", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
-                            TextEditField(label: "Reason", briefReasonPlaceholder: "I am sick", briefReason: .constant(""), isViewOnly: true, height: 170)
+                            DurationLabel(duration: mockLeaveDetailData.leaveDetail?.categoryType ?? "", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
+                            TextEditField(label: "Reason", briefReasonPlaceholder: mockLeaveDetailData.leaveDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 170)
                         }
                         .padding()
                         .padding(.top, 20)
@@ -113,12 +100,15 @@ struct LeaveDetailView : View {
                     }
                     
                     ToolbarItem(placement: .principal) {
-                        Text("Permission Details")
+                        Text("Leave Details")
                             .font(.headline)
                             .foregroundStyle(.black)
                     }
                     
                 }
+            }
+            .onAppear{
+                mockLeaveDetailData.getLeaveById(id: permissionId)
             }
         }
     }
@@ -126,7 +116,7 @@ struct LeaveDetailView : View {
 
 #Preview {
     NavigationView{
-        LeaveDetailView(role: UserRoles.admin)
+        LeaveDetailView(role: UserRoles.admin, mockLeaveDetailData:  MockDataViewModel())
             .environmentObject(LanguageManager.shared)
     }
 }

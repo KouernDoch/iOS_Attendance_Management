@@ -1,9 +1,4 @@
-
-
-
-
 import SwiftUI
-
 struct AdminGaugeChartView: View {
     let value: Double
     let maxValue: Double
@@ -12,7 +7,6 @@ struct AdminGaugeChartView: View {
     let showValue: Bool
     let valueColor: Color
     let statusLabel: String
-    
     @State private var animatedValue: Double = 0
     
     init(
@@ -36,16 +30,13 @@ struct AdminGaugeChartView: View {
     var body: some View {
         GeometryReader { geo in
             let size = min(geo.size.width, geo.size.height)
-            let lineWidth = size * 0.12 // ✅ responsive line width
-            let valueFontSize = size * 0.25 // ✅ responsive font size
+            let lineWidth = size * 0.12
+            let valueFontSize = size * 0.25
             let labelFontSize = size * 0.13
             
             ZStack {
-                // Background circle
                 Circle()
                     .stroke(backgroundColor, lineWidth: lineWidth)
-
-                // Progress circle
                 Circle()
                     .trim(from: 0, to: animatedValue / maxValue)
                     .stroke(
@@ -57,17 +48,15 @@ struct AdminGaugeChartView: View {
                     )
                     .rotationEffect(.degrees(-90))
                     .animation(.easeInOut(duration: 1.0), value: animatedValue)
-
-                // Value text
                 if showValue {
                     VStack(spacing: 4) {
                         Text("\(Int(animatedValue))")
-                            .font(.system(size: valueFontSize, weight: .bold))
+                            .font(.custom(LanguageManager.shared.getFont(), size: valueFontSize))
+                            .bold()
                             .foregroundColor(valueColor)
                             .minimumScaleFactor(0.5)
-
-                        Text(statusLabel)
-                            .font(.system(size: labelFontSize))
+                        Text(LanguageManager.shared.localizedString(forKey: statusLabel))
+                            .font(.custom(LanguageManager.shared.getFont(), size: labelFontSize))
                             .foregroundColor(valueColor.opacity(0.7))
                             .minimumScaleFactor(0.5)
                     }

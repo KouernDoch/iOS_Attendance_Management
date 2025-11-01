@@ -1,6 +1,7 @@
 import Foundation
 import UserNotifications
 class LocalNotificationManager{
+    let weekdays = [2,3,4,5,6, 7]
     static var shared = LocalNotificationManager()
     func askPermission(){
         UNUserNotificationCenter.current()
@@ -18,7 +19,6 @@ class LocalNotificationManager{
         print("Cancel notification!")
     }
     
-    
     func reminder(){
         sentRemiderCheckinNotification()
         sentRemiderCheckoutNotification()
@@ -30,32 +30,35 @@ class LocalNotificationManager{
         content.subtitle = "Ready for a productive day?"
         content.body = "Make sure to check in before 8:00 AM and earn your streak!"
         content.sound = .default
-        // Set notification for 11:51
-        var dateComponents = DateComponents()
-        dateComponents.hour = 7
-        dateComponents.minute = 55
-
-        let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
-        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: trigger)
-
-        UNUserNotificationCenter.current().add(request)
+        
+        for weekday in weekdays {
+            var dateComponents = DateComponents()
+            dateComponents.hour = 7
+            dateComponents.minute = 55
+            dateComponents.weekday = weekday
+            
+            let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
+            let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: trigger)
+            UNUserNotificationCenter.current().add(request)
+        }
     }
     
     func sentRemiderCheckoutNotification(){
         let content = UNMutableNotificationContent()
         content.title = "Time to Check Out ⏰"
         content.subtitle = "You’ve done a great job today!"
-        content.body = "Don’t forget to check out before 5:00 PM to complete your day. 👏"
+        content.body = "Don’t forget to check out after 5:00 PM to complete your day. 👏"
         content.sound = .default
+              
+        for weekday in weekdays {
+            var dateComponents = DateComponents()
+            dateComponents.hour = 17
+            dateComponents.minute = 05
+            dateComponents.weekday = weekday
 
-        // Set notification for 11:51
-        var dateComponents = DateComponents()
-        dateComponents.hour = 16
-        dateComponents.minute = 55
-
-        let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
-        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: trigger)
-
-        UNUserNotificationCenter.current().add(request)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
+            let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: trigger)
+            UNUserNotificationCenter.current().add(request)
+        }
     }
 }

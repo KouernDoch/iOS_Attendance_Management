@@ -8,6 +8,7 @@ struct ContentView: View {
 
     init(){
         notification.askPermission()
+        notification.reminder()
     }
     
     @Environment(\.colorScheme) var colorScheme
@@ -26,7 +27,7 @@ struct ContentView: View {
             VStack(spacing: 0){
                 ZStack {
                     Color(colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
-                    CheckScreenWithRole(selectedTab: $selectedTab, isUnlockBio: .constant(isAllowToCheck), role: role)
+                    CheckScreenWithRole(selectedTab: $selectedTab, isUnlockBio: .constant(isAllowToCheck), role: .admin)
                         .onChange(of: language.currentLocale) { oldValue, newValue in
                             NavigationBarManager.shared.configureNavigationBar()
                             NavigationBarManager.shared.refreshNavigationAppearance()

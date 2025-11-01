@@ -27,6 +27,16 @@ struct CustomOvertimeCard : View {
             return .warning
         }
     }
+    var popupTitle : [Status] {
+        switch status {
+        case .approved:
+            return [.pending, .rejected]
+        case .rejected:
+            return [.approved, .pending]
+        case .pending:
+            return [.approved, .rejected]
+        }
+    }
     var body: some View {
         HStack(spacing: 20){
             Rectangle()
@@ -82,9 +92,7 @@ struct CustomOvertimeCard : View {
                         .foregroundStyle(.gra)
                     
                     Button(action:{
-                        if(status == .pending){
                             showStatusPopup = true
-                        }
                     }){
                         Text(languageManager.localizedString(forKey: status.rawValue))
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
@@ -122,14 +130,14 @@ struct CustomOvertimeCard : View {
                         showStatusPopup = false
                     }) {
                         HStack {
-                            Text("✅")
-                            Text(languageManager.localizedString(forKey: Status.approved.rawValue))
+//                            Text("✅")
+                            Text(languageManager.localizedString(forKey: popupTitle[0].rawValue))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
                             Spacer()
                         }
                         .foregroundStyle(.blac)
                         .padding()
-                        .background(Color.prime.opacity(0.1))
+                        .background(status == .approved ? .warning.opacity(0.1) : .prime.opacity(0.1))
                         .cornerRadius(10)
                     }
                     
@@ -139,14 +147,14 @@ struct CustomOvertimeCard : View {
                         showStatusPopup = false
                     }) {
                         HStack {
-                            Text("❌")
-                            Text(languageManager.localizedString(forKey: Status.rejected.rawValue))
+//                            Text("❌")
+                            Text(languageManager.localizedString(forKey: popupTitle[1].rawValue))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
                             Spacer()
                         }
                         .foregroundStyle(.blac)
                         .padding()
-                        .background(Color.error.opacity(0.1))
+                        .background(status == .rejected ? .warning.opacity(0.1) : .error.opacity(0.1))
                         .cornerRadius(10)
                     }
                     

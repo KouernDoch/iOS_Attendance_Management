@@ -29,6 +29,16 @@ struct CustomAdminRequestCard: View {
             return .warning
         }
     }
+    var popupTitle : [Status] {
+        switch status {
+        case .approved:
+            return [.pending, .rejected]
+        case .rejected:
+            return [.approved, .pending]
+        case .pending:
+            return [.approved, .rejected]
+        }
+    }
     var body: some View {
         HStack(spacing: 15){
             VStack(spacing: 10){
@@ -41,24 +51,22 @@ struct CustomAdminRequestCard: View {
                     .foregroundStyle(.blac)
             }
             Rectangle()
-                .frame(width: 3.5, height: 100)
+                .frame(width: 4, height: 110)
                 .foregroundStyle(color)
                 .cornerRadius(15)
-            VStack(alignment: .leading, spacing: 15){
-                VStack(alignment: .leading, spacing: 10){
+            VStack(alignment: .leading, spacing: 20){
+                VStack(alignment: .leading, spacing: 15){
                     HStack(alignment: .top){
                         Text(languageManager.localizedString(forKey: title))
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                             .foregroundStyle(.blac)
                             .bold()
                         Spacer()
                         Button(action:{
-                            if(status == .pending){
-                                showStatusPopup = true
-                            }
+                            showStatusPopup = true
                         }){
                             Text(languageManager.localizedString(forKey: status.rawValue))
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                                 .foregroundStyle(color)
                                 .bold()
                                 .padding(5)
@@ -71,7 +79,7 @@ struct CustomAdminRequestCard: View {
                         }
                     }
                     Text(languageManager.localizedString(forKey: decs))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                         .foregroundStyle(.gra)
                         .lineLimit(1)
                 }
@@ -80,17 +88,20 @@ struct CustomAdminRequestCard: View {
                         Image(systemName: "calendar")
                             .foregroundStyle(.secon)
                         Text(languageManager.localizedString(forKey: date))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                             .foregroundStyle(.gra)
                     }
                     HStack{
                         Image(systemName: "gauge.with.needle")
                             .foregroundStyle(.secon)
                         Text(languageManager.localizedString(forKey: time))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                             .foregroundStyle(.gra)
                     }
                     Spacer()
                     Text(languageManager.localizedString(forKey: role))
                         .foregroundStyle(.gra)
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                         
                 }
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
@@ -126,14 +137,14 @@ struct CustomAdminRequestCard: View {
                         showStatusPopup = false
                     }) {
                         HStack {
-                            Text("✅")
-                            Text(languageManager.localizedString(forKey: Status.approved.rawValue))
+//                            Text("✅")
+                            Text(languageManager.localizedString(forKey: popupTitle[0].rawValue))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
                             Spacer()
                         }
                         .foregroundStyle(.blac)
                         .padding()
-                        .background(Color.prime.opacity(0.1))
+                        .background(status == .approved ? .warning.opacity(0.1) : .prime.opacity(0.1))
                         .cornerRadius(10)
                     }
                     
@@ -143,14 +154,14 @@ struct CustomAdminRequestCard: View {
                         showStatusPopup = false
                     }) {
                         HStack {
-                            Text("❌")
-                            Text(languageManager.localizedString(forKey: Status.rejected.rawValue))
+//                            Text("❌")
+                            Text(languageManager.localizedString(forKey: popupTitle[1].rawValue))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
                             Spacer()
                         }
                         .foregroundStyle(.blac)
                         .padding()
-                        .background(Color.error.opacity(0.1))
+                        .background(status == .rejected ? .warning.opacity(0.1) : .error.opacity(0.1))
                         .cornerRadius(10)
                     }
                     
@@ -178,8 +189,8 @@ struct CustomAdminRequestCard: View {
 }
 
 #Preview {
-//    CustomAdminRequestCard()
-//        .padding()
-//        .environmentObject(LanguageManager.shared)
-//        //.background(.red)
+    CustomAdminRequestCard(status: .constant(.rejected))
+        .padding()
+        .environmentObject(LanguageManager.shared)
+        //.background(.red)
 }
