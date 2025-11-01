@@ -11,12 +11,12 @@ struct ExtraActivityCardView: View {
     
     @State var isSelectedActivity: ExtraActivity?
     
-    @StateObject var model = ExtraActivityCardViewModel()
+    @StateObject var viewModel = ExtraActivityCardViewModel()
     
     var body: some View {
         
         VStack(spacing: 15){
-            ForEach(model.extraActivitiesList) { activity in
+            ForEach(viewModel.extraActivitiesList) { activity in
                 extraActivityCardView(date: activity.date, instructorName: activity.instructorName, attendee: activity.attendee, overtimeType: activity.overtimeType, geo: geo, colorScheme: colorScheme)
                     .onTapGesture {
                         isSelectedActivity = activity
@@ -53,7 +53,8 @@ struct extraActivityCardView: View {
                         .font(.system(size: geo.size.width * 0.042))
                         .opacity(0.5)
                     Text(languageManager.localizedString(forKey: date))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        .fontWeight(.bold)
                 }
                 Spacer()
                 Text(languageManager.localizedString(forKey: "overtime"))
