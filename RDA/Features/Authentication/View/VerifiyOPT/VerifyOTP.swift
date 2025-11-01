@@ -102,7 +102,7 @@ struct VerifyOTP: View {
             let status = (isKeyboardShowing && otpViewModel.otp.count == index)
             
             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .stroke(status ? .blac : .gra, lineWidth: status ? 1 : 0.5)
+                .stroke(status ? .prime : .gra, lineWidth: status ? 1 : 0.5)
                 .animation(.easeInOut(duration: 0.2), value: status)
         }
         .frame(maxWidth: .infinity)

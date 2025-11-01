@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 struct ProfileAdminView: View{
     @StateObject var languageManager: LanguageManager = LanguageManager()
     @StateObject var authViewModel = AuthViewModel()
@@ -23,9 +22,8 @@ struct ProfileAdminView: View{
     var body: some View {
         NavigationStack{
             ScrollView{
-
-            VStack(alignment: .leading){
-                                    VStack(alignment: .leading){
+                VStack(alignment: .leading){
+                    VStack(alignment: .leading){
                         ProfileInformation(role: .admin, imageUrl: $imageUrl, name: $name, email: $email)
                             .frame(maxWidth: .infinity)
                     }
@@ -38,8 +36,8 @@ struct ProfileAdminView: View{
                     }
                     SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
                     FormDownloadExcell()
-                    .padding(.bottom)
-                    .padding(.top, 8)
+                        .padding(.bottom)
+                        .padding(.top, 8)
                 }
                 .padding(.horizontal)
             }
@@ -64,7 +62,7 @@ struct ProfileAdminView: View{
                                 .frame(width: 38, height: 38)
                         }
                     }
-
+                    
                     Button(role: .destructive, action: {
                         Task { auth.logout() }
                     }) {
@@ -89,10 +87,10 @@ struct ProfileAdminView: View{
                 }
             }
         }
-        .navigationTitle(languageManager.localizedString(forKey: "profile"))
         .navigationDestination(isPresented: $isShowSetRule) {
             SetRule()
         }
+        .navigationTitle(languageManager.localizedString(forKey: "profile"))
     }
     private func loadUserData() {
         if let user = authViewModel.getCurrentUserFromDefaults() {
