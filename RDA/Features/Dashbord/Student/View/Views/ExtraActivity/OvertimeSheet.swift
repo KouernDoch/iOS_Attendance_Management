@@ -4,12 +4,7 @@ import SwiftUI
 
 struct OvertimeSheet: View {
     
-    let overtime: [Overtime] = [
-        Overtime(studentName: "Sou Phallin", studetClass: "PVH", startTime: "09:00 am", endTime: "03:00 pm", duration: "4.5"),
-        Overtime(studentName: "San Simaneth", studetClass: "PVH", startTime: "09:00 am", endTime: "04:00 pm", duration: "5.5"),
-        Overtime(studentName: "Morng Many", studetClass: "PVH", startTime: "09:00 am", endTime: "03:00 pm", duration: "4.5"),
-        Overtime(studentName: "Mouern Sovanara", studetClass: "PVH", startTime: "10:00 am", endTime: "05:00 pm", duration: "5.5")
-    ]
+    @StateObject var viewModel = OvertimeViewModel()
     
     var geo: GeometryProxy
     
@@ -45,7 +40,7 @@ struct OvertimeSheet: View {
             // Attendee card
             LazyVStack(spacing: 12) {
                 ScrollView{
-                    ForEach(overtime) { schedule in
+                    ForEach(viewModel.overtimeList) { schedule in
                         OvertimeCard(instructorName: schedule.studentName, shift: schedule.studetClass, startTime: schedule.startTime, endTime: schedule.endTime, weekdayType: "", duration: schedule.duration, status: "String",nameTitle: "Student Name",shiftTitle: "Class",DayTypeTitle: "")
                         
                     }

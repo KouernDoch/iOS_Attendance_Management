@@ -6,20 +6,17 @@ import SwiftUI
 struct ExtraActivityCardView: View {
     
     var geo: GeometryProxy
+    
     @Environment(\.colorScheme) var colorScheme
     
     @State var isSelectedActivity: ExtraActivity?
-        
-    let activities: [ExtraActivity] = [
-        ExtraActivity(date: "Oct 23, 2025", instructorName: "Cher Doch", attendee: 9, overtimeType: "Weekend"),
-        ExtraActivity(date: "Oct 23, 2025", instructorName: "Cher Doch", attendee: 9, overtimeType: "Weekend"),
-        ExtraActivity(date: "Oct 22, 2025", instructorName: "Cher Seyha", attendee: 9, overtimeType: "Weekend")
-    ]
+    
+    @StateObject var model = ExtraActivityCardViewModel()
     
     var body: some View {
         
         VStack(spacing: 15){
-            ForEach(activities) { activity in
+            ForEach(model.extraActivitiesList) { activity in
                 extraActivityCardView(date: activity.date, instructorName: activity.instructorName, attendee: activity.attendee, overtimeType: activity.overtimeType, geo: geo, colorScheme: colorScheme)
                     .onTapGesture {
                         isSelectedActivity = activity
