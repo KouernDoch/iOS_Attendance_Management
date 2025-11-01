@@ -130,7 +130,7 @@ struct PasswordSectionView: View {
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
                     .stroke(
-                        !isValid && !password.isEmpty ? Color.gra.opacity(0.3) : Color.gray.opacity(0.3),
+                        !isValid && !password.isEmpty ? Color.error.opacity(0.3) : Color.clear,
                         lineWidth: 1
                     )
             )
