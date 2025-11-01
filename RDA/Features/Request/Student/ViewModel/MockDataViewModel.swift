@@ -195,7 +195,7 @@ class MockDataViewModel: ObservableObject {
         }
     }
     
-    func getLeaveById(_ id: String) {
+    func getLeaveById(id: String) {
         isLoading = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
             self.isLoading = false

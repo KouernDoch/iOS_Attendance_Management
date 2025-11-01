@@ -190,6 +190,13 @@ struct PermissionDetailRequestView : View {
                                 TextEditField(label: reasonType, briefReasonPlaceholder: mockDataViewModel.permissionDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true)
                             }
                             
+                            if isEdit{
+                                HStack{
+                                    CustomSubmitRequestButton(iconUrl: "paperplane", title: "Submit"){
+                                        
+                                    }
+                                }
+                            }
                         }
                         .padding()
                         .padding(.top, 20)

@@ -146,6 +146,14 @@ struct OvertimeDetailRequestView : View {
                             } else {
                                 TextEditField(label: reasonType, briefReasonPlaceholder: mockDataViewModel.overtimeDetail?.objective ?? "", briefReason: .constant(""), isViewOnly: true)
                             }
+                            
+                            if isEdit{
+                                HStack{
+                                    CustomSubmitRequestButton(iconUrl: "paperplane", title: "Submit"){
+                                        
+                                    }
+                                }
+                            }
                         }
                         .padding()
                         .padding(.top, 20)
