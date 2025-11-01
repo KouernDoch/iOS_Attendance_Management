@@ -56,6 +56,9 @@
 "done" = "បានបញ្ចប់";
 "instructor_name" = "ឈ្មោះគ្រូបង្រៀន";
 "join_overtime" = "ចូលរួមធ្វើម៉ោងបន្ថែម";
+"student_name" = "ឈ្មោះសិស្ស";
+"pending" = "កំពុងរង់ចាំ";
+"duration" = "រយៈពេល";
 
 // Attendance screen
 "list_attendance" = "បញ្ជីវត្តមាន";

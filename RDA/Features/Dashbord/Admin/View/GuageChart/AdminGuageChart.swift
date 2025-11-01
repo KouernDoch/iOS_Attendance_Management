@@ -73,7 +73,8 @@ struct AdminGaugeChartView: View {
 
 
 struct AdminMultiGaugeView: View {
-    
+    @EnvironmentObject var languageManager: LanguageManager
+
     let totalStudents: Double = 100
     let lateCount: Double = 12
     let absentCount: Double = 5
@@ -102,7 +103,7 @@ struct AdminMultiGaugeView: View {
                             backgroundColor: presentBGColor,
                             foregroundColor: presentColor,
                             valueColor: presentColor,
-                            statusLabel: "Present"
+                            statusLabel: languageManager.localizedString(forKey: "present")
                         )
                         
                         AdminGaugeChartView(
@@ -111,7 +112,7 @@ struct AdminMultiGaugeView: View {
                             backgroundColor: lateBGColor,
                             foregroundColor: lateColor,
                             valueColor: lateColor,
-                            statusLabel: "Late"
+                            statusLabel: languageManager.localizedString(forKey: "late")
                         )
 
                         AdminGaugeChartView(
@@ -120,7 +121,7 @@ struct AdminMultiGaugeView: View {
                             backgroundColor: absentBGColor,
                             foregroundColor: absentColor,
                             valueColor: absentColor,
-                            statusLabel: "Absent"
+                            statusLabel: languageManager.localizedString(forKey: "absent")
                         )
 
                     }

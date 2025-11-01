@@ -3,7 +3,8 @@
 import SwiftUI
 
 struct OvertimeSheet: View {
-    
+    @EnvironmentObject var languageManager : LanguageManager
+
     @StateObject var viewModel = OvertimeViewModel()
     
     var geo: GeometryProxy
@@ -20,16 +21,17 @@ struct OvertimeSheet: View {
             
             HStack{
                 VStack (alignment: .leading){
-                    Text("date")
-                        .font(.subheadline)
+                    Text(languageManager.localizedString(forKey: "date"))
+                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+
                     Text("Apr 23, 2026")
-                        .font(.headline)
+                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                 }
                 
                 Spacer()
                 
-                Text("Panding")
-                    .font(.subheadline)
+                Text(languageManager.localizedString(forKey: "pending"))
+                    .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     .padding(.vertical, geo.size.width * 0.019)
                     .padding(.horizontal, geo.size.width * 0.08)
                     .foregroundColor(.warning)
@@ -41,7 +43,19 @@ struct OvertimeSheet: View {
             LazyVStack(spacing: 12) {
                 ScrollView{
                     ForEach(viewModel.overtimeList) { schedule in
-                        OvertimeCard(instructorName: schedule.studentName, shift: schedule.studetClass, startTime: schedule.startTime, endTime: schedule.endTime, weekdayType: "", duration: schedule.duration, status: "String",nameTitle: "Student Name",shiftTitle: "Class",DayTypeTitle: "")
+                        OvertimeCard(
+                            instructorName: schedule.studentName,
+                            shift: schedule.studetClass,
+                            startTime: schedule.startTime,
+                            endTime: schedule.endTime,
+                            weekdayType: "",
+                            duration: schedule.duration,
+                            status: "String",
+                            nameTitle: languageManager.localizedString(forKey: "student_name"),
+                            shiftTitle: languageManager.localizedString(forKey: "class"),
+                            DayTypeTitle: "",
+                            durationTitle: languageManager.localizedString(forKey: "duration")
+                        )
                         
                     }
                     
@@ -49,8 +63,8 @@ struct OvertimeSheet: View {
                 Button(action: {
                     
                 }, label: {
-                    Text("join_overtime")
-                        .font(.headline)
+                    Text(languageManager.localizedString(forKey: "join_overtime"))
+                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
                         .background(.secon)

@@ -82,7 +82,7 @@ struct StaffHome: View {
                                     backgroundColor: presentBGColor,
                                     foregroundColor: presentColor,
                                     valueColor: presentColor,
-                                    statusLabel: "Present"
+                                    statusLabel: languageManager.localizedString(forKey: "present")
                                 )
                                 
                                 StaffGaugeChartView(
@@ -91,7 +91,7 @@ struct StaffHome: View {
                                     backgroundColor: lateBGColor,
                                     foregroundColor: lateColor,
                                     valueColor: lateColor,
-                                    statusLabel: "Late"
+                                    statusLabel: languageManager.localizedString(forKey: "late")
                                 )
                                 
                                 StaffGaugeChartView(
@@ -100,7 +100,7 @@ struct StaffHome: View {
                                     backgroundColor: absentBGColor,
                                     foregroundColor: absentColor,
                                     valueColor: absentColor,
-                                    statusLabel: "Absent"
+                                    statusLabel: languageManager.localizedString(forKey: "absent")
                                 )
                             }
                             .frame(height: geo.size.width * 0.25)
@@ -146,6 +146,9 @@ struct StaffHome: View {
     private func performAction() {
             withAnimation(.spring()) {
                 swipeOffset = 250
+                if showSuccessMessage == false {
+                    swipeOffset = 0
+                }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 withAnimation {

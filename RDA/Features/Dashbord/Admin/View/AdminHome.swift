@@ -25,7 +25,7 @@ struct HomeView: View {
                             VStack(alignment: .leading, spacing: 16){
                                 HStack{
                                     Text(LanguageManager.shared.localizedString(forKey: "today_students_attendance"))
-                                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title3).pointSize))
+                                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                     Spacer()
                                     
                                     Menu(content: {
@@ -46,7 +46,7 @@ struct HomeView: View {
                                             .resizable()
                                             .scaledToFit()
                                             .frame(width: geo.size.width * 0.05)
-                                            .foregroundColor(.black)
+                                            .foregroundColor(.blac)
                                     })
                                 }
                                 
@@ -55,7 +55,7 @@ struct HomeView: View {
                                 
                                 VStack (alignment: .leading){
                                     Text(languageManager.localizedString(forKey: "today_staff_attendance"))
-                                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title3).pointSize))
+                                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                     Grid (alignment: .topLeading, horizontalSpacing: 16){
                                         GridRow{
                                             StaffAttendanceView(geo: geo)
@@ -87,7 +87,7 @@ struct HomeView: View {
                                 
                                 VStack (alignment: .leading){
                                     Text(languageManager.localizedString(forKey: "today_request_permission"))
-                                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title3).pointSize))
+                                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                     VStack (spacing: 15){
                                         RequestPermissionCardView(geo: geo, role: .admin)
                                     }

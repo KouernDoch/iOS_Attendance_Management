@@ -3,6 +3,8 @@
 import SwiftUI
 
 struct SwipeButtonView: View {
+    @EnvironmentObject var languageManager: LanguageManager
+
     var currentAction: ActionType
     @Binding var swipeOffset: CGFloat
     var onComplete: () -> Void
@@ -45,7 +47,7 @@ struct SwipeButtonView: View {
                 )
 
             Image(systemName: "chevron.right")
-                .font(.title2)
+                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title2).pointSize))
                 .foregroundColor(currentAction == .checkIn ? .blue : .red)
                 .offset(x: swipeOffset - 120)
         }

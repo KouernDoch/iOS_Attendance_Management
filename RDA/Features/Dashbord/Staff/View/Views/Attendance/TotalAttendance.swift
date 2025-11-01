@@ -64,6 +64,8 @@ struct SegmentedRingGaugeStaff: View {
 
 struct TotalAttendanceCard: View {
     
+    @EnvironmentObject var languageManager: LanguageManager
+    
     let presentCount: Double
     let lateCount: Double
     
@@ -77,12 +79,12 @@ struct TotalAttendanceCard: View {
     var body: some View {
         VStack (alignment: .leading){
             VStack(alignment: .leading) {
-                Text("statistic")
-                    .font(.system(size: geo.size.width * 0.04))
-                    .font(.caption)
+                Text(languageManager.localizedString(forKey: "statistic"))
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                     .foregroundColor(.gray)
-                Text("total_attendance")
-                    .font(.system(size: geo.size.width * 0.033, weight: .semibold))
+                Text(languageManager.localizedString(forKey: "total_attendance"))
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                    .fontWeight(.semibold)
             }
             
             Divider()
@@ -106,11 +108,11 @@ struct TotalAttendanceCard: View {
 
                     
                     VStack(spacing: 4) {
-                        Text("your_attendance")
+                        Text(languageManager.localizedString(forKey: "your_attendance"))
                             .font(.system(size: geo.size.width * 0.035))
                             .fontWeight(.semibold)
 
-                        Text("updated \(formatDateInCard(Date()))")
+                        Text("\(languageManager.localizedString(forKey: "updated")) \(formatDateInCard(Date()))")
                             .font(.system(size: geo.size.width * 0.028))
                             .foregroundColor(.gray)
                     }

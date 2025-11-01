@@ -37,7 +37,7 @@ struct requestPermissionCard: View {
                 
                 VStack(alignment: .leading) {
                     Text(languageManager.localizedString(forKey: name))
-                        .font(.custom(languageManager.getFont(), size: geo.size.width * 0.045))
+                        .font(.custom(languageManager.getFont(), size: geo.size.width * 0.042))
                         .fontWeight(.semibold)
                         .foregroundColor(.blac)
                     

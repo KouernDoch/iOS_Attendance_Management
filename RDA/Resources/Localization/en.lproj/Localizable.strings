@@ -57,6 +57,9 @@
 "done" = "Done";
 "instructor_name" = "Instractor Name";
 "join_overtime" = "Join Overtime";
+"student_name" = "Student Name";
+"pending" = "Pending";
+"duration" = "Duration";
 
 // Attendance screen
 "list_attendance" = "List Attendance";

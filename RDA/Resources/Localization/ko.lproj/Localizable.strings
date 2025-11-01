@@ -56,6 +56,9 @@
 "done" = "완료";
 "instructor_name" = "강사 이름";
 "join_overtime" = "초과 근무 참여";
+"student_name" = "학생 이름";
+"pending" = "보류 중";
+"duration" = "기간";
 
 // Attendance Screen student
 "list_attendance" = "출석 목록";
