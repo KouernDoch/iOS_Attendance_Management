@@ -20,8 +20,10 @@ struct StaffRequestView : View {
     @State private var showFullScreen = false
     var role: String? = "staff"
     @State private var userRoles: UserRoles = .student
-    @StateObject private var permissionViewModel: PermissionViewModel = PermissionViewModel()
-    @StateObject private var mockDataViewModel: MockDataViewModel = MockDataViewModel()
+//    @StateObject private var permissionViewModel: PermissionViewModel = PermissionViewModel()
+//    @StateObject private var mockDataViewModel: MockDataViewModel = MockDataViewModel()
+//    @EnvironmentObject var mockDataViewModel: MockDataViewModel
+    private var mockDataViewModel = MockDataViewModel.shared
     let columns = [
         GridItem(.flexible())
     ]
@@ -132,4 +134,6 @@ struct StaffRequestView : View {
     //ContentView()
     StaffRequestView()
         .environmentObject(LanguageManager.shared)
+        .environmentObject(MockDataViewModel.shared)
+    
 }

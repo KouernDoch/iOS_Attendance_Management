@@ -70,6 +70,17 @@ struct OvertimeDetailRequestView : View {
         
         return String(format: "%02d:%02d", hours, minutes)
     }
+    
+    var calendar = Calendar.current
+
+    var startHour: Int {
+        Calendar.current.component(.hour, from: selectedStartTime)
+    }
+
+    var endHour: Int {
+        Calendar.current.component(.hour, from: selectedEndTime)
+    }
+
     var overtimeId: String = ""
     @ObservedObject var mockDataViewModel: MockDataViewModel
     var body: some View {
@@ -149,8 +160,42 @@ struct OvertimeDetailRequestView : View {
                             
                             if isEdit{
                                 HStack{
-                                    CustomSubmitRequestButton(iconUrl: "paperplane", title: "Submit"){
+                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/) {
                                         
+                                        let startedTime = EdTime(hour: startHour, minute: 0, second: 0, nano: 0)
+                                        let endedTime = EdTime(hour: endHour, minute: 0, second: 0, nano: 0)
+                                        
+
+                                        let user = CurrentUserInfo(
+                                            userID: UUID().uuidString,
+                                            fullName: "Mock User",
+                                            email: "mock@company.com",
+                                            userInfo: UserInfoOvertime(
+                                                additionalProp1: AdditionalProp(),
+                                                additionalProp2: AdditionalProp(),
+                                                additionalProp3: AdditionalProp()
+                                            ),
+                                            createdAt: ISO8601DateFormatter().string(from: Date()),
+                                            updatedAt: ISO8601DateFormatter().string(from: Date())
+                                        )
+                                        
+                                        let newOvertime = PayloadItem(
+                                            overtimeID: UUID().uuidString,
+                                            requestTime: selectedDate.formatted(.dateTime.month(.abbreviated).day().year()),
+                                            startedTime: startedTime,
+                                            endedTime: endedTime,
+                                            objective: briefReason,
+                                            duration: "\(endHour - startHour) hours",
+                                            status: .pending,
+                                            isWeekDay: true,
+                                            rejectionReason: "",
+                                            currentUser: user,
+                                            createdAt: ISO8601DateFormatter().string(from: Date()),
+                                            updatedAt: ISO8601DateFormatter().string(from: Date())
+                                        )
+                                        
+                                        mockDataViewModel.updateOvertime(by: overtimeId, with: newOvertime)
+                                        dismiss()
                                     }
                                 }
                             }
@@ -220,9 +265,11 @@ struct OvertimeDetailRequestView : View {
                                         }
                                     }
                                     Button(action:{
+                                        mockDataViewModel.deleteOvertime(by: overtimeId)
                                         isEdit = false
                                         isDelete = true
                                         showPicker = false
+                                        dismiss()
                                     }){
                                         HStack{
                                             Image(systemName: "trash")

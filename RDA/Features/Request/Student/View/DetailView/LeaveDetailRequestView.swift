@@ -20,6 +20,7 @@ struct LeaveDetailRequestView: View {
     @State private var isDelete = false
     
     @State private var isRotated = false
+    @State private var category : String = ""
     @State private var showPopup = false
     @State private var showStartDatePicker = false
     @State private var showEndDatePicker = false
@@ -67,6 +68,11 @@ struct LeaveDetailRequestView: View {
                                 .foregroundStyle(.prime)
                                 .bold()
                             if isEdit{
+                                VStack(alignment: .leading){
+                                    Text(languageManager.localizedString(forKey: "Category"))
+                                        .foregroundStyle(.blac)
+                                    CategorySelectionPopup(selectedCategory: $category, geometry: geometry, typeRequest: "Leave Request")
+                                }
                                 HStack{
                                     VStack{
                                         CalendaLabel( label: "Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
@@ -130,8 +136,33 @@ struct LeaveDetailRequestView: View {
                             }
                             if isEdit{
                                 HStack{
-                                    CustomSubmitRequestButton(iconUrl: "paperplane", title: "Edit"){
+                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/){
+                                        let user = AppUser(
+                                            userID: UUID().uuidString,
+                                            fullName: "User ",
+                                            email: "user@example.com",
+                                            userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP"),
+                                            createdAt: "2025-10-01T09:00:00Z",
+                                            updatedAt: "2025-10-30T09:00:00Z"
+                                        )
                                         
+                                        let adminResponse = AdminResponseDTO(responseDialog: "Approved by Admin ")
+                                        
+                                        let newItem = Item(
+                                            permissionID: UUID().uuidString,
+                                            appUser: user,
+                                            categoryType: /*category*/ "",
+                                            requestDate: selectedStartDate.formatted(.dateTime.month(.abbreviated).day().year()),
+                                            leaveTime: selectedStartTime.formatted(.dateTime.hour().minute()) ,
+                                            shift: shiftType.rawValue,
+                                            reason: briefReason,
+                                            status: .pending,
+                                            createdAt: "2025-10-01T09:00:00Z",
+                                            updatedAt: "2025-10-30T09:00:00Z",
+                                            adminResponseDTO: adminResponse
+                                        )
+                                        mockDataViewModel.updateLeave(by: permissionId, with: newItem)
+                                        dismiss()
                                     }
                                 }
                             }
@@ -201,9 +232,11 @@ struct LeaveDetailRequestView: View {
                                         }
                                     }
                                     Button(action:{
+                                        mockDataViewModel.deleteLeave(by: permissionId)
                                         isEdit = false
                                         isDelete = true
                                         showPicker = false
+                                        dismiss()
                                     }){
                                         HStack{
                                             Image(systemName: "trash")
@@ -240,5 +273,6 @@ struct LeaveDetailRequestView: View {
     NavigationStack{
         LeaveDetailRequestView(role: UserRoles.student, mockDataViewModel: MockDataViewModel())
             .environmentObject(LanguageManager.shared)
+            //.preferredColorScheme(.dark)
     }
 }

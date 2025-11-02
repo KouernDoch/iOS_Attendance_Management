@@ -67,8 +67,8 @@ struct OvertimeRequestView: View {
         
         return String(format: "%02d:%02d", hours, minutes)
     }
-    @EnvironmentObject var mockDataViewModel: MockDataViewModel
-    
+//    @EnvironmentObject var mockDataViewModel: MockDataViewModel
+    private var mockDataViewModel = MockDataViewModel.shared
     var body: some View {
         ScrollView(){
             VStack(spacing: 20){
@@ -192,10 +192,10 @@ struct OvertimeRequestView: View {
     }
     
     private func isFormatValid() -> Bool {
-        return !briefReason.isEmpty &&
-               selectedDate >= Date() &&
-               selectedStartTime >= Date() &&
-               selectedEndTime >= selectedStartTime
+        return !briefReason.isEmpty
+//               selectedDate >= Date() &&
+//               selectedStartTime >= Date() &&
+//               selectedEndTime >= selectedStartTime
     }
     
 }
@@ -204,6 +204,6 @@ struct OvertimeRequestView: View {
     NavigationView{
         OvertimeRequestView()
             .environmentObject(LanguageManager.shared)
-            .environmentObject(MockDataViewModel.shared)
+            //.environmentObject(MockDataViewModel.shared)
     }
 }

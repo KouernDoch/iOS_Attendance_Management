@@ -50,7 +50,7 @@ struct LeaveRequestView: View {
             return ""
         }
     }
-    @EnvironmentObject var mockData : MockDataViewModel
+    private var mockData = MockDataViewModel.shared
     
     var body: some View {
         GeometryReader{(geo) in
@@ -106,7 +106,7 @@ struct LeaveRequestView: View {
                         .frame(maxWidth: .infinity)
                     }
                     
-                    DurationLabel(duration: duration)
+//                    DurationLabel(duration: duration)
                     
                     TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $briefReason)
                     Spacer()
@@ -167,8 +167,8 @@ struct LeaveRequestView: View {
     private func isFormatValid() -> Bool {
         return !category.isEmpty &&
                !briefReason.isEmpty &&
-               selectedStartDate >= Date() &&
-               selectedStartTime >= Date() &&
+//               selectedStartDate >= Date() &&
+//               selectedStartTime >= Date() &&
                shiftType.rawValue != ""
     }
 }
@@ -177,6 +177,5 @@ struct LeaveRequestView: View {
     NavigationStack{
         LeaveRequestView()
             .environmentObject(LanguageManager.shared)
-            .environmentObject(MockDataViewModel.shared)
     }
 }

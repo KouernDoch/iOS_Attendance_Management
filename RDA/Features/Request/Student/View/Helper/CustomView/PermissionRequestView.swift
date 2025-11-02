@@ -53,7 +53,8 @@ struct PermissionRequestView: View {
             return "00:00"
         }
     }
-    @EnvironmentObject var mockData: MockDataViewModel
+//    @EnvironmentObject var mockData: MockDataViewModel
+    private var mockData = MockDataViewModel.shared
     var body: some View {
         GeometryReader{ geo in
             ScrollView(showsIndicators: false){
@@ -133,7 +134,7 @@ struct PermissionRequestView: View {
                             updatedAt: "2025-10-30T09:00:00Z",
                             adminResponseDTO: adminResponse
                         )
-                        mockData.addLeave(newItem)
+                        mockData.addPermission(newItem)
                         dismiss()
                     }
                 }
@@ -172,9 +173,9 @@ struct PermissionRequestView: View {
     }
     private func isFormatValid() -> Bool {
         return !category.isEmpty &&
-               !briefReason.isEmpty &&
-               selectedDate >= Date() &&
-               selectedCheckInTime >= Date()
+               !briefReason.isEmpty //&&
+//               selectedDate >= Date() &&
+//               selectedCheckInTime >= Date()
     }
 
 
@@ -184,6 +185,6 @@ struct PermissionRequestView: View {
     NavigationView{
         PermissionRequestView()
             .environmentObject(LanguageManager.shared)
-            .environmentObject(MockDataViewModel.shared)
+            //.environmentObject(MockDataViewModel.shared)
     }
 }

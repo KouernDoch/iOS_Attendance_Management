@@ -164,6 +164,34 @@ class MockDataViewModel: ObservableObject {
         print("✅ Mock: Deleted overtime \(id). Total count: \(overtimeList.count)")
     }
     
+   
+    func updatePermission(by id: String, with newItem: Item) {
+        if let index = permissionList.firstIndex(where: { $0.permissionID == id }) {
+            permissionList[index] = newItem
+            print("✅ Mock: Updated permission \(id).")
+        } else {
+            print("⚠️ Mock: Permission with ID \(id) not found.")
+        }
+    }
+
+    func updateLeave(by id: String, with newItem: Item) {
+        if let index = leaveList.firstIndex(where: { $0.permissionID == id }) {
+            leaveList[index] = newItem
+            print("✅ Mock: Updated leave \(id).")
+        } else {
+            print("⚠️ Mock: Leave with ID \(id) not found.")
+        }
+    }
+
+    func updateOvertime(by id: String, with newItem: PayloadItem) {
+        if let index = overtimeList.firstIndex(where: { $0.overtimeID == id }) {
+            overtimeList[index] = newItem
+            print("✅ Mock: Updated overtime \(id).")
+        } else {
+            print("⚠️ Mock: Overtime with ID \(id) not found.")
+        }
+    }
+
     
     func getPermissionById(_ id: String) {
         isLoading = true

@@ -26,7 +26,8 @@ struct StudentRequestView : View {
         GridItem(.flexible())
     ]
     @StateObject var permissionViewModel : PermissionViewModel = PermissionViewModel()
-    @EnvironmentObject var mockDataViewModel: MockDataViewModel
+//    @EnvironmentObject var mockDataViewModel: MockDataViewModel
+    private var mockDataViewModel = MockDataViewModel.shared
     
     
     
@@ -134,8 +135,8 @@ struct StudentRequestView : View {
 
 
 #Preview {
-    //ContentView()
-    StudentRequestView()
+    ContentView()
+    //StudentRequestView()
         .environmentObject(LanguageManager.shared)
-        .environmentObject(MockDataViewModel.shared)
+        //.environmentObject(MockDataViewModel.shared)
 }
