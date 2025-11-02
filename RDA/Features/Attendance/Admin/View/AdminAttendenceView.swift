@@ -6,6 +6,9 @@ struct AdminAttendenceView: View {
     @StateObject private var adminViewModel = AdminAttendanceViewModel()
     @State private var userRoles: UserRoles = .admin
     @State private var isPresented: Bool = false
+    @State private var showAlert = false
+    @State private var selectedAttendanceID: UUID? = nil
+    @State private var isCheckInAction = true
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     
     var body: some View {
@@ -98,27 +101,30 @@ struct AdminAttendenceView: View {
                                 color: attendance.checkInStatus.color
                             )
                             .padding(.horizontal)
-                            .padding(.bottom )
+                            .padding(.bottom)
                             .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                                Button {
-                                    withAnimation(.easeIn(duration: 0.5)) {
-                                        adminViewModel.updateCheckInTime(for: attendance.id, to: "08:00")
+                                if attendance.checkInStatus.text.contains("Miss") {
+                                    Button {
+                                        selectedAttendanceID = attendance.id
+                                        isCheckInAction = true
+                                        showAlert = true
+                                    } label: {
+                                        Text(languageManager.localizedString(forKey: "check_in"))
                                     }
-                                } label: {
-                                    Text(languageManager.localizedString(forKey: "check_in"))
+                                    .tint(Color.prime)
                                 }
-                                .foregroundColor(Color.prime)
-                                .tint(Color.prime)
                             }
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button {
-                                    withAnimation(.easeIn(duration: 0.5)) {
-                                        adminViewModel.updateCheckOutTime(for: attendance.id, to: "17:00")
+                                if attendance.checkOutStatus.text.contains("Miss") {
+                                    Button {
+                                        selectedAttendanceID = attendance.id
+                                        isCheckInAction = false
+                                        showAlert = true
+                                    } label: {
+                                        Text(languageManager.localizedString(forKey: "check_out"))
                                     }
-                                } label: {
-                                    Text(languageManager.localizedString(forKey: "check_out"))
+                                    .tint(Color.error)
                                 }
-                                .tint(Color.error)
                             }
                             .listRowInsets(EdgeInsets())
                             .listRowSeparator(.hidden)
@@ -133,8 +139,24 @@ struct AdminAttendenceView: View {
                 adminViewModel.updateSearchText(newValue)
             }
         }
-        .onTapGesture{
+        .onTapGesture {
             self.hideKeyboard()
+        }
+        .alert(isPresented: $showAlert) {
+            Alert(
+                title: Text(languageManager.localizedString(forKey: "confirm_action")),
+                message: Text("Are your sure to change to \(isCheckInAction ? "check-in" : "check-out") status"),
+                primaryButton: .default(Text(languageManager.localizedString(forKey: "confirm"))) {
+                    if let id = selectedAttendanceID {
+                        if isCheckInAction {
+                            adminViewModel.updateCheckInTime(for: id, to: "08:00")
+                        } else {
+                            adminViewModel.updateCheckOutTime(for: id, to: "17:00")
+                        }
+                    }
+                },
+                secondaryButton: .cancel()
+            )
         }
     }
 }

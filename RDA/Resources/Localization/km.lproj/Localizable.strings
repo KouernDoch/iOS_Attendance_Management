@@ -287,4 +287,7 @@
 "switch_to_6_digits" = "ប្ដូរទៅជា ៦ ខ្ទង់";
 "switch_to_4_digits" = "ប្ដូរទៅជា ៤ ខ្ទង់";
 "enter_your_pin_to_swipe" = "បញ្ចូលលេខសម្ងាត់របស់អ្នកដើម្បី Swipe";
+"confirm_action" = "បញ្ជាក់សកម្មភាព";
+"are_you_sure_to_change_to" = "តើអ្នកប្រាកដថាចង់ប្ដូរទៅ";
+
 
