@@ -110,10 +110,3 @@ struct extraActivityCardView: View {
         }
     }
 }
-
-
-#Preview {
-    StudentHome()
-        .environmentObject(LanguageManager.shared)
-}
-

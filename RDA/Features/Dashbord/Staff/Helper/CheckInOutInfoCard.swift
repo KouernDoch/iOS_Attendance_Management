@@ -28,7 +28,3 @@ struct checkInOutInfoCard: View {
         }
     }
 }
-#Preview {
-    StudentHome()
-        .environmentObject(LanguageManager.shared)
-}

@@ -2,7 +2,8 @@ import SwiftUI
 
 struct ContentView: View {
     var biometricManager = BiometricManager.shared
-    private let role: UserRoles = AuthViewModel().getUserRole()
+    private let role: UserRoles = .student
+//    private let role: UserRoles = AuthViewModel().getUserRole()
     var notification: LocalNotificationManager = LocalNotificationManager()
     @StateObject private var tracker = RealTimeSchoolTracker()
 
@@ -17,9 +18,9 @@ struct ContentView: View {
     @State var checkBio = true
     @State var isUnlockBio: Bool = false
     
-    private var isAllowToCheck: Bool {
-            tracker.isInSchool && isUnlockBio
-        }
+//    private var isAllowToCheck: Bool {
+//            tracker.isInSchool && isUnlockBio
+//        }
     @State private var showingAlert = false
     
     var body: some View {
@@ -27,7 +28,7 @@ struct ContentView: View {
             VStack(spacing: 0){
                 ZStack {
                     Color(colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
-                    CheckScreenWithRole(selectedTab: $selectedTab, isUnlockBio: .constant(isAllowToCheck), role: role)
+                    CheckScreenWithRole(selectedTab: $selectedTab, isUnlockBio: $isUnlockBio, role: role)
                         .onChange(of: language.currentLocale) { oldValue, newValue in
                             NavigationBarManager.shared.configureNavigationBar()
                             NavigationBarManager.shared.refreshNavigationAppearance()
@@ -66,18 +67,18 @@ struct ContentView: View {
                     print("device doesn't support biometric!")
                 }
             }
-            .alert(
-                Text(
-                    String(
-                        format: language.localizedString(forKey: "distance_to_school_message"),
-                        tracker.distanceToSchool,
-                        tracker.isInSchool ? "🏫" : "🚶‍♂️"
-                    )
-                ),
-                isPresented: $showingAlert
-            ) {
-                Button(language.localizedString(forKey: "ok"), role: .cancel) { }
-            }
+//            .alert(
+//                Text(
+//                    String(
+//                        format: language.localizedString(forKey: "distance_to_school_message"),
+//                        tracker.distanceToSchool,
+//                        tracker.isInSchool ? "🏫" : "🚶‍♂️"
+//                    )
+//                ),
+//                isPresented: $showingAlert
+//            ) {
+//                Button(language.localizedString(forKey: "ok"), role: .cancel) { }
+//            }
         }
     }
 }

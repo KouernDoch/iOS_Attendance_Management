@@ -75,10 +75,3 @@ struct OvertimeSheet: View {
         .padding(.horizontal)
     }
 }
-
-
-
-#Preview {
-    StudentHome()
-        .environmentObject(LanguageManager.shared)
-}

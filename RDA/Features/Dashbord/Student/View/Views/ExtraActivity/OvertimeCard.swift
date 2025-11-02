@@ -117,8 +117,3 @@ struct OvertimeCard: View {
         .frame(height: 120)
     }
 }
-
-#Preview {
-    StudentHome()
-        .environmentObject(LanguageManager.shared)
-}

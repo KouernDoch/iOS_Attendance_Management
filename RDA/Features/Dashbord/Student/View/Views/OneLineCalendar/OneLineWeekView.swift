@@ -92,9 +92,3 @@ private extension OneLineWeekView {
         return result
     }
 }
-
-
-#Preview {
-    StudentHome()
-        .environmentObject(LanguageManager.shared)
-}

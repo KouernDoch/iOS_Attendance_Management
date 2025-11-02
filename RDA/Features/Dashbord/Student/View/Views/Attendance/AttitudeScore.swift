@@ -150,8 +150,3 @@ struct CreditAttendanceCard: View {
         )
     }
 }
-
-#Preview {
-    StudentHome()
-        .environmentObject(LanguageManager.shared)
-}
