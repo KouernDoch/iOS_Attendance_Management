@@ -43,12 +43,10 @@ struct EditorView: View {
         }
         .shadow(radius: 2)
         .sheet(isPresented: $choosingPhoto){
-            VStack{
-                Button(action: {
+            VStack(alignment: .leading, spacing: 16){
+                PrimaryButton(title: "Take photo", backgroundColor: Color.clear, textColor: Color.prime, shadow: 0, border: Color.secon){
                     showingCamera = true
-                }, label: {
-                    Text("Take photo")
-                })
+                }
                 .fullScreenCover(isPresented: $showingCamera, content: {
                     CameraView(image: $selectImage)
                         .onDisappear {
@@ -57,16 +55,22 @@ struct EditorView: View {
                         .ignoresSafeArea(.all)
                 })
                 PhotosPicker(selection: $selectedItem, matching: .images, photoLibrary: .shared()){
-                    Text("Select photo")
-                        .font(.headline)
-                        .padding()
+                    Text(LanguageManager.shared.localizedString(forKey: "Select photo"))
+                        .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                        .padding(.vertical, 12)
+                        .frame(maxWidth: .infinity)
                         .background(Color.blue)
                         .foregroundColor(.white)
-                        .cornerRadius(8)
+                        .cornerRadius(12)
                 }
             }
-            .presentationDetents([.medium])
+            .padding()
+            .padding(.top, 8)
+//            .presentationDetents([.medium])
+            .presentationCornerRadius(24)
+            .presentationDetents([.fraction(0.3)])
             .presentationDragIndicator(.visible)
+            Spacer()
         }
         .onChange(of: selectedItem) { previous, current in
             guard let newItem = current else { return }

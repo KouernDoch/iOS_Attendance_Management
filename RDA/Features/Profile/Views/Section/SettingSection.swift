@@ -64,6 +64,8 @@ struct SettingSection: View {
             .sheet(isPresented: $isShowChangeLanguage) {
                 ChanngeLanguageItem()
             }
+            .presentationCornerRadius(24)
+            .presentationDetents([.fraction(0.3), .medium])
                 NavigationLink{
                     ChangePassword()
                 } label: {
@@ -84,6 +86,25 @@ struct SettingSection: View {
                 .buttonStyle(CustomButtonStyle())
                 NavigationLink{
                     ColorSchemePicker()
+                } label: {
+                    HStack{
+                        ListItem(icon: colorScheme == .light ? "dark" : "light", name: "appearance", description: "appearance_description")
+                        Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .opacity(0.5)
+                    }
+                    .padding()
+                    .background(Color.whi)
+                    .cornerRadius(12)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 15)
+                            .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+                    }
+                }
+                .buttonStyle(CustomButtonStyle())
+                NavigationLink{
+                    RealTimeSchoolView()
                 } label: {
                     HStack{
                         ListItem(icon: colorScheme == .light ? "dark" : "light", name: "appearance", description: "appearance_description")

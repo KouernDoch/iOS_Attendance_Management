@@ -3,13 +3,9 @@
 import SwiftUI
 
 struct OvertimeSheet: View {
-    
-    let overtime: [Overtime] = [
-        Overtime(studentName: "Sou Phallin", studetClass: "PVH", startTime: "09:00 am", endTime: "03:00 pm", duration: "4.5"),
-        Overtime(studentName: "San Simaneth", studetClass: "PVH", startTime: "09:00 am", endTime: "04:00 pm", duration: "5.5"),
-        Overtime(studentName: "Morng Many", studetClass: "PVH", startTime: "09:00 am", endTime: "03:00 pm", duration: "4.5"),
-        Overtime(studentName: "Mouern Sovanara", studetClass: "PVH", startTime: "10:00 am", endTime: "05:00 pm", duration: "5.5")
-    ]
+    @EnvironmentObject var languageManager : LanguageManager
+
+    @StateObject var viewModel = OvertimeViewModel()
     
     var geo: GeometryProxy
     
@@ -25,16 +21,17 @@ struct OvertimeSheet: View {
             
             HStack{
                 VStack (alignment: .leading){
-                    Text("date")
-                        .font(.subheadline)
+                    Text(languageManager.localizedString(forKey: "date"))
+                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+
                     Text("Apr 23, 2026")
-                        .font(.headline)
+                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                 }
                 
                 Spacer()
                 
-                Text("Panding")
-                    .font(.subheadline)
+                Text(languageManager.localizedString(forKey: "pending"))
+                    .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     .padding(.vertical, geo.size.width * 0.019)
                     .padding(.horizontal, geo.size.width * 0.08)
                     .foregroundColor(.warning)
@@ -45,8 +42,20 @@ struct OvertimeSheet: View {
             // Attendee card
             LazyVStack(spacing: 12) {
                 ScrollView{
-                    ForEach(overtime) { schedule in
-                        OvertimeCard(instructorName: schedule.studentName, shift: schedule.studetClass, startTime: schedule.startTime, endTime: schedule.endTime, weekdayType: "", duration: schedule.duration, status: "String",nameTitle: "Student Name",shiftTitle: "Class",DayTypeTitle: "")
+                    ForEach(viewModel.overtimeList) { schedule in
+                        OvertimeCard(
+                            instructorName: schedule.studentName,
+                            shift: schedule.studetClass,
+                            startTime: schedule.startTime,
+                            endTime: schedule.endTime,
+                            weekdayType: "",
+                            duration: schedule.duration,
+                            status: "String",
+                            nameTitle: languageManager.localizedString(forKey: "student_name"),
+                            shiftTitle: languageManager.localizedString(forKey: "class"),
+                            DayTypeTitle: "",
+                            durationTitle: languageManager.localizedString(forKey: "duration")
+                        )
                         
                     }
                     
@@ -54,8 +63,8 @@ struct OvertimeSheet: View {
                 Button(action: {
                     
                 }, label: {
-                    Text("join_overtime")
-                        .font(.headline)
+                    Text(languageManager.localizedString(forKey: "join_overtime"))
+                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
                         .background(.secon)
@@ -65,11 +74,4 @@ struct OvertimeSheet: View {
         }
         .padding(.horizontal)
     }
-}
-
-
-
-#Preview {
-    StudentHome()
-        .environmentObject(LanguageManager.shared)
 }

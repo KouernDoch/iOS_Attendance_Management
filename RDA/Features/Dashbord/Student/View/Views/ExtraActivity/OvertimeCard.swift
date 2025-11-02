@@ -16,9 +16,9 @@ struct OvertimeCard: View {
     var nameTitle: String = "Name"
     var shiftTitle: String = "Shift"
     var DayTypeTitle: String? = "Type"
-    let startTimeTitle: String = "Start from"
-    let endTimeTitle: String = "End at"
-    let durationTitle: String = "Duration"
+    var startTimeTitle: String = "Start from"
+    var endTimeTitle: String = "End at"
+    var durationTitle: String = "Duration"
     
     var body: some View {
         GeometryReader { geometry in
@@ -36,20 +36,20 @@ struct OvertimeCard: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 10){
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(nameTitle)
-                                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.029))
+                                    Text(languageManager.localizedString(forKey: nameTitle))
+                                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.032))
                                         .foregroundColor(.blac.opacity(0.6))
                                     Text(instructorName)
-                                        .font(.custom(languageManager.getFont(),size :geometry.size.width*0.032))
+                                        .font(.custom(languageManager.getFont(),size :geometry.size.width*0.035))
                                         .fontWeight(.semibold)
                                         .foregroundColor(.blac)
                                 }
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(startTimeTitle)
-                                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.029))
+                                    Text(languageManager.localizedString(forKey: startTimeTitle))
+                                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.032))
                                         .foregroundColor(.blac.opacity(0.6))
                                     Text(startTime)
-                                        .font(.custom(languageManager.getFont(),size :geometry.size.width*0.032))
+                                        .font(.custom(languageManager.getFont(),size :geometry.size.width*0.035))
                                         .fontWeight(.semibold)
                                         .foregroundColor(.blac)
                                 }
@@ -61,20 +61,20 @@ struct OvertimeCard: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 10){
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(shiftTitle)
-                                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.029))
+                                    Text(languageManager.localizedString(forKey: shiftTitle))
+                                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.032))
                                         .foregroundColor(.blac.opacity(0.6))
                                     Text(shift)
-                                        .font(.custom(languageManager.getFont(),size :geometry.size.width*0.032))
+                                        .font(.custom(languageManager.getFont(),size :geometry.size.width*0.035))
                                         .fontWeight(.semibold)
                                         .foregroundColor(.blac)
                                 }
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(endTimeTitle)
-                                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.029))
+                                    Text(languageManager.localizedString(forKey: endTimeTitle))
+                                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.032))
                                         .foregroundColor(.blac.opacity(0.6))
                                     Text(endTime )
-                                        .font(.custom(languageManager.getFont(),size :geometry.size.width*0.032))
+                                        .font(.custom(languageManager.getFont(),size :geometry.size.width*0.035))
                                         .fontWeight(.semibold)
                                         .foregroundColor(.blac)
                                 }
@@ -84,20 +84,20 @@ struct OvertimeCard: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 10){
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(DayTypeTitle ?? "Type")
-                                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.029))
+                                    Text(languageManager.localizedString(forKey: DayTypeTitle ?? "Type"))
+                                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.032))
                                         .foregroundColor(.blac.opacity(0.6))
                                     Text(weekdayType)
-                                        .font(.custom(languageManager.getFont(),size :geometry.size.width*0.032))
+                                        .font(.custom(languageManager.getFont(),size :geometry.size.width*0.035))
                                         .fontWeight(.semibold)
                                         .foregroundColor(.blac)
                                 }.opacity(DayTypeTitle == nil ? 0 : 1)
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(durationTitle)
-                                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.029))
+                                    Text(languageManager.localizedString(forKey: durationTitle))
+                                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.032))
                                         .foregroundColor(.blac.opacity(0.6))
                                     Text("\(duration )h")
-                                        .font(.custom(languageManager.getFont(),size :geometry.size.width*0.032))
+                                        .font(.custom(languageManager.getFont(),size :geometry.size.width*0.035))
                                         .fontWeight(.semibold)
                                         .foregroundColor(.blac)
                                 }
@@ -116,9 +116,4 @@ struct OvertimeCard: View {
         }
         .frame(height: 120)
     }
-}
-
-#Preview {
-    StudentHome()
-        .environmentObject(LanguageManager.shared)
 }

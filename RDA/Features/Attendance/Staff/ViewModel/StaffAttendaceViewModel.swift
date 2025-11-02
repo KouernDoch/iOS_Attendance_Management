@@ -24,10 +24,84 @@ class StaffAttendaceViewModel: ObservableObject {
         StaffAttendanceModel(fullName: "San Simaneth",date: Calendar.current.date(byAdding: .day, value: -6, to: Date()) ?? Date(), checkInTime: "11:00", checkOutTime: "16:45", status: .lateCheckIn, isPermissionApproved: false)
     ]
     
+    private let attendanceKey = "staffAttendanceData"
+
+    func saveToLocalStorage() {
+        do {
+            let encoder = JSONEncoder()
+            let data = try encoder.encode(sampleAttendanceData)
+            UserDefaults.standard.set(data, forKey: attendanceKey)
+        } catch {
+            print("Failed to save attendance data:", error)
+        }
+    }
+
+    func loadFromLocalStorage() {
+        if let data = UserDefaults.standard.data(forKey: attendanceKey) {
+            do {
+                let decoder = JSONDecoder()
+                sampleAttendanceData = try decoder.decode([StaffAttendanceModel].self, from: data)
+                updateFilteredData()
+            } catch {
+                print("Failed to load attendance data:", error)
+            }
+        }
+    }
+    
+    
+    func checkIn(fullName: String) async {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        let currentTime = formatter.string(from: Date())
+        
+        let newRecord = StaffAttendanceModel(
+            fullName: fullName,
+            date: Date(),
+            checkInTime: currentTime,
+            checkOutTime: "00:00",
+            status: .checkIn,
+            isPermissionApproved: false
+        )
+        
+        sampleAttendanceData.insert(newRecord, at: 0)
+        updateFilteredData()
+        saveToLocalStorage()
+    }
+    
+    
+    func checkOut(fullName: String) async {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        let currentTime = formatter.string(from: Date())
+        
+        if let index = sampleAttendanceData.firstIndex(where: {
+            Calendar.current.isDate($0.date, inSameDayAs: Date()) &&
+            $0.fullName == fullName &&
+            $0.status == .checkIn
+        }) {
+            sampleAttendanceData[index].checkOutTime = currentTime
+            sampleAttendanceData[index].status = .checkOut
+        } else {
+            let newRecord = StaffAttendanceModel(
+                fullName: fullName,
+                date: Date(),
+                checkInTime: "00:00",
+                checkOutTime: currentTime,
+                status: .checkOut,
+                isPermissionApproved: false
+            )
+            sampleAttendanceData.insert(newRecord, at: 0)
+        }
+        
+        updateFilteredData()
+        saveToLocalStorage()
+    }
+    
     let filterOptions: [AttendanceStatus] = [.checkIn, .lateCheckIn, .permission, .missCheckIn]
     
     init() {
         updateFilteredData()
+        loadFromLocalStorage()
     }
         
     func toggleFilter(_ status: AttendanceStatus) {

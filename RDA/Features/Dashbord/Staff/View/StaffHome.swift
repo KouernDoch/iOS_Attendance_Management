@@ -8,8 +8,10 @@ struct StaffHome: View {
     
     @State private var isVerified = false
     @State private var showSuccessMessage = false
-    @State private var currentAction: ActionType = .checkIn
+    @AppStorage("check") private var currentAction: ActionType = .checkIn
     @State private var swipeOffset: CGFloat = 0
+    
+    @StateObject var attendanceStaffViewModel = StaffAttendaceViewModel()
 
     @State private var checkInTime: Date? = nil
     @State private var checkOutTime: Date? = nil
@@ -25,8 +27,8 @@ struct StaffHome: View {
     let lateBGColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255).opacity(0.2)
     let absentBGColor: Color = Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255).opacity(0.2)
 
-    
-    var isUnlocked: Bool?
+    @Binding var isUnlocked: Bool
+    @State var isUnlock: Bool = false
     var body: some View {
         GeometryReader { geo in
             
@@ -82,7 +84,7 @@ struct StaffHome: View {
                                     backgroundColor: presentBGColor,
                                     foregroundColor: presentColor,
                                     valueColor: presentColor,
-                                    statusLabel: "Present"
+                                    statusLabel: languageManager.localizedString(forKey: "present")
                                 )
                                 
                                 StaffGaugeChartView(
@@ -91,7 +93,7 @@ struct StaffHome: View {
                                     backgroundColor: lateBGColor,
                                     foregroundColor: lateColor,
                                     valueColor: lateColor,
-                                    statusLabel: "Late"
+                                    statusLabel: languageManager.localizedString(forKey: "late")
                                 )
                                 
                                 StaffGaugeChartView(
@@ -100,7 +102,7 @@ struct StaffHome: View {
                                     backgroundColor: absentBGColor,
                                     foregroundColor: absentColor,
                                     valueColor: absentColor,
-                                    statusLabel: "Absent"
+                                    statusLabel: languageManager.localizedString(forKey: "absent")
                                 )
                             }
                             .frame(height: geo.size.width * 0.25)
@@ -124,7 +126,7 @@ struct StaffHome: View {
                         .padding(.bottom)
                     }
                     VStack{
-                        if (isUnlocked ?? false && !showSuccessMessage) {
+                        if (isUnlock && !showSuccessMessage) {
                             SwipeButtonView(
                                 currentAction: currentAction,
                                 swipeOffset: $swipeOffset,
@@ -135,6 +137,12 @@ struct StaffHome: View {
                     .background(.clear)
                 }
                 .scrollIndicators(.hidden)
+                .onChange(of: isUnlocked) { oldValue, newValue in
+                    if newValue == true {
+                        print("cascac__________\(newValue)")
+                        isUnlock = true
+                    }
+                }
                 
                 if showSuccessMessage {
                     SuccessView(currentAction: currentAction, onDone: handleDone)
@@ -146,12 +154,21 @@ struct StaffHome: View {
     private func performAction() {
             withAnimation(.spring()) {
                 swipeOffset = 250
+                if showSuccessMessage == false {
+                    swipeOffset = 0
+                }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 withAnimation {
                     if currentAction == .checkIn {
+                        Task{
+                            await attendanceStaffViewModel.checkIn(fullName: "New Staff")
+                        }
                         checkInTime = Date()
                     } else {
+                        Task{
+                            await attendanceStaffViewModel.checkOut(fullName: "New Staff")
+                        }
                         checkOutTime = Date()
                     }
                     showSuccessMessage = true
@@ -163,14 +180,13 @@ struct StaffHome: View {
                 showSuccessMessage = false
                 isVerified = false
                 currentAction = currentAction == .checkIn ? .checkOut : .checkIn
+                isUnlock = false
             }
     }
 }
 
 
 #Preview {
-    StaffHome()
+    ContentView()
         .environmentObject(LanguageManager.shared)
-//    ContentView()
-//        .environmentObject(LanguageManager.shared)
 }

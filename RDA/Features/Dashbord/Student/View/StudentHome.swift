@@ -1,18 +1,20 @@
-
 import SwiftUI
 
 struct StudentHome: View {
     @EnvironmentObject var languageManager: LanguageManager
+    
+    @StateObject var attendanceStudentViewModel: AttenanceStudentViewModel
+    = AttenanceStudentViewModel()
+    
+    
     @State private var isVerified = false
     @State private var showSuccessMessage = false
     @State private var currentAction: ActionType = .checkIn
     @State private var swipeOffset: CGFloat = 0
-
-    @State private var checkInTime: Date? = nil
-    @State private var checkOutTime: Date? = nil
     @State var role: UserRoles = .student
     
-    var isUnlocked: Bool?
+    @Binding var isUnlocked: Bool
+    @State var isUnlock: Bool = false
         
     var body: some View {
         GeometryReader { geo in
@@ -33,13 +35,13 @@ struct StudentHome: View {
                                         GridRow {
                                             CheckInInfoView(
                                                 geo: geo,
-                                                checkInTime: checkInTime
+                                                checkInTime: attendanceStudentViewModel.checkInTime
                                             )
                                         }
                                         GridRow {
                                             CheckOutInfoView(
                                                 geo: geo,
-                                                checkOutTime: checkOutTime
+                                                checkOutTime:  attendanceStudentViewModel.checkOutTime
                                             )
                                         }
                                     }
@@ -60,7 +62,7 @@ struct StudentHome: View {
                         .padding(.bottom)
                     }
                     VStack{
-                        if (isUnlocked ?? false && !showSuccessMessage) {
+                        if (isUnlock && !showSuccessMessage) {
                             SwipeButtonView(
                                 currentAction: currentAction,
                                 swipeOffset: $swipeOffset,
@@ -76,6 +78,12 @@ struct StudentHome: View {
                     SuccessView(currentAction: currentAction, onDone: handleDone)
                 }
             }
+            .onChange(of: isUnlocked) { oldValue, newValue in
+                if newValue == true {
+                    print("cascac__________\(newValue)")
+                    isUnlock = true
+                }
+            }
         }
     }
             
@@ -89,9 +97,9 @@ struct StudentHome: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 withAnimation {
                     if currentAction == .checkIn {
-                        checkInTime = Date()
+                        attendanceStudentViewModel.checkInTime = Date()
                     } else {
-                        checkOutTime = Date()
+                        attendanceStudentViewModel.checkOutTime = Date()
                     }
                     showSuccessMessage = true
                 }
@@ -102,6 +110,7 @@ struct StudentHome: View {
                 showSuccessMessage = false
                 isVerified = false
                 currentAction = currentAction == .checkIn ? .checkOut : .checkIn
+                isUnlock = false
             }
     }
 }

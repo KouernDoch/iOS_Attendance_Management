@@ -31,9 +31,3 @@ struct CheckOutInfoView: View {
     }
 
 }
-
-
-#Preview {
-    StudentHome()
-        .environmentObject(LanguageManager.shared)
-}

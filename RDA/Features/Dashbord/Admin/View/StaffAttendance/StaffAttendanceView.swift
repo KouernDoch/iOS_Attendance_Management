@@ -1,6 +1,9 @@
 import SwiftUI
 
 struct StaffAttendanceView: View {
+    
+    @EnvironmentObject var languageManager: LanguageManager
+
     @State private var staffCount: Int = 23
 //    var ringWidth: CGFloat = 17
     var maxStaff: Int = 23
@@ -18,8 +21,6 @@ struct StaffAttendanceView: View {
             
             Circle()
                 .trim(from: 0.0, to: 0.5)
-//                .stroke(Color.gray.opacity(0.15),
-//                        style: StrokeStyle(lineWidth: ringWidth, lineCap: .round))
                 .stroke(.gray.opacity(0.15),
                         style: StrokeStyle(lineWidth: geo.size.width * 0.04, lineCap: .round))
                 .rotationEffect(.degrees(180))
@@ -39,13 +40,12 @@ struct StaffAttendanceView: View {
                 .font(.system(size: sizeResponsive * 0.2, weight: .bold, design: .rounded))
                 .padding(.bottom, geo.size.width * 0.05)
             
-            Text("present")
-                .font(.system(size: geo.size.width * 0.05))
+            Text(languageManager.localizedString(forKey: "present"))
+                .font(.custom(languageManager.getFont(), size: geo.size.width * 0.05))
                 .padding(.top, geo.size.width * 0.21)
 
         }
         .foregroundColor(progressColor)
-//        .foregroundColor(Color(red: 123/255, green: 221/255, blue: 123/255))
         .offset(y: geo.size.width * 0.015)
         .padding(.horizontal, geo.size.width * 0.06)
         .padding(.vertical, geo.size.width * 0.02)

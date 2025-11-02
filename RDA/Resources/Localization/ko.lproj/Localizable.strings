@@ -56,6 +56,9 @@
 "done" = "완료";
 "instructor_name" = "강사 이름";
 "join_overtime" = "초과 근무 참여";
+"student_name" = "학생 이름";
+"pending" = "보류 중";
+"duration" = "기간";
 
 // Attendance Screen student
 "list_attendance" = "출석 목록";
@@ -274,3 +277,5 @@
 "switch_to_6_digits" = "6자리로 전환";
 "switch_to_4_digits" = "4자리로 전환";
 "enter_your_pin_to_swipe" = "스와이프하려면 PIN을 입력하세요";
+"confirm" = "작업 확인";
+"are_you_sure_to_change_to" = "변경하시겠습니까";
