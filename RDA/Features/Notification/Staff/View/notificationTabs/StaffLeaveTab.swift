@@ -5,7 +5,7 @@ struct StaffLeaveTab: View {
     @Binding var leaveNoticBadge: Int?
     @State private var selectedNotification: StaffNotificationModel?
     @State private var userRoles: UserRoles = .student
-    
+    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
@@ -32,7 +32,7 @@ struct StaffLeaveTab: View {
                     leaveNoticBadge = notifications.count
                 }
                 .navigationDestination(item: $selectedNotification, destination: { _ in
-                    LeaveDetailRequestView(role: userRoles)
+                    LeaveDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
                 })
             }
         }

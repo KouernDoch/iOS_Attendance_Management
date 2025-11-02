@@ -33,12 +33,12 @@ struct CustomOvertimeRequestCard : View {
             VStack(spacing: 10){
                 Image(imageProfile)
                     .resizable()
-                    .frame(width: 60, height: 60)
+                    .frame(width: 70, height: 70)
                     .clipShape(.capsule)
-                    .overlay{
-                        Capsule()
-                            .stroke(Color(color),style: StrokeStyle(lineWidth: 1.5))
-                    }
+//                    .overlay{
+//                        Capsule()
+//                            .stroke(Color(color),style: StrokeStyle(lineWidth: 1.5))
+//                    }
             }
             Rectangle()
                 .frame(width: 2.5, height: 80)
@@ -81,7 +81,7 @@ struct CustomOvertimeRequestCard : View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             ZStack(alignment: .leading){
-                RoundedRectangle(cornerRadius: 14)
+                RoundedRectangle(cornerRadius: 15)
                     .fill(Color.white.opacity(0.15))
             }
         )

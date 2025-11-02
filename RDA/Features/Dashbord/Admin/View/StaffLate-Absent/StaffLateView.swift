@@ -4,6 +4,8 @@
 import SwiftUI
 
 struct StaffProgressBarView: View {
+    @EnvironmentObject var languageManager: LanguageManager
+
     @Binding var count: Int
     @Environment(\.colorScheme) var colorScheme
 
@@ -24,7 +26,7 @@ struct StaffProgressBarView: View {
         VStack(spacing: 20) {
             
             HStack {
-                Text(title)
+                Text(languageManager.localizedString(forKey: title))
                     .font(.system(size: geo.size.width * 0.042))
                     .opacity(progress > 0 ? 1 : 0)
                     .animation(.easeInOut(duration: 0.6), value: count)
@@ -62,6 +64,8 @@ struct StaffProgressBarView: View {
 }
 
 struct StaffLateView: View {
+    @EnvironmentObject var languageManager: LanguageManager
+
     @State private var lateCount: Int = 8
     @State private var absentCount: Int = 3
 //    private let maxCount: Int = 23
@@ -72,7 +76,7 @@ struct StaffLateView: View {
         VStack {
             StaffProgressBarView(
                 count: $lateCount,
-                title: "Late",
+                title: languageManager.localizedString(forKey: "late"),
                 maxCount: 15,
                 progressColor: Color(red: 1.0, green: 0.66, blue: 0.38), geo: geo // orange
             )

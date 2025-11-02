@@ -34,23 +34,22 @@ struct CustomRequestCard: View {
     }
     var body: some View {
         HStack(spacing: 0){
-            VStack(alignment: .leading, spacing: 10){
-                VStack(alignment: .leading, spacing: 5){
+            VStack(alignment: .leading, spacing: 15){
+                VStack(alignment: .leading, spacing: 15){
                     HStack(alignment: .top){
                         Text(languageManager.localizedString(forKey: title))
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-                            .foregroundStyle(.blac)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                            .foregroundStyle(.black)
                             .bold()
                         Spacer()
                         Button(action:{
-                            if(status == .pending) {
-                                showStatusPopup = true
-                            }
+//                            if(status == .pending) {
+//                                showStatusPopup = true
+//                            }
                         }){
                             Text(languageManager.localizedString(forKey: status.rawValue))
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                                 .foregroundStyle(color)
-                                .bold()
                                 .padding(5)
                                 .padding(.horizontal,3)
                                 .overlay{
@@ -63,22 +62,28 @@ struct CustomRequestCard: View {
                     }
                     
                     Text(languageManager.localizedString(forKey: desc))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                        .foregroundStyle(.gra)
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        .foregroundStyle(.gray)
                         .lineLimit(1)
                 }
                 HStack{
                     HStack{
                         Image(systemName: "calendar")
                             .foregroundStyle(.secon)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                            .fontWeight(.medium)
                         Text(languageManager.localizedString(forKey: date))
-                            .foregroundStyle(.gra)
+                            .foregroundStyle(.gray)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     }
                     HStack{
                         Image(systemName: "gauge.with.needle")
                             .foregroundStyle(.secon)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                            .fontWeight(.medium)
                         Text(languageManager.localizedString(forKey: time))
-                            .foregroundStyle(.gra)
+                            .foregroundStyle(.gray)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     }
                 }
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
@@ -102,70 +107,6 @@ struct CustomRequestCard: View {
         }
         .padding(.vertical, 2)
         
-        .popover(isPresented: $showStatusPopup, attachmentAnchor: .point(.bottom)) {
-            VStack(alignment: .leading,spacing: 15) {
-                Text("Select Status")
-                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title3).pointSize))
-                    .bold()
-                    .padding(.top, 10)
-                    .padding(.horizontal)
-                
-                Divider()
-                
-                VStack(spacing: 12) {
-                    // Approve Button
-                    Button(action: {
-                        status = .approved
-                        showStatusPopup = false
-                    }) {
-                        HStack {
-                            Text("✅")
-                            Text(languageManager.localizedString(forKey: Status.approved.rawValue))
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
-                            Spacer()
-                        }
-                        .foregroundStyle(.blac)
-                        .padding()
-                        .background(Color.prime.opacity(0.1))
-                        .cornerRadius(10)
-                    }
-                    
-                    // Reject Button
-                    Button(action: {
-                        status = .rejected
-                        showStatusPopup = false
-                    }) {
-                        HStack {
-                            Text("❌")
-                            Text(languageManager.localizedString(forKey: Status.rejected.rawValue))
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
-                            Spacer()
-                        }
-                        .foregroundStyle(.blac)
-                        .padding()
-                        .background(Color.error.opacity(0.1))
-                        .cornerRadius(10)
-                    }
-                    
-                    // Cancel Button
-                    Button(action: {
-                        showStatusPopup = false
-                    }) {
-                        Text("Cancel")
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
-                            .foregroundStyle(.gra)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color.gray.opacity(0.1))
-                            .cornerRadius(10)
-                    }
-                }
-                .padding(.horizontal)
-                .padding(.bottom, 10)
-            }
-            .frame(minWidth: 300)
-            .presentationCompactAdaptation(.popover)
-        }
         
     }
 }
@@ -173,4 +114,5 @@ struct CustomRequestCard: View {
 #Preview {
     CustomRequestCard(status: .constant(.pending))
         .environmentObject(LanguageManager.shared)
+        .preferredColorScheme(.light)
 }

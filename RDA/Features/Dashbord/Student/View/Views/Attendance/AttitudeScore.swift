@@ -101,10 +101,11 @@ struct CreditAttendanceCard: View {
         VStack (alignment: .leading){
             VStack(alignment: .leading) {
                 Text(languageManager.localizedString(forKey: "statistic"))
-                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .callout).pointSize))
-                    .fontWeight(.semibold)
-                Text(languageManager.localizedString(forKey: "credit_attendance"))
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                    .foregroundColor(.gray)
+                Text(languageManager.localizedString(forKey: "credit_attendance"))
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                    .fontWeight(.semibold)
             }
             Divider()
             GeometryReader{ gaugeGeo in
@@ -127,8 +128,9 @@ struct CreditAttendanceCard: View {
                         Text(languageManager.localizedString(forKey: "your_attitude_score"))
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                             .fontWeight(.semibold)
-                        Text("updated \(formatDateInCard(Date()))")
+                        Text("\(languageManager.localizedString(forKey: "updated")) \(formatDateInCard(Date()))")
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                            .foregroundColor(.gray)
                     }
                     .offset(y: 35)
                 }
@@ -150,6 +152,6 @@ struct CreditAttendanceCard: View {
 }
 
 #Preview {
-    ContentView()
+    StudentHome()
         .environmentObject(LanguageManager.shared)
 }

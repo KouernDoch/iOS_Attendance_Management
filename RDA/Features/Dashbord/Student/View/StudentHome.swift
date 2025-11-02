@@ -108,6 +108,6 @@ struct StudentHome: View {
 
 
 #Preview {
-    ContentView()
+    StudentHome()
         .environmentObject(LanguageManager.shared)
 }

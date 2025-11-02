@@ -7,6 +7,12 @@
 
 import SwiftUI
 
+extension EdTime {
+    func toString() -> String {
+        return String(format: "%02d:%02d:%02d", hour, minute, second)
+    }
+}
+
 struct OvertimeDetailRequestView : View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.dismiss) private var dismiss
@@ -64,12 +70,14 @@ struct OvertimeDetailRequestView : View {
         
         return String(format: "%02d:%02d", hours, minutes)
     }
+    var overtimeId: String = ""
+    @ObservedObject var mockDataViewModel: MockDataViewModel
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(userRoles: .constant(.student), geometry: geometry)
+                        CustomToolBarProfile(geometry: geometry, fullname: mockDataViewModel.overtimeDetail?.currentUser.fullName ?? "", studentClass: "PVH", status: mockDataViewModel.overtimeDetail?.status ?? .pending)
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Overtime Information"))
@@ -107,8 +115,8 @@ struct OvertimeDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-                                    DateView(label: "Start At", selectedDate: "05:00 AM", iconUrl: "clock.arrow.circlepath")
-                                    DateView(label: "End At", selectedDate: "05:00 AM", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "Start At", selectedDate: mockDataViewModel.overtimeDetail?.startedTime.toString() ?? "--:--:--", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "End At", selectedDate: mockDataViewModel.overtimeDetail?.endedTime.toString() ?? "--:--:--", iconUrl: "clock.arrow.circlepath")
                                 }
                             }
                             
@@ -129,14 +137,22 @@ struct OvertimeDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-                                    DurationLabel(duration: "10 days", isViewOnly: true)
-                                    DateView(label: "Date", selectedDate: "Apr 23, 2025", iconUrl: "calendar")
+                                    DurationLabel(duration: mockDataViewModel.overtimeDetail?.duration ?? "", isViewOnly: true)
+                                    DateView(label: "Date", selectedDate: mockDataViewModel.overtimeDetail?.requestTime ?? "", iconUrl: "calendar")
                                 }
                             }
                             if isEdit {
                                 TextEditField(label: reasonType, briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $briefReason, isViewOnly: false)
                             } else {
-                                TextEditField(label: reasonType, briefReasonPlaceholder: "I am sick", briefReason: .constant(""), isViewOnly: true)
+                                TextEditField(label: reasonType, briefReasonPlaceholder: mockDataViewModel.overtimeDetail?.objective ?? "", briefReason: .constant(""), isViewOnly: true)
+                            }
+                            
+                            if isEdit{
+                                HStack{
+                                    CustomSubmitRequestButton(iconUrl: "paperplane", title: "Submit"){
+                                        
+                                    }
+                                }
                             }
                         }
                         .padding()
@@ -231,13 +247,17 @@ struct OvertimeDetailRequestView : View {
             .onTapGesture {
                 hideKeyboard()
             }
+            .onAppear{
+                mockDataViewModel.getOvertimeById(overtimeId)
+            }
         }
     }
 }
 
+
 #Preview {
     NavigationStack{
-        OvertimeDetailRequestView(role: UserRoles.admin)
+        OvertimeDetailRequestView(role: UserRoles.admin, mockDataViewModel: MockDataViewModel())
             .environmentObject(LanguageManager.shared)
     }
 }

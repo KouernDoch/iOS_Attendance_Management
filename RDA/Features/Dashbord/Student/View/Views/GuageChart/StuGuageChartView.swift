@@ -3,6 +3,8 @@
 import SwiftUI
 
 struct StuGaugeChartView: View {
+    @EnvironmentObject var languageManager : LanguageManager
+
     let value: Double
     let maxValue: Double
     let backgroundColor: Color
@@ -64,7 +66,7 @@ struct StuGaugeChartView: View {
                             .foregroundColor(valueColor)
                             .minimumScaleFactor(0.5)
 
-                        Text(statusLabel)
+                        Text(languageManager.localizedString(forKey: statusLabel))
                             .font(.system(size: labelFontSize))
                             .foregroundColor(valueColor.opacity(0.7))
                             .minimumScaleFactor(0.5)
@@ -82,7 +84,8 @@ struct StuGaugeChartView: View {
 
 
 struct StuMultiGaugeView: View {
-    
+    @EnvironmentObject var languageManager : LanguageManager
+
     // progress color
     let presentColor: Color = Color(red: 123/255, green: 221/255, blue: 123/255)
     let lateColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255)
@@ -116,7 +119,7 @@ struct StuMultiGaugeView: View {
                             backgroundColor: presentBGColor,
                             foregroundColor: presentColor,
                             valueColor: presentColor,
-                            statusLabel: "Present"
+                            statusLabel: languageManager.localizedString(forKey: "present")
                         )
                         
                         StuGaugeChartView(
@@ -125,7 +128,7 @@ struct StuMultiGaugeView: View {
                             backgroundColor: lateBGColor,
                             foregroundColor: lateColor,
                             valueColor: lateColor,
-                            statusLabel: "Late"
+                            statusLabel: languageManager.localizedString(forKey: "late")
                         )
                         
                         StuGaugeChartView(
@@ -134,7 +137,7 @@ struct StuMultiGaugeView: View {
                             backgroundColor: absentBGColor,
                             foregroundColor: absentColor,
                             valueColor: absentColor,
-                            statusLabel: "Absent"
+                            statusLabel: languageManager.localizedString(forKey: "absent")
                         )
 
                     }
@@ -156,4 +159,5 @@ struct StuMultiGaugeView: View {
 
 #Preview {
     StuMultiGaugeView()
+        .environmentObject(LanguageManager.shared)
 }

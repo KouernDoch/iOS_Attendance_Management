@@ -6,20 +6,17 @@ import SwiftUI
 struct ExtraActivityCardView: View {
     
     var geo: GeometryProxy
+    
     @Environment(\.colorScheme) var colorScheme
     
     @State var isSelectedActivity: ExtraActivity?
-        
-    let activities: [ExtraActivity] = [
-        ExtraActivity(date: "Oct 23, 2025", instructorName: "Cher Doch", attendee: 9, overtimeType: "Weekend"),
-        ExtraActivity(date: "Oct 23, 2025", instructorName: "Cher Doch", attendee: 9, overtimeType: "Weekend"),
-        ExtraActivity(date: "Oct 22, 2025", instructorName: "Cher Seyha", attendee: 9, overtimeType: "Weekend")
-    ]
+    
+    @StateObject var viewModel = ExtraActivityCardViewModel()
     
     var body: some View {
         
         VStack(spacing: 15){
-            ForEach(activities) { activity in
+            ForEach(viewModel.extraActivitiesList) { activity in
                 extraActivityCardView(date: activity.date, instructorName: activity.instructorName, attendee: activity.attendee, overtimeType: activity.overtimeType, geo: geo, colorScheme: colorScheme)
                     .onTapGesture {
                         isSelectedActivity = activity
@@ -56,7 +53,8 @@ struct extraActivityCardView: View {
                         .font(.system(size: geo.size.width * 0.042))
                         .opacity(0.5)
                     Text(languageManager.localizedString(forKey: date))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        .fontWeight(.bold)
                 }
                 Spacer()
                 Text(languageManager.localizedString(forKey: "overtime"))
