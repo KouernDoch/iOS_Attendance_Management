@@ -8,7 +8,7 @@ struct StaffHome: View {
     
     @State private var isVerified = false
     @State private var showSuccessMessage = false
-    @State private var currentAction: ActionType = .checkIn
+    @AppStorage("check") private var currentAction: ActionType = .checkIn
     @State private var swipeOffset: CGFloat = 0
     
     @StateObject var attendanceStaffViewModel = StaffAttendaceViewModel()
