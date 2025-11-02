@@ -108,7 +108,7 @@ struct LeaveDetailView : View {
                 }
             }
             .onAppear{
-                mockLeaveDetailData.getLeaveById(id: permissionId)
+                mockLeaveDetailData.getLeaveById(permissionId)
             }
         }
     }

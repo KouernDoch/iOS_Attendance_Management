@@ -119,9 +119,9 @@ struct StaffRequestView : View {
             }
             .onAppear {
                 //permissionViewModel.getRequestPermission()
-                mockDataViewModel.getPermissionData()
-                mockDataViewModel.getLeaveData()
-                mockDataViewModel.getAllOvertime()
+//                mockDataViewModel.getPermissionData()
+//                mockDataViewModel.getLeaveData()
+//                mockDataViewModel.getAllOvertime()
             }
         }
     }

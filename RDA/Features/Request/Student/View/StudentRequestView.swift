@@ -26,7 +26,7 @@ struct StudentRequestView : View {
         GridItem(.flexible())
     ]
     @StateObject var permissionViewModel : PermissionViewModel = PermissionViewModel()
-    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
+    @EnvironmentObject var mockDataViewModel: MockDataViewModel
     
     
     
@@ -124,9 +124,9 @@ struct StudentRequestView : View {
             }
             .onAppear {
                 //permissionViewModel.getRequestPermission()
-                mockDataViewModel.getPermissionData()
-                mockDataViewModel.getLeaveData()
-                mockDataViewModel.getAllOvertime()
+//                mockDataViewModel
+//                mockDataViewModel.getLeaveData()
+//                mockDataViewModel.getAllOvertime()
             }
         }
     }
@@ -137,4 +137,5 @@ struct StudentRequestView : View {
     //ContentView()
     StudentRequestView()
         .environmentObject(LanguageManager.shared)
+        .environmentObject(MockDataViewModel.shared)
 }

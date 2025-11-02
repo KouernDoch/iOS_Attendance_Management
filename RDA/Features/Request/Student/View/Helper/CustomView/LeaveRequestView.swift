@@ -30,6 +30,12 @@ struct LeaveRequestView: View {
     @State private var isEndTimeSelected: Bool = false
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     
+//    let formatter = DateFormatter()
+//    formatter.dateFormat = "HH:mm"
+//    // formatter.dateFormat = "hh:mm a" // 12-hour format with AM/PM
+//    let timeString = formatter.string(from: selectedStartTime)
+//    let timeString = selectedStartTime.formatted(.dateTime.hour().minute())
+
     var duration: String {
         let calendar = Calendar.current
         let daysBetween = calendar.dateComponents([.day], from: selectedStartDate, to: selectedEndDate).day ?? 0
@@ -44,6 +50,7 @@ struct LeaveRequestView: View {
             return ""
         }
     }
+    @EnvironmentObject var mockData : MockDataViewModel
     
     var body: some View {
         GeometryReader{(geo) in
@@ -59,7 +66,7 @@ struct LeaveRequestView: View {
                     }
                     HStack{
                         VStack{
-                            CalendaLabel( label: "Start Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
+                            CalendaLabel( label: "Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
                         }
                         .popover(isPresented: $showStartDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
                             VStack{
@@ -72,13 +79,14 @@ struct LeaveRequestView: View {
                             .presentationCompactAdaptation(.popover)
                         }
                         VStack{
-                            CalendaLabel( label: "End Date", selectedDate: $selectedEndDate, showDatePicker: $showEndDatePicker)
+                            TimePickerLabel(labelName: "Time", selectedCheckInTime: $selectedStartTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
                         }
-                        .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomLeading)) {
+                        .popover(isPresented: $showStartTimePicker, attachmentAnchor: .point(.bottomTrailing)) {
                             VStack{
-                                DatePickerPopup(
-                                    isPresented: $showEndDatePicker,
-                                    selectedDate: $selectedEndDate
+                                TimePickerPopup(
+                                    isPresented: $showStartTimePicker,
+                                    selectedTime: $selectedStartTime,
+                                    isSelectedTime: $isStartTimeSelected
                                 )
                             }
                             .frame(minWidth: 300)
@@ -103,8 +111,33 @@ struct LeaveRequestView: View {
                     TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $briefReason)
                     Spacer()
                     
-                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request"){
+                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: isFormatValid()){
+                        let user = AppUser(
+                            userID: UUID().uuidString,
+                            fullName: "User ",
+                            email: "user@example.com",
+                            userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP"),
+                            createdAt: "2025-10-01T09:00:00Z",
+                            updatedAt: "2025-10-30T09:00:00Z"
+                        )
                         
+                        let adminResponse = AdminResponseDTO(responseDialog: "Approved by Admin ")
+                        
+                        let newItem = Item(
+                            permissionID: UUID().uuidString,
+                            appUser: user,
+                            categoryType: category,
+                            requestDate: selectedStartDate.formatted(.dateTime.month(.abbreviated).day().year()),
+                            leaveTime: selectedStartTime.formatted(.dateTime.hour().minute()) ,
+                            shift: shiftType.rawValue,
+                            reason: briefReason,
+                            status: .pending,
+                            createdAt: "2025-10-01T09:00:00Z",
+                            updatedAt: "2025-10-30T09:00:00Z",
+                            adminResponseDTO: adminResponse
+                        )
+                        mockData.addLeave(newItem)
+                        dismiss()
                     }
                     
                     Spacer()
@@ -130,11 +163,20 @@ struct LeaveRequestView: View {
             }
         }
     }
+    
+    private func isFormatValid() -> Bool {
+        return !category.isEmpty &&
+               !briefReason.isEmpty &&
+               selectedStartDate >= Date() &&
+               selectedStartTime >= Date() &&
+               shiftType.rawValue != ""
+    }
 }
 
 #Preview {
     NavigationStack{
         LeaveRequestView()
             .environmentObject(LanguageManager.shared)
+            .environmentObject(MockDataViewModel.shared)
     }
 }
