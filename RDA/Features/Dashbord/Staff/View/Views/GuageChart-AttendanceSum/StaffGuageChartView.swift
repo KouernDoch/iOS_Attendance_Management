@@ -81,8 +81,3 @@ struct StaffGaugeChartView: View {
         }
     }
 }
-
-#Preview {
-    StaffHome()
-        .environmentObject(LanguageManager.shared)
-}

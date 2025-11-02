@@ -101,6 +101,25 @@ struct SettingSection: View {
                     }
                 }
                 .buttonStyle(CustomButtonStyle())
+                NavigationLink{
+                    RealTimeSchoolView()
+                } label: {
+                    HStack{
+                        ListItem(icon: colorScheme == .light ? "dark" : "light", name: "appearance", description: "appearance_description")
+                        Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .opacity(0.5)
+                    }
+                    .padding()
+                    .background(Color.whi)
+                    .cornerRadius(12)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 15)
+                            .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+                    }
+                }
+                .buttonStyle(CustomButtonStyle())
         } header: {
             Text(languageManager.localizedString(forKey: "settings").capitalized)
                 .font(.custom(languageManager.getFont(),

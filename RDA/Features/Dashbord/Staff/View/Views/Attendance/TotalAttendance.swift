@@ -134,9 +134,3 @@ struct TotalAttendanceCard: View {
                 .stroke(Color.gray.opacity(0.3), lineWidth: 1)
         )
     }}
-
-
-#Preview {
-    StaffHome()
-        .environmentObject(LanguageManager.shared)
-}

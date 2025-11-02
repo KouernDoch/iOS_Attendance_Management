@@ -9,9 +9,11 @@ class RealTimeSchoolTracker: NSObject, ObservableObject, CLLocationManagerDelega
     @Published var isInSchool = false
     @Published var distanceToSchool: Double = 0
     
-    private let schoolCoordinate = CLLocationCoordinate2D(latitude: 11.575752, longitude: 104.889410)
+//    private let schoolCoordinate = CLLocationCoordinate2D(latitude: 11.575752, longitude: 104.889410)
+    private let schoolCoordinate = CLLocationCoordinate2D(latitude: 11.560554, longitude: 104.877300)
     
-    private let radius: Double = 1125
+//    private let radius: Double = 25
+    private let radius: Double = 5
     
     override init() {
         super.init()

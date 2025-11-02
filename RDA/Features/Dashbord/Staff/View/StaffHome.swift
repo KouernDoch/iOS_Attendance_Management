@@ -25,8 +25,8 @@ struct StaffHome: View {
     let lateBGColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255).opacity(0.2)
     let absentBGColor: Color = Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255).opacity(0.2)
 
-    
-    var isUnlocked: Bool?
+    @Binding var isUnlocked: Bool
+    @State var isUnlock: Bool = false
     var body: some View {
         GeometryReader { geo in
             
@@ -124,7 +124,7 @@ struct StaffHome: View {
                         .padding(.bottom)
                     }
                     VStack{
-                        if (isUnlocked ?? false && !showSuccessMessage) {
+                        if (isUnlock && !showSuccessMessage) {
                             SwipeButtonView(
                                 currentAction: currentAction,
                                 swipeOffset: $swipeOffset,
@@ -135,6 +135,12 @@ struct StaffHome: View {
                     .background(.clear)
                 }
                 .scrollIndicators(.hidden)
+                .onChange(of: isUnlocked) { oldValue, newValue in
+                    if newValue == true {
+                        print("cascac__________\(newValue)")
+                        isUnlock = true
+                    }
+                }
                 
                 if showSuccessMessage {
                     SuccessView(currentAction: currentAction, onDone: handleDone)
@@ -166,14 +172,13 @@ struct StaffHome: View {
                 showSuccessMessage = false
                 isVerified = false
                 currentAction = currentAction == .checkIn ? .checkOut : .checkIn
+                isUnlock = false
             }
     }
 }
 
 
 #Preview {
-    StaffHome()
+    ContentView()
         .environmentObject(LanguageManager.shared)
-//    ContentView()
-//        .environmentObject(LanguageManager.shared)
 }
