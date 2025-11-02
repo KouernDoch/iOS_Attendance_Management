@@ -64,6 +64,8 @@ struct SettingSection: View {
             .sheet(isPresented: $isShowChangeLanguage) {
                 ChanngeLanguageItem()
             }
+            .presentationCornerRadius(24)
+            .presentationDetents([.fraction(0.3), .medium])
                 NavigationLink{
                     ChangePassword()
                 } label: {
