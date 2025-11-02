@@ -13,7 +13,7 @@ class RealTimeSchoolTracker: NSObject, ObservableObject, CLLocationManagerDelega
     private let schoolCoordinate = CLLocationCoordinate2D(latitude: 11.560554, longitude: 104.877300)
     
 //    private let radius: Double = 25
-    private let radius: Double = 5
+    private let radius: Double = 15
     
     override init() {
         super.init()

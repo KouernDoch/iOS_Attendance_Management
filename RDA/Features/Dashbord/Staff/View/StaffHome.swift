@@ -10,6 +10,8 @@ struct StaffHome: View {
     @State private var showSuccessMessage = false
     @State private var currentAction: ActionType = .checkIn
     @State private var swipeOffset: CGFloat = 0
+    
+    @StateObject var attendanceStaffViewModel = StaffAttendaceViewModel()
 
     @State private var checkInTime: Date? = nil
     @State private var checkOutTime: Date? = nil
@@ -159,8 +161,14 @@ struct StaffHome: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 withAnimation {
                     if currentAction == .checkIn {
+                        Task{
+                            await attendanceStaffViewModel.checkIn(fullName: "New Staff")
+                        }
                         checkInTime = Date()
                     } else {
+                        Task{
+                            await attendanceStaffViewModel.checkOut(fullName: "New Staff")
+                        }
                         checkOutTime = Date()
                     }
                     showSuccessMessage = true
