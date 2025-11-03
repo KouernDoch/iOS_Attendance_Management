@@ -5,11 +5,12 @@ struct StudentHome: View {
     
     @StateObject var attendanceStudentViewModel: AttenanceStudentViewModel
     = AttenanceStudentViewModel()
+    @StateObject var studentAttendanceViewModel = StudentAttendanceViewModel()
     
     
     @State private var isVerified = false
     @State private var showSuccessMessage = false
-    @State private var currentAction: ActionType = .checkIn
+    @AppStorage("check_student") private var currentAction: ActionType = .checkIn
     @State private var swipeOffset: CGFloat = 0
     @State var role: UserRoles = .student
     
@@ -97,8 +98,14 @@ struct StudentHome: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 withAnimation {
                     if currentAction == .checkIn {
+                        Task{
+                            await studentAttendanceViewModel.checkIn(fullName: "New Staff")
+                        }
                         attendanceStudentViewModel.checkInTime = Date()
                     } else {
+                        Task{
+                            await studentAttendanceViewModel.checkOut(fullName: "New Staff")
+                        }
                         attendanceStudentViewModel.checkOutTime = Date()
                     }
                     showSuccessMessage = true
