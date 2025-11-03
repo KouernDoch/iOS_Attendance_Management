@@ -6,6 +6,7 @@ struct ContentView: View {
     private let role: UserRoles = AuthViewModel().getUserRole()
     var notification: LocalNotificationManager = LocalNotificationManager()
     @StateObject private var tracker = RealTimeSchoolTracker()
+    @StateObject private var pinCodeViewModel : PinCodeViewModel = PinCodeViewModel()
 
     init(){
         notification.askPermission()
@@ -18,6 +19,9 @@ struct ContentView: View {
     @State var checkBio = true
     @State var isUnlockBio: Bool = false
     @State private var showingAlert = false
+    
+    @State private var showPinCode = false
+    @State private var navigateToPinCode = false
     
     var body: some View {
         NavigationStack {
@@ -62,8 +66,7 @@ struct ContentView: View {
                         break;
                     }
                 }else{
-                    print("device doesn't support biometric!")
-                    
+//                    navigateToPinCode = true
                 }
             }
             .alert(
@@ -78,6 +81,13 @@ struct ContentView: View {
             ) {
                 Button(language.localizedString(forKey: "ok"), role: .cancel) { }
             }
+//            .navigationDestination(isPresented: $navigateToPinCode){
+//                if !showPinCode {
+//                    PINCodeView()
+//                } else {
+//                    
+//                }
+//            }
         }
     }
 }

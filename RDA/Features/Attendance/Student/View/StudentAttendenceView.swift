@@ -11,7 +11,7 @@ struct StudentAttendenceView: View {
         NavigationStack{
             GeometryReader { geometry in
                 ZStack {
-                    VStack(spacing: 20) {
+                    VStack {
                         
                         HeaderComponentView(userRoles: $userRoles, geometry: geometry)
                     
@@ -23,6 +23,7 @@ struct StudentAttendenceView: View {
                                     DateSelect { selectedMonth in
                                         print("Filtering by month: \(selectedMonth)")
                                     }
+                                    .padding(.vertical)
                                 }
                                 
                                 

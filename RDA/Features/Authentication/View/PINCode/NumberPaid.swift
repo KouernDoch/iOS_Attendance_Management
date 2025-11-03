@@ -13,11 +13,7 @@ struct NumberPaid: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     
-    @Binding var pincode: String
-    @Binding var fallbackpin: String
-    @Binding var isFacId: Bool
-    @Binding var isSixDigitMode: Bool
-    @State var pincodeType : PincodeType = .sixDigit
+    @StateObject private var pinCodeViewModel = PinCodeViewModel()
     
     private let columns: [GridItem] = [
         .init(), .init(), .init()
@@ -34,7 +30,7 @@ struct NumberPaid: View {
                 .padding(7)
             }
             
-            if isFacId {
+            if pinCodeViewModel.isFaceId {
                 Button {
                     
                 } label: {
@@ -68,7 +64,7 @@ struct NumberPaid: View {
             .padding(.top, 10)
         }
         .padding(.horizontal)
-        .onChange(of: isSixDigitMode) { _, _ in
+        .onChange(of: pinCodeViewModel.isSixDigits) { _, _ in
             reset()
         }
     }
@@ -98,36 +94,32 @@ struct NumberPaid: View {
     
 
     private func addValue(_value: Int) {
-        let maxLength = pincodeType == .sixDigit ? 6 : 4
+        let maxLength = pinCodeViewModel.pincodeType == .sixDigit ? 6 : 4
         
-        if pincode.count < maxLength {
-            pincode += "\(_value)"
+        if pinCodeViewModel.pinCode.count < maxLength {
+            pinCodeViewModel.pinCode += "\(_value)"
         }
-        if fallbackpin.count < maxLength {
-            fallbackpin += "\(_value)"
+        if pinCodeViewModel.fallbackpin.count < maxLength {
+            pinCodeViewModel.fallbackpin += "\(_value)"
         }
     }
     
     private func removeValue() {
-        if !pincode.isEmpty {
-            pincode.removeLast()
+        if !pinCodeViewModel.pinCode.isEmpty {
+            pinCodeViewModel.pinCode.removeLast()
         }
-        if !fallbackpin.isEmpty {
-            fallbackpin.removeLast()
+        if !pinCodeViewModel.fallbackpin.isEmpty {
+            pinCodeViewModel.fallbackpin.removeLast()
         }
     }
     
     private func reset() {
-        pincode = ""
-        fallbackpin = ""
+        pinCodeViewModel.pinCode = ""
+        pinCodeViewModel.fallbackpin = ""
     }
 }
 
 #Preview {
-    NumberPaid(
-        pincode: .constant(""),
-        fallbackpin: .constant(""),
-        isFacId: .constant(false), isSixDigitMode: .constant(false)
-    )
+    NumberPaid()
     .environmentObject(LanguageManager.shared)
 }

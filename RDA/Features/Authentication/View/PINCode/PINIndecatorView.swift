@@ -11,19 +11,15 @@ struct PINIndecatorView : View {
     
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme: ColorScheme
-    
-    @Binding var isSixDigits : Bool
-    @Binding var pincode : String
-    @Binding var fallbackpin : String
-    @Binding var pincodeType : PincodeType
+    @StateObject private var pinCodeViewModel = PinCodeViewModel()
     
     var body: some View {
         HStack(spacing: 20){
             
-            if isSixDigits {
+            if pinCodeViewModel.isSixDigits {
                 ForEach(0..<4){ index in
                     Circle()
-                        .fill(pincode.count > index || fallbackpin.count > index ? Color.prime : Color.clear)
+                        .fill(pinCodeViewModel.pinCode.count > index || pinCodeViewModel.fallbackpin.count > index ? Color.prime : Color.clear)
                         .frame(width: 20, height: 20)
                         .overlay {
                             Circle()
@@ -33,7 +29,7 @@ struct PINIndecatorView : View {
             } else {
                 ForEach(0..<6){ index in
                     Circle()
-                        .fill(pincode.count > index || fallbackpin.count > index ? Color.prime : Color.clear)
+                        .fill(pinCodeViewModel.pinCode.count > index ||   pinCodeViewModel.fallbackpin.count > index ? Color.prime : Color.clear)
                         .frame(width: 20, height: 20)
                         .overlay {
                             Circle()
@@ -46,6 +42,6 @@ struct PINIndecatorView : View {
 }
 
 #Preview {
-    PINIndecatorView(isSixDigits: .constant(false), pincode: .constant(""), fallbackpin: .constant(""), pincodeType: .constant(.sixDigit))
+    PINIndecatorView()
         .environmentObject(LanguageManager.shared)
 }
