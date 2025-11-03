@@ -15,7 +15,6 @@ struct RealTimeSchoolView: View {
     @State private var showEditSheet = false
     @State private var showPermissionAlert = false
     
-    // Computed properties to access tracker values
     private var schoolCoordinate: CLLocationCoordinate2D {
         tracker.schoolCoordinate
     }

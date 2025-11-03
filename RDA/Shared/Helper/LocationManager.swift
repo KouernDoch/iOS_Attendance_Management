@@ -17,7 +17,6 @@ class RealTimeSchoolTracker: NSObject, ObservableObject, CLLocationManagerDelega
     @Published var schoolCoordinate = CLLocationCoordinate2D(latitude: 11.575752, longitude: 104.889410)
     @Published var radius: Double = 25
     
-    // Make initializer private for singleton - CHANGE THIS
     private override init() {
         super.init()
         locationManager.delegate = self
@@ -26,7 +25,6 @@ class RealTimeSchoolTracker: NSObject, ObservableObject, CLLocationManagerDelega
         locationManager.requestAlwaysAuthorization()
         locationManager.startUpdatingLocation()
         
-        // Load saved values if they exist
         loadSavedLocation()
     }
     
@@ -54,13 +52,10 @@ class RealTimeSchoolTracker: NSObject, ObservableObject, CLLocationManagerDelega
         DispatchQueue.main.async {
             self.schoolCoordinate = newCoordinate
             self.radius = radius
-            
-            // Save to UserDefaults for persistence
             self.saveLocation()
             
             print("School location updated → \(newCoordinate.latitude), \(newCoordinate.longitude), radius: \(radius)")
             
-            // Recalculate current status with new coordinates
             if let userLocation = self.userLocation {
                 let schoolLocation = CLLocation(latitude: newCoordinate.latitude, longitude: newCoordinate.longitude)
                 let userCLLocation = CLLocation(latitude: userLocation.latitude, longitude: userLocation.longitude)
@@ -76,7 +71,6 @@ class RealTimeSchoolTracker: NSObject, ObservableObject, CLLocationManagerDelega
         defaults.set(schoolCoordinate.latitude, forKey: "schoolLatitude")
         defaults.set(schoolCoordinate.longitude, forKey: "schoolLongitude")
         defaults.set(radius, forKey: "schoolRadius")
-        // Add synchronization to ensure data is saved immediately
         defaults.synchronize()
     }
     
@@ -92,7 +86,6 @@ class RealTimeSchoolTracker: NSObject, ObservableObject, CLLocationManagerDelega
         }
     }
     
-    // Add this method to force recalculate status
     func recalculateStatus() {
         guard let userLocation = self.userLocation else { return }
         
