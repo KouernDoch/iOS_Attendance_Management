@@ -63,6 +63,7 @@ struct ContentView: View {
                     }
                 }else{
                     print("device doesn't support biometric!")
+                    
                 }
             }
             .alert(

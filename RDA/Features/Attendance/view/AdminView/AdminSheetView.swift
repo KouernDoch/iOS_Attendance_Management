@@ -81,51 +81,56 @@ struct AdminSheetView : View {
             
             HStack{
                 
-                Button(action : {
+                Button(action: {
                     selectFilterRole = .student
                     adminSheetViewModel.selectMenu = ""
                     adminSheetViewModel.selectedClass = ""
                     adminSheetViewModel.selectedInstructor = ""
-                }){
-                    if selectFilterRole == .student{
-                        Image(systemName: "checkmark")
+                }) {
+                    HStack(spacing: 8) {
+                        if selectFilterRole == .student {
+                            Image(systemName: "checkmark")
+                        }
+                        Text(languageManager.localizedString(forKey: "student"))
+                            .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
+                            .foregroundColor(selectFilterRole == .student ? Color.prime : Color.black)
                     }
-                    Text(languageManager.localizedString(forKey: "student"))
-                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.04))
-                        .foregroundColor( selectFilterRole == .student ? Color.prime : Color.black)
+                    .frame(maxWidth: .infinity)
+                    .padding(14)
+                    .background(Color.white)
+                    .cornerRadius(10)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: geometry.size.width * 0.03)
+                            .stroke(selectFilterRole == .student ? Color.blue : Color.gray.opacity(0.4), lineWidth: selectFilterRole == .student ? 1 : 0.5)
+                    )
                 }
-                .padding(14)
-                .frame(maxWidth: .infinity)
-                .background(Color.white)
-                .cornerRadius(10)
-                .overlay(
-                    RoundedRectangle(cornerRadius: geometry.size.width*0.03)
-                        .stroke(selectFilterRole == .student ? Color.blue : Color.gray.opacity(0.4), lineWidth: selectFilterRole == .student ? 1 : 0.5)
-                )
-                
+
                 Spacer()
                 
-                Button(action : {
+                Button(action: {
                     selectFilterRole = .staff
                     adminSheetViewModel.selectMenu = ""
                     adminSheetViewModel.selectedClass = ""
                     adminSheetViewModel.selectedInstructor = ""
-                }){
-                    if selectFilterRole == .staff {
-                        Image(systemName: "checkmark")
+                }) {
+                    HStack(spacing: 8) {
+                        if selectFilterRole == .staff {
+                            Image(systemName: "checkmark")
+                        }
+                        Text(languageManager.localizedString(forKey: "staff"))
+                            .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
+                            .foregroundColor(selectFilterRole == .staff ? Color.prime : Color.black)
                     }
-                    Text(languageManager.localizedString(forKey: "staff"))
-                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.04))
-                        .foregroundColor(selectFilterRole == .staff ? Color.prime : Color.black)
+                    .frame(maxWidth: .infinity)
+                    .padding(14)
+                    .background(Color.white)
+                    .cornerRadius(10)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: geometry.size.width * 0.03)
+                            .stroke(selectFilterRole == .staff ? Color.blue : Color.gray.opacity(0.4),
+                                    lineWidth: selectFilterRole == .staff ? 1 : 0.5)
+                    )
                 }
-                .padding(14)
-                .frame(maxWidth: .infinity)
-                .background(Color.white)
-                .cornerRadius(10)
-                .overlay(
-                    RoundedRectangle(cornerRadius: geometry.size.width*0.03)
-                        .stroke(selectFilterRole == .staff ? Color.blue : Color.gray.opacity(0.4), lineWidth: selectFilterRole == .staff ? 1 : 0.5)
-                )
             }
             
             HStack{
