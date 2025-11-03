@@ -176,12 +176,12 @@ struct ContentView: View {
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
                 // Check biometric support and route accordingly
+                notification.askPermission()
                 notification.cancelNotifications()
                 if role != .admin {
                     print("Will push")
                         notification.reminder()
                 }
-                notification.askPermission()
                 if biometricManager.isSupportBiometric() {
                     switch biometricManager.biometricType() {
                     case .faceID:
