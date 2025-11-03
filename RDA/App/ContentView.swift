@@ -6,11 +6,6 @@ struct ContentView: View {
     private let role: UserRoles = AuthViewModel().getUserRole()
     var notification: LocalNotificationManager = LocalNotificationManager()
     @StateObject private var tracker = RealTimeSchoolTracker()
-
-    init(){
-        notification.askPermission()
-        notification.reminder()
-    }
     
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
@@ -48,6 +43,10 @@ struct ContentView: View {
             }
             .edgesIgnoringSafeArea(.bottom)
             .onAppear{
+                if role != .admin{
+                    notification.askPermission()
+                    notification.reminder()
+                }
                 if biometricManager.isSupportBiometric(){
                     switch biometricManager.biometricType(){
                     case .faceID:
