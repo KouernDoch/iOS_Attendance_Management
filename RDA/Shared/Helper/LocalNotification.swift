@@ -3,16 +3,41 @@ import UserNotifications
 class LocalNotificationManager{
     let weekdays = [2,3,4,5,6]
     static var shared = LocalNotificationManager()
+    
+    
     func askPermission(){
         UNUserNotificationCenter.current()
             .requestAuthorization(options: [.alert, .sound, .badge]){ success, error in
-                if success {
-                    print("Success!")
-                }else{
-                    print("Error: \(error?.localizedDescription ?? "Unknown error")")
+                DispatchQueue.main.async {
+                    if success {
+                        print("Success!")
+                        UserDefaultsManager.shared.isPushNotificationEnabled = true
+                    } else {
+                        print("Error: \(error?.localizedDescription ?? "Unknown error")")
+                        UserDefaultsManager.shared.isPushNotificationEnabled = false
+                    }
                 }
             }
     }
+    
+    func getPermissionStatus(completion: @escaping (Bool) -> Void) {
+            UNUserNotificationCenter.current().getNotificationSettings { settings in
+                switch settings.authorizationStatus {
+                case .authorized, .provisional, .ephemeral:
+                    print("📱 Notifications are allowed.")
+                    completion(true)
+                case .denied:
+                    print("🚫 Notifications are denied.")
+                    completion(false)
+                case .notDetermined:
+                    print("❔ Permission not determined yet.")
+                    completion(false)
+                @unknown default:
+                    print("⚠️ Unknown notification status.")
+                    completion(false)
+                }
+            }
+        }
     
     func cancelNotifications(){
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
@@ -62,3 +87,4 @@ class LocalNotificationManager{
         }
     }
 }
+

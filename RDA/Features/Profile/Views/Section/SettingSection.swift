@@ -156,7 +156,6 @@ struct SettingSection: View {
         .onChange(of: isPushNotification){ newValue, oldValue in
             if isPushNotification == true {
                 LocalNotificationManager.shared.askPermission()
-                LocalNotificationManager.shared.reminder()
             } else {
                 LocalNotificationManager.shared.cancelNotifications()
             }
