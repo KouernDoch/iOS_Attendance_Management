@@ -2,6 +2,13 @@
 //  OvertimeDetailView.swift
 //  RDA
 //
+//  Created by Eang Kimlong on 11/3/25.
+//
+
+//
+//  OvertimeDetailView.swift
+//  RDA
+//
 //  Created by Eang Kimlong on 10/20/25.
 //
 
@@ -14,7 +21,7 @@ struct OvertimeDetailView : View {
     var requestDetailType = "Overtime Information"
     var reasonType: String = "Brief Reason"
     var role: UserRoles
-    var status : Status = .rejected
+    var status : Status = .pending
     var color: Color {
         switch status {
         case .approved:
@@ -25,6 +32,8 @@ struct OvertimeDetailView : View {
             return .warning
         }
     }
+    var overtimeId: String
+    @ObservedObject var adminMockDataViewModel: AdminMockDataViewModel
     var body: some View {
         GeometryReader { geometry in
             ZStack{
@@ -41,7 +50,7 @@ struct OvertimeDetailView : View {
                                     Button(action:{
                                         
                                     }){
-                                        Text(languageManager.localizedString(forKey: status.rawValue))
+                                        Text(languageManager.localizedString(forKey: (adminMockDataViewModel.overtimeDetail?.status ?? .pending).rawValue))
                                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
                                             .foregroundStyle(color)
                                             .bold()
@@ -56,16 +65,20 @@ struct OvertimeDetailView : View {
                                 }
                                 Divider()
                                 HStack{
-                                    DateView(label: "Stand By Instructor", selectedDate: "Kouern Doch", iconUrl: "person")
-                                    DateView(label: "Date", selectedDate: "10 Dec, 2025")
+                                    DateView(label: "Stand By Instructor", selectedDate: adminMockDataViewModel.overtimeDetail?.instructorStandbys
+                                        .compactMap { standby in
+                                            standby.instructor.name
+                                        }
+                                        .joined(separator: ", ") ?? "", iconUrl: "person")
+                                    DateView(label: "Date", selectedDate: adminMockDataViewModel.overtimeDetail?.requestTime ?? "")
                                 }
                                 HStack{
-                                    DateView(label: "Start At", selectedDate: "05:00 AM", iconUrl: "clock.arrow.circlepath")
-                                    DateView(label: "End At", selectedDate: "05:00 AM", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "Start At", selectedDate: adminMockDataViewModel.overtimeDetail?.startedTime ?? "", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "End At", selectedDate: adminMockDataViewModel.overtimeDetail?.endedTime ?? "", iconUrl: "clock.arrow.circlepath")
                                 }
                                 HStack{
-                                    DurationLabel(duration: "2 hours", isViewOnly: true)
-                                    DurationLabel(duration: "Leave Early", isViewOnly: true, labelName: "Type", iconUrl: "circle.grid.2x2")
+                                    DurationLabel(duration: adminMockDataViewModel.overtimeDetail?.duration ?? "", isViewOnly: true)
+//                                    DurationLabel(duration: "Leave Early", isViewOnly: true, labelName: "Type", iconUrl: "circle.grid.2x2")
                                 }
                             }
                             .padding()
@@ -94,12 +107,17 @@ struct OvertimeDetailView : View {
                                         columns: [GridItem(.flexible())],
                                         spacing: 16
                                     ) {
-                                        ForEach(0..<7) { index in
-                                            CustomOvertimeRequestCard()
+                                        ForEach(adminMockDataViewModel.overtimeList, id: \.overtimeID) { item in
+                                            CustomOvertimeRequestCard(
+                                                name: item.currentUser.fullName,
+                                                decs: item.objective,
+                                                time: item.startedTime,
+                                                date: item.requestTime,
+                                            )
                                         }
                                     }
                                 }
-                                .frame(width: .infinity, height: 450)
+                                .frame(height: 450)
                             }
                             .padding()
                             .padding(.top, 5)
@@ -147,13 +165,16 @@ struct OvertimeDetailView : View {
                     }
                 }
             }
+            .onAppear {
+                adminMockDataViewModel.getByOvertimeId(overtimeId)
+            }
         }
     }
 }
 
 #Preview {
     NavigationView{
-        OvertimeDetailView(role: UserRoles.admin)
+        OvertimeDetailView(role: UserRoles.admin,overtimeId: "1223333", adminMockDataViewModel: AdminMockDataViewModel())
             .environmentObject(LanguageManager.shared)
     }
 }

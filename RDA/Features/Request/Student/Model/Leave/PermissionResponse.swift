@@ -24,7 +24,7 @@ struct Item: Codable {
     let leaveTime: String?
     let shift: String
     let reason: String
-    let status: Status
+    var status: Status
     let createdAt, updatedAt: String
     let adminResponseDTO: AdminResponseDTO?
 

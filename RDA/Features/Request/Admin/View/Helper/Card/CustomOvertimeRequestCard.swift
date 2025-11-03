@@ -41,23 +41,23 @@ struct CustomOvertimeRequestCard : View {
 //                    }
             }
             Rectangle()
-                .frame(width: 2.5, height: 80)
+                .frame(width: 2.5, height: 90)
                 .foregroundStyle(color)
                 .cornerRadius(15)
             VStack(alignment: .leading, spacing: 10){
                 HStack{
                     Text(languageManager.localizedString(forKey: name))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                         .foregroundStyle(.blac)
                         .bold()
                 }
                 HStack{
-                    Image(systemName: "calendar")
-                        .foregroundStyle(.secon)
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
+//                    Image(systemName: "calendar")
+//                        .foregroundStyle(.secon)
+//                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
                     Text(languageManager.localizedString(forKey: decs))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                        .foregroundStyle(.gra)
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        .foregroundStyle(colorScheme == .dark ? .white : .gray)
                         .lineLimit(1)
                 }
                 HStack{
@@ -65,16 +65,16 @@ struct CustomOvertimeRequestCard : View {
                         Image(systemName: "calendar")
                             .foregroundStyle(.secon)
                         Text(languageManager.localizedString(forKey: date))
-                            .foregroundStyle(.gra)
+                            .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     }
                     HStack{
                         Image(systemName: "gauge.with.needle")
                             .foregroundStyle(.secon)
                         Text(languageManager.localizedString(forKey: time))
-                            .foregroundStyle(.gra)
+                            .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     }
                 }
-                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
+                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
             }
         }
         .padding()
@@ -82,9 +82,13 @@ struct CustomOvertimeRequestCard : View {
         .background(
             ZStack(alignment: .leading){
                 RoundedRectangle(cornerRadius: 15)
-                    .fill(Color.white.opacity(0.15))
+                    .fill(Color.whi.opacity(0.15))
             }
         )
+        .overlay{
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color(colorScheme == .dark ? color : .clear),style: StrokeStyle(lineWidth: 1))
+        }
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .shadow(radius: 1)
         
@@ -94,4 +98,5 @@ struct CustomOvertimeRequestCard : View {
 #Preview {
     CustomOvertimeRequestCard()
         .environmentObject(LanguageManager.shared)
+        .preferredColorScheme(.dark)
 }

@@ -17,7 +17,7 @@ struct PermissionDetail: Codable {
     let appUser: AppUser
     let categoryType, requestDate, requestTime, shift: String
     let reason: String
-    let status: Status
+    var status: Status
     let createdAt, updatedAt: String
 
     enum CodingKeys: String, CodingKey {
