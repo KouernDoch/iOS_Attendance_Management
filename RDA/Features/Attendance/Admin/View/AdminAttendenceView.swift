@@ -3,22 +3,24 @@ import Foundation
 
 struct AdminAttendenceView: View {
     @EnvironmentObject var languageManager: LanguageManager
-    @StateObject private var viewModel = AttendanceViewModel()
+    @StateObject private var adminViewModel = AdminAttendanceViewModel()
     @State private var userRoles: UserRoles = .admin
     @State private var isPresented: Bool = false
+    @State private var showAlert = false
+    @State private var selectedAttendanceID: UUID? = nil
+    @State private var isCheckInAction = true
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     
     var body: some View {
         NavigationStack {
             GeometryReader { geometry in
-                VStack(spacing: 0) {
+                VStack {
                     HeaderComponentView(userRoles: $userRoles, geometry: geometry)
                     
                     List {
                         DateSelect { selectedMonth in
                             print("Filtering by month: \(selectedMonth)")
                         }
-                        .frame(height: 100)
                         .listRowInsets(EdgeInsets())
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
@@ -26,7 +28,7 @@ struct AdminAttendenceView: View {
                         if userRoles == .admin {
                             HStack {
                                 ZStack(alignment: .leading) {
-                                    if viewModel.searchText.isEmpty {
+                                    if adminViewModel.searchText.isEmpty {
                                         Text(languageManager.localizedString(forKey: "search_anything"))
                                             .foregroundColor(colorScheme == .dark ? .white.opacity(0.7) : .gray)
                                             .padding(.leading, 62)
@@ -40,7 +42,7 @@ struct AdminAttendenceView: View {
                                             .foregroundColor(.gray)
                                             .padding(.leading, 20)
                                         
-                                        TextField("", text: $viewModel.searchText)
+                                        TextField("", text: $adminViewModel.searchText)
                                             .font(.custom(languageManager.getFont(),
                                                           size: geometry.size.width * 0.04))
                                             .foregroundColor(colorScheme == .dark ? .white : .black)
@@ -85,40 +87,43 @@ struct AdminAttendenceView: View {
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
                         
-                        ForEach(viewModel.filteredAttendanceData, id: \.id) { attendance in
+                        ForEach(adminViewModel.filteredAttendanceData, id: \.id) { attendance in
                             AdminAttendanceCard(
                                 fullName: attendance.fullName,
                                 date: attendance.date,
-                                checkInTime: viewModel.formatCheckInTime(attendance.checkInTime),
+                                checkInTime: adminViewModel.formatCheckInTime(attendance.checkInTime),
                                 checkInStatus: attendance.checkInStatus.text,
                                 checkOutTime: attendance.checkOutTime != nil && attendance.checkOutTime != "00:00"
-                                    ? viewModel.formatCheckOutTime(attendance.checkOutTime!)
+                                    ? adminViewModel.formatCheckOutTime(attendance.checkOutTime!)
                                     : "00:00 PM",
                                 checkOutStatus: attendance.checkOutStatus.text,
                                 color: attendance.checkInStatus.color
                             )
                             .padding(.horizontal)
-                            .padding(.bottom )
+                            .padding(.bottom)
                             .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                                Button {
-                                    withAnimation(.easeIn(duration: 0.5)) {
-                                        viewModel.updateCheckInTime(for: attendance.id, to: "08:00")
+                                if attendance.checkInStatus.text.contains("Miss") {
+                                    Button {
+                                        selectedAttendanceID = attendance.id
+                                        isCheckInAction = true
+                                        showAlert = true
+                                    } label: {
+                                        Text(languageManager.localizedString(forKey: "check_in"))
                                     }
-                                } label: {
-                                    Text(languageManager.localizedString(forKey: "check_in"))
+                                    .tint(Color.prime)
                                 }
-                                .foregroundColor(Color.prime)
-                                .tint(Color.prime)
                             }
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button {
-                                    withAnimation(.easeIn(duration: 0.5)) {
-                                        viewModel.updateCheckOutTime(for: attendance.id, to: "17:00")
+                                if attendance.checkOutStatus.text.contains("Miss") {
+                                    Button {
+                                        selectedAttendanceID = attendance.id
+                                        isCheckInAction = false
+                                        showAlert = true
+                                    } label: {
+                                        Text(languageManager.localizedString(forKey: "check_out"))
                                     }
-                                } label: {
-                                    Text(languageManager.localizedString(forKey: "check_out"))
+                                    .tint(Color.error)
                                 }
-                                .tint(Color.error)
                             }
                             .listRowInsets(EdgeInsets())
                             .listRowSeparator(.hidden)
@@ -129,12 +134,28 @@ struct AdminAttendenceView: View {
                     .listStyle(.plain)
                 }
             }
-            .onChange(of: viewModel.searchText) { _, newValue in
-                viewModel.updateSearchText(newValue)
+            .onChange(of: adminViewModel.searchText) { _, newValue in
+                adminViewModel.updateSearchText(newValue)
             }
         }
-        .onTapGesture{
+        .onTapGesture {
             self.hideKeyboard()
+        }
+        .alert(isPresented: $showAlert) {
+            Alert(
+                title: Text(languageManager.localizedString(forKey: "confirm_action")),
+                message: Text("Are your sure to change to \(isCheckInAction ? "check-in" : "check-out") status"),
+                primaryButton: .default(Text(languageManager.localizedString(forKey: "confirm"))) {
+                    if let id = selectedAttendanceID {
+                        if isCheckInAction {
+                            adminViewModel.updateCheckInTime(for: id, to: "08:00")
+                        } else {
+                            adminViewModel.updateCheckOutTime(for: id, to: "17:00")
+                        }
+                    }
+                },
+                secondaryButton: .cancel()
+            )
         }
     }
 }

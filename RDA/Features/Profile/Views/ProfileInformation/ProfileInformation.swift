@@ -104,7 +104,7 @@ struct RulesDescription: View {
                     Image("info")
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 16, height: 16)
+                        .frame(width: 20, height: 20)
                         .padding(.top, 2)
                     Spacer()
                 }

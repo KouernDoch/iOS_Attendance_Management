@@ -3,6 +3,8 @@
 import SwiftUI
 
 struct StuGaugeChartView: View {
+    @EnvironmentObject var languageManager : LanguageManager
+
     let value: Double
     let maxValue: Double
     let backgroundColor: Color
@@ -15,7 +17,7 @@ struct StuGaugeChartView: View {
     
     init(
         value: Double,
-        maxValue: Double = 100,
+        maxValue: Double,
         backgroundColor: Color = Color.gray.opacity(0.3),
         foregroundColor: Color = Color.gray,
         showValue: Bool = true,
@@ -64,7 +66,7 @@ struct StuGaugeChartView: View {
                             .foregroundColor(valueColor)
                             .minimumScaleFactor(0.5)
 
-                        Text(statusLabel)
+                        Text(languageManager.localizedString(forKey: statusLabel))
                             .font(.system(size: labelFontSize))
                             .foregroundColor(valueColor.opacity(0.7))
                             .minimumScaleFactor(0.5)
@@ -82,35 +84,65 @@ struct StuGaugeChartView: View {
 
 
 struct StuMultiGaugeView: View {
-    let gauges: [(value: Double, color: Color, statusLabel: String)] = [
-        (24, Color(red: 123/255, green: 221/255, blue: 123/255), "Present"), // Green
-        (2, Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255), "Late"),    // Orange
-        (2, Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255), "Absent")    // Red
-    ]
+    @EnvironmentObject var languageManager : LanguageManager
+
+    // progress color
+    let presentColor: Color = Color(red: 123/255, green: 221/255, blue: 123/255)
+    let lateColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255)
+    let absentColor: Color = Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255)
     
-    let gaugesBackgroundColor: [(value: Double, color: Color)] = [
-        (60, Color(red: 123/255, green: 221/255, blue: 123/255).opacity(0.2)), // Green
-        (80, Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255).opacity(0.2)), // Orange
-        (40, Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255).opacity(0.2))  // Red
-    ]
-        
+    // background colorr
+    let presentBGColor: Color = Color(red: 123/255, green: 221/255, blue: 123/255).opacity(0.2)
+    let lateBGColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255).opacity(0.2)
+    let absentBGColor: Color = Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255).opacity(0.2)
+
     var body: some View {
         GeometryReader { geo in
+            
+            let today = Date()
+            let calendar = Calendar.current
+
+            let currentDay = Double(calendar.component(.day, from: today))
+            let totalDays = Double(calendar.daysInMonth(for: today))
+            
+            let lateCount: Double = 1
+            let absentCount: Double = 0
+            
+            let presentCount = max(0, currentDay - (lateCount + absentCount))
+            
             VStack(alignment: .center){
                 Group {
                     HStack(spacing: 16) {
-                        ForEach(0..<gauges.count, id: \.self) { item in
-                            
-                            StuGaugeChartView(
-                                value: gauges[item].value,
-                                backgroundColor: gaugesBackgroundColor[item].color,
-                                foregroundColor: gauges[item].color,
-                                valueColor: gauges[item].color,
-                                statusLabel: gauges[item].statusLabel
-                            )
-                        }
+                        StuGaugeChartView(
+                            value: presentCount,
+                            maxValue: totalDays,
+                            backgroundColor: presentBGColor,
+                            foregroundColor: presentColor,
+                            valueColor: presentColor,
+                            statusLabel: languageManager.localizedString(forKey: "present")
+                        )
+                        
+                        StuGaugeChartView(
+                            value: lateCount,
+                            maxValue: totalDays,
+                            backgroundColor: lateBGColor,
+                            foregroundColor: lateColor,
+                            valueColor: lateColor,
+                            statusLabel: languageManager.localizedString(forKey: "late")
+                        )
+                        
+                        StuGaugeChartView(
+                            value: absentCount,
+                            maxValue: totalDays,
+                            backgroundColor: absentBGColor,
+                            foregroundColor: absentColor,
+                            valueColor: absentColor,
+                            statusLabel: languageManager.localizedString(forKey: "absent")
+                        )
+
                     }
                 }
+                .offset(x: geo.size.width * 0.014)
                 .frame(height: geo.size.width * 0.25)
                 .padding()
                 .background(Color.whi)
@@ -128,4 +160,5 @@ struct StuMultiGaugeView: View {
 
 #Preview {
     StuMultiGaugeView()
+        .environmentObject(LanguageManager.shared)
 }

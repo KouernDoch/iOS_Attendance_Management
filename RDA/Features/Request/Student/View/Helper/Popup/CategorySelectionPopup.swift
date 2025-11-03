@@ -22,9 +22,9 @@ struct CategorySelectionPopup: View {
         
         if typeRequest == "Leave Request" {
             return [
-                ("SPECIAL_LEAVE", "clock.badge.exclamationmark"),
-                ("ANNUAL_LEAVE", "clock.badge.checkmark"),
-                ("SICK_LEAVE", "person.crop.circle"),
+                ("Special Leave", "clock.badge.exclamationmark"),
+                ("Annual Leave", "clock.badge.checkmark"),
+                ("Sick Leave", "person.crop.circle"),
             ]
         } else {
             return [
@@ -54,7 +54,7 @@ struct CategorySelectionPopup: View {
          } label: {
              HStack{
                  Text(selectMenu.isEmpty ? languageManager.localizedString(forKey: "select_category") : selectMenu)
-                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                      .fontWeight(.medium)
                      .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
                      .lineLimit(1)

@@ -20,9 +20,14 @@ struct AdminRequestView : View {
     @State private var showFullScreen = false
     @State private var isPresented = false
     @State private var userRoles: UserRoles = .admin
+    
     let columns = [
         GridItem(.flexible())
     ]
+    //@StateObject var mockDataViewModel : MockDataViewModel  = MockDataViewModel()
+    private var mockDataViewModel = MockDataViewModel.shared
+//    @EnvironmentObject var mockDataViewModel : MockDataViewModel
+    private var adminMockViewModel = AdminMockDataViewModel.shared
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -58,26 +63,40 @@ struct AdminRequestView : View {
                             }
                             ScrollView(.vertical, showsIndicators: false){
                                 LazyVGrid(columns: columns, spacing: 16){
-                                    if(tabname == "Permission" || tabname == "Leave"){
-                                        ForEach(0..<7){ _ in
+                                    if(tabname == "Leave"){
+                                        ForEach(mockDataViewModel.leaveList, id:\.permissionID){ item in
                                             NavigationLink(
-                                                destination: PermissionDetailView(role: UserRoles.admin)
+                                                destination: LeaveDetailView(requestDetailType: "Leave Request" ,role: UserRoles.admin, permissionId: item.permissionID, mockLeaveDetailData: mockDataViewModel)
                                             ){
-                                                CustomAdminRequestCard()
+                                                CustomAdminRequestCard( name: item.appUser.fullName, title: "Leave Request", decs: item.reason, imageProfile: "student1", time: item.leaveTime ?? "", date: item.requestDate, status: .constant(item.status), leaveID: item.permissionID , mockDataViewModel: mockDataViewModel)
                                             }
                                         }
-                                    } else {
-                                        ForEach(0..<7){ _ in
+                                    }
+                                    if(tabname == "Permission"){
+                                        ForEach(mockDataViewModel.permissionList, id: \.permissionID){ item in
                                             NavigationLink(
-                                                destination: OvertimeDetailView(role: userRoles)
+                                                destination: PermissionDetailView(role: UserRoles.admin, permissionId: item.permissionID, mockPermissionDetailData: mockDataViewModel)
                                             ){
-                                                CustomOvertimeCard()
+                                                CustomAdminRequestCard( name: item.appUser.fullName, title: "Leave Request", decs: item.reason, imageProfile: "student2", time: item.leaveTime ?? "", date: item.requestDate, status: .constant(item.status), permissionID: item.permissionID , mockDataViewModel: mockDataViewModel)
+                                            }
+                                        }
+                                    }
+                                    if(tabname == "Overtime"){
+                                        ForEach(adminMockViewModel.overtimeList, id: \.overtimeID){ item in
+                                            NavigationLink(
+                                                destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.overtimeID, adminMockDataViewModel: adminMockViewModel)
+                                            ){
+                                                CustomOvertimeCard(name: item.instructorStandbys.compactMap { standby in
+                                                    standby.instructor.name
+                                                },startTime: item.startedTime,endTime: item.endedTime, date: item.requestTime, status: .constant(item.status), overtimeID: item.overtimeID, adminMockDataViewModel: adminMockViewModel)
                                             }
                                         }
                                     }
                                 }
                                 .padding(.vertical)
                             }
+                            .id(tabname)
+                            .padding(.top, -10)
                         }
                         .padding(.horizontal)
                         .sheet(isPresented: $isPresented){
@@ -97,6 +116,14 @@ struct AdminRequestView : View {
                         }
                     }
                 }
+            }
+//            .onReceive(mockDataViewModel.$leaveList){ _ in
+//                
+//            }
+            .onAppear{
+//                mockDataViewModel.getPermissionData()
+//                mockDataViewModel.getLeaveData()
+//                adminMockViewModel.getData()
             }
         }
     }

@@ -31,8 +31,3 @@ struct CheckInInfoView: View {
     }
 
 }
-
-
-#Preview {
-    StudentHome()
-}

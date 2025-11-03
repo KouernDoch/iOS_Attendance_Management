@@ -1,6 +1,9 @@
 import SwiftUI
 
 struct StaffAttendanceView: View {
+    
+    @EnvironmentObject var languageManager: LanguageManager
+
     @State private var staffCount: Int = 23
 //    var ringWidth: CGFloat = 17
     var maxStaff: Int = 23
@@ -14,42 +17,32 @@ struct StaffAttendanceView: View {
     
     var body: some View {
         ZStack {
-            let sizeResponsive = min(geo.size.width * 0.35, geo.size.width * 0.35)
             
             Circle()
                 .trim(from: 0.0, to: 0.5)
-//                .stroke(Color.gray.opacity(0.15),
-//                        style: StrokeStyle(lineWidth: ringWidth, lineCap: .round))
                 .stroke(.gray.opacity(0.15),
                         style: StrokeStyle(lineWidth: geo.size.width * 0.04, lineCap: .round))
                 .rotationEffect(.degrees(180))
-                .offset(y: 12)
-                .frame(width: sizeResponsive, height: sizeResponsive)
             
             Circle()
                 .trim(from: 0.0, to: progress * 0.5)
                 .stroke(progressColor,
                         style: StrokeStyle(lineWidth: geo.size.width * 0.04, lineCap: .round))
                 .rotationEffect(.degrees(180))
-                .offset(y: 12)
-                .frame(width: sizeResponsive, height: sizeResponsive)
                 .animation(.easeInOut(duration: 0.6), value: staffCount)
             
             Text("\(staffCount)")
-                .font(.system(size: sizeResponsive * 0.2, weight: .bold, design: .rounded))
+                .font(.system(size: geo.size.width * 0.08, weight: .bold, design: .rounded))
                 .padding(.bottom, geo.size.width * 0.05)
             
-            Text("present")
-                .font(.system(size: geo.size.width * 0.05))
+            Text(languageManager.localizedString(forKey: "present"))
+                .font(.custom(languageManager.getFont(), size: geo.size.width * 0.05))
                 .padding(.top, geo.size.width * 0.21)
 
         }
+        .padding(.horizontal)
         .foregroundColor(progressColor)
-//        .foregroundColor(Color(red: 123/255, green: 221/255, blue: 123/255))
-        .offset(y: geo.size.width * 0.015)
-        .padding(.horizontal, geo.size.width * 0.06)
-        .padding(.vertical, geo.size.width * 0.02)
-        .frame(maxWidth: .infinity, minHeight: 0, maxHeight: max(geo.size.width * 0.455, 0))
+        .frame(maxWidth: .infinity, maxHeight: geo.size.width * 0.49)
         .background(
             RoundedRectangle(cornerRadius: 12)
                 .fill(Color.whi)

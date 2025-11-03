@@ -10,12 +10,13 @@ import SwiftUI
 struct CustomOvertimeCard : View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
-    var name: String = "N Chetra"
+    var name: [String] = ["N Chetra","N Kimson"]
     var startTime : String = "08:00 AM"
     var endTime : String = "12:00 PM"
     var date : String = "10 Dec, 2025"
     var member : String = "5/10"
-    @State private var status : Status = .rejected
+    @Binding var status: Status
+    @State private var showStatusPopup = false
     var color: Color {
         switch status {
         case .approved:
@@ -26,25 +27,38 @@ struct CustomOvertimeCard : View {
             return .warning
         }
     }
+    var popupTitle : [Status] {
+        switch status {
+        case .approved:
+            return [.pending, .rejected]
+        case .rejected:
+            return [.approved, .pending]
+        case .pending:
+            return [.approved, .rejected]
+        }
+    }
+    var overtimeID : String
+    @ObservedObject var adminMockDataViewModel: AdminMockDataViewModel
     var body: some View {
         HStack(spacing: 20){
             Rectangle()
                 .frame(width: 3.5, height: 100)
                 .foregroundStyle(color)
                 .cornerRadius(15)
-            HStack(spacing: 35){
+            HStack(spacing: 30){
                 VStack(alignment: .leading, spacing: 10){
                     
                     Text(languageManager.localizedString(forKey: "Stand By Instructor"))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                        .foregroundStyle(.gra)
-                    Text(languageManager.localizedString(forKey: name))
+                        .foregroundStyle(colorScheme == .dark ? .white : .gray)
+                    Text(languageManager.localizedString(forKey: name.joined(separator: ", ")))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                         .foregroundStyle(.blac)
                         .bold()
+                        .lineLimit(1)
                     Text(languageManager.localizedString(forKey: "Start from"))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                        .foregroundStyle(.gra)
+                        .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     Text(languageManager.localizedString(forKey: startTime))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                         .foregroundStyle(.blac)
@@ -54,14 +68,14 @@ struct CustomOvertimeCard : View {
                     
                     Text(languageManager.localizedString(forKey: "Date"))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                        .foregroundStyle(.gra)
+                        .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     Text(languageManager.localizedString(forKey: date))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                         .foregroundStyle(.blac)
                         .bold()
                     Text(languageManager.localizedString(forKey: "End at"))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                        .foregroundStyle(.gra)
+                        .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     Text(languageManager.localizedString(forKey: endTime))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                         .foregroundStyle(.blac)
@@ -71,55 +85,119 @@ struct CustomOvertimeCard : View {
                 VStack(alignment: .leading, spacing: 10){
                     Text(languageManager.localizedString(forKey: "Member"))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                        .foregroundStyle(.gra)
+                        .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     Text(languageManager.localizedString(forKey: member))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                         .foregroundStyle(.blac)
                         .bold()
                     Text(languageManager.localizedString(forKey: "Status"))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                        .foregroundStyle(.gra)
+                        .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     
                     Button(action:{
-                        status = status == .approved ? .rejected : .approved
+                            showStatusPopup = true
                     }){
                         Text(languageManager.localizedString(forKey: status.rawValue))
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                             .foregroundStyle(color)
                             .bold()
-//                            .padding(5)
-//                            .padding(.horizontal,3)
-//                            .overlay{
-//                                RoundedRectangle(cornerRadius: 10)
-//                                    .fill(color.opacity(0.1))
-//                                    .stroke(Color(color), lineWidth: 1)
-//                            }
                     }
-                    
-//                    Text(languageManager.localizedString(forKey: status.rawValue))
-//                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-//                        .foregroundStyle(color)
-//                        .bold()
                 }
             }
         }
-//        .padding(.vertical, 10)
-//        .padding(.horizontal)
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             ZStack(alignment: .leading){
                 RoundedRectangle(cornerRadius: 14)
-                    .fill(Color.white)
+                    .fill(Color.whi)
             }
         )
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .shadow(radius: 0.2)
+        .overlay{
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color(colorScheme == .dark ? color : .clear),style: StrokeStyle(lineWidth: 1))
+        }
+        .popover(isPresented: $showStatusPopup, attachmentAnchor: .point(.bottom)) {
+            VStack(alignment: .leading,spacing: 15) {
+                Text("Select Status")
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title3).pointSize))
+                    .bold()
+                    .padding(.top, 10)
+                    .padding(.horizontal)
+                
+                Divider()
+                
+                VStack(spacing: 12) {
+                    // Approve Button
+                    Button(action: {
+                        if status == .approved {
+                            adminMockDataViewModel.updatePendingStatus(id: overtimeID)
+                        } else {
+                            adminMockDataViewModel.updateApproveStatus(id: overtimeID)
+                        }
+                        showStatusPopup = false
+                    }) {
+                        HStack {
+//                            Text("✅")
+                            Text(languageManager.localizedString(forKey: popupTitle[0].rawValue))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                            Spacer()
+                        }
+                        .foregroundStyle(.blac)
+                        .padding()
+                        .background(status == .approved ? .warning.opacity(0.1) : .prime.opacity(0.1))
+                        .cornerRadius(10)
+                    }
+                    
+                    // Reject Button
+                    Button(action: {
+                        if status == .rejected {
+                            adminMockDataViewModel.updatePendingStatus(id: overtimeID)
+                        } else {
+                            adminMockDataViewModel.updateRejectStatus(id: overtimeID)
+                        }
+                        showStatusPopup = false
+                    }) {
+                        HStack {
+//                            Text("❌")
+                            Text(languageManager.localizedString(forKey: popupTitle[1].rawValue))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                            Spacer()
+                        }
+                        .foregroundStyle(.blac)
+                        .padding()
+                        .background(status == .rejected ? .warning.opacity(0.1) : .error.opacity(0.1))
+                        .cornerRadius(10)
+                    }
+                    
+                    // Cancel Button
+                    Button(action: {
+                        showStatusPopup = false
+                    }) {
+                        Text("Cancel")
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                            .foregroundStyle(.gra)
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .background(Color.gray.opacity(0.1))
+                            .cornerRadius(10)
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.bottom, 10)
+            }
+            .frame(minWidth: 300)
+            .presentationCompactAdaptation(.popover)
+        }
+        
     }
 }
 
 
 #Preview {
-    CustomOvertimeCard()
+    CustomOvertimeCard(status: .constant(.approved), overtimeID: "", adminMockDataViewModel: AdminMockDataViewModel())
         .environmentObject(LanguageManager.shared)
+        .preferredColorScheme(.dark)
 }

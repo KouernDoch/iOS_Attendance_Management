@@ -9,6 +9,8 @@ struct PrimaryButton: View {
     var isInfinity: Bool = true
     var shadow: CGFloat = 2
     var cornerRadius: CGFloat = 12
+    var border: Color = .clear
+    var border_stroke: CGFloat = 1
     var action: () -> Void
     
     var body: some View {
@@ -30,6 +32,10 @@ struct PrimaryButton: View {
             .background(backgroundColor)
             .cornerRadius(cornerRadius)
             .shadow(radius: shadow)
+            .overlay{
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .stroke(border, lineWidth: border_stroke)
+            }
         }
         .buttonStyle(CustomButtonStyle())
     }

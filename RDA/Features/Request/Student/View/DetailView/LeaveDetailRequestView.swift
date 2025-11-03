@@ -20,6 +20,7 @@ struct LeaveDetailRequestView: View {
     @State private var isDelete = false
     
     @State private var isRotated = false
+    @State private var category : String = ""
     @State private var showPopup = false
     @State private var showStartDatePicker = false
     @State private var showEndDatePicker = false
@@ -34,7 +35,7 @@ struct LeaveDetailRequestView: View {
     @State private var briefReason : String = ""
     @State private var isStartTimeSelected: Bool = false
     @State private var isEndTimeSelected: Bool = false
-    var status: Status = .approved
+    var status: Status = .pending
     
     var duration: String {
         let calendar = Calendar.current
@@ -50,13 +51,16 @@ struct LeaveDetailRequestView: View {
             return ""
         }
     }
-
+    
+    var permissionId: String = ""
+    //@ObservedObject var permissionViewModel: PermissionViewModel
+    @ObservedObject var mockDataViewModel: MockDataViewModel
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(userRoles: .constant(.student), geometry: geometry)
+                        CustomToolBarProfile(geometry: geometry, fullname: mockDataViewModel.leaveDetail?.appUser.fullName ?? "", studentClass: mockDataViewModel.leaveDetail?.appUser.userInfo.university ?? "", status: mockDataViewModel.leaveDetail?.status ?? .pending)
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Request Information"))
@@ -64,9 +68,14 @@ struct LeaveDetailRequestView: View {
                                 .foregroundStyle(.prime)
                                 .bold()
                             if isEdit{
+                                VStack(alignment: .leading){
+                                    Text(languageManager.localizedString(forKey: "Category"))
+                                        .foregroundStyle(.blac)
+                                    CategorySelectionPopup(selectedCategory: $category, geometry: geometry, typeRequest: "Leave Request")
+                                }
                                 HStack{
                                     VStack{
-                                        CalendaLabel( label: "Start Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
+                                        CalendaLabel( label: "Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
                                     }
                                     .popover(isPresented: $showStartDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
                                         VStack{
@@ -79,13 +88,14 @@ struct LeaveDetailRequestView: View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                     VStack{
-                                        CalendaLabel( label: "End Date", selectedDate: $selectedEndDate, showDatePicker: $showEndDatePicker)
+                                        TimePickerLabel(labelName: "Time", selectedCheckInTime: $selectedStartTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
                                     }
-                                    .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomLeading)) {
+                                    .popover(isPresented: $showStartTimePicker, attachmentAnchor: .point(.bottomTrailing)) {
                                         VStack{
-                                            DatePickerPopup(
-                                                isPresented: $showEndDatePicker,
-                                                selectedDate: $selectedEndDate
+                                            TimePickerPopup(
+                                                isPresented: $showStartTimePicker,
+                                                selectedTime: $selectedStartTime,
+                                                isSelectedTime: $isStartTimeSelected
                                             )
                                         }
                                         .frame(minWidth: 300)
@@ -94,14 +104,13 @@ struct LeaveDetailRequestView: View {
                                 }
                             } else {
                                 HStack{
-                                    DateView(label: "Start Date", selectedDate: "Apr 27, 2026")
-                                    DateView(label: "End Date", selectedDate: "Apr 27, 2026")
+                                    DateView(label: "Date", selectedDate: mockDataViewModel.leaveDetail?.requestDate ?? "")
+                                    DateView(label: "Time", selectedDate: mockDataViewModel.leaveDetail?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
                                 }
                             }
                             
-                            HStack{
-                                DurationLabel(duration: isEdit ? duration : "10 days", isViewOnly: true)
-                            }
+                            
+//                            DurationLabel(duration: "Leave Early", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
                             HStack{
                                 if isEdit {
                                     VStack(alignment: .leading){
@@ -114,14 +123,47 @@ struct LeaveDetailRequestView: View {
                                         }
                                     }
                                 } else {
+                                    DurationLabel(duration: isEdit ? duration : "2 days", isViewOnly: true)
                                     FieldView(labelName: "Shift", text: "Morning")
                                 }
                             }
                             HStack{
                                 if isEdit{
-                                    TextEditField(label: reasonType, briefReasonPlaceholder: "I am sick", briefReason: $briefReason, isViewOnly: false)
+                                    TextEditField(label: reasonType, briefReasonPlaceholder: mockDataViewModel.leaveDetail?.reason ?? "", briefReason: $briefReason, isViewOnly: false, height: 180)
                                 } else {
-                                    TextEditField(label: reasonType, briefReasonPlaceholder: "I am sick", briefReason: .constant(""), isViewOnly: true)
+                                    TextEditField(label: reasonType, briefReasonPlaceholder: mockDataViewModel.leaveDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 180)
+                                }
+                            }
+                            if isEdit{
+                                HStack{
+                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/){
+                                        let user = AppUser(
+                                            userID: UUID().uuidString,
+                                            fullName: "User ",
+                                            email: "user@example.com",
+                                            userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP"),
+                                            createdAt: "2025-10-01T09:00:00Z",
+                                            updatedAt: "2025-10-30T09:00:00Z"
+                                        )
+                                        
+                                        let adminResponse = AdminResponseDTO(responseDialog: "Approved by Admin ")
+                                        
+                                        let newItem = Item(
+                                            permissionID: UUID().uuidString,
+                                            appUser: user,
+                                            categoryType: /*category*/ "",
+                                            requestDate: selectedStartDate.formatted(.dateTime.month(.abbreviated).day().year()),
+                                            leaveTime: selectedStartTime.formatted(.dateTime.hour().minute()) ,
+                                            shift: shiftType.rawValue,
+                                            reason: briefReason,
+                                            status: .pending,
+                                            createdAt: "2025-10-01T09:00:00Z",
+                                            updatedAt: "2025-10-30T09:00:00Z",
+                                            adminResponseDTO: adminResponse
+                                        )
+                                        mockDataViewModel.updateLeave(by: permissionId, with: newItem)
+                                        dismiss()
+                                    }
                                 }
                             }
                         }
@@ -190,9 +232,11 @@ struct LeaveDetailRequestView: View {
                                         }
                                     }
                                     Button(action:{
+                                        mockDataViewModel.deleteLeave(by: permissionId)
                                         isEdit = false
                                         isDelete = true
                                         showPicker = false
+                                        dismiss()
                                     }){
                                         HStack{
                                             Image(systemName: "trash")
@@ -218,13 +262,17 @@ struct LeaveDetailRequestView: View {
             .onTapGesture {
                 hideKeyboard()
             }
+            .onAppear{
+                mockDataViewModel.getLeaveById(permissionId)
+            }
         }
     }
 }
 
 #Preview {
     NavigationStack{
-        LeaveDetailRequestView(role: UserRoles.student)
+        LeaveDetailRequestView(role: UserRoles.student, mockDataViewModel: MockDataViewModel())
             .environmentObject(LanguageManager.shared)
+            //.preferredColorScheme(.dark)
     }
 }

@@ -127,7 +127,7 @@ struct AdminAttendanceCard : View {
             .background(colorScheme == .dark ? Color.clear : Color.white)
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .stroke(colorScheme == .dark ? Color.white.opacity(0.6) : Color.clear, lineWidth: 1)
+                    .stroke(colorScheme == .dark ? Color.gray.opacity(0.3) : Color.clear, lineWidth: 2)
             )
             .cornerRadius(12)
             .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
@@ -200,6 +200,17 @@ extension Date {
             checkOutStatus: "Miss Check-Out",
             color: .red
         )
+        
+        AdminAttendanceCard(
+            fullName: "Tun Seng Ngoun",
+            date: Date(),
+            checkInTime: "00:00 AM",
+            checkInStatus: "Miss Check-In",
+            checkOutTime: "00:00 PM",
+            checkOutStatus: "Miss Check-Out",
+            color: .prime
+        )
+        
     }
     .environmentObject(LanguageManager.shared)
 }

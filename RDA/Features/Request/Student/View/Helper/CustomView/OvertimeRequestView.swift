@@ -27,7 +27,16 @@ struct OvertimeRequestView: View {
     @State private var isEndTimeSelected: Bool = false
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     
-    // Computed property for duration calculation
+    var calendar = Calendar.current
+
+    var startHour: Int {
+        Calendar.current.component(.hour, from: selectedStartTime)
+    }
+
+    var endHour: Int {
+        Calendar.current.component(.hour, from: selectedEndTime)
+    }
+
     var duration: String {
         guard isStartTimeSelected && isEndTimeSelected else {
             return "--:--"
@@ -49,7 +58,6 @@ struct OvertimeRequestView: View {
         
         var durationMinutes = endTotalMinutes - startTotalMinutes
         
-        // Handle case where end time is next day
         if durationMinutes < 0 {
             durationMinutes += 24 * 60
         }
@@ -59,7 +67,8 @@ struct OvertimeRequestView: View {
         
         return String(format: "%02d:%02d", hours, minutes)
     }
-    
+//    @EnvironmentObject var mockDataViewModel: MockDataViewModel
+    private var mockDataViewModel = MockDataViewModel.shared
     var body: some View {
         ScrollView(){
             VStack(spacing: 20){
@@ -120,9 +129,44 @@ struct OvertimeRequestView: View {
                 TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $briefReason)
                 Spacer()
                 
-                CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request"){
+                CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: isFormatValid()) {
                     
+                    let startedTime = EdTime(hour: startHour, minute: 0, second: 0, nano: 0)
+                    let endedTime = EdTime(hour: endHour, minute: 0, second: 0, nano: 0)
+                    
+
+                    let user = CurrentUserInfo(
+                        userID: UUID().uuidString,
+                        fullName: "Mock User",
+                        email: "mock@company.com",
+                        userInfo: UserInfoOvertime(
+                            additionalProp1: AdditionalProp(),
+                            additionalProp2: AdditionalProp(),
+                            additionalProp3: AdditionalProp()
+                        ),
+                        createdAt: ISO8601DateFormatter().string(from: Date()),
+                        updatedAt: ISO8601DateFormatter().string(from: Date())
+                    )
+                    
+                    let newOvertime = PayloadItem(
+                        overtimeID: UUID().uuidString,
+                        requestTime: selectedDate.formatted(.dateTime.month(.abbreviated).day().year()),
+                        startedTime: startedTime,
+                        endedTime: endedTime,
+                        objective: briefReason,
+                        duration: "\(endHour - startHour) hours",
+                        status: .pending,
+                        isWeekDay: true,
+                        rejectionReason: "",
+                        currentUser: user,
+                        createdAt: ISO8601DateFormatter().string(from: Date()),
+                        updatedAt: ISO8601DateFormatter().string(from: Date())
+                    )
+                    
+                    mockDataViewModel.addOvertime(newOvertime)
+                    dismiss()
                 }
+
                 
                 //Spacer()
             }
@@ -146,11 +190,20 @@ struct OvertimeRequestView: View {
             hideKeyboard()
         }
     }
+    
+    private func isFormatValid() -> Bool {
+        return !briefReason.isEmpty
+//               selectedDate >= Date() &&
+//               selectedStartTime >= Date() &&
+//               selectedEndTime >= selectedStartTime
+    }
+    
 }
 
 #Preview {
     NavigationView{
         OvertimeRequestView()
             .environmentObject(LanguageManager.shared)
+            //.environmentObject(MockDataViewModel.shared)
     }
 }

@@ -3,10 +3,13 @@
 "request" = "សំណើរ";
 "notification" = "សារដំណឹង";
 "profile" = "ពត៌មានផ្ទាល់ខ្លួន";
-"test" = "ការរចនាក្ដារចុចខ្មែរទំនើបសម្រាប់បង្កើនល្បឿនវាយអក្សរជាមួយនឹងការរចនាថ្មី។ ប្លង់ក្ដារចុចថ្មី គាំទ្រភាសារ៉ូម៉ាំងទៅជាភាសាខ្មែរ ជាមួយនឹងការបែងចែកពាក្យដោយស្វ័យប្រវត្តិដោយប្រើការសិក្សាស៊ីជម្រៅ(Deep learning)។";
 "welcome_message" = "សូមស្វាគមន៍";
 "edit_button" = "កែប្រែ";
 "done" = "រួចរាល់";
+
+// Authentication
+"distance_to_school_message" = "ចម្ងាយពីសាលា៖ %.2f ម៉ែត្រ → %@";
+
 // admin header
 "welcom_back_admin" = "សូមស្វាគមន៍​​ Admin";
 "attendance_management_dashboard" = "ផ្ទាំងគ្រប់គ្រងវត្តមាន";
@@ -52,7 +55,10 @@
 "attendance" = "វត្តមាន";
 "done" = "បានបញ្ចប់";
 "instructor_name" = "ឈ្មោះគ្រូបង្រៀន";
-"complete_overtime" = "ធ្វើម៉ោងបន្ថែមបានសម្រេច";
+"join_overtime" = "ចូលរួមធ្វើម៉ោងបន្ថែម";
+"student_name" = "ឈ្មោះសិស្ស";
+"pending" = "កំពុងរង់ចាំ";
+"duration" = "រយៈពេល";
 
 // Attendance screen
 "list_attendance" = "បញ្ជីវត្តមាន";
@@ -198,6 +204,14 @@
 "november" = "វិច្ឆិកា";
 "december" = "ធ្នូ";
 
+"mon" = "ចន្ទ";
+"tue" = "អង្គារ";
+"wed" = "ពុធ";
+"thu" = "ព្រហ";
+"fri" = "សុក្រ";
+"sat" = "សៅរ៍";
+"sun" = "អាទិត្យ";
+
 
 //Attendance status
 "late" = "យឺត";
@@ -269,3 +283,14 @@
 "Passwords do not match" = "ពាក្យសម្ងាត់មិនត្រូវគ្នា";
 "All field are require." = "គ្រប់វាលត្រូវតែបំពេញ";
 "Change password successfully." = "ប្តូរពាក្យសម្ងាត់បានជោគជ័យ";
+
+// PIN Code
+"set_pin" = "កំណត់លេខសម្ងាត់";
+"please_set_up_a_pin_to_proceed" = "សូមកំណត់លេខសម្ងាត់មួយដើម្បីបន្ត";
+"switch_to_6_digits" = "ប្ដូរទៅជា ៦ ខ្ទង់";
+"switch_to_4_digits" = "ប្ដូរទៅជា ៤ ខ្ទង់";
+"enter_your_pin_to_swipe" = "បញ្ចូលលេខសម្ងាត់របស់អ្នកដើម្បី Swipe";
+"confirm_action" = "បញ្ជាក់សកម្មភាព";
+"are_you_sure_to_change_to" = "តើអ្នកប្រាកដថាចង់ប្ដូរទៅ";
+
+

@@ -4,134 +4,240 @@
 import SwiftUI
 
 struct StaffHome: View {
+    @EnvironmentObject var languageManager: LanguageManager
+    
     @State private var isVerified = false
     @State private var showSuccessMessage = false
-    @State private var currentAction: ActionType = .checkIn
+    @AppStorage("check") private var currentAction: ActionType = .checkIn
     @State private var swipeOffset: CGFloat = 0
+    
+    @StateObject var attendanceStaffViewModel = StaffAttendaceViewModel()
 
     @State private var checkInTime: Date? = nil
     @State private var checkOutTime: Date? = nil
     @State var role: UserRoles = .student
     
+    // progress color
+    let presentColor: Color = Color(red: 123/255, green: 221/255, blue: 123/255)
+    let lateColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255)
+    let absentColor: Color = Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255)
+    
+    // background colorr
+    let presentBGColor: Color = Color(red: 123/255, green: 221/255, blue: 123/255).opacity(0.2)
+    let lateBGColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255).opacity(0.2)
+    let absentBGColor: Color = Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255).opacity(0.2)
+
+    @Binding var isUnlocked: Bool
+    @State var isUnlock: Bool = false
+    
+    
+    @State var showingAlertCustom: Bool = false
+    
+    
     var body: some View {
         GeometryReader { geo in
-            VStack{
-                HeaderComponentView(userRoles: $role, geometry: geo)
-                ScrollView{
-                    VStack(alignment: .leading){
+            
+            let today = Date()
+            let calendar = Calendar.current
+            
+            let currentDay = Double(calendar.component(.day, from: today))
+            let totalDays = Double(calendar.daysInMonth(for: today))
+            
+            let lateCount: Double = 1
+            let absentCount: Double = 0
+            
+            let presentCount = max(0, currentDay - (lateCount + absentCount))
+            
+            ZStack{
+                VStack(alignment: .center){
+                    HeaderComponentView(userRoles: $role, geometry: geo)
+                    ScrollView{
                         OneLineWeekView(geo: geo)
-                        
-                        Text("attendance")
-                            .font(.system(size: geo.size.width * 0.04))
-                            .padding(.vertical, geo.size.width * 0.03)
-                        Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
-                            GridRow {
-                                TotalAttendanceCard(geo: geo)
-                                Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
-                                    GridRow {
-                                        CheckInInfoView(
-                                            geo: geo,
-                                            checkInTime: checkInTime
-                                        )
-                                    }
-                                    GridRow {
-                                        CheckOutInfoView(
-                                            geo: geo,
-                                            checkOutTime: checkOutTime
-                                        )
+                            .padding(.vertical)
+                        VStack(alignment: .leading, spacing: 16){
+                            Text(languageManager.localizedString(forKey: "attendance"))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .fontWeight(.semibold)
+                            Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
+                                GridRow {
+                                    TotalAttendanceCard(presentCount: presentCount, lateCount: lateCount, geo: geo)
+                                    Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
+                                        GridRow {
+                                            CheckInInfoView(
+                                                geo: geo,
+                                                checkInTime: checkInTime
+                                            )
+                                        }
+                                        GridRow {
+                                            CheckOutInfoView(
+                                                geo: geo,
+                                                checkOutTime: checkOutTime
+                                            )
+                                        }
                                     }
                                 }
                             }
-                        }
-                        
-                        
-                        Text("attendance_summary")
-                            .font(.system(size: geo.size.width * 0.04))
-                            .padding(.vertical, geo.size.width * 0.03)
-                        StaffMultiGaugeView()
-                            .frame(height: geo.size.width * 0.31)
-                        
-                        Text("extra_activity")
-                            .font(.system(size: geo.size.width * 0.04))
-                            .padding(.vertical, geo.size.width * 0.03)
-                        ExtraActivityCardView(geo: geo)
-                        
-                        
-                    }
-                    .padding(.horizontal)
-                    
-                }
-                
-                
-                VStack {
-                    if !isVerified {
-                        VerifyButton {
-                            withAnimation {
-                                isVerified = true
-                                showSuccessMessage = false
-                                swipeOffset = 0
+                            Text(languageManager.localizedString(forKey: "attendance_summary"))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .fontWeight(.semibold)
+                            //                            StaffMultiGaugeView()
+                            //                                .frame(height: geo.size.width * 0.31)
+                            HStack (spacing: 20){
+                                StaffGaugeChartView(
+                                    value: presentCount,
+                                    maxValue: totalDays,
+                                    backgroundColor: presentBGColor,
+                                    foregroundColor: presentColor,
+                                    valueColor: presentColor,
+                                    statusLabel: languageManager.localizedString(forKey: "present")
+                                )
+                                
+                                StaffGaugeChartView(
+                                    value: lateCount,
+                                    maxValue: totalDays,
+                                    backgroundColor: lateBGColor,
+                                    foregroundColor: lateColor,
+                                    valueColor: lateColor,
+                                    statusLabel: languageManager.localizedString(forKey: "late")
+                                )
+                                
+                                StaffGaugeChartView(
+                                    value: absentCount,
+                                    maxValue: totalDays,
+                                    backgroundColor: absentBGColor,
+                                    foregroundColor: absentColor,
+                                    valueColor: absentColor,
+                                    statusLabel: languageManager.localizedString(forKey: "absent")
+                                )
                             }
+                            .frame(height: geo.size.width * 0.25)
+                            .padding()
+                            .background(Color.whi)
+                            
+                            .cornerRadius(20)
+                            .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 6)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 20)
+                                    .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                            )
+                            
+                            Text(languageManager.localizedString(forKey: "extra_activity"))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .fontWeight(.semibold)
+                            ExtraActivityCardView(geo: geo, showingCustomAlert: $showingAlertCustom)
+                            
+                        }
+                        .padding(.horizontal)
+                        .padding(.bottom)
+                    }
+                    VStack{
+                        if (isUnlock && !showSuccessMessage) {
+                            SwipeButtonView(
+                                currentAction: currentAction,
+                                swipeOffset: $swipeOffset,
+                                onComplete: performAction
+                            )
                         }
                     }
-                    
-                    
-
-                    if isVerified && !showSuccessMessage {
-                        SwipeButtonView(
-                            currentAction: currentAction,
-                            swipeOffset: $swipeOffset,
-                            onComplete: performAction
-                        )
-                    }
-                    
+                    .background(.clear)
                 }
-                .frame(width: geo.size.width, alignment: .center)
-                .offset(y: geo.size.height * 0.86)
-                
-                VStack{
-                    if showSuccessMessage {
-                        SuccessView(currentAction: currentAction, onDone: handleDone)
+                .scrollIndicators(.hidden)
+                .onChange(of: isUnlocked) { oldValue, newValue in
+                    if newValue == true {
+                        print("cascac__________\(newValue)")
+                        isUnlock = true
                     }
                 }
-                .frame(alignment: .center)
-                .offset(x: geo.size.width * 0.14, y: geo.size.height * 0.3)
                 
-                
+                if showSuccessMessage {
+                    SuccessView(currentAction: currentAction, onDone: handleDone)
+                }
             }
-            .scrollIndicators(.hidden)
         }
     }
-        
-        // MARK: - Handle Swipe
-        private func performAction() {
+            
+    private func performAction() {
             withAnimation(.spring()) {
                 swipeOffset = 250
+                if showSuccessMessage == false {
+                    swipeOffset = 0
+                }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 withAnimation {
                     if currentAction == .checkIn {
+                        Task{
+                            await attendanceStaffViewModel.checkIn(fullName: "New Staff")
+                        }
                         checkInTime = Date()
                     } else {
+                        Task{
+                            await attendanceStaffViewModel.checkOut(fullName: "New Staff")
+                        }
                         checkOutTime = Date()
                     }
                     showSuccessMessage = true
                 }
             }
         }
-        
         private func handleDone() {
             withAnimation {
                 showSuccessMessage = false
                 isVerified = false
                 currentAction = currentAction == .checkIn ? .checkOut : .checkIn
+                isUnlock = false
             }
     }
 }
 
 
 #Preview {
-//    StaffHome()
-//        .environmentObject(LanguageManager.shared)
     ContentView()
         .environmentObject(LanguageManager.shared)
+}
+
+
+struct CustomAlertView: View {
+    @Binding var isPresented: Bool
+    
+    var title: String
+    @State var message: String = ""
+    var onConfirm: (() -> Void)?
+    var onCancel: (() -> Void)?
+
+    var body: some View {
+        ZStack {
+            Color.clear
+                .edgesIgnoringSafeArea(.all)
+                .onTapGesture {
+                    isPresented = false
+                }
+            VStack(spacing: 20) {
+                Text(title)
+                    .font(.headline)
+                    .padding(.top)
+                
+                TextEditor(text: $message)
+                    .frame(height: 40)
+                    .padding(.horizontal)
+                HStack {
+                    PrimaryButton(title: "Cancel", backgroundColor: Color.prime.opacity(0.3), textColor: Color.prime, shadow: 0){
+                        onCancel?()
+                        isPresented = false
+                    }
+                    PrimaryButton(title: "Confirm") {
+                        onConfirm?()
+                        isPresented = false
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+                .padding()
+            }
+            .frame(width: 280)
+            .background(Color.white)
+            .cornerRadius(15)
+            .shadow(radius: 10)
+        }
+        .offset(y: -30)
+    }
 }

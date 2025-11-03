@@ -4,9 +4,6 @@ struct RDA: App {
     @StateObject var languageManager = LanguageManager.shared
     @AppStorage("appearance") private var selectedAppearance: Appearance = .system
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-    
-    @State private var isSplash: Bool = true
-    
     @ObservedObject private var auth = Authentication.shared
         var colorScheme: ColorScheme? {
             switch selectedAppearance {
@@ -18,12 +15,13 @@ struct RDA: App {
                 return nil
             }
         }
+    @State private var isSplash: Bool = true
     var body: some Scene {
         WindowGroup {
             if isSplash {
                 Splash()
                     .onAppear{
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                             isSplash = false
                         }
                     }
@@ -38,7 +36,6 @@ struct RDA: App {
                 }else{
                     WelcomeScreen()
                 }
-
             }
         }
         .environmentObject(languageManager)

@@ -8,6 +8,9 @@
 "edit_button" = "편집";
 "done" = "완료";
 
+// Authentication
+"distance_to_school_message" = "학교까지 거리: %.2f m → %@";
+
 // admin header
 "welcom_back_admin" = "다시 오신 것을 환영합니다, Admin";
 "attendance_management_dashboard" = "출석 관리 대시보드";
@@ -52,7 +55,10 @@
 "attendance" = "출석";
 "done" = "완료";
 "instructor_name" = "강사 이름";
-"complete_overtime" = "초과 근무 완료";
+"join_overtime" = "초과 근무 참여";
+"student_name" = "학생 이름";
+"pending" = "보류 중";
+"duration" = "기간";
 
 // Attendance Screen student
 "list_attendance" = "출석 목록";
@@ -186,6 +192,14 @@
 "november" = "11월";
 "december" = "12월";
 
+"mon" = "월";
+"tue" = "화";
+"wed" = "수";
+"thu" = "목";
+"fri" = "금";
+"sat" = "토";
+"sun" = "일";
+
 // Attendance status
 "late" = "지각";
 "permission" = "허가";
@@ -256,3 +270,12 @@
 "Passwords do not match" = "비밀번호가 일치하지 않습니다";
 "All field are require." = "모든 필드는 필수입니다";
 "Change password successfully." = "비밀번호가 성공적으로 변경되었습니다";
+
+// PIN Code
+"set_pin" = "PIN 설정";
+"please_set_up_a_pin_to_proceed" = "계속하려면 PIN을 설정해주세요";
+"switch_to_6_digits" = "6자리로 전환";
+"switch_to_4_digits" = "4자리로 전환";
+"enter_your_pin_to_swipe" = "스와이프하려면 PIN을 입력하세요";
+"confirm" = "작업 확인";
+"are_you_sure_to_change_to" = "변경하시겠습니까";

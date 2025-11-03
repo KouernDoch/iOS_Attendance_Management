@@ -3,6 +3,7 @@ import SwiftUI
 struct WarningAlertSettingsSection: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Binding var expandedSection: String?
+    @Environment(\.colorScheme) var colorScheme : ColorScheme
 
     @State private var lateWarning: String = "0"
     @State private var lateAlert: String = "0"
@@ -19,40 +20,38 @@ struct WarningAlertSettingsSection: View {
         DropDownMenu(
             isExpanded: Binding(get: { expandedSection == "warn" }, set: { expandedSection = $0 ? "warn" : nil }),
             hint: "Warning & Alert Settings",
-            icon: "time",
+            icon: "setRuleWarning",
             policyInfo: "You can set warning & alert settings",
+            size: 27,
             content: {
                 VStack(alignment: .leading, spacing: 12){
                     Text(languageManager.localizedString(forKey: "Student Warning Thresholds"))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                     Text(languageManager.localizedString(forKey: "Automatically escalate warnings based on frequency"))
                         .foregroundStyle(.secondary)
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-                    WarningGridHeader()
-                    WarningRow(title: languageManager.localizedString(forKey: "Late"), leftValue: $lateWarning, rightValue: $lateAlert)
-                    WarningRow(title: languageManager.localizedString(forKey: "Take a leave"), leftValue: $leaveWarning, rightValue: $leaveAlert)
-                    WarningRow(title: languageManager.localizedString(forKey: "Absent without information"), leftValue: $absentWarning, rightValue: $absentAlert)
-                    WarningRow(title: languageManager.localizedString(forKey: "Go outside"), leftValue: $outsideWarning, rightValue: $outsideAlert)
-                    WarningRow(title: languageManager.localizedString(forKey: "Leave early"), leftValue: $earlyWarning, rightValue: $earlyAlert)
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle:.footnote).pointSize))
+                    VStack {
+                        WarningRow(title: languageManager.localizedString(forKey: "Late"), leftValue: $lateWarning, rightValue: $lateAlert)
+                        WarningRow(title: languageManager.localizedString(forKey: "Take a leave"), leftValue: $leaveWarning, rightValue: $leaveAlert)
+                        WarningRow(title: languageManager.localizedString(forKey: "Absent without info"), leftValue: $absentWarning, rightValue: $absentAlert)
+                        WarningRow(title: languageManager.localizedString(forKey: "Go outside"), leftValue: $outsideWarning, rightValue: $outsideAlert)
+                        WarningRow(title: languageManager.localizedString(forKey: "Leave early"), leftValue: $earlyWarning, rightValue: $earlyAlert)
+                    }
+                    .padding()
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                    }
                 }
             }
         )
-    }
-}
-
-struct WarningGridHeader: View {
-    var body: some View {
-        HStack(spacing: 16){
-            RoundedLabel(text: "")
-                .opacity(0)
-            RoundedLabel(text: "0")
-                .opacity(0)
-            RoundedLabel(text: "0")
-                .opacity(0)
+        .padding()
+        .overlay {
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
         }
-        .overlay(alignment: .leading) {
-            Color.clear.frame(height: 44)
-        }
+        .background(colorScheme == .dark ? Color.clear : Color.white)
+        .cornerRadius(16)
     }
 }
 
@@ -61,7 +60,7 @@ struct WarningRow: View {
     @Binding var leftValue: String
     @Binding var rightValue: String
     var body: some View {
-        HStack(spacing: 16){
+        HStack {
             RoundedLabel(text: title)
             NumberField(text: $leftValue)
             NumberField(text: $rightValue)
@@ -70,18 +69,23 @@ struct WarningRow: View {
 }
 
 struct RoundedLabel: View {
+    @EnvironmentObject var languageManager: LanguageManager
     let text: String
     var body: some View {
         Text(text)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
+            .padding(.vertical,5)
             .padding(.horizontal, 12)
-            .background(.thinMaterial)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .frame(width: 95, height: 55)
+            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(Color.gray.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+            }
     }
 }
 
 struct NumberField: View {
+    @EnvironmentObject var languageManager: LanguageManager
     @Binding var text: String
     @FocusState private var focused: Bool
     var body: some View {
@@ -89,17 +93,25 @@ struct NumberField: View {
             .keyboardType(.numberPad)
             .multilineTextAlignment(.center)
             .focused($focused)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
+            .padding(.vertical,5)
             .padding(.horizontal, 12)
-            .background(.thinMaterial)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .frame(width: 95, height: 55)
+            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(Color.gray.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+            }
             .onChange(of: text) { oldValue, newValue in
                 let filtered = newValue.filter { $0.isNumber }
                 if filtered != newValue { text = filtered }
                 if text.isEmpty { text = "0" }
             }
     }
+}
+
+#Preview {
+    SetRule()
+        .environmentObject(LanguageManager.shared)
 }
 
 

@@ -14,6 +14,7 @@ struct CustomSubmitRequestButton : View {
     
     let iconUrl: String
     let title: String
+    var isFormValid: Bool = true
     let action: () -> Void
     var body: some View {
         Button(action:action){
@@ -27,8 +28,9 @@ struct CustomSubmitRequestButton : View {
             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
             .bold()
             .frame(maxWidth: .infinity)
-            .background(.secon)
+            .background(isFormValid ? .secon : .secon.opacity(0.4))
         }
+        .disabled(isFormValid ? false : true)
         .bold()
         .cornerRadius(15)
     }

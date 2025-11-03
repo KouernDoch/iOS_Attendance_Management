@@ -5,18 +5,16 @@ struct DropDownMenu<Content: View>: View {
     var hint: String
     var icon: String
     var policyInfo: String
+    var size: CGFloat = 36
+    
     let content: () -> Content
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
             content()
         }label: {
-            ListItem(icon: icon, name: hint, description: policyInfo, size: 36)
+            ListItem(icon: icon, name: hint, description: policyInfo, size: size)
         }
         .disclosureGroupStyle(CustomDisclosureGroupStyle())
-        .padding(12)
-        .background(Color.whi)
-        .cornerRadius(12)
-        .shadow(radius: 2)
     }
 }
 

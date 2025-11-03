@@ -7,6 +7,8 @@
 
 import SwiftUI
 
+
+
 struct StudentRequestView : View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
@@ -18,13 +20,17 @@ struct StudentRequestView : View {
     @State private var showLeaveRequest = false
     @State private var showPermissionRequest = false
     @State private var showFullScreen = false
-    @State private var statuses: [Status] = [.approved, .rejected, .approved, .pending, .approved, .rejected, .approved, .pending]
     var role: String? = "student"
     @State private var userRoles: UserRoles = .student
     let columns = [
         GridItem(.flexible())
     ]
     @StateObject var permissionViewModel : PermissionViewModel = PermissionViewModel()
+//    @EnvironmentObject var mockDataViewModel: MockDataViewModel
+    private var mockDataViewModel = MockDataViewModel.shared
+    
+    
+    
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -33,11 +39,12 @@ struct StudentRequestView : View {
                         .ignoresSafeArea(.all)
                     
                     VStack(spacing: 35){
-                        HeaderComponentView(userRoles: $userRoles, geometry: geo)
-                        
-                        VStack {
-                            DateSelect { selectedMonth in
-                                print("Filtering by month: \(selectedMonth)")
+                        VStack{
+                            HeaderComponentView(userRoles: $userRoles, geometry: geo)
+                            VStack {
+                                DateSelect { selectedMonth in
+                                    print("Filtering by month: \(selectedMonth)")
+                                }
                             }
                         }
                         VStack(spacing: 20) {
@@ -54,40 +61,47 @@ struct StudentRequestView : View {
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
                                     if tabname == "Leave" {
-                                        ForEach(statuses.indices, id: \.self) { index in
+                                        ForEach(/*permissionViewModel.permissionResponseList*/
+                                            mockDataViewModel.leaveList, id: \.permissionID){ item in
                                             NavigationLink(
-                                                destination: LeaveDetailRequestView(role: userRoles)
-                                            ) {
-                                                CustomRequestCard(
-                                                    title: "Leave Request",
-                                                    status: $statuses[index]
-                                                )
+                                                destination: LeaveDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, /*permissionViewModel: permissionViewModel*/ mockDataViewModel: mockDataViewModel)
+                                            ){
+                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.leaveTime ?? "12:00", status: .constant(item.status))
                                             }
                                         }
                                     }
                                     
                                     if(tabname == "Permission"){
-                                        ForEach(permissionViewModel.permissionResponseList, id: \.permissionID){ item in
+                                        ForEach(/*permissionViewModel.permissionResponseList*/
+                                            mockDataViewModel.permissionList, id: \.permissionID){ item in
                                             NavigationLink(
-                                                destination: PermissionDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, permissionViewModel: permissionViewModel)
+                                                destination: PermissionDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, /*permissionViewModel: permissionViewModel*/mockDataViewModel: mockDataViewModel)
                                             ){
-                                                CustomRequestCard(title: item.categoryType, status: .constant(item.status))
+                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.leaveTime ?? "2-houre", status: .constant(item.status))
                                             }
                                         }
                                     }
-                                    if(tabname == "Overtime"){
-                                        ForEach(statuses.indices, id: \.self){ index in
+                                    if tabname == "Overtime" {
+                                        ForEach(mockDataViewModel.overtimeList, id: \.overtimeID) { item in
                                             NavigationLink(
-                                                destination: OvertimeDetailRequestView(role: userRoles)
-                                            ){
-                                                CustomRequestCard(title: "Overtime Request",status: $statuses[index])
+                                                destination: OvertimeDetailRequestView(role: userRoles, overtimeId: item.overtimeID, mockDataViewModel: mockDataViewModel)
+                                            ) {
+                                                CustomRequestCard(
+                                                    title: "Overtime",
+                                                    desc: item.objective,
+                                                    date: item.requestTime,
+                                                    time: item.duration, 
+                                                    status: .constant(item.status)
+                                                )
                                             }
                                         }
                                     }
+
                                 }
                                 .padding(.vertical)
                                 .id(tabname)
                             }
+                            .padding(.top, -8)
                         }
                         .padding(.horizontal)
                     }
@@ -110,7 +124,10 @@ struct StudentRequestView : View {
                 }
             }
             .onAppear {
-                permissionViewModel.getRequestPermission()
+                //permissionViewModel.getRequestPermission()
+//                mockDataViewModel
+//                mockDataViewModel.getLeaveData()
+//                mockDataViewModel.getAllOvertime()
             }
         }
     }
@@ -121,4 +138,6 @@ struct StudentRequestView : View {
     //ContentView()
     StudentRequestView()
         .environmentObject(LanguageManager.shared)
+        //.environmentObject(MockDataViewModel.shared)
+//        .preferredColorScheme(.dark)
 }

@@ -21,6 +21,7 @@ struct CustomRequestCard: View {
     var date: String = "10 Dec 2025"
     var time: String = "2-hours"
     @Binding var status : Status
+    @State private var showStatusPopup = false
     var color: Color {
         switch status {
         case .approved:
@@ -33,21 +34,22 @@ struct CustomRequestCard: View {
     }
     var body: some View {
         HStack(spacing: 0){
-            VStack(alignment: .leading, spacing: 10){
-                VStack(alignment: .leading, spacing: 5){
+            VStack(alignment: .leading, spacing: 15){
+                VStack(alignment: .leading, spacing: 15){
                     HStack(alignment: .top){
                         Text(languageManager.localizedString(forKey: title))
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                             .foregroundStyle(.blac)
                             .bold()
                         Spacer()
                         Button(action:{
-                            status = status == .approved ? .rejected : .approved
+//                            if(status == .pending) {
+//                                showStatusPopup = true
+//                            }
                         }){
                             Text(languageManager.localizedString(forKey: status.rawValue))
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                                 .foregroundStyle(color)
-                                .bold()
                                 .padding(5)
                                 .padding(.horizontal,3)
                                 .overlay{
@@ -56,24 +58,32 @@ struct CustomRequestCard: View {
                                         .stroke(Color(color), lineWidth: 1)
                                 }
                         }
+                        
                     }
+                    
                     Text(languageManager.localizedString(forKey: desc))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                        .foregroundStyle(.gra)
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        .foregroundStyle(colorScheme == .dark ? .white : .gray)
                         .lineLimit(1)
                 }
                 HStack{
                     HStack{
                         Image(systemName: "calendar")
                             .foregroundStyle(.secon)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                            .fontWeight(.medium)
                         Text(languageManager.localizedString(forKey: date))
-                            .foregroundStyle(.gra)
+                            .foregroundStyle(colorScheme == .dark ? .white : .gray)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     }
                     HStack{
                         Image(systemName: "gauge.with.needle")
                             .foregroundStyle(.secon)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                            .fontWeight(.medium)
                         Text(languageManager.localizedString(forKey: time))
-                            .foregroundStyle(.gra)
+                            .foregroundStyle(colorScheme == .dark ? .white : .gray)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     }
                 }
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
@@ -84,7 +94,7 @@ struct CustomRequestCard: View {
             .background(
                 ZStack(alignment: .leading){
                     RoundedRectangle(cornerRadius: 14)
-                        .fill(Color.white)
+                        .fill(Color(colorScheme == .dark ? .black : .white))
                     Rectangle()
                         .fill(color)
                         .frame(width: 14)
@@ -93,12 +103,20 @@ struct CustomRequestCard: View {
             )
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .shadow(radius: 1)
+            .overlay{
+                RoundedRectangle(cornerRadius: 15)
+                    .stroke(Color(colorScheme == .dark ? color : .clear),style: StrokeStyle(lineWidth: 1))
+            }
+            
         }
         .padding(.vertical, 2)
+        
+        
     }
 }
 
 #Preview {
     CustomRequestCard(status: .constant(.pending))
         .environmentObject(LanguageManager.shared)
+        .preferredColorScheme(.dark)
 }

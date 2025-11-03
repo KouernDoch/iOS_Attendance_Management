@@ -4,7 +4,7 @@ import SwiftUI
 import Foundation
 
 struct SegmentedRingGaugeStaff: View {
-    @Binding var score: Int
+    @Binding var totalAttendance: Double
     @Environment(\.colorScheme) var colorScheme
     
     var segments: [Segment]
@@ -52,7 +52,7 @@ struct SegmentedRingGaugeStaff: View {
                     }
                 }
 
-                Text("\(score)")
+                Text("\(totalAttendance, specifier: "%.0f")")
                     .font(.system(size: ringSize * 0.2, weight: .bold, design: .rounded))
                     .minimumScaleFactor(0.5)
                     .padding(.bottom, ringSize * 0.3)
@@ -63,27 +63,37 @@ struct SegmentedRingGaugeStaff: View {
 }
 
 struct TotalAttendanceCard: View {
-    @State private var score = 27
+    
+    @EnvironmentObject var languageManager: LanguageManager
+    
+    let presentCount: Double
+    let lateCount: Double
+    
+    var totalAttendance: Double{
+        presentCount + lateCount
+    }
+    
     @Environment(\.colorScheme) var colorScheme
     
     var geo: GeometryProxy
     var body: some View {
         VStack (alignment: .leading){
             VStack(alignment: .leading) {
-                Text("statistic")
-                    .font(.system(size: geo.size.width * 0.04))
-                    .font(.caption)
+                Text(languageManager.localizedString(forKey: "statistic"))
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                     .foregroundColor(.gray)
-                Text("total_attendance")
-                    .font(.system(size: geo.size.width * 0.033, weight: .semibold))
+                Text(languageManager.localizedString(forKey: "total_attendance"))
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                    .fontWeight(.semibold)
             }
             
             Divider()
             
             GeometryReader{ gaugeGeo in
                 ZStack{
+                    
                     SegmentedRingGaugeStaff(
-                        score: $score,
+                        totalAttendance: .constant(totalAttendance), // binding constant
                         segments: [
                             Segment(color: Color(red: 0.95, green: 0.4, blue: 0.5), proportion: 0.33),
                             Segment(color: Color(red: 0.99, green: 0.6, blue: 0.7), proportion: 0.16),
@@ -95,13 +105,14 @@ struct TotalAttendanceCard: View {
                         geo: gaugeGeo
                     )
                     .frame(width: geo.size.width * 0.33)
+
                     
                     VStack(spacing: 4) {
-                        Text("your_attendance")
+                        Text(languageManager.localizedString(forKey: "your_attendance"))
                             .font(.system(size: geo.size.width * 0.035))
                             .fontWeight(.semibold)
 
-                        Text("updated \(formatDateInCard(Date()))")
+                        Text("\(languageManager.localizedString(forKey: "updated")) \(formatDateInCard(Date()))")
                             .font(.system(size: geo.size.width * 0.028))
                             .foregroundColor(.gray)
                     }
@@ -123,9 +134,3 @@ struct TotalAttendanceCard: View {
                 .stroke(Color.gray.opacity(0.3), lineWidth: 1)
         )
     }}
-
-
-#Preview {
-    StaffHome()
-        .environmentObject(LanguageManager.shared)
-}

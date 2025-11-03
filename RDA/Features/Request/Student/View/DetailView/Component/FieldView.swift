@@ -16,12 +16,12 @@ struct FieldView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 15){
             Text(languageManager.localizedString(forKey: labelName))
-                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
             ZStack(alignment: .topTrailing) {
                 HStack() {
                     Text(text)
                         .foregroundColor(.gra)
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                         Spacer()
                 }
                 .frame(maxWidth: .infinity)

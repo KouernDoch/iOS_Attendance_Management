@@ -2,10 +2,12 @@ import SwiftUI
 
 struct CardLinkRow: View {
     @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.colorScheme) var colorScheme : ColorScheme
+    
     var body: some View {
         NavigationLink(destination: SetRulesView()) {
             HStack(spacing: 12){
-                ListItem(icon: "time", name: "Set Rules", description: "You can set your rules", size: 36)
+                ListItem(icon: "setRule", name: "Set Rules", description: "You can set your rules", size: 27)
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.caption)
@@ -14,10 +16,13 @@ struct CardLinkRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
-        .padding(12)
-        .background(Color.whi)
-        .cornerRadius(12)
-        .shadow(radius: 2)
+        .padding()
+        .overlay {
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
+        }
+        .background(colorScheme == .dark ? Color.clear : Color.white)
+        .cornerRadius(16)
     }
 }
 

@@ -3,17 +3,15 @@
 import SwiftUI
 
 struct OvertimeSheet: View {
-    
-    let overtime: [Overtime] = [
-        Overtime(studentName: "Sou Phallin", studetClass: "PVH", startTime: "09:00 am", endTime: "03:00 pm", duration: "4.5"),
-        Overtime(studentName: "San Simaneth", studetClass: "PVH", startTime: "09:00 am", endTime: "04:00 pm", duration: "5.5"),
-        Overtime(studentName: "Morng Many", studetClass: "PVH", startTime: "09:00 am", endTime: "03:00 pm", duration: "4.5"),
-        Overtime(studentName: "Mouern Sovanara", studetClass: "PVH", startTime: "10:00 am", endTime: "05:00 pm", duration: "5.5")
-    ]
+    @EnvironmentObject var languageManager : LanguageManager
+
+    @StateObject var viewModel = OvertimeViewModel()
     
     var geo: GeometryProxy
     
     let grayColor: Color = Color(red: 0x9D/255, green: 0xB2/255, blue: 0xCE/255)
+    
+    @Binding var showingCustomAlert: Bool
         
     
     var body: some View {
@@ -25,52 +23,54 @@ struct OvertimeSheet: View {
             
             HStack{
                 VStack (alignment: .leading){
-                    Text("date")
-                        .font(.subheadline)
+                    Text(languageManager.localizedString(forKey: "date"))
+                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+
                     Text("Apr 23, 2026")
-                        .font(.headline)
+                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                 }
                 
                 Spacer()
                 
-                Text("Approved")
-                    .font(.subheadline)
+                Text(languageManager.localizedString(forKey: "pending"))
+                    .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     .padding(.vertical, geo.size.width * 0.019)
                     .padding(.horizontal, geo.size.width * 0.08)
-                    .foregroundColor(.secon)
-                    .background(.secon.opacity(0.1))
+                    .foregroundColor(.warning)
+                    .background(.warning.opacity(0.15))
                     .cornerRadius(geo.size.width * 0.025)
             }
             
             // Attendee card
             LazyVStack(spacing: 12) {
                 ScrollView{
-                    ForEach(overtime) { schedule in
-                        OvertimeCard(instructorName: schedule.studentName, shift: schedule.studetClass, startTime: schedule.startTime, endTime: schedule.endTime, weekdayType: "", duration: schedule.duration, status: "String",nameTitle: "Student Name",shiftTitle: "Class",DayTypeTitle: "")
+                    ForEach(viewModel.overtimeList) { schedule in
+                        OvertimeCard(
+                            instructorName: schedule.studentName,
+                            shift: schedule.studetClass,
+                            startTime: schedule.startTime,
+                            endTime: schedule.endTime,
+                            weekdayType: "",
+                            duration: schedule.duration,
+                            status: "String",
+                            nameTitle: languageManager.localizedString(forKey: "student_name"),
+                            shiftTitle: languageManager.localizedString(forKey: "class"),
+                            DayTypeTitle: "",
+                            durationTitle: languageManager.localizedString(forKey: "duration")
+                        )
                         
                     }
                     
                 }
+                PrimaryButton(title: "join_overtime" , action: {
+                    showingCustomAlert = true
+                })
             }
-            
-            Button(action: {
-                
-            }, label: {
-                Text("complete_overtime")
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity, maxHeight: geo.size.width * 0.13)
-                    .background(.secon)
-                    .cornerRadius(geo.size.width * 0.03)
-            })
         }
         .padding(.horizontal)
     }
 }
-
-
-
-#Preview {
-    StudentHome()
+#Preview{
+    ContentView()
         .environmentObject(LanguageManager.shared)
 }

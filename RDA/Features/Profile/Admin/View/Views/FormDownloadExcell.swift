@@ -8,6 +8,8 @@ struct FormDownloadExcell : View {
     @State private var selectedStatus = "Present"
     @State private var selectedDate = Date()
     @State private var showPicker = false
+    @Environment(\.colorScheme) var colorScheme : ColorScheme
+    
     var body: some View {
         VStack(spacing: 20) {
             VStack(alignment: .leading, spacing: 8) {
@@ -15,6 +17,8 @@ struct FormDownloadExcell : View {
                     .font(.headline)
                     .fontWeight(.medium)
                     .padding(.bottom,10)
+                    .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
+                
                 HStack(spacing: 10) {
                     RoleButton(title: "Student", isSelected: selectedRole == "Student") {
                         selectedRole = "Student"
@@ -113,7 +117,12 @@ struct FormDownloadExcell : View {
         }
         .padding(20)
         .frame(maxWidth: .infinity)
-        .background(Color.white)
+        .background(colorScheme == .dark ? Color.clear : Color.white)
+        
+        .overlay {
+            RoundedRectangle(cornerRadius: 20)
+                .stroke(Color.gray.opacity(0.5), lineWidth: 2)
+        }
         .cornerRadius(20)
         .shadow(radius: 5)
     }

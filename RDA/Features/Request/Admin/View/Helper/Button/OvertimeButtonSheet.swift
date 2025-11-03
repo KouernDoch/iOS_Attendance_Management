@@ -112,7 +112,7 @@ struct OvertimeButtonSheet : View {
                     RoundedRectangle(cornerRadius: geometry.size.width*0.03)
                         .stroke(Color.gray.opacity(0.4), lineWidth:0.5)
                 )
-                .popover(isPresented: $showPickerLeft, attachmentAnchor: .point(.bottom)) {
+                .popover(isPresented: $showPickerLeft, attachmentAnchor: .point(.top)) {
                     VStack {
                         Text(languageManager.localizedString(forKey: "select_start_date"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
@@ -131,7 +131,7 @@ struct OvertimeButtonSheet : View {
                         .labelsHidden()
                         .padding()
                     }
-                    .frame(minWidth: 300, minHeight: 400)
+                    .frame(minWidth: 400, minHeight: 400)
                     .presentationCompactAdaptation(.popover)
                 }
                 
@@ -173,7 +173,7 @@ struct OvertimeButtonSheet : View {
                     RoundedRectangle(cornerRadius: geometry.size.width*0.03)
                         .stroke(Color.gray.opacity(0.4), lineWidth: 0.5)
                 )
-                .popover(isPresented: $showPickerRight, attachmentAnchor: .point(.bottom)) {
+                .popover(isPresented: $showPickerRight, attachmentAnchor: .point(.top)) {
                     VStack {
                         Text(languageManager.localizedString(forKey: "select_end_date"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
@@ -192,7 +192,7 @@ struct OvertimeButtonSheet : View {
                         .labelsHidden()
                         .padding()
                     }
-                    .frame(minWidth: 300, minHeight: 400)
+                    .frame(minWidth: 400, minHeight: 400)
                     .presentationCompactAdaptation(.popover)
                 }
                 

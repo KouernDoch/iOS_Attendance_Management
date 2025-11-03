@@ -11,40 +11,42 @@ import SwiftUI
 struct CustomToolBarProfile: View {
     
     @EnvironmentObject var languageManager: LanguageManager
-    @Binding var userRoles: UserRoles
     var geometry: GeometryProxy
     
+    var fullname = "Moeurn Sovanara"
+    var studentClass = "PVH"
     
-    @State var adminTitle = "Welcom Back, Admin!!"
-    @State var studentName = "Moeurn Sovanara"
-    @State var instructorName = "Penh Seyha"
-    
-    @State var adminSubtitle = "Attendance management dashboard"
-    @State var studentPosition = "Class PVH"
-    @State var staffPosition = "IT Instructor"
-    
+    var status : Status = .approved
+    var imageUrl : String = "student3"
+    var color: Color {
+        switch status {
+        case .approved:
+            return .prime
+        case .rejected:
+            return .error
+        case .pending:
+            return .warning
+        }
+    }
     var body: some View {
         
         HStack {
             HStack {
-                Image(userRoles == .student ? "student3" :
-                      userRoles == .staff ? "StaffProfile" : "HRDLogo")
+                Image(imageUrl)
                     .resizable()
                     .scaledToFit()
                     .frame(width: geometry.size.width * 0.13,
                            height: geometry.size.width * 0.13)
-                    .clipShape(RoundedRectangle(cornerRadius: userRoles == .admin ? 8 : geometry.size.width))
+                    .clipShape(RoundedRectangle(cornerRadius: geometry.size.width))
                 
                 VStack(alignment: .leading, spacing: 5) {
                     // Name
-                    Text(userRoles == .student ? studentName :
-                         userRoles == .staff ? instructorName : adminTitle)
+                    Text(fullname)
                     .font(.custom(languageManager.getFont(), size: 18))
                         .fontWeight(.semibold)
                     
                     // Position
-                    Text(userRoles == .student ? studentPosition :
-                         userRoles == .staff ? staffPosition : adminSubtitle)
+                    Text(studentClass)
                         .font(.custom(languageManager.getFont(),
                                       size: geometry.size.width * 0.035))
                         .foregroundColor(.secondary)
@@ -56,15 +58,16 @@ struct CustomToolBarProfile: View {
             Button(action:{
                 
             }){
-                Text(languageManager.localizedString(forKey: "Approved"))
+                Text(languageManager.localizedString(forKey: status.rawValue))
+                    .foregroundStyle(color)
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
                     .bold()
                     .padding(5)
                     .padding(.horizontal,3)
                     .overlay{
                         RoundedRectangle(cornerRadius: 10)
-                            .fill(.prime.opacity(0.1))
-                            .stroke(Color("Prime"), lineWidth: 1)
+                            .fill(color.opacity(0.1))
+                            .stroke(color, lineWidth: 1)
                     }
             }
         }

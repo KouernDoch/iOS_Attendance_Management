@@ -37,11 +37,12 @@ struct requestPermissionCard: View {
                 
                 VStack(alignment: .leading) {
                     Text(languageManager.localizedString(forKey: name))
-                        .font(.system(size: geo.size.width * 0.045))
+                        .font(.custom(languageManager.getFont(), size: geo.size.width * 0.042))
                         .fontWeight(.semibold)
+                        .foregroundColor(.blac)
                     
                     Text(languageManager.localizedString(forKey: className))
-                        .font(.system(size: geo.size.width * 0.034))
+                        .font(.custom(languageManager.getFont(), size: geo.size.width * 0.034))
                         .foregroundColor(Color(red: 0.4588, green: 0.4588, blue: 0.4588))
                 }
                 .padding(.top)
@@ -49,9 +50,9 @@ struct requestPermissionCard: View {
                 Spacer()
                 
                 Text(languageManager.localizedString(forKey: status))
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                     .padding(.horizontal, geo.size.width * 0.07)
                     .padding(.vertical, geo.size.width * 0.022)
-                    .font(.system(size: geo.size.width * 0.032))
                     .foregroundStyle(.red)
                     .background(Color.red.opacity(0.15))
                     .cornerRadius(7)
@@ -74,21 +75,23 @@ struct requestPermissionCard: View {
                         Grid(alignment: .leadingFirstTextBaseline) {
                             VStack(alignment: .leading) {
                                 Text(languageManager.localizedString(forKey: "Date"))
-                                    .font(.system(size: geo.size.width * 0.037))
+                                    .font(.custom(languageManager.getFont(), size: geo.size.width * 0.037))
                                     .foregroundColor(Color(red: 0.4588, green: 0.4588, blue: 0.4588))
                                 
                                 Text(languageManager.localizedString(forKey: date))
-                                    .font(.system(size: geo.size.width * 0.033))
+                                    .font(.custom(languageManager.getFont(), size: geo.size.width * 0.033))
+                                    .foregroundColor(.blac)
                             }
                             .padding(.bottom, 10)
                             
                             VStack(alignment: .leading) {
                                 Text(languageManager.localizedString(forKey: "Shift"))
-                                    .font(.system(size: geo.size.width * 0.037))
+                                    .font(.custom(languageManager.getFont(), size: geo.size.width * 0.037))
                                     .foregroundColor(Color(red: 0.4588, green: 0.4588, blue: 0.4588))
                                 
                                 Text(languageManager.localizedString(forKey: shiftStatus))
                                     .font(.custom(languageManager.getFont(), size:  geo.size.width * 0.033))
+                                    .foregroundColor(.blac)
                             }
                         }
                         .frame(width: geo.size.width * 0.27)
@@ -96,12 +99,15 @@ struct requestPermissionCard: View {
                         
                         GridRow {
                             VStack(alignment: .leading) {
-                                Text(languageManager.localizedString(forKey: "Reason"))
-                                    .font(.system(size: geo.size.width * 0.037))
+                                Text(languageManager.localizedString(forKey: "reason"))
+                                    .font(.custom(languageManager.getFont(), size: geo.size.width * 0.037))
                                     .foregroundColor(Color(red: 0.4588, green: 0.4588, blue: 0.4588))
-                                
-                                Text(languageManager.localizedString(forKey: reason))
-                                    .font(.system(size: geo.size.width * 0.03))
+                                VStack{
+                                    Text(languageManager.localizedString(forKey: reason))
+                                        .font(.custom(languageManager.getFont(), size: geo.size.width * 0.03))
+                                        .foregroundColor(.blac)
+                                }
+                                .multilineTextAlignment(.leading)
                             }
                         }
                     }

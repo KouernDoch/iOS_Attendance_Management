@@ -2,6 +2,8 @@ import SwiftUI
 
 struct NotificationSettingsSection: View {
     @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.colorScheme) var colorScheme : ColorScheme
+    
     @State private var lateArrival: Bool = true
     @State private var earlyCheckin: Bool = true
     @State private var checkout: Bool = true
@@ -9,10 +11,10 @@ struct NotificationSettingsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16){
             HStack(spacing: 12){
-                Image("bell")
+                Image("notificationSetRule")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 36, height: 36)
+                    .frame(width: 27, height: 27)
                 Text(languageManager.localizedString(forKey: "Notification Settings"))
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title2).pointSize))
             }
@@ -32,10 +34,14 @@ struct NotificationSettingsSection: View {
                 isOn: $checkout
             )
         }
-        .padding(12)
-        .background(Color.whi)
-        .cornerRadius(12)
-        .shadow(radius: 2)
+        .padding()
+        .overlay {
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
+        }
+        .background(colorScheme == .dark ? Color.clear : Color.white)
+        .cornerRadius(16)
+        .shadow(color: Color.black.opacity(0.1) ,radius: 0.5, x: 0, y: 0.5)
     }
     
     @ViewBuilder
@@ -43,16 +49,23 @@ struct NotificationSettingsSection: View {
         HStack(alignment: .center){
             VStack(alignment: .leading, spacing: 6){
                 Text(title)
-                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title3).pointSize))
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                 Text(subtitle)
                     .foregroundStyle(.gray)
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
             }
             Spacer()
             Toggle("", isOn: isOn)
+                .scaleEffect(0.8)
                 .labelsHidden()
-        }
+                .tint(Color.prime)
+            }
     }
+}
+
+#Preview {
+    SetRule()
+        .environmentObject(LanguageManager.shared)
 }
 
 

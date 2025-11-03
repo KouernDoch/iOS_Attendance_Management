@@ -7,6 +7,12 @@
 
 import SwiftUI
 
+extension EdTime {
+    func toString() -> String {
+        return String(format: "%02d:%02d:%02d", hour, minute, second)
+    }
+}
+
 struct OvertimeDetailRequestView : View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.dismiss) private var dismiss
@@ -64,12 +70,25 @@ struct OvertimeDetailRequestView : View {
         
         return String(format: "%02d:%02d", hours, minutes)
     }
+    
+    var calendar = Calendar.current
+
+    var startHour: Int {
+        Calendar.current.component(.hour, from: selectedStartTime)
+    }
+
+    var endHour: Int {
+        Calendar.current.component(.hour, from: selectedEndTime)
+    }
+
+    var overtimeId: String = ""
+    @ObservedObject var mockDataViewModel: MockDataViewModel
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(userRoles: .constant(.student), geometry: geometry)
+                        CustomToolBarProfile(geometry: geometry, fullname: mockDataViewModel.overtimeDetail?.currentUser.fullName ?? "", studentClass: "PVH", status: mockDataViewModel.overtimeDetail?.status ?? .pending)
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Overtime Information"))
@@ -107,8 +126,8 @@ struct OvertimeDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-                                    DateView(label: "Start At", selectedDate: "05:00 AM", iconUrl: "clock.arrow.circlepath")
-                                    DateView(label: "End At", selectedDate: "05:00 AM", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "Start At", selectedDate: mockDataViewModel.overtimeDetail?.startedTime.toString() ?? "--:--:--", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "End At", selectedDate: mockDataViewModel.overtimeDetail?.endedTime.toString() ?? "--:--:--", iconUrl: "clock.arrow.circlepath")
                                 }
                             }
                             
@@ -129,14 +148,56 @@ struct OvertimeDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-                                    DurationLabel(duration: "10 days", isViewOnly: true)
-                                    DateView(label: "Date", selectedDate: "Apr 23, 2025", iconUrl: "calendar")
+                                    DurationLabel(duration: mockDataViewModel.overtimeDetail?.duration ?? "", isViewOnly: true)
+                                    DateView(label: "Date", selectedDate: mockDataViewModel.overtimeDetail?.requestTime ?? "", iconUrl: "calendar")
                                 }
                             }
                             if isEdit {
                                 TextEditField(label: reasonType, briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $briefReason, isViewOnly: false)
                             } else {
-                                TextEditField(label: reasonType, briefReasonPlaceholder: "I am sick", briefReason: .constant(""), isViewOnly: true)
+                                TextEditField(label: reasonType, briefReasonPlaceholder: mockDataViewModel.overtimeDetail?.objective ?? "", briefReason: .constant(""), isViewOnly: true)
+                            }
+                            
+                            if isEdit{
+                                HStack{
+                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/) {
+                                        
+                                        let startedTime = EdTime(hour: startHour, minute: 0, second: 0, nano: 0)
+                                        let endedTime = EdTime(hour: endHour, minute: 0, second: 0, nano: 0)
+                                        
+
+                                        let user = CurrentUserInfo(
+                                            userID: UUID().uuidString,
+                                            fullName: "Mock User",
+                                            email: "mock@company.com",
+                                            userInfo: UserInfoOvertime(
+                                                additionalProp1: AdditionalProp(),
+                                                additionalProp2: AdditionalProp(),
+                                                additionalProp3: AdditionalProp()
+                                            ),
+                                            createdAt: ISO8601DateFormatter().string(from: Date()),
+                                            updatedAt: ISO8601DateFormatter().string(from: Date())
+                                        )
+                                        
+                                        let newOvertime = PayloadItem(
+                                            overtimeID: UUID().uuidString,
+                                            requestTime: selectedDate.formatted(.dateTime.month(.abbreviated).day().year()),
+                                            startedTime: startedTime,
+                                            endedTime: endedTime,
+                                            objective: briefReason,
+                                            duration: "\(endHour - startHour) hours",
+                                            status: .pending,
+                                            isWeekDay: true,
+                                            rejectionReason: "",
+                                            currentUser: user,
+                                            createdAt: ISO8601DateFormatter().string(from: Date()),
+                                            updatedAt: ISO8601DateFormatter().string(from: Date())
+                                        )
+                                        
+                                        mockDataViewModel.updateOvertime(by: overtimeId, with: newOvertime)
+                                        dismiss()
+                                    }
+                                }
                             }
                         }
                         .padding()
@@ -204,9 +265,11 @@ struct OvertimeDetailRequestView : View {
                                         }
                                     }
                                     Button(action:{
+                                        mockDataViewModel.deleteOvertime(by: overtimeId)
                                         isEdit = false
                                         isDelete = true
                                         showPicker = false
+                                        dismiss()
                                     }){
                                         HStack{
                                             Image(systemName: "trash")
@@ -231,13 +294,17 @@ struct OvertimeDetailRequestView : View {
             .onTapGesture {
                 hideKeyboard()
             }
+            .onAppear{
+                mockDataViewModel.getOvertimeById(overtimeId)
+            }
         }
     }
 }
 
+
 #Preview {
     NavigationStack{
-        OvertimeDetailRequestView(role: UserRoles.admin)
+        OvertimeDetailRequestView(role: UserRoles.admin, mockDataViewModel: MockDataViewModel())
             .environmentObject(LanguageManager.shared)
     }
 }

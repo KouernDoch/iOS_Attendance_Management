@@ -25,14 +25,14 @@ struct DateSelect: View {
             let rows = [GridItem(.fixed(geometry.size.height))]
             ScrollViewReader { scrollProxy in
                 ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHGrid(rows: rows, spacing: geometry.size.width * 0.065) {
+                    LazyHGrid(rows: rows, spacing: geometry.size.width * 0.036) {
                         ForEach(months, id: \.self) { month in
                             MonthCard(
                                 monthNumber: month,
                                 monthName: monthNames[month - 1],
                                 isSelected: month == selectedMonth,
                                 cardWidth: geometry.size.width * 0.1,
-                                cardHeight: geometry.size.height * 1,
+                                cardHeight: geometry.size.width * 0.14,
                                 geometry: geometry
                             ) {
                                 withAnimation {
@@ -45,7 +45,7 @@ struct DateSelect: View {
                         }
                     }
                     .padding(.horizontal, geometry.size.width * 0.05)
-                    .padding(.vertical, 10)
+                    
                 }
                 .onAppear {
                     onMonthSelected(selectedMonth)
@@ -55,7 +55,7 @@ struct DateSelect: View {
                 }
             }
         }
-        .frame(height: 60)
+        .frame(height: 90)
     }
 }
 
@@ -73,7 +73,7 @@ struct MonthCard: View {
         Button(action: onTap) {
             VStack(spacing: cardHeight * 0.05) {
                 Text(String(format: "%02d", monthNumber))
-                    .font(.system(size: cardWidth * 0.35, weight: .bold))
+                    .font(.system(size: cardWidth * 0.35))
                     .foregroundColor(isSelected ? .white : (colorScheme == .dark ? .white : .black))
                 
                 Text(monthName)
@@ -101,6 +101,7 @@ struct MonthCard: View {
                 RoundedRectangle(cornerRadius: cardWidth * 0.2, style: .continuous)
                     .stroke(isSelected ? Color.blue.opacity(0.3) : Color.gray.opacity(0.3) ,lineWidth: isSelected ? 1.2 : 0.8)
             )
+            .shadow(color: .gray.opacity(0.08), radius: 5, x: 0, y: 0)
         }
         .buttonStyle(PlainButtonStyle())
     }

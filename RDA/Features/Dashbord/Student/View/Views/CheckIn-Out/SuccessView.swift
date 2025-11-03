@@ -3,6 +3,8 @@
 import SwiftUI
 
 struct SuccessView: View {
+    @EnvironmentObject var languageManager: LanguageManager
+
     var currentAction: ActionType
     var onDone: () -> Void
 
@@ -13,7 +15,7 @@ struct SuccessView: View {
                 .foregroundColor(.green)
 
             Text(currentAction == .checkIn ? "Checked In Successfully!" : "Checked Out Successfully!")
-                .font(.title2)
+                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title2).pointSize))
                 .fontWeight(.semibold)
                 .multilineTextAlignment(.center)
 
@@ -22,8 +24,8 @@ struct SuccessView: View {
                 .foregroundColor(.secondary)
 
             Button(action: onDone) {
-                Text("done")
-                    .font(.headline)
+                Text(languageManager.localizedString(forKey: "done"))
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                     .foregroundColor(.white)
                     .padding(.horizontal, 30)
                     .padding(.vertical, 12)

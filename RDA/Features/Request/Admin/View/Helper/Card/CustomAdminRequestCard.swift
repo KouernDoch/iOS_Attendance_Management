@@ -17,7 +17,8 @@ struct CustomAdminRequestCard: View {
     var time : String = "12:00 PM"
     var date : String = "10 Dec, 2025"
     var role : String = "student"
-    @State private var status: Status = .rejected
+    @Binding var status: Status
+    @State private var showStatusPopup = false
     var color: Color {
         switch status {
         case .approved:
@@ -28,6 +29,19 @@ struct CustomAdminRequestCard: View {
             return .warning
         }
     }
+    var popupTitle : [Status] {
+        switch status {
+        case .approved:
+            return [.pending, .rejected]
+        case .rejected:
+            return [.approved, .pending]
+        case .pending:
+            return [.approved, .rejected]
+        }
+    }
+    var leaveID : String = ""
+    var permissionID : String = ""
+    @ObservedObject var mockDataViewModel: MockDataViewModel
     var body: some View {
         HStack(spacing: 15){
             VStack(spacing: 10){
@@ -40,22 +54,22 @@ struct CustomAdminRequestCard: View {
                     .foregroundStyle(.blac)
             }
             Rectangle()
-                .frame(width: 3.5, height: 100)
+                .frame(width: 4, height: 110)
                 .foregroundStyle(color)
                 .cornerRadius(15)
-            VStack(alignment: .leading, spacing: 15){
-                VStack(alignment: .leading, spacing: 10){
+            VStack(alignment: .leading, spacing: 20){
+                VStack(alignment: .leading, spacing: 15){
                     HStack(alignment: .top){
                         Text(languageManager.localizedString(forKey: title))
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                             .foregroundStyle(.blac)
                             .bold()
                         Spacer()
                         Button(action:{
-                            status = status == .approved ? .rejected : .approved
+                            showStatusPopup = true
                         }){
                             Text(languageManager.localizedString(forKey: status.rawValue))
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                                 .foregroundStyle(color)
                                 .bold()
                                 .padding(5)
@@ -68,8 +82,8 @@ struct CustomAdminRequestCard: View {
                         }
                     }
                     Text(languageManager.localizedString(forKey: decs))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                        .foregroundStyle(.gra)
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                        .foregroundStyle(colorScheme == .dark ? .white : .gray)
                         .lineLimit(1)
                 }
                 HStack{
@@ -77,17 +91,20 @@ struct CustomAdminRequestCard: View {
                         Image(systemName: "calendar")
                             .foregroundStyle(.secon)
                         Text(languageManager.localizedString(forKey: date))
-                            .foregroundStyle(.gra)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                            .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     }
                     HStack{
                         Image(systemName: "gauge.with.needle")
                             .foregroundStyle(.secon)
                         Text(languageManager.localizedString(forKey: time))
-                            .foregroundStyle(.gra)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                            .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     }
                     Spacer()
                     Text(languageManager.localizedString(forKey: role))
-                        .foregroundStyle(.gra)
+                        .foregroundStyle(colorScheme == .dark ? .white : .gray)
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                         
                 }
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
@@ -100,17 +117,115 @@ struct CustomAdminRequestCard: View {
         .background(
             ZStack(alignment: .leading){
                 RoundedRectangle(cornerRadius: 14)
-                    .fill(Color.white)
+                    .fill(Color.whi)
             }
         )
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .shadow(radius: 0.2)
+        .overlay{
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color(colorScheme == .dark ? color : .clear),style: StrokeStyle(lineWidth: 1))
+        }
+        
+        .popover(isPresented: $showStatusPopup, attachmentAnchor: .point(.bottom)) {
+            VStack(alignment: .leading,spacing: 15) {
+                Text("Select Status")
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title3).pointSize))
+                    .bold()
+                    .padding(.top, 10)
+                    .padding(.horizontal)
+                
+                Divider()
+                
+                VStack(spacing: 12) {
+                    // Approve Button
+                    Button(action: {
+                        if leaveID == "" {
+                            if status == .approved {
+                                mockDataViewModel.pendingPermission(id: permissionID)
+                            } else {
+                                mockDataViewModel.approvePermission(id: permissionID)
+                            }
+                        }
+                        if permissionID == "" {
+                            if status == .approved {
+                                mockDataViewModel.pendingLeave(id: leaveID)
+                            } else {
+                                mockDataViewModel.approveLeave(id: leaveID)
+                            }
+                        }
+                        mockDataViewModel.refreshAllLists()
+                        showStatusPopup = false
+                    }) {
+                        HStack {
+//                            Text("✅")
+                            Text(languageManager.localizedString(forKey: popupTitle[0].rawValue))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                            Spacer()
+                        }
+                        .foregroundStyle(.blac)
+                        .padding()
+                        .background(status == .approved ? .warning.opacity(0.1) : .prime.opacity(0.1))
+                        .cornerRadius(10)
+                    }
+                    
+                    // Reject Button
+                    Button(action: {
+                        
+                        if leaveID == "" {
+                            if status == .rejected {
+                                mockDataViewModel.pendingPermission(id: permissionID)
+                            } else {
+                                mockDataViewModel.rejectPermission(id: permissionID)
+                            }
+                        }
+                        if permissionID == "" {
+                            if status == .rejected {
+                                mockDataViewModel.pendingLeave(id: leaveID)
+                            } else {
+                                mockDataViewModel.rejectLeave(id: leaveID)
+                            }
+                        }
+//                        mockDataViewModel.refreshAllLists()
+                        showStatusPopup = false
+                    }) {
+                        HStack {
+//                            Text("❌")
+                            Text(languageManager.localizedString(forKey: popupTitle[1].rawValue))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                            Spacer()
+                        }
+                        .foregroundStyle(.blac)
+                        .padding()
+                        .background(status == .rejected ? .warning.opacity(0.1) : .error.opacity(0.1))
+                        .cornerRadius(10)
+                    }
+                    
+                    // Cancel Button
+                    Button(action: {
+                        showStatusPopup = false
+                    }) {
+                        Text("Cancel")
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                            .foregroundStyle(.gra)
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .background(Color.gray.opacity(0.1))
+                            .cornerRadius(10)
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.bottom, 10)
+            }
+            .frame(minWidth: 300)
+            .presentationCompactAdaptation(.popover)
+        }
+        
     }
 }
 
 #Preview {
-    CustomAdminRequestCard()
+    CustomAdminRequestCard(status: .constant(.rejected), leaveID: "", mockDataViewModel: MockDataViewModel())
         .padding()
         .environmentObject(LanguageManager.shared)
-        //.background(.red)
 }
