@@ -12,12 +12,9 @@ struct StaffProgressBarView: View {
     var title: String
     var maxCount: Int
     var progressColor: Color
-//    var barHeight: CGFloat = 8
     
     var geo: GeometryProxy
-    
-//    let barWidth: CGFloat = 130
-    
+        
     private var progress: Double {
         max(0.0, min(1.0, Double(count) / Double(maxCount)))
     }
@@ -44,17 +41,15 @@ struct StaffProgressBarView: View {
             ZStack(alignment: .leading) {
                 Capsule()
                     .fill(Color.gray.opacity(0.15))
-                    .frame(width: geo.size.width * 0.34, height: geo.size.width * 0.02)
+                    .frame(height: geo.size.width * 0.02)
                 
                 Capsule()
                     .fill(progressColor)
-                    .frame(width: geo.size.width * 0.34 * progress, height: geo.size.width * 0.02)
+                    .frame(width: geo.size.width * progress, height: geo.size.width * 0.02)
                     .animation(.easeInOut(duration: 0.8), value: count)
             }
         }
         .padding()
-//        .frame(width: geo.size.width * 0.44, height: geo.size.width * 0.2)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 12)
                 .fill(Color.whi)
@@ -67,8 +62,7 @@ struct StaffLateView: View {
     @EnvironmentObject var languageManager: LanguageManager
 
     @State private var lateCount: Int = 8
-    @State private var absentCount: Int = 3
-//    private let maxCount: Int = 23
+    var totalStaff: Int = 34
     
     var geo: GeometryProxy
     
@@ -77,8 +71,9 @@ struct StaffLateView: View {
             StaffProgressBarView(
                 count: $lateCount,
                 title: languageManager.localizedString(forKey: "late"),
-                maxCount: 15,
-                progressColor: Color(red: 1.0, green: 0.66, blue: 0.38), geo: geo // orange
+                maxCount: totalStaff,
+                progressColor: Color(red: 1.0, green: 0.66, blue: 0.38),
+                geo: geo
             )
         }
     }

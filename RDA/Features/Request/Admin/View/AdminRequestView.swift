@@ -24,7 +24,9 @@ struct AdminRequestView : View {
     let columns = [
         GridItem(.flexible())
     ]
-    @StateObject var mockDataViewModel : MockDataViewModel  = MockDataViewModel()
+    //@StateObject var mockDataViewModel : MockDataViewModel  = MockDataViewModel()
+    private var mockDataViewModel = MockDataViewModel.shared
+//    @EnvironmentObject var mockDataViewModel : MockDataViewModel
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -122,8 +124,8 @@ struct AdminRequestView : View {
 
 
 #Preview {
-    //ContentView()
-    AdminRequestView ()
+    ContentView()
+    //AdminRequestView ()
         .environmentObject(LanguageManager.shared)
 }
 

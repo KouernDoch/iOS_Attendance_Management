@@ -1,7 +1,7 @@
 import Foundation
 import UserNotifications
 class LocalNotificationManager{
-    let weekdays = [2,3,4,5,6, 7]
+    let weekdays = [2,3,4,5,6]
     static var shared = LocalNotificationManager()
     func askPermission(){
         UNUserNotificationCenter.current()
