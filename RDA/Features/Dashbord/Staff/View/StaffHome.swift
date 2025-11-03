@@ -207,14 +207,11 @@ struct CustomAlertView: View {
 
     var body: some View {
         ZStack {
-            // Semi-transparent background to dim the underlying view
             Color.clear
                 .edgesIgnoringSafeArea(.all)
                 .onTapGesture {
-                    // Optional: Dismiss alert on tap outside
                     isPresented = false
                 }
-
             VStack(spacing: 20) {
                 Text(title)
                     .font(.headline)
@@ -223,7 +220,6 @@ struct CustomAlertView: View {
                 TextEditor(text: $message)
                     .frame(height: 40)
                     .padding(.horizontal)
-
                 HStack {
                     PrimaryButton(title: "Cancel", backgroundColor: Color.prime.opacity(0.3), textColor: Color.prime, shadow: 0){
                         onCancel?()
