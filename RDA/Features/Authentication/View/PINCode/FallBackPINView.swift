@@ -39,11 +39,11 @@ struct FallBackPINView: View {
                 Text("enter_your_pin_to_swipe")
                 
                 
-                PINIndecatorView()
+                PINIndecatorView(pinCodeViewModel: pinCodeViewModel)
                     .padding(.top)
                 
                 
-                NumberPaid(colorScheme: _colorScheme)
+                NumberPaid(pinCodeViewModel: pinCodeViewModel)
             }
         }
     }

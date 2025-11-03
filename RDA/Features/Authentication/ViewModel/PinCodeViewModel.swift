@@ -16,11 +16,8 @@ class PinCodeViewModel : ObservableObject {
     @Published var errorMessage: String?
     @Published var isVerified: Bool = false
     
-    @Published var isSixDigits: Bool = false
     @Published var fallbackpin: String = ""
-    @Published var isFaceId: Bool = false
-    @Published var pincodeType: PincodeType = .sixDigit
-    
+    @Published var isFaceId: Bool = false    
     
     
     
@@ -62,12 +59,8 @@ class PinCodeViewModel : ObservableObject {
 //        isLoading = false
 //    }
     
-    func verifyPIN() async {
-        if pinCode.count == 6 {
-            isVerified = true
-        } else {
-            isVerified = false
-        }
+     func verifyPIN() async {
+        isVerified = pinCode.count == 6
     }
     
     func addValue(_value: Int) {

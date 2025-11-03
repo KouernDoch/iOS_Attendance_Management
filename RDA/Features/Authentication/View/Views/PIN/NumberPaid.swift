@@ -13,7 +13,7 @@ struct NumberPaid: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     
-    @StateObject private var pinCodeViewModel = PinCodeViewModel()
+    @ObservedObject var pinCodeViewModel: PinCodeViewModel
     
     private let columns: [GridItem] = [
         .init(), .init(), .init()
@@ -64,9 +64,6 @@ struct NumberPaid: View {
             .padding(.top, 10)
         }
         .padding(.horizontal)
-        .onChange(of: pinCodeViewModel.isSixDigits) { _, _ in
-            pinCodeViewModel.reset()
-        }
     }
         
     private func numberButton(_ text: String) -> some View {
@@ -94,6 +91,6 @@ struct NumberPaid: View {
 }
 
 #Preview {
-    NumberPaid()
+    NumberPaid(pinCodeViewModel: PinCodeViewModel())
     .environmentObject(LanguageManager.shared)
 }

@@ -23,7 +23,7 @@ struct PINCodeView: View {
                     Text("please_set_up_a_pin_to_proceed")
                 }
                 
-                PINIndecatorView()
+                PINIndecatorView(pinCodeViewModel: pinCodeViewModel)
                 
                 if let errorMessage = pinCodeViewModel.errorMessage {
                     Text(errorMessage)
@@ -39,25 +39,13 @@ struct PINCodeView: View {
 
                 Spacer()
                 
-                Button {
-                    withAnimation(.smooth) {
-                        pinCodeViewModel.isSixDigits.toggle()
-                        pinCodeViewModel.pinCode = ""
-                    }
-                } label: {
-                    Text(pinCodeViewModel.isSixDigits ? "switch_to_4_digits" : "switch_to_6_digits")
-                }
-                
-                NumberPaid(
-                    colorScheme: _colorScheme
-                )
+                NumberPaid(pinCodeViewModel: pinCodeViewModel)
             }
             .padding()
             
         }
-        .onChange(of: pinCodeViewModel.pinCode) { newValue,_ in
-            let requiredLength = pinCodeViewModel.isSixDigits ? 6 : 4
-            if newValue.count >= requiredLength {
+        .onChange(of: pinCodeViewModel.pinCode) { _, newValue in
+            if newValue.count >= 6 {
                 Task {
                     await pinCodeViewModel.verifyPIN()
                 }
