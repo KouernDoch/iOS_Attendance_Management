@@ -80,6 +80,7 @@ struct ScheduleView: View {
                             }
                         }
                     }
+                .scrollIndicators(.hidden)
             }
             .overlay(alignment: .bottomTrailing){
                 ZStack(alignment: .bottomTrailing){
@@ -92,13 +93,8 @@ struct ScheduleView: View {
                         isShowDownlaod: $isShowDownlaod
                     )
                     .offset(y: 35)
-                }
+            }
             }
         }
     }
-}
-
-#Preview {
-    ScheduleView()
-        .environmentObject(LanguageManager.shared)
 }

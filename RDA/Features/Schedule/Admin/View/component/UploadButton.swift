@@ -84,10 +84,8 @@ struct UploadButton: View {
             }
             
         }
-        .fullScreenCover(isPresented: $isShowDownlaod) {
-            NavigationStack{
-                UpdatingExcellView()
-            }
+        .navigationDestination(isPresented: $isShowDownlaod) {
+            UpdatingExcellView()
         }
     }
     
