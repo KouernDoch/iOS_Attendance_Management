@@ -92,9 +92,7 @@
 //    ContentView()
 //        .environmentObject(LanguageManager.shared)
 //}
-
 import SwiftUI
-
 
 struct ContentView: View {
     var biometricManager = BiometricManager.shared
@@ -156,6 +154,10 @@ struct ContentView: View {
                                 performBiometricAuth()
                             }
                         },
+                        onSetupPIN: {
+                            showBiometricFailureAlert = false
+                            showPin = true
+                        },
                         onCancel: {
                             showBiometricFailureAlert = false
                             biometricAttemptCount = 0
@@ -165,7 +167,7 @@ struct ContentView: View {
                     .transition(.scale.combined(with: .opacity))
                 }
             }
-            .navigationDestination(isPresented: $showPin){
+            .navigationDestination(isPresented: $showPin) {
                 PINCodeView()
             }
             .animation(.spring(), value: showBiometricFailureAlert)
@@ -174,6 +176,8 @@ struct ContentView: View {
                     notification.askPermission()
                     notification.reminder()
                 }
+                
+                // Check biometric support and route accordingly
                 if biometricManager.isSupportBiometric() {
                     switch biometricManager.biometricType() {
                     case .faceID:
@@ -183,10 +187,15 @@ struct ContentView: View {
                         print("Working with TouchID")
                         break
                     default:
+                        print("Biometric type not recognized")
+                        // Route to PIN setup
+                        showPin = true
                         break
                     }
                 } else {
-                    print("device doesn't support biometric!")
+                    print("⚠️ Device doesn't support biometric!")
+                    // Automatically route to PIN setup
+//                    showPin = true
                 }
             }
             .alert(
@@ -206,6 +215,13 @@ struct ContentView: View {
     
     // MARK: - Biometric Authentication Function
     private func performBiometricAuth() {
+        // Check if biometrics is available first
+        if !biometricManager.isSupportBiometric() {
+            print("⚠️ Biometrics not supported - routing to PIN")
+            showPin = true
+            return
+        }
+        
         isUnlockBio = false
         biometricAttemptCount += 1
         
@@ -226,6 +242,14 @@ struct ContentView: View {
                     print("❌ Biometric failed: \(error)")
                     biometricErrorMessage = error
                     
+                    // Check if biometric is not available or not enrolled
+                    if error.contains("not available") || error.contains("not enrolled") {
+                        // Route to PIN setup instead of showing alert
+                        showPin = true
+                        biometricAttemptCount = 0
+                        return
+                    }
+                    
                     // Add attempt count info after multiple failures
                     if biometricAttemptCount >= 2 {
                         biometricErrorMessage += "\n\n\(language.localizedString(forKey: "attempt")) \(biometricAttemptCount)"
@@ -236,9 +260,9 @@ struct ContentView: View {
                 } else {
                     // User cancelled - reset without showing alert
                     print("ℹ️ User cancelled biometric authentication")
-                    showPin = true
                     biometricAttemptCount = 0
                     isUnlockBio = false
+                    showPin = true
                 }
             }
         }
@@ -250,6 +274,7 @@ struct BiometricFailureAlertView: View {
     let errorMessage: String
     let attemptCount: Int
     let onRetry: () -> Void
+    let onSetupPIN: () -> Void  // NEW: Added PIN setup action
     let onCancel: () -> Void
     
     @EnvironmentObject var language: LanguageManager
@@ -303,6 +328,22 @@ struct BiometricFailureAlertView: View {
                     .background(Color.blue)
                     .foregroundColor(.white)
                     .cornerRadius(10)
+                }
+                
+                // NEW: Setup PIN button after 2 attempts
+                if attemptCount >= 2 {
+                    Button(action: onSetupPIN) {
+                        HStack {
+                            Image(systemName: "lock.fill")
+                            Text(language.localizedString(forKey: "setup_pin"))
+                        }
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.green)
+                        .foregroundColor(.white)
+                        .cornerRadius(10)
+                    }
                 }
                 
                 Button(action: onCancel) {
