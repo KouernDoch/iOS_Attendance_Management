@@ -29,12 +29,17 @@ struct StaffHome: View {
 
     @Binding var isUnlocked: Bool
     @State var isUnlock: Bool = false
+    
+    
+    @State var showingAlertCustom: Bool = false
+    
+    
     var body: some View {
         GeometryReader { geo in
             
             let today = Date()
             let calendar = Calendar.current
-
+            
             let currentDay = Double(calendar.component(.day, from: today))
             let totalDays = Double(calendar.daysInMonth(for: today))
             
@@ -75,8 +80,8 @@ struct StaffHome: View {
                             Text(languageManager.localizedString(forKey: "attendance_summary"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
-//                            StaffMultiGaugeView()
-//                                .frame(height: geo.size.width * 0.31)
+                            //                            StaffMultiGaugeView()
+                            //                                .frame(height: geo.size.width * 0.31)
                             HStack (spacing: 20){
                                 StaffGaugeChartView(
                                     value: presentCount,
@@ -119,7 +124,7 @@ struct StaffHome: View {
                             Text(languageManager.localizedString(forKey: "extra_activity"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
-                            ExtraActivityCardView(geo: geo)
+                            ExtraActivityCardView(geo: geo, showingCustomAlert: $showingAlertCustom)
                             
                         }
                         .padding(.horizontal)
@@ -189,4 +194,54 @@ struct StaffHome: View {
 #Preview {
     ContentView()
         .environmentObject(LanguageManager.shared)
+}
+
+
+struct CustomAlertView: View {
+    @Binding var isPresented: Bool
+    
+    var title: String
+    @State var message: String = ""
+    var onConfirm: (() -> Void)?
+    var onCancel: (() -> Void)?
+
+    var body: some View {
+        ZStack {
+            // Semi-transparent background to dim the underlying view
+            Color.clear
+                .edgesIgnoringSafeArea(.all)
+                .onTapGesture {
+                    // Optional: Dismiss alert on tap outside
+                    isPresented = false
+                }
+
+            VStack(spacing: 20) {
+                Text(title)
+                    .font(.headline)
+                    .padding(.top)
+                
+                TextEditor(text: $message)
+                    .frame(height: 40)
+                    .padding(.horizontal)
+
+                HStack {
+                    PrimaryButton(title: "Cancel", backgroundColor: Color.prime.opacity(0.3), textColor: Color.prime, shadow: 0){
+                        onCancel?()
+                        isPresented = false
+                    }
+                    PrimaryButton(title: "Confirm") {
+                        onConfirm?()
+                        isPresented = false
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+                .padding()
+            }
+            .frame(width: 280)
+            .background(Color.white)
+            .cornerRadius(15)
+            .shadow(radius: 10)
+        }
+        .offset(y: -30)
+    }
 }

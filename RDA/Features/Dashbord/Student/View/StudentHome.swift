@@ -16,6 +16,8 @@ struct StudentHome: View {
     
     @Binding var isUnlocked: Bool
     @State var isUnlock: Bool = false
+    
+    @State var showingCustomAlert: Bool = false
         
     var body: some View {
         GeometryReader { geo in
@@ -56,7 +58,7 @@ struct StudentHome: View {
                             Text(languageManager.localizedString(forKey: "extra_activity"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
-                            ExtraActivityCardView(geo: geo)
+                            ExtraActivityCardView(geo: geo, showingCustomAlert: $showingCustomAlert)
                             
                         }
                         .padding(.horizontal)
@@ -74,6 +76,24 @@ struct StudentHome: View {
                     .background(.clear)
                 }
                 .scrollIndicators(.hidden)
+                .overlay(
+                    Group {
+                        if showingCustomAlert {
+                            CustomAlertView(
+                                isPresented: $showingCustomAlert,
+                                title: "Important Alert",
+                                message: "This is a custom alert with a message.",
+                                onConfirm: {
+                                    print("Confirmed!")
+                                },
+                                onCancel: {
+                                    print("Cancelled!")
+                                }
+                            )
+                            .transition(.opacity.combined(with: .scale)) // Optional: Add transition
+                        }
+                    }
+                )
                 
                 if showSuccessMessage {
                     SuccessView(currentAction: currentAction, onDone: handleDone)
@@ -87,7 +107,6 @@ struct StudentHome: View {
             }
         }
     }
-            
     private func performAction() {
             withAnimation(.spring()) {
                 swipeOffset = 250

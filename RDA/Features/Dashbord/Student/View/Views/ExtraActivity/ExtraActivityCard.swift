@@ -9,6 +9,8 @@ struct ExtraActivityCardView: View {
     
     @Environment(\.colorScheme) var colorScheme
     
+    @Binding var showingCustomAlert: Bool
+    
     @State var isSelectedActivity: ExtraActivity?
     
     @StateObject var viewModel = ExtraActivityCardViewModel()
@@ -24,8 +26,27 @@ struct ExtraActivityCardView: View {
             }
             .sheet(item: $isSelectedActivity, content: {activity in
                 VStack(spacing: 12) {
-                    OvertimeSheet(geo : geo)
+                    OvertimeSheet(geo : geo, showingCustomAlert: $showingCustomAlert)
                         .presentationDetents([.fraction(0.85)])
+                        .overlay(
+                            Group {
+                                if showingCustomAlert {
+                                    CustomAlertView(
+                                        isPresented: $showingCustomAlert,
+                                        title: "Important Alert",
+                                        message: "This is a custom alert with a message.",
+                                        onConfirm: {
+                                            print("Confirmed!")
+                                        },
+                                        onCancel: {
+                                            print("Cancelled!")
+                                        }
+                                    )
+                                    .transition(.opacity.combined(with: .scale)) // Optional: Add transition
+                                }
+                            }
+                        )
+
                 }
             })
         }
@@ -109,4 +130,9 @@ struct extraActivityCardView: View {
                 .stroke(Color.gray.opacity(0.3), lineWidth: 1)
         }
     }
+}
+
+#Preview{
+    ContentView()
+        .environmentObject(LanguageManager.shared)
 }
