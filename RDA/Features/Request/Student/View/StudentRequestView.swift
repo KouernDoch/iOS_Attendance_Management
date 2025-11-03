@@ -29,7 +29,7 @@ struct StudentRequestView : View {
 //    @EnvironmentObject var mockDataViewModel: MockDataViewModel
     private var mockDataViewModel = MockDataViewModel.shared
     
-    
+    @State private var refreshID = UUID()
     
     var body: some View {
         GeometryReader { geo in
@@ -100,6 +100,7 @@ struct StudentRequestView : View {
                                 }
                                 .padding(.vertical)
                                 .id(tabname)
+                                .id(refreshID)
                             }
                             .padding(.top, -8)
                         }
@@ -122,6 +123,15 @@ struct StudentRequestView : View {
                         }
                     }
                 }
+            }
+            .onReceive(mockDataViewModel.$leaveList){ newLeaveList in
+                refreshID = UUID()
+            }
+            .onReceive(mockDataViewModel.$permissionList){ newLeaveList in
+                refreshID = UUID()
+            }
+            .onReceive(mockDataViewModel.$overtimeList){ newLeaveList in
+                refreshID = UUID()
             }
             .onAppear {
                 //permissionViewModel.getRequestPermission()

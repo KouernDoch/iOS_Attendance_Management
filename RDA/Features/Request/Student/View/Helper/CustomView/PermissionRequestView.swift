@@ -135,6 +135,7 @@ struct PermissionRequestView: View {
                             adminResponseDTO: adminResponse
                         )
                         mockData.addPermission(newItem)
+                        mockData.refreshAllLists()
                         dismiss()
                     }
                 }

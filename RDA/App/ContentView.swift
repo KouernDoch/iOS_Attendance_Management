@@ -115,6 +115,9 @@ struct ContentView: View {
     
     @State var showPin: Bool = false
     
+    @StateObject private var storage = UserDefaultsManager.shared
+    
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -173,12 +176,8 @@ struct ContentView: View {
             }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
-                if role != .admin {
-                    notification.askPermission()
-                    notification.reminder()
-                }
-                
                 // Check biometric support and route accordingly
+                notification.askPermission()
                 if biometricManager.isSupportBiometric() {
                     switch biometricManager.biometricType() {
                     case .faceID:
@@ -194,9 +193,18 @@ struct ContentView: View {
                         break
                     }
                 } else {
-                    print("⚠️ Device doesn't support biometric!")
+                    print("Device doesn't support biometric!")
                     // Automatically route to PIN setup
 //                    showPin = true
+                }
+            }
+            .onChange(of: storage.isPushNotificationEnabled){
+                notification.cancelNotifications()
+                if role != .admin && storage.isPushNotificationEnabled {
+                    print("Will push")
+                    if storage.isPushNotificationEnabled{
+                        notification.reminder()
+                    }
                 }
             }
             .alert(
@@ -218,7 +226,7 @@ struct ContentView: View {
     private func performBiometricAuth() {
         // Check if biometrics is available first
         if !biometricManager.isSupportBiometric() {
-            print("⚠️ Biometrics not supported - routing to PIN")
+            print("Biometrics not supported - routing to PIN")
             showPin = true
             return
         }
@@ -228,7 +236,7 @@ struct ContentView: View {
         
         biometricManager.workWithBio { isSuccess, errorMessage in
             if isSuccess {
-                print("✅ Biometric authentication successful!")
+                print("Biometric authentication successful!")
                 biometricAttemptCount = 0
                 
                 if tracker.isInSchool && checkBio {
@@ -240,7 +248,7 @@ struct ContentView: View {
             } else {
                 // Check if user cancelled (errorMessage is nil)
                 if let error = errorMessage {
-                    print("❌ Biometric failed: \(error)")
+                    print("Biometric failed: \(error)")
                     biometricErrorMessage = error
                     
                     // Check if biometric is not available or not enrolled

@@ -27,6 +27,7 @@ struct StaffRequestView : View {
     let columns = [
         GridItem(.flexible())
     ]
+    @State private var refreshID = UUID()
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -96,6 +97,7 @@ struct StaffRequestView : View {
                                 }
                                 .padding(.vertical)
                                 .id(tabname)
+                                .id(refreshID)
                             }
                             .padding(.top, -8)
                         }
@@ -118,6 +120,15 @@ struct StaffRequestView : View {
                         }
                     }
                 }
+            }
+            .onReceive(mockDataViewModel.$leaveList){ newLeaveList in
+                refreshID = UUID()
+            }
+            .onReceive(mockDataViewModel.$permissionList){ newLeaveList in
+                refreshID = UUID()
+            }
+            .onReceive(mockDataViewModel.$overtimeList){ newLeaveList in
+                refreshID = UUID()
             }
             .onAppear {
                 //permissionViewModel.getRequestPermission()

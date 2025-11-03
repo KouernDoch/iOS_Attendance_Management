@@ -138,9 +138,9 @@ struct LeaveDetailRequestView: View {
                                 HStack{
                                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/){
                                         let user = AppUser(
-                                            userID: UUID().uuidString,
-                                            fullName: "User ",
-                                            email: "user@example.com",
+                                            userID: mockDataViewModel.leaveDetail?.appUser.userID ?? "",
+                                            fullName: mockDataViewModel.leaveDetail?.appUser.fullName ?? "",
+                                            email: mockDataViewModel.leaveDetail?.appUser.email ?? "",
                                             userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP"),
                                             createdAt: "2025-10-01T09:00:00Z",
                                             updatedAt: "2025-10-30T09:00:00Z"
@@ -149,9 +149,9 @@ struct LeaveDetailRequestView: View {
                                         let adminResponse = AdminResponseDTO(responseDialog: "Approved by Admin ")
                                         
                                         let newItem = Item(
-                                            permissionID: UUID().uuidString,
+                                            permissionID: permissionId,
                                             appUser: user,
-                                            categoryType: /*category*/ "",
+                                            categoryType: category,
                                             requestDate: selectedStartDate.formatted(.dateTime.month(.abbreviated).day().year()),
                                             leaveTime: selectedStartTime.formatted(.dateTime.hour().minute()) ,
                                             shift: shiftType.rawValue,
@@ -162,6 +162,7 @@ struct LeaveDetailRequestView: View {
                                             adminResponseDTO: adminResponse
                                         )
                                         mockDataViewModel.updateLeave(by: permissionId, with: newItem)
+                                        mockDataViewModel.refreshAllLists()
                                         dismiss()
                                     }
                                 }
@@ -236,6 +237,7 @@ struct LeaveDetailRequestView: View {
                                         isEdit = false
                                         isDelete = true
                                         showPicker = false
+                                        mockDataViewModel.refreshAllLists()
                                         dismiss()
                                     }){
                                         HStack{

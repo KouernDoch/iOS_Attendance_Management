@@ -194,9 +194,9 @@ struct PermissionDetailRequestView : View {
                                 HStack{
                                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/){
                                         let user = AppUser(
-                                            userID: UUID().uuidString,
-                                            fullName: "User ",
-                                            email: "user@example.com",
+                                            userID: mockDataViewModel.permissionDetail?.appUser.userID ?? "",
+                                            fullName: mockDataViewModel.permissionDetail?.appUser.fullName ?? "",
+                                            email: mockDataViewModel.permissionDetail?.appUser.email ?? "",
                                             userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP"),
                                             createdAt: "2025-10-01T09:00:00Z",
                                             updatedAt: "2025-10-30T09:00:00Z"
@@ -205,7 +205,7 @@ struct PermissionDetailRequestView : View {
                                         let adminResponse = AdminResponseDTO(responseDialog: "Approved by Admin ")
                                         
                                         let newItem = Item(
-                                            permissionID: UUID().uuidString,
+                                            permissionID: permissionId,
                                             appUser: user,
                                             categoryType: category,
                                             requestDate: selectedDate.formatted(.dateTime.month(.abbreviated).day().year()),
@@ -218,6 +218,7 @@ struct PermissionDetailRequestView : View {
                                             adminResponseDTO: adminResponse
                                         )
                                         mockDataViewModel.updatePermission(by: permissionId, with: newItem)
+                                        mockDataViewModel.refreshAllLists()
                                         dismiss()
                                     }
                                 }
@@ -293,6 +294,7 @@ struct PermissionDetailRequestView : View {
                                         isEdit = false
                                         isDelete = true
                                         showPicker = false
+                                        mockDataViewModel.refreshAllLists()
                                         dismiss()
                                     }){
                                         HStack{

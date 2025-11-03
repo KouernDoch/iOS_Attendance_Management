@@ -8,16 +8,14 @@
 import SwiftUI
 struct OvertimeButtonSheet : View {
     
-    @State private var selectFilterDateLeft: Date? = nil
-    @State private var selectFilterDateRight: Date? = nil
+    @Binding var selectFilterDateLeft: Date?
+    //@State private var selectFilterDateRight: Date? = nil
     @State private var showPickerLeft = false
     @State private var showPickerRight = false
     @State private var showMenu = false
-    @State private var selectMenu = ""
-    @State private var selectedClass = ""
-    @State private var selectedInstructor = ""
-    @State private var selectedStatus = ""
-    @State private var selectedDateType = ""
+    @State private var selectMenu : String = ""
+    @Binding var selectedStatus : String
+    @Binding var selectedDateType : String
     
     @Environment(\.colorScheme) var colorScheme : ColorScheme
     @EnvironmentObject var languageManager : LanguageManager
@@ -28,22 +26,19 @@ struct OvertimeButtonSheet : View {
     private func resetRole() {
         selectFilterRole = .student
         selectMenu = ""
-        selectedClass = ""
-        selectedInstructor = ""
+        
         selectedStatus = ""
     }
     
     private func resetDateRange() {
         selectFilterDateLeft = nil
-        selectFilterDateRight = nil
+        //selectFilterDateRight = nil
         showPickerLeft = false
         showPickerRight = false
     }
     
     private func resetDepartment() {
         selectMenu = ""
-        selectedClass = ""
-        selectedInstructor = ""
     }
     
     private func resetStatus() {
@@ -53,13 +48,11 @@ struct OvertimeButtonSheet : View {
     private func resetAll() {
         selectFilterRole = .student
         selectMenu = ""
-        selectedClass = ""
-        selectedInstructor = ""
         selectedStatus = ""
         selectFilterDateLeft = nil
-        selectFilterDateRight = nil
+        //selectFilterDateRight = nil
         showPickerLeft = false
-        showPickerRight = false
+//        showPickerRight = false
     }
     
     var body: some View {
@@ -114,7 +107,7 @@ struct OvertimeButtonSheet : View {
                 )
                 .popover(isPresented: $showPickerLeft, attachmentAnchor: .point(.top)) {
                     VStack {
-                        Text(languageManager.localizedString(forKey: "select_start_date"))
+                        Text(languageManager.localizedString(forKey: "select_date"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
                             .fontWeight(.bold)
                             .padding(.top)
@@ -136,66 +129,7 @@ struct OvertimeButtonSheet : View {
                 }
                 
                 
-                Button(action : {
-                    withAnimation{
-                        showPickerRight.toggle()
-                        showPickerLeft = false
-                    }
-                }){
-                    HStack{
-                        
-                        
-                        Text(selectFilterDateRight?.formattedWithDash ?? languageManager.localizedString(forKey: "please_select_date"))
-                            .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
-                            .fontWeight(.medium)
-                            .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56) )
-                        
-                        Spacer()
-                        
-                        Rectangle()
-                            .fill(Color.gray.opacity(0.1))
-                            .frame(width: geometry.size.width*0.1, height: geometry.size.height*0.05)
-                            .cornerRadius(8, corners: .allCorners)
-                            .overlay(
-                                Image("calendar")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: geometry.size.width*0.04)
-                                    .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
-                            )
-                    }
-                }
-                .padding(10)
-                .frame(maxWidth: .infinity)
-                .background(Color.gray.opacity(0.05))
-                .cornerRadius(10)
-                .overlay(
-                    RoundedRectangle(cornerRadius: geometry.size.width*0.03)
-                        .stroke(Color.gray.opacity(0.4), lineWidth: 0.5)
-                )
-                .popover(isPresented: $showPickerRight, attachmentAnchor: .point(.top)) {
-                    VStack {
-                        Text(languageManager.localizedString(forKey: "select_end_date"))
-                            .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
-                            .fontWeight(.bold)
-                            .padding(.top)
-                        
-                        DatePicker(
-                            "",
-                            selection: Binding(
-                                get: { selectFilterDateRight ?? Date() },
-                                set: { selectFilterDateRight = $0 }
-                            ),
-                            displayedComponents: .date
-                        )
-                        .datePickerStyle(.graphical)
-                        .labelsHidden()
-                        .padding()
-                    }
-                    .frame(minWidth: 400, minHeight: 400)
-                    .presentationCompactAdaptation(.popover)
-                }
-                
+                                
                 
             }
             
@@ -261,7 +195,7 @@ struct OvertimeButtonSheet : View {
                          }
                      } label: {
                          HStack{
-                             Text(selectedStatus.isEmpty ? languageManager.localizedString(forKey: "select_date") : selectedDateType)
+                             Text(selectedDateType.isEmpty ? languageManager.localizedString(forKey: "select_date") : selectedDateType)
                                  .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
                                  .fontWeight(.medium)
                                  .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
@@ -314,6 +248,7 @@ struct OvertimeButtonSheet : View {
                 
                 
                 Button(action : {
+                    
                     dismiss()
                 }){
                     Text(languageManager.localizedString(forKey: "apply_filters"))
@@ -342,8 +277,8 @@ struct OvertimeButtonSheet : View {
 
 
 #Preview {
-    GeometryReader { geometry in
-        OvertimeButtonSheet(geometry: geometry)
-    }
-    .environmentObject(LanguageManager.shared)
+//    GeometryReader { geometry in
+//        OvertimeButtonSheet(geometry: geometry)
+//    }
+//    .environmentObject(LanguageManager.shared)
 }

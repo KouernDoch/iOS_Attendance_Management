@@ -33,12 +33,8 @@ struct CustomOvertimeRequestCard : View {
             VStack(spacing: 10){
                 Image(imageProfile)
                     .resizable()
-                    .frame(width: 70, height: 70)
+                    .frame(width: 80, height: 80)
                     .clipShape(.capsule)
-//                    .overlay{
-//                        Capsule()
-//                            .stroke(Color(color),style: StrokeStyle(lineWidth: 1.5))
-//                    }
             }
             Rectangle()
                 .frame(width: 2.5, height: 90)
@@ -52,9 +48,6 @@ struct CustomOvertimeRequestCard : View {
                         .bold()
                 }
                 HStack{
-//                    Image(systemName: "calendar")
-//                        .foregroundStyle(.secon)
-//                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
                     Text(languageManager.localizedString(forKey: decs))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                         .foregroundStyle(colorScheme == .dark ? .white : .gray)
@@ -98,5 +91,4 @@ struct CustomOvertimeRequestCard : View {
 #Preview {
     CustomOvertimeRequestCard()
         .environmentObject(LanguageManager.shared)
-        .preferredColorScheme(.dark)
 }

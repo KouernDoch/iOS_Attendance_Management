@@ -33,7 +33,7 @@ struct PermissionDetailView : View {
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(geometry: geometry, fullname: mockPermissionDetailData.leaveDetail?.appUser.fullName ?? "", studentClass: mockPermissionDetailData.leaveDetail?.appUser.userInfo.university ?? "", status: mockPermissionDetailData.leaveDetail?.status ?? .pending, imageUrl: "student2")
+                        CustomToolBarProfile(geometry: geometry, fullname: mockPermissionDetailData.permissionDetail?.appUser.fullName ?? "", studentClass: mockPermissionDetailData.permissionDetail?.appUser.userInfo.university ?? "", status: mockPermissionDetailData.permissionDetail?.status ?? .pending, imageUrl: "student2")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             HStack{
@@ -61,10 +61,12 @@ struct PermissionDetailView : View {
                         
                         HStack{
                             CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-                                
+                                mockPermissionDetailData.rejectPermission(id: permissionId)
+                                dismiss()
                             }
                             CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
-                                
+                                mockPermissionDetailData.approvePermission(id: permissionId)
+                                dismiss()
                             }
                         }
                         Spacer()

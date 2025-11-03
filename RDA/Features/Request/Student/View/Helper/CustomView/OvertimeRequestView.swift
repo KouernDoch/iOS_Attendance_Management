@@ -140,9 +140,9 @@ struct OvertimeRequestView: View {
                         fullName: "Mock User",
                         email: "mock@company.com",
                         userInfo: UserInfoOvertime(
-                            additionalProp1: AdditionalProp(),
-                            additionalProp2: AdditionalProp(),
-                            additionalProp3: AdditionalProp()
+                            role: mockDataViewModel.leaveDetail?.appUser.userInfo.role ?? "",
+                            imageURL: mockDataViewModel.leaveDetail?.appUser.userInfo.imageURL ?? "",
+                            university: mockDataViewModel.leaveDetail?.appUser.userInfo.university ?? ""
                         ),
                         createdAt: ISO8601DateFormatter().string(from: Date()),
                         updatedAt: ISO8601DateFormatter().string(from: Date())
@@ -164,6 +164,7 @@ struct OvertimeRequestView: View {
                     )
                     
                     mockDataViewModel.addOvertime(newOvertime)
+                    mockDataViewModel.refreshAllLists()
                     dismiss()
                 }
 
