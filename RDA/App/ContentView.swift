@@ -5,7 +5,7 @@ struct ContentView: View {
 //    private let role: UserRoles = .staff
     private let role: UserRoles = AuthViewModel().getUserRole()
     var notification: LocalNotificationManager = LocalNotificationManager()
-    @StateObject private var tracker = RealTimeSchoolTracker()
+    @StateObject private var tracker = RealTimeSchoolTracker.shared
     
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
@@ -29,14 +29,22 @@ struct ContentView: View {
                 VStack {
                     CustomTabBar(selectedTab: $selectedTab, checkBio: $checkBio, role: role) {
                         isUnlockBio = false
-                        biometricManager.workWithBio{_ in
-                            if tracker.isInSchool{
-                                isUnlockBio = true
+                        biometricManager.workWithBio{ isSuccess in
+                            if isSuccess {
+                                print("Hello")
+                                
+                                if tracker.isInSchool && checkBio {
+                                    isUnlockBio = true
+                                    print("Biometric authentication successful!")
+                                }else{
+                                    isUnlockBio = false
+                                    showingAlert = true
+                                }
+                                
                             }else{
-                                isUnlockBio = false
-                                showingAlert = true
+                                print("Flase")
                             }
-                            print("Biometric authentication successful!")
+                            
                         }
                     }
                 }
@@ -51,11 +59,11 @@ struct ContentView: View {
                     switch biometricManager.biometricType(){
                     case .faceID:
                         print("Working with FaceID")
-                        self.checkBio = true
+//                        self.checkBio = true
                         break;
                     case .touchID:
                         print("Working with TouchID")
-                        self.checkBio = false
+//                        self.checkBio = true
                         break;
                     default:
                         break;
