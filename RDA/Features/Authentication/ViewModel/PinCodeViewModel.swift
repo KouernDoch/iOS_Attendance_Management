@@ -69,5 +69,30 @@ class PinCodeViewModel : ObservableObject {
             isVerified = false
         }
     }
+    
+    func addValue(_value: Int) {
+        let maxLength = 6
+        
+        if pinCode.count < maxLength {
+            pinCode += "\(_value)"
+        }
+        if fallbackpin.count < maxLength {
+            fallbackpin += "\(_value)"
+        }
+    }
+    
+    func removeValue() {
+        if !pinCode.isEmpty {
+            pinCode.removeLast()
+        }
+        if !fallbackpin.isEmpty {
+            fallbackpin.removeLast()
+        }
+    }
+    
+    func reset() {
+        pinCode = ""
+        fallbackpin = ""
+    }
 }
 
