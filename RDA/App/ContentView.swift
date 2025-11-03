@@ -176,6 +176,11 @@ struct ContentView: View {
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
                 // Check biometric support and route accordingly
+                notification.cancelNotifications()
+                if role != .admin {
+                    print("Will push")
+                        notification.reminder()
+                }
                 notification.askPermission()
                 if biometricManager.isSupportBiometric() {
                     switch biometricManager.biometricType() {
@@ -195,15 +200,6 @@ struct ContentView: View {
                     print("Device doesn't support biometric!")
                     // Automatically route to PIN setup
 //                    showPin = true
-                }
-            }
-            .onChange(of: storage.isPushNotificationEnabled){
-                notification.cancelNotifications()
-                if role != .admin {
-                    print("Will push")
-                    if storage.isPushNotificationEnabled{
-                        notification.reminder()
-                    }
                 }
             }
             .alert(
