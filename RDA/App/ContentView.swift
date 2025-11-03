@@ -5,7 +5,7 @@ struct ContentView: View {
 //    private let role: UserRoles = .staff
     private let role: UserRoles = AuthViewModel().getUserRole()
     var notification: LocalNotificationManager = LocalNotificationManager()
-    @StateObject private var tracker = RealTimeSchoolTracker()
+    @StateObject private var tracker = RealTimeSchoolTracker.shared
     
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
