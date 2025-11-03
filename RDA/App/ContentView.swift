@@ -200,7 +200,7 @@ struct ContentView: View {
             }
             .onChange(of: storage.isPushNotificationEnabled){
                 notification.cancelNotifications()
-                if role != .admin && storage.isPushNotificationEnabled {
+                if role != .admin {
                     print("Will push")
                     if storage.isPushNotificationEnabled{
                         notification.reminder()
