@@ -142,6 +142,7 @@ struct StuMultiGaugeView: View {
 
                     }
                 }
+                .offset(x: geo.size.width * 0.014)
                 .frame(height: geo.size.width * 0.25)
                 .padding()
                 .background(Color.whi)

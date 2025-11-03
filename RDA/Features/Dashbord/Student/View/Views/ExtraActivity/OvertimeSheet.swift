@@ -10,6 +10,8 @@ struct OvertimeSheet: View {
     var geo: GeometryProxy
     
     let grayColor: Color = Color(red: 0x9D/255, green: 0xB2/255, blue: 0xCE/255)
+    
+    @Binding var showingCustomAlert: Bool
         
     
     var body: some View {
@@ -60,18 +62,15 @@ struct OvertimeSheet: View {
                     }
                     
                 }
-                Button(action: {
-                    
-                }, label: {
-                    Text(languageManager.localizedString(forKey: "join_overtime"))
-                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
-                        .background(.secon)
-                        .cornerRadius(geo.size.width * 0.03)
+                PrimaryButton(title: "join_overtime" , action: {
+                    showingCustomAlert = true
                 })
             }
         }
         .padding(.horizontal)
     }
+}
+#Preview{
+    ContentView()
+        .environmentObject(LanguageManager.shared)
 }

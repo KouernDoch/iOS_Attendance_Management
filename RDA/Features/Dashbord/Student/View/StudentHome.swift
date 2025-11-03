@@ -5,16 +5,19 @@ struct StudentHome: View {
     
     @StateObject var attendanceStudentViewModel: AttenanceStudentViewModel
     = AttenanceStudentViewModel()
+    @StateObject var studentAttendanceViewModel = StudentAttendanceViewModel()
     
     
     @State private var isVerified = false
     @State private var showSuccessMessage = false
-    @State private var currentAction: ActionType = .checkIn
+    @AppStorage("check_student") private var currentAction: ActionType = .checkIn
     @State private var swipeOffset: CGFloat = 0
     @State var role: UserRoles = .student
     
     @Binding var isUnlocked: Bool
     @State var isUnlock: Bool = false
+    
+    @State var showingCustomAlert: Bool = false
         
     var body: some View {
         GeometryReader { geo in
@@ -55,7 +58,7 @@ struct StudentHome: View {
                             Text(languageManager.localizedString(forKey: "extra_activity"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
-                            ExtraActivityCardView(geo: geo)
+                            ExtraActivityCardView(geo: geo, showingCustomAlert: $showingCustomAlert)
                             
                         }
                         .padding(.horizontal)
@@ -73,6 +76,24 @@ struct StudentHome: View {
                     .background(.clear)
                 }
                 .scrollIndicators(.hidden)
+                .overlay(
+                    Group {
+                        if showingCustomAlert {
+                            CustomAlertView(
+                                isPresented: $showingCustomAlert,
+                                title: "Important Alert",
+                                message: "This is a custom alert with a message.",
+                                onConfirm: {
+                                    print("Confirmed!")
+                                },
+                                onCancel: {
+                                    print("Cancelled!")
+                                }
+                            )
+                            .transition(.opacity.combined(with: .scale)) // Optional: Add transition
+                        }
+                    }
+                )
                 
                 if showSuccessMessage {
                     SuccessView(currentAction: currentAction, onDone: handleDone)
@@ -86,7 +107,6 @@ struct StudentHome: View {
             }
         }
     }
-            
     private func performAction() {
             withAnimation(.spring()) {
                 swipeOffset = 250
@@ -97,8 +117,14 @@ struct StudentHome: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 withAnimation {
                     if currentAction == .checkIn {
+                        Task{
+                            await studentAttendanceViewModel.checkIn(fullName: "New Staff")
+                        }
                         attendanceStudentViewModel.checkInTime = Date()
                     } else {
+                        Task{
+                            await studentAttendanceViewModel.checkOut(fullName: "New Staff")
+                        }
                         attendanceStudentViewModel.checkOutTime = Date()
                     }
                     showSuccessMessage = true

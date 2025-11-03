@@ -105,7 +105,7 @@ struct StudentAttendanceCard: View {
             .background(colorScheme == .dark ? Color.clear : Color.white)
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .stroke(colorScheme == .dark ? Color.white.opacity(0.6) : Color.clear, lineWidth: 1)
+                    .stroke(colorScheme == .dark ? Color.gray.opacity(0.3) : Color.clear, lineWidth: 2)
             )
             .cornerRadius(12)
             .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)

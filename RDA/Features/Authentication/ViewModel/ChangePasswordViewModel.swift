@@ -27,7 +27,10 @@ class ChangePasswordViewModel: ObservableObject {
         // Validate old password
         $oldPassword
             .debounce(for: 1, scheduler: RunLoop.main)
-            .map { !$0.isEmpty && $0.count >= 6 }
+            .map{ oldPassword in
+                let regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)\\S{8,}$"
+                return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: oldPassword)
+            }
             .assign(to: \.isValidOldPassword, on: self)
             .store(in: &cancellables)
         
@@ -35,7 +38,7 @@ class ChangePasswordViewModel: ObservableObject {
         $newPassword
             .receive(on: RunLoop.main)
             .map { password in
-                let regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d).{8,}$"
+                let regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)\\S{8,}$"
                 return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: password)
             }
             .assign(to: \.isValidNewPassword, on: self)
