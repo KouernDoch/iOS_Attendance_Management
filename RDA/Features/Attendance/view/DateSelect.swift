@@ -55,7 +55,7 @@ struct DateSelect: View {
                 }
             }
         }
-        .frame(height: 57)
+        .frame(height: 90)
     }
 }
 
@@ -104,7 +104,6 @@ struct MonthCard: View {
             .shadow(color: .gray.opacity(0.08), radius: 5, x: 0, y: 0)
         }
         .buttonStyle(PlainButtonStyle())
-        
     }
 }
 

@@ -23,7 +23,6 @@ struct StudentAttendenceView: View {
                                     DateSelect { selectedMonth in
                                         print("Filtering by month: \(selectedMonth)")
                                     }
-                                    .padding(.vertical)
                                 }
                                 
                                 
@@ -53,7 +52,7 @@ struct StudentAttendenceView: View {
                                             .frame(width: geometry.size.width * 0.05)
                                     }
                                 }
-                                .padding()
+                                .padding(.horizontal)
 
                                 
                                 LazyVStack(spacing: 12) {
