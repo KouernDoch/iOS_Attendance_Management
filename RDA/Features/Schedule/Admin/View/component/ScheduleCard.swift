@@ -3,6 +3,8 @@ import SwiftUI
 struct ScheduleCard: View {
     @EnvironmentObject var languageManager : LanguageManager
     
+    @Environment(\.colorScheme) var colorScheme
+    
     let instructorName: String
     let shift: Shift
     let startTime: String
@@ -46,20 +48,20 @@ struct ScheduleCard: View {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(nameTitle)
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
-                                        .foregroundColor(.gra)
+                                        .foregroundColor(.blac)
                                     Text(instructorName)
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                         .fontWeight(.semibold)
-                                        .foregroundColor(.black)
+                                        .foregroundColor(.blac)
                                 }
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(startTimeTitle)
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
-                                        .foregroundColor(.gra)
+                                        .foregroundColor(.blac)
                                     Text(startTime)
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                         .fontWeight(.semibold)
-                                        .foregroundColor(.black)
+                                        .foregroundColor(.blac)
                                 }
                             }
                         }
@@ -71,20 +73,20 @@ struct ScheduleCard: View {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(shiftTitle)
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
-                                        .foregroundColor(.gra)
+                                        .foregroundColor(.blac)
                                     Text(shift.rawValue)
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                         .fontWeight(.semibold)
-                                        .foregroundColor(.black)
+                                        .foregroundColor(.blac)
                                 }
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(endTimeTitle)
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
-                                        .foregroundColor(.gra)
+                                        .foregroundColor(.blac)
                                     Text(endTime)
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                         .fontWeight(.semibold)
-                                        .foregroundColor(.black)
+                                        .foregroundColor(.blac)
                                 }
                             }
                         }
@@ -96,20 +98,20 @@ struct ScheduleCard: View {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(DayTypeTitle ?? "Type")
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
-                                        .foregroundColor(.gra)
+                                        .foregroundColor(.blac)
                                     Text(weekdayType.rawValue)
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                         .fontWeight(.semibold)
-                                        .foregroundColor(.black)
+                                        .foregroundColor(.blac)
                                 }.opacity(DayTypeTitle == nil ? 0 : 1)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(durationTitle)
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
-                                        .foregroundColor(.gra)
+                                        .foregroundColor(.blac)
                                     Text("\(duration)-hours")
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                         .fontWeight(.semibold)
-                                        .foregroundColor(.black)
+                                        .foregroundColor(.blac)
                                 }
                             }
                         }
@@ -118,12 +120,15 @@ struct ScheduleCard: View {
                     .padding(.bottom, 10)
                 }
                 .padding(.horizontal)
-                .background(Color.white)
             }
-            .background(Color.white)
+            .background(colorScheme == .dark ? Color.gra : Color.whi)
             .cornerRadius(12)
             .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
         }
         .frame(height: 120)
     }
+}
+#Preview{
+    ScheduleView()
+        .environmentObject(LanguageManager.shared)
 }

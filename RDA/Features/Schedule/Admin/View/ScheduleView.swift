@@ -80,9 +80,6 @@ struct ScheduleView: View {
                             }
                         }
                     }
-//                .onChange(of: viewModel.searchText) { oldValue, newValue in
-//                    viewModel.updateSearchText(newValue)
-//                }
             }
             .overlay(alignment: .bottomTrailing){
                 ZStack(alignment: .bottomTrailing){
