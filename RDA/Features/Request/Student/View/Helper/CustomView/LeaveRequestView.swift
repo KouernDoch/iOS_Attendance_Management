@@ -137,6 +137,7 @@ struct LeaveRequestView: View {
                             adminResponseDTO: adminResponse
                         )
                         mockData.addLeave(newItem)
+                        mockData.refreshAllLists()
                         dismiss()
                     }
                     

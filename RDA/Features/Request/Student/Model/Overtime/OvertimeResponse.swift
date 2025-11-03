@@ -50,12 +50,20 @@ struct CurrentUserInfo: Codable {
 
 
 struct UserInfoOvertime: Codable {
-    let additionalProp1, additionalProp2, additionalProp3: AdditionalProp
+    let role: String
+    let imageURL: String
+    let university: String
+    
+    enum CodingKeys: String, CodingKey {
+        case role
+        case imageURL = "image_url"
+        case university
+    }
 }
 
 
-struct AdditionalProp: Codable {
-}
+//struct AdditionalProp: Codable {
+//}
 
 
 struct EdTime: Codable {

@@ -42,6 +42,7 @@ struct CustomAdminRequestCard: View {
     var leaveID : String = ""
     var permissionID : String = ""
     @ObservedObject var mockDataViewModel: MockDataViewModel
+    @Binding var isChangeStatus: Bool
     var body: some View {
         HStack(spacing: 15){
             VStack(spacing: 10){
@@ -143,18 +144,23 @@ struct CustomAdminRequestCard: View {
                         if leaveID == "" {
                             if status == .approved {
                                 mockDataViewModel.pendingPermission(id: permissionID)
+                                status = .pending
                             } else {
                                 mockDataViewModel.approvePermission(id: permissionID)
+                                status = .approved
                             }
                         }
                         if permissionID == "" {
                             if status == .approved {
                                 mockDataViewModel.pendingLeave(id: leaveID)
+                                status = .pending
                             } else {
                                 mockDataViewModel.approveLeave(id: leaveID)
+                                status = .approved
                             }
                         }
                         mockDataViewModel.refreshAllLists()
+                        isChangeStatus = true
                         showStatusPopup = false
                     }) {
                         HStack {
@@ -175,18 +181,22 @@ struct CustomAdminRequestCard: View {
                         if leaveID == "" {
                             if status == .rejected {
                                 mockDataViewModel.pendingPermission(id: permissionID)
+                                status = .pending
                             } else {
                                 mockDataViewModel.rejectPermission(id: permissionID)
+                                status = .rejected
                             }
                         }
                         if permissionID == "" {
                             if status == .rejected {
                                 mockDataViewModel.pendingLeave(id: leaveID)
+                                status = .pending
                             } else {
                                 mockDataViewModel.rejectLeave(id: leaveID)
+                                status = .rejected
                             }
                         }
-//                        mockDataViewModel.refreshAllLists()
+                        mockDataViewModel.refreshAllLists()
                         showStatusPopup = false
                     }) {
                         HStack {
@@ -225,7 +235,7 @@ struct CustomAdminRequestCard: View {
 }
 
 #Preview {
-    CustomAdminRequestCard(status: .constant(.rejected), leaveID: "", mockDataViewModel: MockDataViewModel())
+    CustomAdminRequestCard(status: .constant(.rejected), leaveID: "", mockDataViewModel: MockDataViewModel(), isChangeStatus: .constant(false))
         .padding()
         .environmentObject(LanguageManager.shared)
 }

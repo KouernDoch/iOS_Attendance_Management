@@ -70,10 +70,12 @@ struct LeaveDetailView : View {
                         
                         HStack{
                             CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-                                
+                                mockLeaveDetailData.rejectLeave(id: permissionId)
+                                dismiss()
                             }
                             CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
-                                
+                                mockLeaveDetailData.approveLeave(id: permissionId)
+                                dismiss()
                             }
                         }
                         Spacer()

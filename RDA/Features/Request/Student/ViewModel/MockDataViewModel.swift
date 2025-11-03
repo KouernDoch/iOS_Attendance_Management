@@ -89,6 +89,7 @@ class MockDataViewModel: ObservableObject {
             leaveList.append(newItem)
         }
     }
+    let className : [String] = ["PVH","BTB","KPS", "PP", "SR"]
     
     private func generateMockOvertime() {
         for i in 1...10 {
@@ -103,9 +104,9 @@ class MockDataViewModel: ObservableObject {
                 fullName: "Employee \(i)",
                 email: "employee\(i)@company.com",
                 userInfo: UserInfoOvertime(
-                    additionalProp1: AdditionalProp(),
-                    additionalProp2: AdditionalProp(),
-                    additionalProp3: AdditionalProp()
+                    role: "Student",
+                    imageURL: "", 
+                    university: className.randomElement()!
                 ),
                 createdAt: "2025-10-01T09:00:00Z",
                 updatedAt: "2025-10-30T09:00:00Z"
@@ -294,14 +295,17 @@ class MockDataViewModel: ObservableObject {
     }
 
     func approvePermission(id: String) {
+        objectWillChange.send()
         updatePermissionStatus(id: id, newStatus: .approved)
     }
 
     func rejectPermission(id: String) {
+        objectWillChange.send()
         updatePermissionStatus(id: id, newStatus: .rejected)
     }
 
     func pendingPermission(id: String) {
+        objectWillChange.send()
         updatePermissionStatus(id: id, newStatus: .pending)
     }
 

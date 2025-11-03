@@ -88,7 +88,7 @@ struct OvertimeDetailRequestView : View {
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(geometry: geometry, fullname: mockDataViewModel.overtimeDetail?.currentUser.fullName ?? "", studentClass: "PVH", status: mockDataViewModel.overtimeDetail?.status ?? .pending)
+                        CustomToolBarProfile(geometry: geometry, fullname: mockDataViewModel.overtimeDetail?.currentUser.fullName ?? "", studentClass: mockDataViewModel.leaveDetail?.appUser.userInfo.university ?? "", status: mockDataViewModel.overtimeDetail?.status ?? .pending)
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Overtime Information"))
@@ -167,13 +167,13 @@ struct OvertimeDetailRequestView : View {
                                         
 
                                         let user = CurrentUserInfo(
-                                            userID: UUID().uuidString,
-                                            fullName: "Mock User",
-                                            email: "mock@company.com",
+                                            userID: mockDataViewModel.overtimeDetail?.currentUser.userID ?? "",
+                                            fullName: mockDataViewModel.overtimeDetail?.currentUser.fullName ?? "",
+                                            email: mockDataViewModel.overtimeDetail?.currentUser.email ?? "",
                                             userInfo: UserInfoOvertime(
-                                                additionalProp1: AdditionalProp(),
-                                                additionalProp2: AdditionalProp(),
-                                                additionalProp3: AdditionalProp()
+                                                role: mockDataViewModel.leaveDetail?.appUser.userInfo.role ?? "",
+                                                imageURL: mockDataViewModel.leaveDetail?.appUser.userInfo.imageURL ?? "",
+                                                university: mockDataViewModel.leaveDetail?.appUser.userInfo.university ?? ""
                                             ),
                                             createdAt: ISO8601DateFormatter().string(from: Date()),
                                             updatedAt: ISO8601DateFormatter().string(from: Date())
@@ -195,6 +195,7 @@ struct OvertimeDetailRequestView : View {
                                         )
                                         
                                         mockDataViewModel.updateOvertime(by: overtimeId, with: newOvertime)
+                                        mockDataViewModel.refreshAllLists()
                                         dismiss()
                                     }
                                 }
@@ -269,6 +270,7 @@ struct OvertimeDetailRequestView : View {
                                         isEdit = false
                                         isDelete = true
                                         showPicker = false
+                                        mockDataViewModel.refreshAllLists()
                                         dismiss()
                                     }){
                                         HStack{

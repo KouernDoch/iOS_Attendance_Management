@@ -115,12 +115,12 @@ class AdminMockDataViewModel: ObservableObject {
             self.isLoading = false
             
             if let index = self.overtimeList.firstIndex(where: { $0.overtimeID == id }) {
-                // Update the status in the list
+                
                 var updatedItem = self.overtimeList[index]
                 updatedItem.status = .approved
                 self.overtimeList[index] = updatedItem
                 
-                // Update overtimeDetail if it's the same item
+               
                 if self.overtimeDetail?.overtimeID == id {
                     self.overtimeDetail = updatedItem
                 }
@@ -195,4 +195,6 @@ class AdminMockDataViewModel: ObservableObject {
         formatter.dateFormat = "dd MMM, yyyy"
         return formatter.string(from: date)
     }
+    
+    
 }

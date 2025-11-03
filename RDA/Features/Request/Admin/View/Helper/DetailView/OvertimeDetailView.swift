@@ -126,10 +126,12 @@ struct OvertimeDetailView : View {
                             
                             HStack{
                                 CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-                                    
+                                    adminMockDataViewModel.updateRejectStatus(id: overtimeId)
+                                    dismiss()
                                 }
                                 CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
-                                    
+                                    adminMockDataViewModel.updateApproveStatus(id: overtimeId)
+                                    dismiss()
                                 }
                             }
                             Spacer()
