@@ -166,7 +166,7 @@ struct ContentView: View {
                 }
             }
             .navigationDestination(isPresented: $showPin){
-                PINCodeView(falbackpin: .constant(""), isFaceId: .constant(false), pincodeType: .constant(.sixDigit))
+                PINCodeView()
             }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
