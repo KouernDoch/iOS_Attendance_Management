@@ -14,7 +14,7 @@ struct StaffAttendenceView: View {
                     VStack(spacing: 15) {
                         HeaderComponentView(userRoles: $userRoles, geometry: geometry)
                         
-                        VStack(alignment: .leading, spacing: 15) {
+                        VStack {
                             ScrollView {
                                 
                                 VStack {
@@ -50,7 +50,7 @@ struct StaffAttendenceView: View {
                                             .frame(width: geometry.size.width * 0.05)
                                     }
                                 }
-                                .padding()
+                                .padding(.horizontal)
                                 
                                 
                                 LazyVStack(spacing: 12) {

@@ -11,7 +11,7 @@ struct StudentAttendenceView: View {
         NavigationStack{
             GeometryReader { geometry in
                 ZStack {
-                    VStack(spacing: 20) {
+                    VStack {
                         
                         HeaderComponentView(userRoles: $userRoles, geometry: geometry)
                     
@@ -52,7 +52,7 @@ struct StudentAttendenceView: View {
                                             .frame(width: geometry.size.width * 0.05)
                                     }
                                 }
-                                .padding()
+                                .padding(.horizontal)
 
                                 
                                 LazyVStack(spacing: 12) {

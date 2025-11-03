@@ -14,14 +14,13 @@ struct AdminAttendenceView: View {
     var body: some View {
         NavigationStack {
             GeometryReader { geometry in
-                VStack(spacing: 0) {
+                VStack {
                     HeaderComponentView(userRoles: $userRoles, geometry: geometry)
                     
                     List {
                         DateSelect { selectedMonth in
                             print("Filtering by month: \(selectedMonth)")
                         }
-                        .frame(height: 100)
                         .listRowInsets(EdgeInsets())
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)

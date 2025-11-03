@@ -11,11 +11,7 @@ struct FallBackPINView: View {
     
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme: ColorScheme
-    @State var isFaceId : Bool = true
-    @Binding var pincode: String
-    @Binding var isSexDigits : Bool
-    @State var fallbackpin : String = ""
-    @Binding var pincodeType: PincodeType
+    @StateObject private var pinCodeViewModel = PinCodeViewModel()
     
     var body: some View {
         VStack {
@@ -43,17 +39,17 @@ struct FallBackPINView: View {
                 Text("enter_your_pin_to_swipe")
                 
                 
-                PINIndecatorView(isSixDigits: $isSexDigits, pincode: $pincode, fallbackpin: $fallbackpin, pincodeType: $pincodeType)
+                PINIndecatorView()
                     .padding(.top)
                 
                 
-                NumberPaid(colorScheme: _colorScheme, pincode: $pincode, fallbackpin: $fallbackpin, isFacId: $isFaceId, isSixDigitMode: $isSexDigits)
+                NumberPaid(colorScheme: _colorScheme)
             }
         }
     }
 }
 
 #Preview {
-    FallBackPINView(pincode: .constant(""), isSexDigits: .constant(false), pincodeType: .constant(.fourDigit))
+    FallBackPINView()
         .environmentObject(LanguageManager.shared)
 }

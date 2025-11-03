@@ -41,6 +41,8 @@ struct OneLineWeekView: View {
 
 struct WeekdayCellView: View {
     @EnvironmentObject var languageManager: LanguageManager
+    
+    @Environment(\.colorScheme) var colorScheme
     var calendar: Calendar
     var weekday: Weekday
     var date: Date
@@ -58,15 +60,15 @@ struct WeekdayCellView: View {
             Text(languageManager.localizedString(forKey: weekday.shortName.lowercased()))
         }
         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
-        .foregroundStyle(isToday ? Color.white : .black)
+        .foregroundStyle(isToday ? Color.white : (colorScheme == .dark ? .white : .black))
         .frame(
             width: geo.size.width * 0.1,
             height: geo.size.width * 0.14
         )
         .background(
             isToday
-            ? (isWeekend ? Color.red : weekdayActiveColor)
-            : (isWeekend ? weekendBgColor : Color.white)
+            ? (isWeekend ? Color.error : weekdayActiveColor)
+            : (isWeekend ? weekendBgColor : Color.whi)
         )
         .cornerRadius(8)
         .shadow(color: .black.opacity(0.1), radius: 10, x: 5, y: 5)
@@ -91,4 +93,8 @@ private extension OneLineWeekView {
         }
         return result
     }
+}
+#Preview{
+    ContentView()
+        .environmentObject(LanguageManager.shared)
 }

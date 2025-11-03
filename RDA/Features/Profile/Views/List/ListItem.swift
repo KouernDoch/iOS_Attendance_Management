@@ -7,11 +7,17 @@ struct ListItem: View {
     var size: CGFloat = 22
     var body: some View {
         HStack(spacing: 16) {
-            Image(icon ?? "")
-                .resizable()
-                .scaledToFit()
-                .frame(width: size, height: size)
-            
+            if icon == "location.app"{
+                Image(systemName: "location.app")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: size, height: size)
+            }else{
+                Image(icon ?? "")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: size, height: size)
+            }
             VStack(alignment: .leading, spacing: 8) {
                 Text(languageManager.localizedString(forKey: name))
                     .font(.custom(languageManager.getFont(),
