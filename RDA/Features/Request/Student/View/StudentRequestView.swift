@@ -66,7 +66,7 @@ struct StudentRequestView : View {
                                             NavigationLink(
                                                 destination: LeaveDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, /*permissionViewModel: permissionViewModel*/ mockDataViewModel: mockDataViewModel)
                                             ){
-                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.leaveTime ?? "2-houre", status: .constant(item.status))
+                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.leaveTime ?? "12:00", status: .constant(item.status))
                                             }
                                         }
                                     }
@@ -135,8 +135,9 @@ struct StudentRequestView : View {
 
 
 #Preview {
-    ContentView()
-    //StudentRequestView()
+    //ContentView()
+    StudentRequestView()
         .environmentObject(LanguageManager.shared)
         //.environmentObject(MockDataViewModel.shared)
+//        .preferredColorScheme(.dark)
 }

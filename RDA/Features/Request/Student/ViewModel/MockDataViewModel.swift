@@ -266,7 +266,122 @@ class MockDataViewModel: ObservableObject {
         }
     }
     
-    // MARK: - Helper Methods
+    
+    func updatePermissionStatus(id: String, newStatus: Status) {
+        isLoading = true
+        errorMessage = nil
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self = self else { return }
+            self.isLoading = false
+            
+            if let index = self.permissionList.firstIndex(where: { $0.permissionID == id }) {
+                var updatedItem = self.permissionList[index]
+                updatedItem.status = newStatus
+                self.permissionList[index] = updatedItem
+                
+                // Update detail if it's the same item
+                if self.permissionDetail?.permissionID == id {
+                    self.permissionDetail?.status = newStatus
+                }
+                
+                print("✅ Mock: Permission \(id) status updated to \(newStatus.rawValue)")
+            } else {
+                self.errorMessage = "Permission not found"
+                print("❌ Mock: Failed to update - Permission \(id) not found")
+            }
+        }
+    }
+
+    func approvePermission(id: String) {
+        updatePermissionStatus(id: id, newStatus: .approved)
+    }
+
+    func rejectPermission(id: String) {
+        updatePermissionStatus(id: id, newStatus: .rejected)
+    }
+
+    func pendingPermission(id: String) {
+        updatePermissionStatus(id: id, newStatus: .pending)
+    }
+
+    
+    func updateLeaveStatus(id: String, newStatus: Status) {
+        isLoading = true
+        errorMessage = nil
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self = self else { return }
+            self.isLoading = false
+            
+            if let index = self.leaveList.firstIndex(where: { $0.permissionID == id }) {
+                var updatedItem = self.leaveList[index]
+                updatedItem.status = newStatus
+                self.leaveList[index] = updatedItem
+                
+                // Update detail if it's the same item
+                if self.leaveDetail?.permissionID == id {
+                    self.leaveDetail?.status = newStatus
+                }
+                
+                print("✅ Mock: Leave \(id) status updated to \(newStatus.rawValue)")
+            } else {
+                self.errorMessage = "Leave not found"
+                print("❌ Mock: Failed to update - Leave \(id) not found")
+            }
+        }
+    }
+
+    func approveLeave(id: String) {
+        updateLeaveStatus(id: id, newStatus: .approved)
+    }
+
+    func rejectLeave(id: String) {
+        updateLeaveStatus(id: id, newStatus: .rejected)
+    }
+
+    func pendingLeave(id: String) {
+        updateLeaveStatus(id: id, newStatus: .pending)
+    }
+
+    func updateOvertimeStatus(id: String, newStatus: Status) {
+        isLoading = true
+        errorMessage = nil
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self = self else { return }
+            self.isLoading = false
+            
+            if let index = self.overtimeList.firstIndex(where: { $0.overtimeID == id }) {
+                var updatedItem = self.overtimeList[index]
+                updatedItem.status = newStatus
+                self.overtimeList[index] = updatedItem
+                
+                // Update detail if it's the same item
+                if self.overtimeDetail?.overtimeID == id {
+                    self.overtimeDetail?.status = newStatus
+                }
+                
+                print("✅ Mock: Overtime \(id) status updated to \(newStatus.rawValue)")
+            } else {
+                self.errorMessage = "Overtime not found"
+                print("❌ Mock: Failed to update - Overtime \(id) not found")
+            }
+        }
+    }
+
+    func approveOvertime(id: String) {
+        updateOvertimeStatus(id: id, newStatus: .approved)
+    }
+
+    func rejectOvertime(id: String) {
+        updateOvertimeStatus(id: id, newStatus: .rejected)
+    }
+
+    func pendingOvertime(id: String) {
+        updateOvertimeStatus(id: id, newStatus: .pending)
+    }
+    
     func refreshAllLists() {
         // This method just triggers a UI refresh, doesn't reset data
         objectWillChange.send()

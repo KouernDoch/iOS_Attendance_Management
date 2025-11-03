@@ -24,7 +24,7 @@ struct PayloadItem: Codable {
     let overtimeID, requestTime: String
     let startedTime, endedTime: EdTime
     let objective, duration: String
-    let status: Status
+    var status: Status
     let isWeekDay: Bool
     let rejectionReason: String
     let currentUser: CurrentUserInfo

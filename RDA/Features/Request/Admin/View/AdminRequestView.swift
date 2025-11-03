@@ -20,13 +20,14 @@ struct AdminRequestView : View {
     @State private var showFullScreen = false
     @State private var isPresented = false
     @State private var userRoles: UserRoles = .admin
-    @State private var statuses: [Status] = [.approved, .rejected, .approved, .pending, .approved, .rejected, .approved, .pending]
+    
     let columns = [
         GridItem(.flexible())
     ]
     //@StateObject var mockDataViewModel : MockDataViewModel  = MockDataViewModel()
     private var mockDataViewModel = MockDataViewModel.shared
 //    @EnvironmentObject var mockDataViewModel : MockDataViewModel
+    private var adminMockViewModel = AdminMockDataViewModel.shared
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -67,7 +68,7 @@ struct AdminRequestView : View {
                                             NavigationLink(
                                                 destination: LeaveDetailView(requestDetailType: "Leave Request" ,role: UserRoles.admin, permissionId: item.permissionID, mockLeaveDetailData: mockDataViewModel)
                                             ){
-                                                CustomAdminRequestCard( name: item.appUser.fullName, title: "Leave Request", decs: item.reason, imageProfile: "student1", time: item.leaveTime ?? "", date: item.requestDate, status: .constant(item.status))
+                                                CustomAdminRequestCard( name: item.appUser.fullName, title: "Leave Request", decs: item.reason, imageProfile: "student1", time: item.leaveTime ?? "", date: item.requestDate, status: .constant(item.status), leaveID: item.permissionID , mockDataViewModel: mockDataViewModel)
                                             }
                                         }
                                     }
@@ -76,16 +77,18 @@ struct AdminRequestView : View {
                                             NavigationLink(
                                                 destination: PermissionDetailView(role: UserRoles.admin, permissionId: item.permissionID, mockPermissionDetailData: mockDataViewModel)
                                             ){
-                                                CustomAdminRequestCard( name: item.appUser.fullName, title: "Leave Request", decs: item.reason, imageProfile: "student2", time: item.leaveTime ?? "", date: item.requestDate, status: .constant(item.status))
+                                                CustomAdminRequestCard( name: item.appUser.fullName, title: "Leave Request", decs: item.reason, imageProfile: "student2", time: item.leaveTime ?? "", date: item.requestDate, status: .constant(item.status), permissionID: item.permissionID , mockDataViewModel: mockDataViewModel)
                                             }
                                         }
                                     }
                                     if(tabname == "Overtime"){
-                                        ForEach(statuses.indices, id: \.self){ index in
+                                        ForEach(adminMockViewModel.overtimeList, id: \.overtimeID){ item in
                                             NavigationLink(
-                                                destination: OvertimeDetailView(role: userRoles)
+                                                destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.overtimeID, adminMockDataViewModel: adminMockViewModel)
                                             ){
-                                                CustomOvertimeCard(status: $statuses[index])
+                                                CustomOvertimeCard(name: item.instructorStandbys.compactMap { standby in
+                                                    standby.instructor.name
+                                                },startTime: item.startedTime,endTime: item.endedTime, date: item.requestTime, status: .constant(item.status), overtimeID: item.overtimeID, adminMockDataViewModel: adminMockViewModel)
                                             }
                                         }
                                     }
@@ -114,9 +117,13 @@ struct AdminRequestView : View {
                     }
                 }
             }
+//            .onReceive(mockDataViewModel.$leaveList){ _ in
+//                
+//            }
             .onAppear{
 //                mockDataViewModel.getPermissionData()
 //                mockDataViewModel.getLeaveData()
+//                adminMockViewModel.getData()
             }
         }
     }
@@ -124,8 +131,8 @@ struct AdminRequestView : View {
 
 
 #Preview {
-    ContentView()
-    //AdminRequestView ()
+    //ContentView()
+    AdminRequestView ()
         .environmentObject(LanguageManager.shared)
 }
 

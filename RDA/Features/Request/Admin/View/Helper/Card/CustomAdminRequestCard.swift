@@ -39,6 +39,9 @@ struct CustomAdminRequestCard: View {
             return [.approved, .rejected]
         }
     }
+    var leaveID : String = ""
+    var permissionID : String = ""
+    @ObservedObject var mockDataViewModel: MockDataViewModel
     var body: some View {
         HStack(spacing: 15){
             VStack(spacing: 10){
@@ -80,7 +83,7 @@ struct CustomAdminRequestCard: View {
                     }
                     Text(languageManager.localizedString(forKey: decs))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-                        .foregroundStyle(.gra)
+                        .foregroundStyle(colorScheme == .dark ? .white : .gray)
                         .lineLimit(1)
                 }
                 HStack{
@@ -89,18 +92,18 @@ struct CustomAdminRequestCard: View {
                             .foregroundStyle(.secon)
                         Text(languageManager.localizedString(forKey: date))
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-                            .foregroundStyle(.gra)
+                            .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     }
                     HStack{
                         Image(systemName: "gauge.with.needle")
                             .foregroundStyle(.secon)
                         Text(languageManager.localizedString(forKey: time))
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-                            .foregroundStyle(.gra)
+                            .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     }
                     Spacer()
                     Text(languageManager.localizedString(forKey: role))
-                        .foregroundStyle(.gra)
+                        .foregroundStyle(colorScheme == .dark ? .white : .gray)
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                         
                 }
@@ -114,11 +117,15 @@ struct CustomAdminRequestCard: View {
         .background(
             ZStack(alignment: .leading){
                 RoundedRectangle(cornerRadius: 14)
-                    .fill(Color.white)
+                    .fill(Color.whi)
             }
         )
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .shadow(radius: 0.2)
+        .overlay{
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color(colorScheme == .dark ? color : .clear),style: StrokeStyle(lineWidth: 1))
+        }
         
         .popover(isPresented: $showStatusPopup, attachmentAnchor: .point(.bottom)) {
             VStack(alignment: .leading,spacing: 15) {
@@ -133,7 +140,21 @@ struct CustomAdminRequestCard: View {
                 VStack(spacing: 12) {
                     // Approve Button
                     Button(action: {
-                        status = .approved
+                        if leaveID == "" {
+                            if status == .approved {
+                                mockDataViewModel.pendingPermission(id: permissionID)
+                            } else {
+                                mockDataViewModel.approvePermission(id: permissionID)
+                            }
+                        }
+                        if permissionID == "" {
+                            if status == .approved {
+                                mockDataViewModel.pendingLeave(id: leaveID)
+                            } else {
+                                mockDataViewModel.approveLeave(id: leaveID)
+                            }
+                        }
+                        mockDataViewModel.refreshAllLists()
                         showStatusPopup = false
                     }) {
                         HStack {
@@ -150,7 +171,22 @@ struct CustomAdminRequestCard: View {
                     
                     // Reject Button
                     Button(action: {
-                        status = .rejected
+                        
+                        if leaveID == "" {
+                            if status == .rejected {
+                                mockDataViewModel.pendingPermission(id: permissionID)
+                            } else {
+                                mockDataViewModel.rejectPermission(id: permissionID)
+                            }
+                        }
+                        if permissionID == "" {
+                            if status == .rejected {
+                                mockDataViewModel.pendingLeave(id: leaveID)
+                            } else {
+                                mockDataViewModel.rejectLeave(id: leaveID)
+                            }
+                        }
+//                        mockDataViewModel.refreshAllLists()
                         showStatusPopup = false
                     }) {
                         HStack {
@@ -189,8 +225,7 @@ struct CustomAdminRequestCard: View {
 }
 
 #Preview {
-    CustomAdminRequestCard(status: .constant(.rejected))
+    CustomAdminRequestCard(status: .constant(.rejected), leaveID: "", mockDataViewModel: MockDataViewModel())
         .padding()
         .environmentObject(LanguageManager.shared)
-        //.background(.red)
 }
