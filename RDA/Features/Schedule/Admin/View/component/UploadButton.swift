@@ -84,11 +84,15 @@ struct UploadButton: View {
             }
             
         }
-        .fullScreenCover(isPresented: $isShowDownlaod) {
-            NavigationStack{
-                Text("Hello world")
-            }
+        .navigationDestination(isPresented: $isShowDownlaod) {
+            UpdatingExcellView()
         }
     }
     
+}
+
+struct UpdatingExcellView: View {
+    var body: some View{
+        Text("Import Excell File")
+    }
 }

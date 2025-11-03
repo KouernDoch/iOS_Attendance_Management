@@ -89,14 +89,16 @@ struct AdminMultiGaugeView: View {
     let lateBGColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255).opacity(0.2)
     let absentBGColor: Color = Color(red: 0xF9/255, green: 0x63/255, blue: 0x63/255).opacity(0.2)
         
+    var geo: GeometryProxy
+    
     var body: some View {
         
         let presentCount: Double = totalStudents - (lateCount + absentCount)
 
-        GeometryReader { geo in
+//        GeometryReader { geo in
             VStack(alignment: .center){
                 Group {
-                    HStack(spacing: 16) {
+                    HStack(alignment: .center, spacing: 16) {
                         AdminGaugeChartView(
                             value: presentCount,
                             maxValue: totalStudents,
@@ -114,7 +116,7 @@ struct AdminMultiGaugeView: View {
                             valueColor: lateColor,
                             statusLabel: languageManager.localizedString(forKey: "late")
                         )
-
+                        
                         AdminGaugeChartView(
                             value: absentCount,
                             maxValue: totalStudents,
@@ -126,7 +128,8 @@ struct AdminMultiGaugeView: View {
 
                     }
                 }
-                .frame(height: geo.size.width * 0.25)
+                .offset(x: geo.size.width * 0.012)
+                .frame(height: geo.size.width * 0.23)
                 .padding()
                 .background(Color.whi)
                 
@@ -138,9 +141,10 @@ struct AdminMultiGaugeView: View {
                 )
             }
         }
-    }
+//    }
 }
 
 #Preview {
-    AdminMultiGaugeView()
+    ContentView()
+        .environmentObject(LanguageManager.shared)
 }
