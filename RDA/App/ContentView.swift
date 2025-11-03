@@ -131,7 +131,6 @@ struct ContentView: View {
                             }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    
                     VStack {
                         CustomTabBar(selectedTab: $selectedTab, checkBio: $checkBio, role: role) {
                             performBiometricAuth()

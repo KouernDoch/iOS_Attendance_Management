@@ -1,18 +1,15 @@
-
-
-
 import SwiftUI
 
 struct ExtraActivityCardView: View {
-    
+    @EnvironmentObject var languageManager : LanguageManager
+
     var geo: GeometryProxy
     
     @Environment(\.colorScheme) var colorScheme
     
-    @Binding var showingCustomAlert: Bool
-    
-    @State var isSelectedActivity: ExtraActivity?
-    
+    @State private var isSelectedActivity: ExtraActivity?
+    @State private var navigateToOvertimeRequest = false
+    @State private var showButton = false
     @StateObject var viewModel = ExtraActivityCardViewModel()
     
     var body: some View {
@@ -22,39 +19,42 @@ struct ExtraActivityCardView: View {
                 extraActivityCardView(date: activity.date, instructorName: activity.instructorName, attendee: activity.attendee, overtimeType: activity.overtimeType, geo: geo, colorScheme: colorScheme)
                     .onTapGesture {
                         isSelectedActivity = activity
+                        showButton = true
                     }
             }
-            .sheet(item: $isSelectedActivity, content: {activity in
-                VStack(spacing: 12) {
-                    OvertimeSheet(geo : geo, showingCustomAlert: $showingCustomAlert)
-                        .presentationDetents([.fraction(0.85)])
-                        .overlay(
-                            Group {
-                                if showingCustomAlert {
-                                    CustomAlertView(
-                                        isPresented: $showingCustomAlert,
-                                        title: "Important Alert",
-                                        message: "This is a custom alert with a message.",
-                                        onConfirm: {
-                                            print("Confirmed!")
-                                        },
-                                        onCancel: {
-                                            print("Cancelled!")
-                                        }
-                                    )
-                                    .transition(.opacity.combined(with: .scale)) // Optional: Add transition
-                                }
-                            }
-                        )
-
+            .sheet(item: $isSelectedActivity, onDismiss: {
+                if navigateToOvertimeRequest {
+                    navigateToOvertimeRequest = true
+                }else{
+                    showButton = false
                 }
-            })
+            }) { activity in
+                NavigationStack{
+                    OvertimeSheet(
+                        geo: geo,
+                        onJoinTap: {
+                            navigateToOvertimeRequest = true
+                            isSelectedActivity = nil // dismiss sheet
+                        }
+                    )
+                    .presentationDetents([.fraction(0.85)])
+                }
+            }
+            
+            if showButton {
+                NavigationLink(destination:
+                                OvertimeRequestView().navigationBarBackButtonHidden(true), isActive: $navigateToOvertimeRequest){
+                    Text(languageManager.localizedString(forKey: "join_overtime"))
+                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+                        .background(.secon)
+                        .cornerRadius(geo.size.width * 0.03)
+                }
+            }
         }
     }
 }
-
-
-
 struct extraActivityCardView: View {
     @EnvironmentObject var languageManager: LanguageManager
     
@@ -132,7 +132,8 @@ struct extraActivityCardView: View {
     }
 }
 
-#Preview{
+
+#Preview {
     ContentView()
         .environmentObject(LanguageManager.shared)
 }

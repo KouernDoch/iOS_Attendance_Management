@@ -1,5 +1,3 @@
-
-
 import SwiftUI
 
 struct OvertimeSheet: View {
@@ -8,14 +6,12 @@ struct OvertimeSheet: View {
     @StateObject var viewModel = OvertimeViewModel()
     
     var geo: GeometryProxy
+    var onJoinTap: () -> Void
     
     let grayColor: Color = Color(red: 0x9D/255, green: 0xB2/255, blue: 0xCE/255)
     
-    @Binding var showingCustomAlert: Bool
-        
-    
     var body: some View {
-        VStack{
+        NavigationStack{
             RoundedRectangle(cornerRadius: geo.size.width * 0.3)
                 .fill(grayColor)
                 .frame(width: geo.size.width * 0.1, height: geo.size.width * 0.015)
@@ -58,19 +54,26 @@ struct OvertimeSheet: View {
                             DayTypeTitle: "",
                             durationTitle: languageManager.localizedString(forKey: "duration")
                         )
-                        
                     }
-                    
                 }
-                PrimaryButton(title: "join_overtime" , action: {
-                    showingCustomAlert = true
-                })
+                
+                Button(action: {
+                    onJoinTap()
+                }) {
+                    Text(languageManager.localizedString(forKey: "join_overtime"))
+                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+                        .background(.secon)
+                        .cornerRadius(geo.size.width * 0.03)
+                }
             }
         }
         .padding(.horizontal)
     }
 }
-#Preview{
+
+#Preview {
     ContentView()
         .environmentObject(LanguageManager.shared)
 }

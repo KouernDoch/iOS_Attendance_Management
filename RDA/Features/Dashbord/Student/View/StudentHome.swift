@@ -58,7 +58,7 @@ struct StudentHome: View {
                             Text(languageManager.localizedString(forKey: "extra_activity"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
-                            ExtraActivityCardView(geo: geo, showingCustomAlert: $showingCustomAlert)
+                            ExtraActivityCardView(geo: geo)
                             
                         }
                         .padding(.horizontal)
@@ -76,25 +76,6 @@ struct StudentHome: View {
                     .background(.clear)
                 }
                 .scrollIndicators(.hidden)
-                .overlay(
-                    Group {
-                        if showingCustomAlert {
-                            CustomAlertView(
-                                isPresented: $showingCustomAlert,
-                                title: "Important Alert",
-                                message: "This is a custom alert with a message.",
-                                onConfirm: {
-                                    print("Confirmed!")
-                                },
-                                onCancel: {
-                                    print("Cancelled!")
-                                }
-                            )
-                            .transition(.opacity.combined(with: .scale)) // Optional: Add transition
-                        }
-                    }
-                )
-                
                 if showSuccessMessage {
                     SuccessView(currentAction: currentAction, onDone: handleDone)
                 }
