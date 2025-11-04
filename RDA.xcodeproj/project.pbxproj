@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		185D4C2F2EB31D700088A218 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 185D4C2E2EB31D700088A218 /* Kingfisher */; };
 		185D4C322EB31D820088A218 /* SwiftKeychainWrapper in Frameworks */ = {isa = PBXBuildFile; productRef = 185D4C312EB31D820088A218 /* SwiftKeychainWrapper */; };
+		6C44D2712EB9C0EA00D2395F /* CoreXLSX in Frameworks */ = {isa = PBXBuildFile; productRef = 6C44D2702EB9C0EA00D2395F /* CoreXLSX */; };
 		FA6828152EB472CE00624BC0 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = FA6828142EB472CE00624BC0 /* GoogleService-Info.plist */; };
 		FAF94B882EB3D747006AF04E /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = FAF94B872EB3D747006AF04E /* FirebaseAnalytics */; };
 		FAF94B8A2EB3D747006AF04E /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = FAF94B892EB3D747006AF04E /* FirebaseCore */; };
@@ -62,6 +63,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6C44D2712EB9C0EA00D2395F /* CoreXLSX in Frameworks */,
 				185D4C322EB31D820088A218 /* SwiftKeychainWrapper in Frameworks */,
 				185D4C2F2EB31D700088A218 /* Kingfisher in Frameworks */,
 				FAF94B8C2EB3D747006AF04E /* FirebaseMessaging in Frameworks */,
@@ -133,6 +135,7 @@
 				FAF94B872EB3D747006AF04E /* FirebaseAnalytics */,
 				FAF94B892EB3D747006AF04E /* FirebaseCore */,
 				FAF94B8B2EB3D747006AF04E /* FirebaseMessaging */,
+				6C44D2702EB9C0EA00D2395F /* CoreXLSX */,
 			);
 			productName = RDA;
 			productReference = 181AC5DA2E8CE41C006F60EC /* RDA.app */;
@@ -223,6 +226,7 @@
 				185D4C2D2EB31D6F0088A218 /* XCRemoteSwiftPackageReference "Kingfisher" */,
 				185D4C302EB31D810088A218 /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */,
 				FAF94B862EB3D747006AF04E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				6C44D26F2EB9402600D2395F /* XCRemoteSwiftPackageReference "CoreXLSX" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 181AC5DB2E8CE41C006F60EC /* Products */;
@@ -632,6 +636,14 @@
 				minimumVersion = 4.0.1;
 			};
 		};
+		6C44D26F2EB9402600D2395F /* XCRemoteSwiftPackageReference "CoreXLSX" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/CoreOffice/CoreXLSX.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.14.2;
+			};
+		};
 		FAF94B862EB3D747006AF04E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
@@ -652,6 +664,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 185D4C302EB31D810088A218 /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */;
 			productName = SwiftKeychainWrapper;
+		};
+		6C44D2702EB9C0EA00D2395F /* CoreXLSX */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6C44D26F2EB9402600D2395F /* XCRemoteSwiftPackageReference "CoreXLSX" */;
+			productName = CoreXLSX;
 		};
 		FAF94B872EB3D747006AF04E /* FirebaseAnalytics */ = {
 			isa = XCSwiftPackageProductDependency;

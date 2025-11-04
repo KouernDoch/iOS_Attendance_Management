@@ -5,76 +5,66 @@ struct ScheduleView: View {
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     @StateObject private var scheduleViewModel = ScheduleViewModel()
     
-    @State private var userRoles: UserRoles = .admin
-    
-    let filterDate = ["Weekday", "Weekend"]
-    @State private var selectedFilterDate: Set<String> = []
-    @State private var isPopup: Bool = false
-    @State var isShowDownlaod: Bool = false
-    
-    func toggle(_ item: String){
-        if selectedFilterDate.contains(item){
-            selectedFilterDate.remove(item)
-        }else{
-            selectedFilterDate.insert(item)
-        }
-    }
-
     var body: some View {
         NavigationStack{
             GeometryReader { geometry in
+                let _ = scheduleViewModel.checkAndResetIfNeeded()
                 ZStack {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
                     VStack(spacing: 20) {
-                        HeaderComponentView(userRoles: $userRoles, geometry: geometry)
+                        HeaderComponentView(userRoles: $scheduleViewModel.userRole, geometry: geometry)
                         
-                            VStack(alignment: .leading, spacing: 15) {
+                        VStack(alignment: .leading, spacing: 15) {
                                 ScrollView {
-                                    // month filter
                                     VStack {
                                         DateSelect { selectedMonth in
                                             print("Filtering by month: \(selectedMonth)")
                                         }
                                     }
                                     
-                                    // scheduel filter
                                     HStack {
-                                        Text(languageManager.localizedString(forKey: "Schedule List"))
+                                        Text(languageManager.localizedString(forKey: "schedule_list"))
                                             .font(.custom(languageManager.getFont(),
                                                           size: geometry.size.width * 0.047))
                                         Spacer()
                                         Menu{
-                                            ForEach(filterDate, id: \.self) { date in
+                                            ForEach(scheduleViewModel.filterDate, id: \.self) { date in
                                                 Button(action: {
-                                                    toggle(date)
+                                                    scheduleViewModel.toggle(date)
                                                 }, label: {
                                                     HStack {
                                                         Text(date)
                                                         Spacer()
-                                                        Image(systemName: selectedFilterDate.contains(date) ? "checkmark.square.fill" : "square")
-                                                            .foregroundColor(selectedFilterDate.contains(date) ? .blue : .gray)
+                                                        Image(systemName: scheduleViewModel.selectedFilterDate.contains(date) ? "checkmark.square.fill" : "square")
+                                                            .foregroundColor(scheduleViewModel.selectedFilterDate.contains(date) ? .blue : .gray)
                                                     }
                                                 })
                                             }
                                         }
                                         label: {
-                                            Image("Filter")
+                                            Image(colorScheme == .dark ? "WhiteFilter" : "Filter")
                                                 .resizable()
                                                 .scaledToFit()
                                                 .frame(width: geometry.size.width * 0.05)
                                         }
                                     }
-                                    .padding()
-
-                                    // schedule card
-                                    LazyVStack(spacing: 12) {
-                                        ForEach(scheduleViewModel.shedules) { schedule in
-                                            ScheduleCard(instructorName: schedule.instructorName, shift: schedule.shift, startTime: schedule.startTime, endTime: schedule.endTime, weekdayType: schedule.weekdayType, duration: schedule.duration, status: schedule.status)
-                                        }
-                                    }
                                     .padding(.horizontal)
+                                    
+                                    let schedulesToShow = scheduleViewModel.importedSchedules.isEmpty ? scheduleViewModel.shedules : scheduleViewModel.importedSchedules
+                                    
+                                    if schedulesToShow.isEmpty {
+                                        EmptyCard()
+                                            .frame(height: geometry.size.height * 1)
+                                    } else {
+                                        LazyVStack(spacing: 12) {
+                                            ForEach(schedulesToShow) { schedule in
+                                                ScheduleCard(instructorName: schedule.instructorName, shift: schedule.shift, startTime: schedule.startTime, endTime: schedule.endTime, weekdayType: schedule.weekdayType, duration: schedule.duration, status: schedule.status)
+                                            }
+                                        }
+                                        .padding(.horizontal)
+                                    }
                                 }
                                 .frame(maxHeight: geometry.size.height * 1)
                             }
@@ -84,17 +74,27 @@ struct ScheduleView: View {
             }
             .overlay(alignment: .bottomTrailing){
                 ZStack(alignment: .bottomTrailing){
-                    if isPopup{
+                    if scheduleViewModel.isPopup{
                         Color(.gra).opacity(0.5)
                             .ignoresSafeArea(.all)
                     }
-                    UploadButton(
-                        isPopup: $isPopup,
-                        isShowDownlaod: $isShowDownlaod
-                    )
+                    UploadButton(scheduleViewModel: scheduleViewModel)
                     .offset(y: 35)
             }
             }
+            .alert(languageManager.localizedString(forKey: "success"), isPresented: $scheduleViewModel.showSuccessAlert) {
+                Button(languageManager.localizedString(forKey: "ok"), role: .cancel) { }
+            } message: {
+                Text(scheduleViewModel.successMessage)
+            }
+            .onAppear {
+                scheduleViewModel.checkAndResetIfNeeded()
+            }
         }
     }
+}
+
+#Preview {
+    ContentView()
+        .environmentObject(LanguageManager.shared)
 }

@@ -296,4 +296,15 @@
 "are_you_sure_to_change_to" = "Are you sure to change to";
 
 
+// file upload
+
+"oops_no_data" = "Oops! No Data";
+"data_will_appear_once_items_added" = "Data will appear once items are added";
+"schedule_list" = "Schedule List";
+"success" = "Success";
+"name" = "Name";
+"schedule" = "Schedule";
+"upload_excel" = "Upload Excel";
+
+
 
