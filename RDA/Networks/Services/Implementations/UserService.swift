@@ -18,7 +18,8 @@ final class UserService: UserServiceProtocol {
         // Save tokens to Keychain
         Authentication.shared.setCredentials(
             accessToken: response.payload.accessToken,
-            refreshToken: response.payload.refreshToken
+            refreshToken: response.payload.refreshToken,
+            role: response.payload.role
         )
         
         return response

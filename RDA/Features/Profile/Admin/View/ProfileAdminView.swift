@@ -93,11 +93,9 @@ struct ProfileAdminView: View{
         .navigationTitle(languageManager.localizedString(forKey: "profile"))
     }
     private func loadUserData() {
-        if let user = authViewModel.getCurrentUserFromDefaults() {
             name = "Name"
             email = "Email"
             imageUrl = "Image"
-        }
     }
 }
 #Preview {

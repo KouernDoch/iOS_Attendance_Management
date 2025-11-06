@@ -97,7 +97,7 @@ import SwiftUI
 struct ContentView: View {
     var biometricManager = BiometricManager.shared
 //    private let role: UserRoles = .staff
-    private let role: UserRoles = AuthViewModel().getUserRole()
+     let role: UserRoles = AuthViewModel().getUserRole()
     var notification: LocalNotificationManager = LocalNotificationManager()
     @StateObject private var tracker = RealTimeSchoolTracker.shared
     
@@ -193,7 +193,7 @@ struct ContentView: View {
                     default:
                         print("Biometric type not recognized")
                         // Route to PIN setup
-                        showPin = true
+//                        showPin = true
                         break
                     }
                 } else {

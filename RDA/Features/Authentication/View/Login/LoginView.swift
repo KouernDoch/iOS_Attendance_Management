@@ -15,6 +15,9 @@ struct LoginView: View {
                 VStack(spacing: 16) {
                     LoginHeader()
                     VStack(alignment: .leading, spacing: 12){
+                        TextField("Device ID", text: $viewModel.deviceID)
+                        TextField("FCM Token", text: $viewModel.fcmToken)
+                        
                         // Email field
                         TextFieldEmail(value: $viewModel.email)
                             .overlay{
