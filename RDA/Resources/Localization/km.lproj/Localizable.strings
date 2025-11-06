@@ -294,3 +294,11 @@
 "are_you_sure_to_change_to" = "តើអ្នកប្រាកដថាចង់ប្ដូរទៅ";
 
 
+// file upload
+"oops_no_data" = "អ៊ុប! គ្មានទិន្នន័យទេ";
+"data_will_appear_once_items_added" = "ទិន្នន័យនឹងបង្ហាញ បើមានការបន្ថែម";
+"schedule_list" = "បញ្ជីកាលវិភាគ";
+"success" = "ជោគជ័យ";
+"name" = "ឈ្មោះ";
+"schedule" = "កាលវិភាគ";
+"upload_excel" = "បញ្ចូលឯកសារ Excel";

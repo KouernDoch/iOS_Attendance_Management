@@ -11,7 +11,7 @@ struct CustomTabBar: View {
     private let tabs = [
         TabItem(id: 0, icon: "house", titleKey: "home"),
         TabItem(id: 1, icon: "person.2", titleKey: "attendance"),
-        TabItem(id: 2, icon: "faceid", titleKey: "Schedule", isSpecial: true),
+        TabItem(id: 2, icon: "faceid", titleKey: "schedule", isSpecial: true),
         TabItem(id: 3, icon: "calendar", titleKey: "request"),
         TabItem(id: 4, icon: "person", titleKey: "profile")
     ]

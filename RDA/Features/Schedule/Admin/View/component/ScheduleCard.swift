@@ -12,14 +12,7 @@ struct ScheduleCard: View {
     let weekdayType: DayType
     let duration: String
     let status: ScheduleStatus
-    
-    let nameTitle: String = "Name"
-    let shiftTitle: String = "Shift"
-    let DayTypeTitle: String? = "Type"
-    let startTimeTitle: String = "Start from"
-    let endTimeTitle: String = "End at"
-    let durationTitle: String = "Duration"
-    
+        
     
     func statusColor(status: ScheduleStatus) -> Color {
         if status.rawValue == "Padding" {
@@ -42,11 +35,10 @@ struct ScheduleCard: View {
 
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 12) {
-                        // name and start time
                         HStack {
                             VStack(alignment: .leading, spacing: 10){
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(nameTitle)
+                                    Text(languageManager.localizedString(forKey: "name"))
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.blac)
                                     Text(instructorName)
@@ -55,7 +47,7 @@ struct ScheduleCard: View {
                                         .foregroundColor(.blac)
                                 }
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(startTimeTitle)
+                                    Text(languageManager.localizedString(forKey: "start_from"))
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.blac)
                                     Text(startTime)
@@ -67,11 +59,10 @@ struct ScheduleCard: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
 
-                        // shift and end time
                         HStack {
                             VStack(alignment: .leading, spacing: 10){
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(shiftTitle)
+                                    Text(languageManager.localizedString(forKey: "shift"))
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.blac)
                                     Text(shift.rawValue)
@@ -80,7 +71,7 @@ struct ScheduleCard: View {
                                         .foregroundColor(.blac)
                                 }
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(endTimeTitle)
+                                    Text(languageManager.localizedString(forKey: "end_at"))
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.blac)
                                     Text(endTime)
@@ -92,23 +83,22 @@ struct ScheduleCard: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         
-                        // day type and end duration
                         HStack {
                             VStack(alignment: .leading, spacing: 10){
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(DayTypeTitle ?? "Type")
+                                    Text(languageManager.localizedString(forKey: "type"))
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.blac)
                                     Text(weekdayType.rawValue)
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                         .fontWeight(.semibold)
                                         .foregroundColor(.blac)
-                                }.opacity(DayTypeTitle == nil ? 0 : 1)
+                                }
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(durationTitle)
+                                    Text(languageManager.localizedString(forKey: "duration"))
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.blac)
-                                    Text("\(duration)-hours")
+                                    Text(duration == "--" ? "--" : "\(duration)-hours")
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                         .fontWeight(.semibold)
                                         .foregroundColor(.blac)

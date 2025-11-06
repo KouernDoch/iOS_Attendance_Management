@@ -279,3 +279,15 @@
 "enter_your_pin_to_swipe" = "스와이프하려면 PIN을 입력하세요";
 "confirm" = "작업 확인";
 "are_you_sure_to_change_to" = "변경하시겠습니까";
+
+// file upload
+"oops_no_data" = "이런! 데이터가 없습니다";
+"data_will_appear_once_items_added" = "항목이 추가되면 데이터가 표시됩니다";
+"schedule_list" = "일정 목록";
+"success" = "성공";
+"name" = "이름";
+"schedule" = "시간표";
+"upload_excel" = "엑셀 업로드";
+
+
+
