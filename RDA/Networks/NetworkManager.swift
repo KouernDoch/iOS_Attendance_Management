@@ -5,12 +5,16 @@ final class NetworkManager {
     private init() {}
 
     // MARK: - GET Request (with optional JWT)
-    func fetchData<T: Decodable>(from urlString: String, type: T.Type, requiresAuth: Bool = false) async throws -> T {
-        guard let url = URL(string: urlString) else { throw NetworkError.invalidURL }
-
+    func fetchData<T: Decodable>(
+        from urlString: String,
+        type: T.Type,
+        method: HTTPMethod,
+        requiresAuth: Bool = false
+) async throws -> T {
+        guard let url = URL(string: urlString) else
+            { throw NetworkError.invalidURL }
         var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-
+        request.httpMethod = method.rawValue
         if requiresAuth, let token = Authentication.shared.getAccessToken() {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
@@ -32,7 +36,6 @@ final class NetworkManager {
         return try JSONDecoder().decode(T.self, from: data)
     }
 
-    // MARK: - POST Request
     func postData<T: Encodable, U: Decodable>(to urlString: String, body: T, type: U.Type) async throws -> U {
         guard let url = URL(string: urlString) else { throw NetworkError.invalidURL }
 
@@ -48,4 +51,7 @@ final class NetworkManager {
         }
         return try JSONDecoder().decode(U.self, from: data)
     }
+}
+enum HTTPMethod: String {
+    case GET, POST, PUT, DELETE
 }

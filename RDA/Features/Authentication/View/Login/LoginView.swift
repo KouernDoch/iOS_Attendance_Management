@@ -82,6 +82,10 @@ struct LoginView: View {
                             .foregroundColor(.secondary)
                     }
                     .padding(.top, 8)
+                    
+//                    if let token = {
+                        Text("Token \(viewModel.getUserRole() )")
+//                    }
                 }
                 .padding(.horizontal)
             }

@@ -62,10 +62,10 @@ struct ProfileStudentView: View{
         }
     }
     private func loadUserData() {
-        if let user = authViewModel.getCurrentUserFromDefaults() {
-            name = user.fullName
-            email = user.email
-            imageUrl = user.userInfo.imageURL
+        if authViewModel.getCurrentUserFromDefaults() != nil {
+            name = "Name"
+            email = "Email"
+            imageUrl = "Image"
         }
     }
 }

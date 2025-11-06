@@ -5,9 +5,12 @@ import Combine
 final class AuthViewModel: ObservableObject {
     @Published var email = ""
     @Published var password = ""
+    
+    
+    
     @Published var errorMessage: String?
     @Published var isAuthenticated = false
-    @Published var currentUser: CurrentUser?
+    @Published var currentUser: AuthModel?
     @Published var isLoading = false
     
     
@@ -21,11 +24,6 @@ final class AuthViewModel: ObservableObject {
     
     private let userInfoKey = "userInfo"
     private var cacellables = Set<AnyCancellable>()
-    private let mockUsers: [String: (email: String, password: String, role: String, fullName: String, imageUrl: String)] = [
-        "admin": (email: "admin@gmail.com", password: "Admin123", role: "admin", fullName: "Korea software HRD center", imageUrl: "https://ik.imagekit.io/qpan0syzt/images.png?updatedAt=1761920438268"),
-        "student": (email: "student@gmail.com", password: "Student123", role: "student", fullName: "Nhanh Kimson", imageUrl: "https://ik.imagekit.io/vfwwuqb8c/student5.png?updatedAt=1760629751498"),
-        "staff": (email: "staff@gmail.com", password: "Staff123", role: "staff", fullName: "Kouern Doch", imageUrl: "https://ik.imagekit.io/qpan0syzt/photo_2022-03-02_18-06-48.jpg?updatedAt=1761920346404")
-    ]
     
     init() {
         loadPersistedUser()
@@ -62,7 +60,8 @@ final class AuthViewModel: ObservableObject {
                 guard !password.isEmpty else{
                     return true
                 }
-                let regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d).{8,}$"
+//                let regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d).{8,}$"
+                let regex = "^[A-Za-z0-9]{3,}$"
                 return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: password)
             }
             .sink{ [weak self] isValidPassword in
@@ -86,49 +85,20 @@ final class AuthViewModel: ObservableObject {
             errorMessage = "Please enter both email and password"
             return
         }
-        
         isLoading = true
         errorMessage = nil
-        try? await Task.sleep(nanoseconds: 1_200_000_000)
-        for (_, userData) in mockUsers {
-            if email.lowercased() == userData.email.lowercased() && password == userData.password {
-                let mockUser = createMockUser(role: userData.role, fullName: userData.fullName, email: userData.email, imageUrl: userData.imageUrl)
-                currentUser = mockUser
-                isAuthenticated = true
-                persistCurrentUserToDefaults(mockUser)
-                
-                Authentication.shared.setCredentials(
-                    accessToken: "mock-access-token-\(userData.role)",
-                    refreshToken: "mock-refresh-token-\(userData.role)"
-                )
-                
-                print("Login successful! User: \(mockUser.fullName) - Role: \(userData.role)")
-                isLoading = false
-                return
-            }
+        do {
+            let user = try await UserService.shared.login(email: email, password: password, deviceID: "a1b2c3d4-e5f6-7890-abcd-ef1234567890", fcmToken: "dGVzdF9mY21fdG9rZW5fc3R1ZGVudF8xMjM0NTY3ODkwYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnc3eHl6MTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3")
+            self.currentUser = user
+            self.isAuthenticated = true
+            self.errorMessage = nil
+        } catch {
+            self.errorMessage = "Invalid email or password!"
+            self.isAuthenticated = false
         }
-        
-        errorMessage = "Invavid email or password!"
         isLoading = false
     }
-    
-    private func createMockUser(role: String, fullName: String, email: String, imageUrl: String) -> CurrentUser {
-        let mockUserInfo = UserInfo(
-            role: role,
-            imageURL: imageUrl,
-            university: "Institute of Technology of Cambodia"
-        )
         
-        return CurrentUser(
-            userID: "mock-\(role)-\(UUID().uuidString.prefix(8))",
-            fullName: fullName,
-            email: email,
-            userInfo: mockUserInfo,
-            createdAt: "Wednesday, 15 October 2025 21:13:13",
-            updatedAt: "Wednesday, 15 October 2025 21:13:10"
-        )
-    }
-    
     func logout() async {
         isLoading = true
         try? await Task.sleep(nanoseconds: 3_200_000_000)
@@ -145,7 +115,8 @@ final class AuthViewModel: ObservableObject {
         print("Logged out successfully")
     }
     
-    private func persistCurrentUserToDefaults(_ user: CurrentUser) {
+    
+    private func persistCurrentUserToDefaults(_ user: AuthModel) {
         do {
             let data = try JSONEncoder().encode(user)
             UserDefaults.standard.set(data, forKey: userInfoKey)
@@ -157,7 +128,7 @@ final class AuthViewModel: ObservableObject {
     private func loadPersistedUser() {
         guard let data = UserDefaults.standard.data(forKey: userInfoKey) else { return }
         do {
-            let user = try JSONDecoder().decode(CurrentUser.self, from: data)
+            let user = try JSONDecoder().decode(AuthModel.self, from: data)
             currentUser = user
             isAuthenticated = true
             
@@ -173,36 +144,33 @@ final class AuthViewModel: ObservableObject {
             print("Failed to load persisted user: \(error)")
         }
     }
-    
-    
-    func getUserFullName() -> String? {
-        return currentUser?.fullName
-    }
-    
-    func getUserEmail() -> String? {
-        return currentUser?.email
-    }
-    
     func getUserRole() -> UserRoles {
-        switch currentUser?.userInfo.role{
+        guard let role = currentUser?.payload.role else {
+            return .student
+        }
+        switch role {
         case "admin": return .admin
         case "staff": return .staff
         case "student": return .student
         default: return .student
         }
     }
-
-    func getUserUniversity() -> String? {
-        return currentUser?.userInfo.university
+    
+    func getAccessToken() -> String?{
+        guard let token = currentUser?.payload.accessToken else{
+            return nil
+        }
+        return token
     }
 
-    func getCurrentUserFromDefaults() -> CurrentUser? {
+    func getCurrentUserFromDefaults() -> AuthModel? {
         guard let data = UserDefaults.standard.data(forKey: userInfoKey) else { return nil }
         do {
-            return try JSONDecoder().decode(CurrentUser.self, from: data)
+            return try JSONDecoder().decode(AuthModel.self, from: data)
         } catch {
             print("Failed to decode user from UserDefaults: \(error)")
             return nil
         }
     }
 }
+
