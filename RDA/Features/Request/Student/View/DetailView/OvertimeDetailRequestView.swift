@@ -38,7 +38,7 @@ struct OvertimeDetailRequestView : View {
     @State private var isStartTimeSelected: Bool = false
     @State private var isEndTimeSelected: Bool = false
     var status : Status = .pending
-    var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
+    var briefReasonPlaceholder = "I kindly request to attend my thesis defense."
     
     var duration: String {
         guard isStartTimeSelected && isEndTimeSelected else {
@@ -86,15 +86,15 @@ struct OvertimeDetailRequestView : View {
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
-                VStack(spacing: 20) {
-                    VStack(spacing: 18) {
-                        CustomToolBarProfile(geometry: geometry, fullname: mockDataViewModel.overtimeDetail?.currentUser.fullName ?? "", studentClass: mockDataViewModel.leaveDetail?.appUser.userInfo.university ?? "", status: mockDataViewModel.overtimeDetail?.status ?? .pending)
+                VStack() {
+                    VStack(spacing: 20) {
+                        CustomToolBarProfile(geometry: geometry, fullname: mockDataViewModel.overtimeDetail?.currentUser.fullName ?? "Unknown User", studentClass: mockDataViewModel.overtimeDetail?.currentUser.userInfo.university ?? "Unknown Class", status: mockDataViewModel.overtimeDetail?.status ?? .pending)
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Overtime Information"))
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title3).pointSize))
                                 .foregroundStyle(.prime)
-                                .bold()
+                                .fontWeight(.semibold)
                             HStack{
                                 if isEdit {
                                     VStack{
@@ -126,8 +126,8 @@ struct OvertimeDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-                                    DateView(label: "Start At", selectedDate: mockDataViewModel.overtimeDetail?.startedTime.toString() ?? "--:--:--", iconUrl: "clock.arrow.circlepath")
-                                    DateView(label: "End At", selectedDate: mockDataViewModel.overtimeDetail?.endedTime.toString() ?? "--:--:--", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "Start Time", selectedDate: mockDataViewModel.overtimeDetail?.startedTime.toString() ?? "--:--:--", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "End Time", selectedDate: mockDataViewModel.overtimeDetail?.endedTime.toString() ?? "--:--:--", iconUrl: "clock.arrow.circlepath")
                                 }
                             }
                             
@@ -135,7 +135,7 @@ struct OvertimeDetailRequestView : View {
                                 if isEdit{
                                     DurationLabel(duration: duration)
                                     HStack{
-                                        CalendaLabel( label: "Date", selectedDate: $selectedDate, showDatePicker: $showDatePicker)
+                                        CalendaLabel( label: "Date", selectedDate:  $selectedDate, showDatePicker: $showDatePicker)
                                     }
                                     .popover(isPresented: $showDatePicker, attachmentAnchor: .point(.bottom)) {
                                         VStack{
@@ -148,14 +148,14 @@ struct OvertimeDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-                                    DurationLabel(duration: mockDataViewModel.overtimeDetail?.duration ?? "", isViewOnly: true)
-                                    DateView(label: "Date", selectedDate: mockDataViewModel.overtimeDetail?.requestTime ?? "", iconUrl: "calendar")
+                                    DurationLabel(duration: mockDataViewModel.overtimeDetail?.duration ?? "--:--:--", isViewOnly: true)
+                                    DateView(label: "Date", selectedDate: mockDataViewModel.overtimeDetail?.requestTime ?? "--:--:--", iconUrl: "calendar")
                                 }
                             }
                             if isEdit {
                                 TextEditField(label: reasonType, briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $briefReason, isViewOnly: false)
                             } else {
-                                TextEditField(label: reasonType, briefReasonPlaceholder: mockDataViewModel.overtimeDetail?.objective ?? "", briefReason: .constant(""), isViewOnly: true)
+                                TextEditField(label: reasonType, briefReasonPlaceholder: mockDataViewModel.overtimeDetail?.objective ?? briefReasonPlaceholder, briefReason: .constant(""), isViewOnly: true)
                             }
                             
                             if isEdit{
@@ -169,10 +169,9 @@ struct OvertimeDetailRequestView : View {
                             }
                         }
                         .padding()
-                        .padding(.top, 20)
+                        .padding(.vertical, 10)
                         .background(.whi)
                         .cornerRadius(15)
-                        
                         Spacer()
                     }
                     .padding()
@@ -273,7 +272,10 @@ struct OvertimeDetailRequestView : View {
 
 #Preview {
     NavigationStack{
-        OvertimeDetailRequestView(role: UserRoles.admin, mockDataViewModel: MockDataViewModel())
-            .environmentObject(LanguageManager.shared)
+        ZStack{
+            Color.background.ignoresSafeArea()
+            OvertimeDetailRequestView(role: UserRoles.admin, mockDataViewModel: MockDataViewModel())
+                .environmentObject(LanguageManager.shared)
+        }
     }
 }

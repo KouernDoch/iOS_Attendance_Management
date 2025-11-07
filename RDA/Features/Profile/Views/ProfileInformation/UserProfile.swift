@@ -1,7 +1,7 @@
 import SwiftUI
 import Kingfisher
 struct UserProfile: View {
-    @Binding var imageUrl: String
+    var imageUrl: String
     @Binding var choosingPhoto: Bool
     var body: some View {
         ZStack{

@@ -5,7 +5,7 @@ import SwiftUI
 
 struct EmptyResponse: Decodable {}
 
-final class UserService: UserServiceProtocol {    
+final class UserService: UserServiceProtocol {
     static let shared = UserService()
     private init() {}
     
@@ -23,7 +23,6 @@ final class UserService: UserServiceProtocol {
         
         let response = try await NetworkManager.shared.postData(
             to: APIEndpoints.login,
-//            method: .POST,
             body: loginRequest,
             type: AuthModel.self
         )
@@ -44,7 +43,6 @@ final class UserService: UserServiceProtocol {
             let logoutRequest = LogoutRequest(refreshToken: refreshToken)
             _ = try await NetworkManager.shared.postData(
                 to: APIEndpoints.logout,
-//                method: .POST,
                 body: logoutRequest,
                 type: EmptyResponse.self
             )
@@ -57,9 +55,18 @@ final class UserService: UserServiceProtocol {
         return respone
     }
     
-    func verifyOPT(email: String, otp: String) async throws -> SuccessResponse{
+    func verifyOPT(email: String, otp: String) async throws -> VerifyOTPModel{
         let request = VerifyOTPRequest(email: email, otp: otp)
-        let respone = try await NetworkManager.shared.postData(to: APIEndpoints.verifyOTP, body: request, type: SuccessResponse.self)
+        let respone = try await NetworkManager.shared.postData(to: APIEndpoints.verifyOTP, body: request, type: VerifyOTPModel.self)
         return respone
+    }
+    func resetPassword(email: String, newPassword: String, confirmPassword: String) async throws -> ResetPasswordModel {
+        let request = ResetPasswordRequest(email: email, newPassword: newPassword, confirmPassword: confirmPassword)
+        let response = try await NetworkManager.shared.postData(to: APIEndpoints.resetPassword, body: request, type: ResetPasswordModel.self)
+        return response
+    }
+    func loadAdminProfile() async throws -> AdminProfileModel {
+        let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.userInfo, method: .GET, type: AdminProfileModel.self, requiresAuth: true)
+        return response
     }
 }

@@ -6,8 +6,6 @@ final class AuthViewModel: ObservableObject {
     @Published var email = ""
     @Published var password = ""
     
-    
-    
     @Published var errorMessage: String?
     @Published var isAuthenticated = false
     @Published var currentUser: AuthModel?
@@ -92,7 +90,7 @@ final class AuthViewModel: ObservableObject {
             self.isAuthenticated = true
             self.errorMessage = nil
         } catch {
-            self.errorMessage = "Invalid email or password!"
+            self.errorMessage = error.localizedDescription
             self.isAuthenticated = false
         }
         isLoading = false
