@@ -1,9 +1,9 @@
 import SwiftUI
 
 struct StudentLeaveTab: View {
-    @State var notifications: [StudentNotificationModel]
+    @State var notifications: [StudentNotificationModelMock]
     @Binding var leaveNoticBadge: Int?
-    @State private var selectedNotification: StudentNotificationModel?
+    @State private var selectedNotification: StudentNotificationModelMock?
     @State private var userRoles: UserRoles = .student
     @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
     var body: some View {

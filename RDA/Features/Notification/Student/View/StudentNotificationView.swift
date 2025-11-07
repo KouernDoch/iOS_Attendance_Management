@@ -60,6 +60,11 @@ struct StudentNotificationView: View {
                     .bold()
             }
         }
+        .onAppear {
+            Task {
+                await notifications.fetchNotification()
+            }
+        }
     }
 }
 

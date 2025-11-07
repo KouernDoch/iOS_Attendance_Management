@@ -6,4 +6,7 @@ enum APIEndpoints {
     static var login: String{
         return "\(baseURL)/auths/login"
     }
+    static var notification: String{
+        return "\(baseURL)/notification"
+    }
 }
