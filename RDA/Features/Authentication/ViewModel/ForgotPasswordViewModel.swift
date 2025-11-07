@@ -58,6 +58,8 @@ class ForgotPasswordViewModel: ObservableObject {
             }
         }catch{
             errorMessage = error.localizedDescription
+            print(error.localizedDescription)
+            print(error)
             isLoading = false
         }
     }
