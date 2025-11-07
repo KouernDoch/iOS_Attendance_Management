@@ -1,11 +1,3 @@
-//
-//  Auth.swift
-//  RDA
-//
-//  Created by Apple on 10/11/25.
-//
-
-
 import Foundation
 import SwiftKeychainWrapper
 
@@ -14,17 +6,20 @@ class Authentication: ObservableObject {
     struct Credentials {
         var accessToken: String?
         var refreshToken: String?
+        var role: String?
     }
     
     enum KeychainKey: String {
         case accessToken
         case refreshToken
+        case role
     }
     
     static let shared: Authentication = Authentication()
     private let keychain: KeychainWrapper = KeychainWrapper.standard
     
     @Published var loggedIn: Bool = false
+    @Published var role: String = ""
     
     private init() {
         loggedIn = hasAccessToken()
@@ -33,13 +28,15 @@ class Authentication: ObservableObject {
     func getCredentials() -> Credentials {
         return Credentials(
             accessToken: keychain.string(forKey: KeychainKey.accessToken.rawValue),
-            refreshToken: keychain.string(forKey: KeychainKey.refreshToken.rawValue)
+            refreshToken: keychain.string(forKey: KeychainKey.refreshToken.rawValue),
+            role: keychain.string(forKey: KeychainKey.role.rawValue)
         )
     }
     
-    func setCredentials(accessToken: String, refreshToken: String) {
+    func setCredentials(accessToken: String, refreshToken: String, role: String) {
         keychain.set(accessToken, forKey: KeychainKey.accessToken.rawValue)
         keychain.set(refreshToken, forKey: KeychainKey.refreshToken.rawValue)
+        keychain.set(role, forKey: KeychainKey.role.rawValue)
         
         DispatchQueue.main.async {
             self.loggedIn = true
@@ -57,10 +54,15 @@ class Authentication: ObservableObject {
     func getRefreshToken() -> String? {
         return getCredentials().refreshToken
     }
+    
+    func getRole()-> String?{
+        return getCredentials().role
+    }
 
     func logout() {
         KeychainWrapper.standard.removeObject(forKey: KeychainKey.accessToken.rawValue)
         KeychainWrapper.standard.removeObject(forKey: KeychainKey.refreshToken.rawValue)
+        KeychainWrapper.standard.removeObject(forKey: KeychainKey.role.rawValue)
         
         DispatchQueue.main.async {
             self.loggedIn = false

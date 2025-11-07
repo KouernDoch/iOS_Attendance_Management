@@ -15,6 +15,9 @@ struct LoginView: View {
                 VStack(spacing: 16) {
                     LoginHeader()
                     VStack(alignment: .leading, spacing: 12){
+                        TextField("Device ID", text: $viewModel.deviceID)
+                        TextField("FCM Token", text: $viewModel.fcmToken)
+                        
                         // Email field
                         TextFieldEmail(value: $viewModel.email)
                             .overlay{
@@ -82,6 +85,10 @@ struct LoginView: View {
                             .foregroundColor(.secondary)
                     }
                     .padding(.top, 8)
+                    
+//                    if let token = {
+                        Text("Token \(viewModel.getUserRole() )")
+//                    }
                 }
                 .padding(.horizontal)
             }

@@ -13,44 +13,49 @@ struct ExtraActivityCardView: View {
     @StateObject var viewModel = ExtraActivityCardViewModel()
     
     var body: some View {
-        
-        VStack(spacing: 15){
-            ForEach(viewModel.extraActivitiesList) { activity in
-                extraActivityCardView(date: activity.date, instructorName: activity.instructorName, attendee: activity.attendee, overtimeType: activity.overtimeType, geo: geo, colorScheme: colorScheme)
-                    .onTapGesture {
-                        isSelectedActivity = activity
-                        showButton = true
-                    }
-            }
-            .sheet(item: $isSelectedActivity, onDismiss: {
-                if navigateToOvertimeRequest {
-                    navigateToOvertimeRequest = true
-                }else{
-                    showButton = false
-                }
-            }) { activity in
-                NavigationStack{
-                    OvertimeSheet(
-                        geo: geo,
-                        onJoinTap: {
-                            navigateToOvertimeRequest = true
-                            isSelectedActivity = nil // dismiss sheet
+        NavigationStack {
+            VStack(spacing: 15){
+                ForEach(viewModel.extraActivitiesList) { activity in
+                    extraActivityCardView(date: activity.date, instructorName: activity.instructorName, attendee: activity.attendee, overtimeType: activity.overtimeType, geo: geo, colorScheme: colorScheme)
+                        .onTapGesture {
+                            isSelectedActivity = activity
+                            showButton = true
                         }
-                    )
-                    .presentationDetents([.fraction(0.85)])
+                }
+                .sheet(item: $isSelectedActivity, onDismiss: {
+                    if navigateToOvertimeRequest {
+                        navigateToOvertimeRequest = true
+                    }else{
+                        showButton = false
+                    }
+                }) { activity in
+                    NavigationStack{
+                        OvertimeSheet(
+                            geo: geo,
+                            onJoinTap: {
+                                navigateToOvertimeRequest = true
+                                isSelectedActivity = nil // dismiss sheet
+                            }
+                        )
+                        .presentationDetents([.fraction(0.85)])
+                    }
+                }
+                
+                if showButton {
+                    Button {
+                        navigateToOvertimeRequest = true
+                    } label: {
+                        Text(languageManager.localizedString(forKey: "join_overtime"))
+                            .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+                            .background(.secon)
+                            .cornerRadius(geo.size.width * 0.03)
+                    }
                 }
             }
-            
-            if showButton {
-                NavigationLink(destination:
-                                OvertimeRequestView().navigationBarBackButtonHidden(true), isActive: $navigateToOvertimeRequest){
-                    Text(languageManager.localizedString(forKey: "join_overtime"))
-                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
-                        .background(.secon)
-                        .cornerRadius(geo.size.width * 0.03)
-                }
+            .navigationDestination(isPresented: $navigateToOvertimeRequest) {
+                OvertimeRequestView().navigationBarBackButtonHidden(true)
             }
         }
     }
