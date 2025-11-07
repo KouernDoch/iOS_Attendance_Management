@@ -116,7 +116,7 @@ struct StudentRequestView : View {
                                 showOvertimeRequest: $showOvertimeRequest,
                                 showLeaveRequest: $showLeaveRequest,
                                 showPermissionRequest: $showPermissionRequest,
-                                role: role ?? "staff"
+                                role: role ?? "staff", permissionViewModel: permissionViewModel
                             )
                             .offset(y: 35)
                         }

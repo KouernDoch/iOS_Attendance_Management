@@ -17,6 +17,9 @@ class PermissionViewModel : ObservableObject {
     @Published var errorMessage: String?
     @Published var isLoading: Bool = false
         
+    @Published var deleteSuccessMessage: String?
+    @Published var isDeleteSuccess = false
+    
     private let service = StudentService()
     private var cancellables = Set<AnyCancellable>()
     
@@ -76,22 +79,54 @@ class PermissionViewModel : ObservableObject {
             })
             .store(in: &cancellables)
     }
-//    func postRequestPermission(/*requestDate: String?, leaveTime: String?, arriveTime: String?, reason: String?*/){
-//        //let newRequestPermission = PermissionRequest(requestDate: requestDate, leaveTime: leaveTime, arriveTime: arriveTime, reason: reason)
-//        let newRequestPermission = PermissionRequest(requestDate: "2025-10-27", leaveTime: "10:30", arriveTime: "14:30", reason: "hekekke")
-//        let token = "eyJhbGciOiJIUzUxMiJ9.eyJ1aWQiOiI5MWE2YTE1OC0zMDhlLTQwYTAtOTMzZC0zOTg4YThhOGM5YTMiLCJzdWIiOiJ0cmFAZ21haWwuY29tIiwiaWF0IjoxNzYxMjAxOTUyLCJleHAiOjE3NjEyMDkxNTJ9.Y5wbB8Z8G93XPGERfUQesnNumQGvd2sEMu5xBwCsow7xup4O0WsowUlgqb6K2Z9ghRnZlHWPIM4-NZGMPPB6Pg"
-//        service.createRequestPermission(permissionRequest: newRequestPermission, token: token)
-//            .sink(receiveCompletion: { completion in
-//                if case let .failure(error) = completion {
-//                    self.errorMessage = error.localizedDescription
-//                }
-//            }, receiveValue: { permissionRequest in
-//                self.permissionRequestList = permissionRequest.payload
-//            })
-//            .store(in: &cancellables)
-//    }
+    
+    func deletePermission(permissionId: String) {
+        isLoading = true
+        errorMessage = nil
+        deleteSuccessMessage = nil
+        isDeleteSuccess = false
+        
+        service.deletePermissionRequest(permissionId: permissionId)
+            .sink(receiveCompletion: { [weak self] completion in
+                self?.isLoading = false
+                
+                if case let .failure(error) = completion {
+                    print("❌ Error deleting permission: \(error)")
+                    self?.errorMessage = error.localizedDescription
+                }
+            }, receiveValue: { [weak self] response in
+                // Extract the message from the response
+                print("✅ Delete response: \(response.message)")
+                print("📊 Status: \(response.status)")
+                print("🕐 Time: \(response.requestedTime)")
+                
+                // Store the success message
+                self?.deleteSuccessMessage = response.message
+                self?.isDeleteSuccess = response.status == "OK"
+            })
+            .store(in: &cancellables)
+    }
     
     
-    // Mock Data
+    func postRequestPermission(categoryType: String, shiftType: ShiftType, permissionRequest: PermissionRequest) {
+        isLoading = true
+        errorMessage = nil
+        
+        service.createRequestPermission(categoryType: categoryType, shiftType: shiftType, permissionRequest: permissionRequest)
+            .sink(receiveCompletion: {
+                [weak self] completion in
+                self?.isLoading = false
+                if case let .failure(error) = completion {
+                    print("Error updating permission: \(error)")
+                    self?.errorMessage = error.localizedDescription
+                }
+            }, receiveValue: { [weak self] permissionDetailResponse in
+                print("✅ Successfully fetched \(permissionDetailResponse) items")
+                self?.permissionDetailResponse = permissionDetailResponse
+                self?.permissionDetail = permissionDetailResponse.payload
+            })
+            .store(in: &cancellables)
+    }
+
     
 }

@@ -20,7 +20,7 @@ struct StaffRequestView : View {
     @State private var showFullScreen = false
     var role: String? = "staff"
     @State private var userRoles: UserRoles = .student
-//    @StateObject private var permissionViewModel: PermissionViewModel = PermissionViewModel()
+    @StateObject private var permissionViewModel: PermissionViewModel = PermissionViewModel()
 //    @StateObject private var mockDataViewModel: MockDataViewModel = MockDataViewModel()
 //    @EnvironmentObject var mockDataViewModel: MockDataViewModel
     private var mockDataViewModel = MockDataViewModel.shared
@@ -114,7 +114,7 @@ struct StaffRequestView : View {
                                 showOvertimeRequest: $showOvertimeRequest,
                                 showLeaveRequest: $showLeaveRequest,
                                 showPermissionRequest: $showPermissionRequest,
-                                role: role ?? "staff"
+                                role: role ?? "staff", permissionViewModel: permissionViewModel
                             )
                             .offset(y: 35)
                         }

@@ -198,11 +198,13 @@ struct PermissionDetailRequestView : View {
                             if isEdit{
                                 HStack{
                                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/){
-                                        permissionViewModel.updateRequestPermission(permissionId: permissionId, categoryType: category, shiftType: shiftType, permissionRequest: PermissionRequest(
+                                        let permissionRequest = PermissionRequest(
                                             requestDate: selectedEndDate.toRequestDateString(),
                                             requestTime: selectedStartTime.toRequestTimeString(),
                                                 reason: briefReason
-                                            )
+                                        )
+//
+                                        permissionViewModel.updateRequestPermission(permissionId: permissionId, categoryType: category, shiftType: shiftType, permissionRequest: permissionRequest
                                         )
                                         dismiss()
                                     }
@@ -275,10 +277,10 @@ struct PermissionDetailRequestView : View {
                                         }
                                     }
                                     Button(action:{
+                                        permissionViewModel.deletePermission(permissionId: permissionId)
                                         isEdit = false
                                         isDelete = true
                                         showPicker = false
-                                       
                                         dismiss()
                                     }){
                                         HStack{
