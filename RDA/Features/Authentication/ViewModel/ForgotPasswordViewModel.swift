@@ -47,27 +47,20 @@ class ForgotPasswordViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         isSentOPT = false
-
-        let mockResponse = ForgotPasswordModel(
-            message: "OTP has been sent to your email.",
-            status: "OK",
-            requestedTime: "Wednesday, 22 October 2025 20:03:00"
-        )
-
-        // simulate delay
-        try? await Task.sleep(nanoseconds: 2_000_000_000)
-
-        Just(mockResponse)
-            .delay(for: .seconds(2), scheduler: DispatchQueue.main)
-            .sink(receiveCompletion: { _ in },
-                  receiveValue: { [weak self] response in
-                self?.isLoading = false
-                if response.status == "OK" {
-                    self?.isSentOPT = true
-                } else {
-                    self?.errorMessage = response.message
-                }
-            })
-            .store(in: &cancellables)
+                
+        do{
+            let respone = try await UserService.shared.forgotPassword(email: email)
+            print(respone.message)
+            if respone.status == "OK"{
+                self.isSentOPT = true
+                isLoading = false
+                UserDefaults.standard.set(email, forKey: "current_email")
+            }
+        }catch{
+            errorMessage = error.localizedDescription
+            print(error.localizedDescription)
+            print(error)
+            isLoading = false
+        }
     }
 }

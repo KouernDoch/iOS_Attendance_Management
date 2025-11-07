@@ -4,6 +4,7 @@ struct ProfileAdminView: View{
     @StateObject var authViewModel = AuthViewModel()
     @StateObject var  policyViewModel = PolicyViewModel()
     @Environment(\.colorScheme) var colorScheme
+    @StateObject var adminProfileViewModel = ProfileAdminViewModel()
     
     @AppStorage("push_notification") var isPushNotification: Bool = true
     @State var isShowChangeLanguage: Bool = false
@@ -23,17 +24,7 @@ struct ProfileAdminView: View{
         NavigationStack{
             ScrollView{
                 VStack(alignment: .leading){
-                    VStack(alignment: .leading){
-                        ProfileInformation(role: .admin, imageUrl: $imageUrl, name: $name, email: $email)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .padding()
-                    .background(Color.whi)
-                    .cornerRadius(12)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 15)
-                            .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
-                    }
+                    ProfileContent()
                     SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
                     FormDownloadExcell()
                         .padding(.bottom)
@@ -111,5 +102,38 @@ struct ImageAsset: View {
             .resizable()
             .scaledToFit()
             .frame(width: size ?? 24, height: size ?? 24)
+    }
+}
+
+struct ProfileContent: View {
+    @StateObject var adminProfileViewModel = ProfileAdminViewModel()
+    var body: some View {
+        VStack(alignment: .leading) {
+            let user = adminProfileViewModel.user
+            if adminProfileViewModel.isLoading {
+                ProgressView("Loading...")
+            } else if let error = adminProfileViewModel.errorMessage {
+                ErrorMessage(message: error)
+            } else if user != nil {
+                VStack{
+                    ProfileInformation(
+                        role: .admin,
+                        imageUrl: user?.userInfo.imageURL ?? "",
+                        name: user?.fullName ?? "",
+                        email: user!.email
+                    )
+                }
+                .padding()
+                .background(Color.whi)
+                .cornerRadius(12)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 15)
+                        .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+                }
+            }
+        }
+        .task {
+            await adminProfileViewModel.loadAdminProfile()
+        }
     }
 }

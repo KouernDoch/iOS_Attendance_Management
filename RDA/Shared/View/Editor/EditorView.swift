@@ -4,7 +4,7 @@ import PhotosUI
 struct EditorView: View {
     @State var selectedItem: PhotosPickerItem?
     @State var selectImage: UIImage?
-    @Binding var imageUrl: String
+    var imageUrl: String
     @State var choosingPhoto: Bool = false
     
     @State private var showingCamera: Bool = false
@@ -38,7 +38,7 @@ struct EditorView: View {
                         
                     }
                 }else{
-                    UserProfile(imageUrl: $imageUrl, choosingPhoto: $choosingPhoto)
+                    UserProfile(imageUrl: imageUrl, choosingPhoto: $choosingPhoto)
                 }
         }
         .shadow(radius: 2)
