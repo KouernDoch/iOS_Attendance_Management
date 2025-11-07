@@ -24,7 +24,7 @@ struct ProfileStaffView: View{
             ScrollView{
                 VStack(alignment: .leading){
                     VStack(alignment: .leading){
-                        ProfileInformation(role: .staff, imageUrl: $imageUrl, name: $name, email: $email)
+                        ProfileInformation(role: .staff, imageUrl: imageUrl, name: name, email: email)
                     }
                     .padding()
                     .background(Color.whi)
