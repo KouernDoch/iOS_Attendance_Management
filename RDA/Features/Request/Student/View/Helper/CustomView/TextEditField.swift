@@ -27,18 +27,25 @@ struct TextEditField: View {
                 HStack{
                     if(isViewOnly){
                         VStack(alignment: .leading){
-                            Text(briefReasonPlaceholder)
-                                .foregroundStyle(.gray)
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                                .fontWeight(.medium)
-                                .frame(maxWidth: .infinity, maxHeight: 150, alignment: .topLeading)
+                            if(colorScheme == .dark){
+                                Text(briefReasonPlaceholder)
+                                    .foregroundStyle(.white)
+                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                    .fontWeight(.medium)
+                                    .frame(maxWidth: .infinity, maxHeight: 150, alignment: .topLeading)
+                            }else {
+                                Text(briefReasonPlaceholder)
+                                    .foregroundStyle(.gray)
+                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                    .fontWeight(.medium)
+                                    .frame(maxWidth: .infinity, maxHeight: 150, alignment: .topLeading)
+                            }
                             Spacer()
                         }
-                            .frame(width: .infinity, height: height)
-                            .padding()
-                            .cornerRadius(10)
-                            .allowsHitTesting(false)
-                            
+                        .frame(width: .infinity, height: height)
+                        .padding()
+                        .cornerRadius(10)
+                        .allowsHitTesting(false)
                     } else{
                         ZStack(alignment: .topLeading) {
                             TextEditor(text: Binding(
@@ -52,7 +59,7 @@ struct TextEditField: View {
                                 hideKeyboard()
                             }
                             .focused($isFocused)
-                            .foregroundStyle(.gray)
+                            .foregroundStyle(colorScheme == .dark ? .white : .gray)
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                             .fontWeight(.medium)
                             .scrollContentBackground(.hidden)
@@ -64,7 +71,7 @@ struct TextEditField: View {
                                 VStack {
                                     HStack {
                                         Text(languageManager.localizedString(forKey: briefReasonPlaceholder))
-                                            .foregroundColor(.gray)
+                                            .foregroundColor(colorScheme == .dark ? .white : .gray)
                                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                                             .fontWeight(.medium)
                                         Spacer()

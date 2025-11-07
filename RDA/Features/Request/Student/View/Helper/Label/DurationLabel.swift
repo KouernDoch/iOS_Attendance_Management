@@ -21,22 +21,42 @@ struct DurationLabel : View {
                 .fontWeight(.medium)
             ZStack(alignment: .topTrailing) {
                 HStack(spacing: 15){
-                    if(isViewOnly){
-                        Image(systemName: iconUrl)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                            .foregroundStyle(.prime)
-                    }
-                    VStack(alignment: .leading) {
-                        Text(duration)
-                            .foregroundStyle(.gra)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                            .fontWeight(.medium)
-                    }
-                    Spacer()
-                    if(!isViewOnly){
-                        Image(systemName: iconUrl)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                            .foregroundStyle(.prime)
+                    if(colorScheme == .dark){
+                        if(isViewOnly){
+                            Image(systemName: iconUrl)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundStyle(.white)
+                        }
+                        VStack(alignment: .leading) {
+                            Text(duration)
+                                .foregroundStyle(.white)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                .fontWeight(.medium)
+                        }
+                        Spacer()
+                        if(!isViewOnly){
+                            Image(systemName: iconUrl)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundStyle(.white)
+                        }
+                    }else{
+                        if(isViewOnly){
+                            Image(systemName: iconUrl)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundStyle(.prime)
+                        }
+                        VStack(alignment: .leading) {
+                            Text(duration)
+                                .foregroundStyle(.gra)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                .fontWeight(.medium)
+                        }
+                        Spacer()
+                        if(!isViewOnly){
+                            Image(systemName: iconUrl)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundStyle(.prime)
+                        }
                     }
                 }
                 .padding(.vertical, 16)
