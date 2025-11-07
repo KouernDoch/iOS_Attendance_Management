@@ -32,12 +32,13 @@ struct CustomToolBarProfile: View {
         
         HStack {
             HStack {
-                Image(imageUrl)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: geometry.size.width * 0.13,
-                           height: geometry.size.width * 0.13)
-                    .clipShape(RoundedRectangle(cornerRadius: geometry.size.width))
+                KFImageView(imageUrl: imageUrl, size: geometry.size.width * 0.13, cornerRadius: geometry.size.width)
+//                Image(imageUrl)
+//                    .resizable()
+//                    .scaledToFit()
+//                    .frame(width: geometry.size.width * 0.13,
+//                           height: geometry.size.width * 0.13)
+//                    .clipShape(RoundedRectangle(cornerRadius: geometry.size.width))
                 
                 VStack(alignment: .leading, spacing: 5) {
                     // Name

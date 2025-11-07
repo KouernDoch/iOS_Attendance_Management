@@ -8,7 +8,6 @@
 import Foundation
 struct PermissionRequest : Codable {
     let requestDate: String?
-    let leaveTime: String?
-    let arriveTime: String?
+    let requestTime: String?
     let reason: String?
 }

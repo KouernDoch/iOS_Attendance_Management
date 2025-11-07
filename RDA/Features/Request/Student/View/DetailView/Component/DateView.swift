@@ -16,15 +16,30 @@ struct DateView: View {
     var iconUrl: String = "calendar"
     
     private var formattedDate: String {
-        let inputFormatter = ISO8601DateFormatter()
-        let outputFormatter = DateFormatter()
-        outputFormatter.dateFormat = "MM/dd/yyyy"
         
-        if let date = inputFormatter.date(from: selectedDate) {
-            return outputFormatter.string(from: date)
-        } else {
-            return selectedDate
+        let timeFormatter = DateFormatter()
+        timeFormatter.dateFormat = "HH:mm:ss"
+        timeFormatter.locale = Locale(identifier: "en_US_POSIX")
+        
+        if let date = timeFormatter.date(from: selectedDate) {
+            let timeOutputFormatter = DateFormatter()
+            timeOutputFormatter.dateFormat = "HH:mm"
+            return timeOutputFormatter.string(from: date)
         }
+        
+        
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "yyyy-MM-dd"
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+        
+        if let date = dateFormatter.date(from: selectedDate) {
+            let dateOutputFormatter = DateFormatter()
+            dateOutputFormatter.dateFormat = "dd MMM yyyy" // "07 Nov 2025"
+            return dateOutputFormatter.string(from: date)
+        }
+        
+        
+        return selectedDate
     }
     
     var body: some View {
@@ -54,7 +69,7 @@ struct DateView: View {
 
 
 #Preview {
-    DateView(label: "Start Date", selectedDate: "Apr 10, 2025")
+    DateView(label: "Start Date", selectedDate: "15:00:00")
         .environmentObject(LanguageManager())
 }
 

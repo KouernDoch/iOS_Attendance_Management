@@ -83,7 +83,7 @@ struct AdminRequestView : View {
                                                     name: item.appUser.fullName,
                                                     title: item.categoryType,
                                                     decs: item.reason, imageProfile: "student1",
-                                                    time: item.leaveTime ?? "",
+                                                    time: item.requestTime ?? "",
                                                     date: item.requestDate,
                                                     status: Binding(
                                                     get: { item.status },
@@ -101,7 +101,7 @@ struct AdminRequestView : View {
                                             NavigationLink(
                                                 destination: PermissionDetailView(role: UserRoles.admin, permissionId: item.permissionID, mockPermissionDetailData: mockDataViewModel)
                                             ){
-                                                CustomAdminRequestCard( name: item.appUser.fullName, title: item.categoryType, decs: item.reason, imageProfile: "student2", time: item.leaveTime ?? "", date: item.requestDate, status: .constant(item.status), permissionID: item.permissionID , mockDataViewModel: mockDataViewModel,
+                                                CustomAdminRequestCard( name: item.appUser.fullName, title: item.categoryType, decs: item.reason, imageProfile: "student2", time: item.requestTime ?? "", date: item.requestDate, status: .constant(item.status), permissionID: item.permissionID , mockDataViewModel: mockDataViewModel,
                                                 isChangeStatus: $isChangeStatus)
                                             }
                                         }

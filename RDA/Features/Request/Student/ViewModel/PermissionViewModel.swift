@@ -57,6 +57,25 @@ class PermissionViewModel : ObservableObject {
             })
             .store(in: &cancellables)
     }
+    func updateRequestPermission(permissionId: String, categoryType: String, shiftType: ShiftType, permissionRequest: PermissionRequest) {
+        isLoading = true
+        errorMessage = nil
+        
+        service.editpermissionRequest(permissionId: permissionId, categoryType: categoryType, shiftType: shiftType, permissionRequest: permissionRequest)
+            .sink(receiveCompletion: {
+                [weak self] completion in
+                self?.isLoading = false
+                if case let .failure(error) = completion {
+                    print("Error updating permission: \(error)")
+                    self?.errorMessage = error.localizedDescription
+                }
+            }, receiveValue: { [weak self] permissionDetailResponse in
+                print("✅ Successfully fetched \(permissionDetailResponse) items")
+                self?.permissionDetailResponse = permissionDetailResponse
+                self?.permissionDetail = permissionDetailResponse.payload
+            })
+            .store(in: &cancellables)
+    }
 //    func postRequestPermission(/*requestDate: String?, leaveTime: String?, arriveTime: String?, reason: String?*/){
 //        //let newRequestPermission = PermissionRequest(requestDate: requestDate, leaveTime: leaveTime, arriveTime: arriveTime, reason: reason)
 //        let newRequestPermission = PermissionRequest(requestDate: "2025-10-27", leaveTime: "10:30", arriveTime: "14:30", reason: "hekekke")

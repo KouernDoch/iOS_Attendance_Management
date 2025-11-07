@@ -21,7 +21,7 @@ struct Item: Codable {
     let permissionID: String
     let appUser: AppUser
     let categoryType, requestDate: String
-    let leaveTime: String?
+    let requestTime: String?
     let shift: String
     let reason: String
     var status: Status
@@ -30,7 +30,7 @@ struct Item: Codable {
 
     enum CodingKeys: String, CodingKey {
         case permissionID = "permissionId"
-        case appUser, categoryType, requestDate, leaveTime, shift, reason, status, createdAt, updatedAt, adminResponseDTO
+        case appUser, categoryType, requestDate, requestTime, shift, reason, status, createdAt, updatedAt, adminResponseDTO
     }
 }
 

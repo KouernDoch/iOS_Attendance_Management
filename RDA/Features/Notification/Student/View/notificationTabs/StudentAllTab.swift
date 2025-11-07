@@ -5,7 +5,7 @@ struct StudentAllTab: View {
     @Binding var allNoticBadge: Int?
     @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
-    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
+//    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
@@ -36,7 +36,7 @@ struct StudentAllTab: View {
                 allNoticBadge = notifications.filter { !$0.isRead }.count
             }
             .navigationDestination(item: $selectedNotification, destination: { _ in
-                PermissionDetailRequestView(role: UserRoles.admin, mockDataViewModel: mockDataViewModel)
+//                PermissionDetailRequestView(role: UserRoles.admin, mockDataViewModel: mockDataViewModel)
             })
         }
     }

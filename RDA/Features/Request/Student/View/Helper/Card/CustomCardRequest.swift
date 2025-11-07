@@ -32,6 +32,35 @@ struct CustomRequestCard: View {
             return .warning
         }
     }
+    
+    private var formattedTime: String {
+        let timeFormatter = DateFormatter()
+        timeFormatter.dateFormat = "HH:mm:ss"
+        timeFormatter.locale = Locale(identifier: "en_US_POSIX")
+        
+        if let date = timeFormatter.date(from: time) {
+            let outputFormatter = DateFormatter()
+            outputFormatter.dateFormat = "HH:mm"
+            return outputFormatter.string(from: date)
+        }
+        
+        return time
+    }
+
+    private var formattedDate: String {
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "yyyy-MM-dd"
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+        
+        if let date = dateFormatter.date(from: date) {
+            let outputFormatter = DateFormatter()
+            outputFormatter.dateFormat = "dd MMM yyyy"
+            return outputFormatter.string(from: date)
+        }
+        
+        return date
+    }
+    
     var body: some View {
         HStack(spacing: 0){
             VStack(alignment: .leading, spacing: 15){
@@ -72,7 +101,7 @@ struct CustomRequestCard: View {
                             .foregroundStyle(.secon)
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                             .fontWeight(.medium)
-                        Text(languageManager.localizedString(forKey: date))
+                        Text(languageManager.localizedString(forKey: formattedDate))
                             .foregroundStyle(colorScheme == .dark ? .white : .gray)
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     }
@@ -81,7 +110,7 @@ struct CustomRequestCard: View {
                             .foregroundStyle(.secon)
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                             .fontWeight(.medium)
-                        Text(languageManager.localizedString(forKey: time))
+                        Text(languageManager.localizedString(forKey: formattedTime))
                             .foregroundStyle(colorScheme == .dark ? .white : .gray)
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     }
