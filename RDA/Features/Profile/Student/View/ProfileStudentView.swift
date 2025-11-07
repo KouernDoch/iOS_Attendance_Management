@@ -29,7 +29,7 @@ struct ProfileStudentView: View{
             ScrollView{
                 VStack(alignment: .leading){
                     VStack(alignment: .leading){
-                        ProfileInformation(role: role, imageUrl: $imageUrl, name: $name, email: $email)
+                        ProfileInformation(role: role, imageUrl: imageUrl, name: name, email: email)
                             .frame(maxWidth: .infinity)
                     }
                     .padding()

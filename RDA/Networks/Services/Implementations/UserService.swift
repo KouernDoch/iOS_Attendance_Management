@@ -66,7 +66,7 @@ final class UserService: UserServiceProtocol {
         return response
     }
     func loadAdminProfile() async throws -> AdminProfileModel {
-        let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.userInfo, method: .GET, type: AdminProfileModel.self)
+        let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.userInfo, method: .GET, type: AdminProfileModel.self, requiresAuth: true)
         return response
     }
 }
