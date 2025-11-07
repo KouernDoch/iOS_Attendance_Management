@@ -58,18 +58,5 @@ class ForgotPasswordViewModel: ObservableObject {
         }catch{
             errorMessage = error.localizedDescription
         }
-
-//        Just(mockResponse)
-//            .delay(for: .seconds(2), scheduler: DispatchQueue.main)
-//            .sink(receiveCompletion: { _ in },
-//                  receiveValue: { [weak self] response in
-//                self?.isLoading = false
-//                if response.status == "OK" {
-//                    self?.isSentOPT = true
-//                } else {
-//                    self?.errorMessage = response.message
-//                }
-//            })
-//            .store(in: &cancellables)
     }
 }
