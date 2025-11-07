@@ -25,10 +25,17 @@ struct CalendaLabel: View {
             ZStack(alignment: .topTrailing) {
                 HStack{
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(isDateSelected ? selectedDate.formatted(.dateTime.month(.abbreviated).day().year()) : "--:--:--")
-                            .foregroundStyle(.gra)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                            .fontWeight(.medium)
+                        if(colorScheme == .dark){
+                            Text(isDateSelected ? selectedDate.formatted(.dateTime.month(.abbreviated).day().year()) : "--:--:--")
+                                .foregroundStyle(.white)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                .fontWeight(.medium)
+                        }else{
+                            Text(isDateSelected ? selectedDate.formatted(.dateTime.month(.abbreviated).day().year()) : "--:--:--")
+                                .foregroundStyle(.gra)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                .fontWeight(.medium)
+                        }
                     }
                     Spacer()
                     Button(action:{
@@ -36,9 +43,15 @@ struct CalendaLabel: View {
                             showDatePicker.toggle()
                         }
                     }){
-                        Image(systemName: "calendar")
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                            .foregroundStyle(.prime)
+                        if(colorScheme == .dark){
+                            Image(systemName: "calendar")
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundStyle(.white)
+                        }else{
+                            Image(systemName: "calendar")
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundStyle(.prime)
+                        }
                     }
                     
                 }

@@ -34,15 +34,28 @@ struct DateView: View {
                 .fontWeight(.medium)
             ZStack(alignment: .topTrailing) {
                 HStack(spacing: 15){
-                    Image(systemName: iconUrl)
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                        .foregroundStyle(.prime)
-                    
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(languageManager.localizedString(forKey: formattedDate))
-                            .foregroundStyle(.gra)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                            .fontWeight(.medium)
+                    if(colorScheme == .dark){
+                        Image(systemName: iconUrl)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                            .foregroundStyle(.white)
+                        
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(languageManager.localizedString(forKey: formattedDate))
+                                .foregroundStyle(.white)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                .fontWeight(.medium)
+                        }
+                    }else {
+                        Image(systemName: iconUrl)
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                            .foregroundStyle(.prime)
+                        
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(languageManager.localizedString(forKey: formattedDate))
+                                .foregroundStyle(.gra)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                .fontWeight(.medium)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity,alignment: .leading)
