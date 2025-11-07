@@ -305,6 +305,8 @@
 "name" = "Name";
 "schedule" = "Schedule";
 "upload_excel" = "Upload Excel";
+"pin_not_match" = "PIN does not match";
+
 
 
 

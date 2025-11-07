@@ -15,13 +15,10 @@ class PinCodeViewModel : ObservableObject {
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
     @Published var isVerified: Bool = false
-    
     @Published var fallbackpin: String = ""
-    @Published var isFaceId: Bool = false    
-    
-    
-    
-    
+    @Published var isFaceId: Bool = false
+    @Published var isMatchPin : Bool = false
+    @Published var isSetPinCode : Bool = false
     
     private var cancellables = Set<AnyCancellable>()
     
@@ -39,33 +36,18 @@ class PinCodeViewModel : ObservableObject {
             .store(in: &cancellables)
     }
     
-//    func verifyPIN() async {
-//        guard pinCode.count == 7 else {
-//            errorMessage = "Please enter a 6-digit PIN."
-//            return
-//        }
-//        
-//        isLoading = true
-//        errorMessage = nil
-//        
-//        try? await Task.sleep(nanoseconds: 1_000_000_000)
-//        
-//        if pinCode == "123456" {
-//            isVerified = true
-//        } else {
-//            errorMessage = "Invalid OTP Code. Please try again."
-//        }
-//        
-//        isLoading = false
-//    }
-    
-     func verifyPIN() async {
-        isVerified = pinCode.count == 6
+    func verifyPIN() async {
+        if pinCode.count == 6 {
+            isVerified = true
+            savePinCode()
+            isSetPinCode = true
+        } else {
+            isVerified = false
+        }
     }
     
     func addValue(_value: Int) {
         let maxLength = 6
-        
         if pinCode.count < maxLength {
             pinCode += "\(_value)"
         }
@@ -84,8 +66,14 @@ class PinCodeViewModel : ObservableObject {
     }
     
     func reset() {
-        pinCode = ""
-        fallbackpin = ""
+        UserDefaults.standard.removeObject(forKey: "pinCode")
+    }
+    
+    func savePinCode() {
+        UserDefaults.standard.set(pinCode, forKey: "pinCode")
+    }
+    
+    func getPinCode() -> String? {
+        return UserDefaults.standard.string(forKey: "pinCode")
     }
 }
-

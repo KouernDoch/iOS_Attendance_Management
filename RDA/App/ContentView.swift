@@ -171,7 +171,7 @@ struct ContentView: View {
                 }
             }
             .navigationDestination(isPresented: $showPin) {
-                PINCodeView()
+                PinView()
             }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {

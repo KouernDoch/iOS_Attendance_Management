@@ -288,6 +288,7 @@
 "name" = "이름";
 "schedule" = "시간표";
 "upload_excel" = "엑셀 업로드";
+"pin_not_match" = "PIN이 일치하지 않습니다";
 
 
 
