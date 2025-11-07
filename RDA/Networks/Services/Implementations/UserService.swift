@@ -23,6 +23,7 @@ final class UserService: UserServiceProtocol {
         
         let response = try await NetworkManager.shared.postData(
             to: APIEndpoints.login,
+//            method: .POST,
             body: loginRequest,
             type: AuthModel.self
         )
@@ -43,6 +44,7 @@ final class UserService: UserServiceProtocol {
             let logoutRequest = LogoutRequest(refreshToken: refreshToken)
             _ = try await NetworkManager.shared.postData(
                 to: APIEndpoints.logout,
+//                method: .POST,
                 body: logoutRequest,
                 type: EmptyResponse.self
             )
