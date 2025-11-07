@@ -3,4 +3,5 @@ protocol UserServiceProtocol {
     func login(email: String, password: String) async throws -> AuthModel
     func logout() async throws
     func forgotPassword(email: String) async throws -> ForgotPasswordModel
+    func verifyOPT(email: String, otp: String) async throws -> SuccessResponse
 }

@@ -23,6 +23,7 @@ final class UserService: UserServiceProtocol {
         
         let response = try await NetworkManager.shared.postData(
             to: APIEndpoints.login,
+//            method: .POST,
             body: loginRequest,
             type: AuthModel.self
         )
@@ -43,6 +44,7 @@ final class UserService: UserServiceProtocol {
             let logoutRequest = LogoutRequest(refreshToken: refreshToken)
             _ = try await NetworkManager.shared.postData(
                 to: APIEndpoints.logout,
+//                method: .POST,
                 body: logoutRequest,
                 type: EmptyResponse.self
             )
@@ -52,6 +54,12 @@ final class UserService: UserServiceProtocol {
     func forgotPassword(email: String) async throws -> ForgotPasswordModel{
         let request = ForgotPasswordRequest(email: email)
         let respone = try await NetworkManager.shared.postData(to: APIEndpoints.forgotPassword, body: request, type: ForgotPasswordModel.self)
+        return respone
+    }
+    
+    func verifyOPT(email: String, otp: String) async throws -> SuccessResponse{
+        let request = VerifyOTPRequest(email: email, otp: otp)
+        let respone = try await NetworkManager.shared.postData(to: APIEndpoints.verifyOTP, body: request, type: SuccessResponse.self)
         return respone
     }
 }
