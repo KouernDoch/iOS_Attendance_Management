@@ -3,12 +3,22 @@
 import Foundation
 import SwiftUI
 
-final class UserService: UserServiceProtocol {
+final class UserService: UserServiceProtocol {    
     static let shared = UserService()
     private init() {}
     
-    func login(email: String, password: String, deviceID: String, fcmToken: String) async throws -> AuthModel {
-        let loginRequest = LoginRequest(email: email, password: password, deviceID: deviceID, fcmToken: fcmToken)
+    func login(email: String, password: String) async throws -> AuthModel {
+        let creds = Authentication.shared.getCredentials()
+        let deviceID = creds.deviceID ?? ""
+        let fcmToken = creds.fcmToken ?? ""
+        
+        let loginRequest = LoginRequest(
+            email: email,
+            password: password,
+            deviceID: deviceID,
+            fcmToken: fcmToken
+        )
+        
         let response = try await NetworkManager.shared.postData(
             to: APIEndpoints.login,
             body: loginRequest,
@@ -19,9 +29,10 @@ final class UserService: UserServiceProtocol {
         Authentication.shared.setCredentials(
             accessToken: response.payload.accessToken,
             refreshToken: response.payload.refreshToken,
-            role: response.payload.role
+            role: response.payload.role,
+            deviceID: deviceID,
+            fcmToken: fcmToken
         )
-        
         return response
     }
 }
