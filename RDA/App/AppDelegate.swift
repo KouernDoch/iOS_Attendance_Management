@@ -1,4 +1,5 @@
 import Foundation
+import SwiftKeychainWrapper
 import UIKit
 import UserNotifications
 import FirebaseCore
@@ -50,13 +51,16 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         Messaging.messaging().apnsToken = deviceToken
         
         // log device token
-        let token = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
-        print("device token",token)
+        let deviceID = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
+        KeychainWrapper.standard.set(deviceID, forKey: Authentication.KeychainKey.deviceID.rawValue)
+        print("device token",deviceID)
     }
     
     // handle fcm token
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
-        print("fcm token: \(fcmToken ?? "no fcm token")")
+        if let fcmToken = fcmToken{
+            KeychainWrapper.standard.set(fcmToken, forKey: Authentication.KeychainKey.fcmToken.rawValue)
+            print("fcm token: \(fcmToken)")
+        }
     }
-    
 }
