@@ -54,4 +54,10 @@ final class UserService: UserServiceProtocol {
         let respone = try await NetworkManager.shared.postData(to: APIEndpoints.forgotPassword, body: request, type: ForgotPasswordModel.self)
         return respone
     }
+    
+    func verifyOPT(email: String, otp: String) async throws -> SuccessResponse{
+        let request = VerifyOTPRequest(email: email, otp: otp)
+        let respone = try await NetworkManager.shared.postData(to: APIEndpoints.verifyOTP, body: request, type: SuccessResponse.self)
+        return respone
+    }
 }

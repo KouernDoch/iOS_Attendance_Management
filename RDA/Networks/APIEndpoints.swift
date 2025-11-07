@@ -12,4 +12,7 @@ enum APIEndpoints {
     static var forgotPassword: String{
         return "\(baseURL)/auths/forgot-password"
     }
+    static var verifyOTP: String{
+        return "\(baseURL)/auths/verify-otp"
+    }
 }
