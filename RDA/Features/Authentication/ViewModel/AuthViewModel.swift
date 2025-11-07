@@ -106,9 +106,16 @@ final class AuthViewModel: ObservableObject {
         password = ""
         errorMessage = nil
         
-        Authentication.shared.clearCredentials()
-        isLoading = false
-        print("Logged out successfully")
+        do {
+            try await UserService.shared.logout()
+            Authentication.shared.clearCredentials()
+            isLoading = false
+            print("Logged out successfully")
+            print(" Logout successful")
+        } catch {
+            errorMessage = error.localizedDescription
+            print(" Logout error:", errorMessage ?? "")
+        }
     }
         
     func getUserRole() -> UserRoles {

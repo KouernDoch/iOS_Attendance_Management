@@ -3,6 +3,8 @@
 import Foundation
 import SwiftUI
 
+struct EmptyResponse: Decodable {}
+
 final class UserService: UserServiceProtocol {    
     static let shared = UserService()
     private init() {}
@@ -34,5 +36,22 @@ final class UserService: UserServiceProtocol {
             fcmToken: fcmToken
         )
         return response
+    }
+    
+    func logout() async throws {
+        if let refreshToken = Authentication.shared.getCredentials().refreshToken {
+            let logoutRequest = LogoutRequest(refreshToken: refreshToken)
+            _ = try await NetworkManager.shared.postData(
+                to: APIEndpoints.logout,
+                body: logoutRequest,
+                type: EmptyResponse.self
+            )
+        }
+    }
+    
+    func forgotPassword(email: String) async throws -> ForgotPasswordModel{
+        let request = ForgotPasswordRequest(email: email)
+        let respone = try await NetworkManager.shared.postData(to: APIEndpoints.forgotPassword, body: request, type: ForgotPasswordModel.self)
+        return respone
     }
 }
