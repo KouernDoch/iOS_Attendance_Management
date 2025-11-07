@@ -41,7 +41,7 @@ struct ContentView: View {
                             performBiometricAuth()
                         }
                     }
-                    Text(Authentication.shared.getRefreshToken() ?? "")
+//                    Text(Authentication.shared.getRefreshToken() ?? "")
 //                    Text(Authentication.shared.getCredentials(). ?? "")
                 }
                 .edgesIgnoringSafeArea(.bottom)

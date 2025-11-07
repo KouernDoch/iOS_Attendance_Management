@@ -32,16 +32,6 @@ class VerifyOTPViewModel: ObservableObject{
         
         isLoading = true
         errorMessage = nil
-        
-//        try? await Task.sleep(nanoseconds: 1_000_000_000)
-//        
-//        if otp == "123456" {
-//            isVerified = true
-//        } else {
-//            errorMessage = "Invalid OTP. Please try again."
-//        }
-//
-        
         do{
             let email = UserDefaults.standard.value(forKey: "current_email")
             let respone = try await UserService.shared.verifyOPT(email: email as! String, otp: otp)
