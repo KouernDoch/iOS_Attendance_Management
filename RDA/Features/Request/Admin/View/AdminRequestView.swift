@@ -35,39 +35,7 @@ struct AdminRequestView : View {
     @State private var selectedDateType : String = ""
     
 
-//    var overtimeList: [AdminOvertimeItem] {
-//        let formatter = DateFormatter()
-//        formatter.dateFormat = "dd MMM, yyyy" // Use correct format (check your mock data carefully)
-//
-//        return adminMockViewModel.overtimeList.filter { item in
-//            var matchesDate = true
-//            var matchesStatus = true
-//            var matchesDateType = true
-//
-//            
-//            if let selectedDate = selectedDate,
-//               let itemDate = formatter.date(from: item.startedTime) {
-//                matchesDate = Calendar.current.isDate(itemDate, inSameDayAs: selectedDate)
-//            }
-//
-//            
-//            if !selectedStatus.isEmpty {
-//                matchesStatus = item.status.rawValue == selectedStatus
-//            }
-//
-//            
-//            if !selectedDateType.isEmpty {
-//                // Suppose you want to filter by weekday/weekend type:
-//                if selectedDateType == "Weekday" {
-//                    matchesDateType = item.isWeekDay == true
-//                } else if selectedDateType == "Weekend" {
-//                    matchesDateType = item.isWeekDay == false
-//                }
-//            }
-//
-//            return matchesDate && matchesStatus && matchesDateType
-//        }
-//    }
+
 
 
     var body: some View {

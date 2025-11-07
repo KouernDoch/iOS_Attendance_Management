@@ -72,8 +72,7 @@ struct StudentRequestView : View {
                                     }
                                     
                                     if(tabname == "Permission"){
-                                        ForEach(/*permissionViewModel.permissionResponseList*/
-                                            mockDataViewModel.permissionList, id: \.permissionID){ item in
+                                        ForEach(permissionViewModel.permissionResponseList, id: \.permissionID){ item in
                                             NavigationLink(
                                                 destination: PermissionDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, /*permissionViewModel: permissionViewModel*/mockDataViewModel: mockDataViewModel)
                                             ){
@@ -134,7 +133,7 @@ struct StudentRequestView : View {
                 refreshID = UUID()
             }
             .onAppear {
-                //permissionViewModel.getRequestPermission()
+                permissionViewModel.getRequestPermission()
 //                mockDataViewModel
 //                mockDataViewModel.getLeaveData()
 //                mockDataViewModel.getAllOvertime()

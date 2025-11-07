@@ -110,32 +110,7 @@ struct PermissionRequestView: View {
                     Spacer()
                     
                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: isFormatValid()){
-                        let user = AppUser(
-                            userID: UUID().uuidString,
-                            fullName: "User ",
-                            email: "user@example.com",
-                            userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP"),
-                            createdAt: "2025-10-01T09:00:00Z",
-                            updatedAt: "2025-10-30T09:00:00Z"
-                        )
                         
-                        let adminResponse = AdminResponseDTO(responseDialog: "Approved by Admin ")
-                        
-                        let newItem = Item(
-                            permissionID: UUID().uuidString,
-                            appUser: user,
-                            categoryType: category,
-                            requestDate: selectedDate.formatted(.dateTime.month(.abbreviated).day().year()),
-                            leaveTime: selectedCheckInTime.formatted(.dateTime.hour().minute()) ,
-                            shift: shiftType.rawValue,
-                            reason: briefReason,
-                            status: .pending,
-                            createdAt: "2025-10-01T09:00:00Z",
-                            updatedAt: "2025-10-30T09:00:00Z",
-                            adminResponseDTO: adminResponse
-                        )
-                        mockData.addPermission(newItem)
-                        mockData.refreshAllLists()
                         dismiss()
                     }
                 }

@@ -37,11 +37,11 @@ struct Item: Codable {
 struct AppUser: Codable {
     let userID, fullName, email: String
     let userInfo: UserInfor
-    let createdAt, updatedAt: String
+//    let createdAt, updatedAt: String
 
     enum CodingKeys: String, CodingKey {
         case userID = "userId"
-        case fullName, email, userInfo, createdAt, updatedAt
+        case fullName, email, userInfo /*createdAt, updatedAt*/
     }
 }
 

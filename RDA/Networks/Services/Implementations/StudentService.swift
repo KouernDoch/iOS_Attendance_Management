@@ -11,13 +11,14 @@ import Combine
 class StudentService {
     private let baseURL = URL(string: "http://96.9.81.187:9091/api/v1/permission/own/permission?page=1&size=10")!
     private let cancellables = Set<AnyCancellable>()
-    
+    let token = Authentication.shared.getAccessToken()
     func getAllOwnPermission() -> AnyPublisher<PermissionResponse, Error> {
-        var request = URLRequest(url: baseURL)
+        let url = URL(string: "\(APIEndpoints.baseURL)/permission/own/permission?page=1&size=10")!
+        var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "accept")
         request.setValue(
-            "Bearer eyJhbGciOiJIUzUxMiJ9.eyJ1aWQiOiI5MWE2YTE1OC0zMDhlLTQwYTAtOTMzZC0zOTg4YThhOGM5YTMiLCJkaWQiOiJYWFhYWFhYWC1YWFhYWFhYWFhYWFhYWCIsInN1YiI6InRyYUBnbWFpbC5jb20iLCJpYXQiOjE3NjE4MDYwMjMsImV4cCI6MTc2MTgxMzIyM30.D4J5uOV3vtyaBbGDh0JHQ44bT4SjbM3P03amWXIUodfcgkZOBvoAubEAiWpVF_WQ6gj-SVQYiqeMb4iXCDugow",
+            "Bearer \(token ?? "")",
             forHTTPHeaderField: "Authorization"
         )
         

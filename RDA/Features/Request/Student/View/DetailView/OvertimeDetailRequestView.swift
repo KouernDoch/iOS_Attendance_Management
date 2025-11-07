@@ -162,40 +162,7 @@ struct OvertimeDetailRequestView : View {
                                 HStack{
                                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/) {
                                         
-                                        let startedTime = EdTime(hour: startHour, minute: 0, second: 0, nano: 0)
-                                        let endedTime = EdTime(hour: endHour, minute: 0, second: 0, nano: 0)
                                         
-
-                                        let user = CurrentUserInfo(
-                                            userID: mockDataViewModel.overtimeDetail?.currentUser.userID ?? "",
-                                            fullName: mockDataViewModel.overtimeDetail?.currentUser.fullName ?? "",
-                                            email: mockDataViewModel.overtimeDetail?.currentUser.email ?? "",
-                                            userInfo: UserInfoOvertime(
-                                                role: mockDataViewModel.leaveDetail?.appUser.userInfo.role ?? "",
-                                                imageURL: mockDataViewModel.leaveDetail?.appUser.userInfo.imageURL ?? "",
-                                                university: mockDataViewModel.leaveDetail?.appUser.userInfo.university ?? ""
-                                            ),
-                                            createdAt: ISO8601DateFormatter().string(from: Date()),
-                                            updatedAt: ISO8601DateFormatter().string(from: Date())
-                                        )
-                                        
-                                        let newOvertime = PayloadItem(
-                                            overtimeID: UUID().uuidString,
-                                            requestTime: selectedDate.formatted(.dateTime.month(.abbreviated).day().year()),
-                                            startedTime: startedTime,
-                                            endedTime: endedTime,
-                                            objective: briefReason,
-                                            duration: "\(endHour - startHour) hours",
-                                            status: .pending,
-                                            isWeekDay: true,
-                                            rejectionReason: "",
-                                            currentUser: user,
-                                            createdAt: ISO8601DateFormatter().string(from: Date()),
-                                            updatedAt: ISO8601DateFormatter().string(from: Date())
-                                        )
-                                        
-                                        mockDataViewModel.updateOvertime(by: overtimeId, with: newOvertime)
-                                        mockDataViewModel.refreshAllLists()
                                         dismiss()
                                     }
                                 }

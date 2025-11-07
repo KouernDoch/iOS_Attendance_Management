@@ -137,32 +137,7 @@ struct LeaveDetailRequestView: View {
                             if isEdit{
                                 HStack{
                                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/){
-                                        let user = AppUser(
-                                            userID: mockDataViewModel.leaveDetail?.appUser.userID ?? "",
-                                            fullName: mockDataViewModel.leaveDetail?.appUser.fullName ?? "",
-                                            email: mockDataViewModel.leaveDetail?.appUser.email ?? "",
-                                            userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP"),
-                                            createdAt: "2025-10-01T09:00:00Z",
-                                            updatedAt: "2025-10-30T09:00:00Z"
-                                        )
                                         
-                                        let adminResponse = AdminResponseDTO(responseDialog: "Approved by Admin ")
-                                        
-                                        let newItem = Item(
-                                            permissionID: permissionId,
-                                            appUser: user,
-                                            categoryType: category,
-                                            requestDate: selectedStartDate.formatted(.dateTime.month(.abbreviated).day().year()),
-                                            leaveTime: selectedStartTime.formatted(.dateTime.hour().minute()) ,
-                                            shift: shiftType.rawValue,
-                                            reason: briefReason,
-                                            status: .pending,
-                                            createdAt: "2025-10-01T09:00:00Z",
-                                            updatedAt: "2025-10-30T09:00:00Z",
-                                            adminResponseDTO: adminResponse
-                                        )
-                                        mockDataViewModel.updateLeave(by: permissionId, with: newItem)
-                                        mockDataViewModel.refreshAllLists()
                                         dismiss()
                                     }
                                 }

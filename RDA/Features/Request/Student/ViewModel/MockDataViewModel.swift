@@ -34,9 +34,8 @@ class MockDataViewModel: ObservableObject {
                 userID: UUID().uuidString,
                 fullName: "User \(i)",
                 email: "user\(i)@example.com",
-                userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP"),
-                createdAt: "2025-10-01T09:00:00Z",
-                updatedAt: "2025-10-30T09:00:00Z"
+                userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP")
+                
             )
             
             let adminResponse = i % 2 == 0 ? AdminResponseDTO(responseDialog: "Approved by Admin \(i)") : nil
@@ -65,9 +64,7 @@ class MockDataViewModel: ObservableObject {
                 userID: UUID().uuidString,
                 fullName: "User \(i)",
                 email: "user\(i)@example.com",
-                userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP"),
-                createdAt: "2025-10-01T09:00:00Z",
-                updatedAt: "2025-10-30T09:00:00Z"
+                userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP")
             )
             
             let adminResponse = i % 2 == 0 ? AdminResponseDTO(responseDialog: "Approved by Admin \(i)") : nil

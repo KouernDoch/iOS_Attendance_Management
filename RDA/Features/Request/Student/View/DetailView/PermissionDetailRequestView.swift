@@ -193,32 +193,7 @@ struct PermissionDetailRequestView : View {
                             if isEdit{
                                 HStack{
                                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/){
-                                        let user = AppUser(
-                                            userID: mockDataViewModel.permissionDetail?.appUser.userID ?? "",
-                                            fullName: mockDataViewModel.permissionDetail?.appUser.fullName ?? "",
-                                            email: mockDataViewModel.permissionDetail?.appUser.email ?? "",
-                                            userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP"),
-                                            createdAt: "2025-10-01T09:00:00Z",
-                                            updatedAt: "2025-10-30T09:00:00Z"
-                                        )
                                         
-                                        let adminResponse = AdminResponseDTO(responseDialog: "Approved by Admin ")
-                                        
-                                        let newItem = Item(
-                                            permissionID: permissionId,
-                                            appUser: user,
-                                            categoryType: category,
-                                            requestDate: selectedDate.formatted(.dateTime.month(.abbreviated).day().year()),
-                                            leaveTime: selectedStartTime.formatted(.dateTime.hour().minute()) ,
-                                            shift: shiftType.rawValue,
-                                            reason: briefReason,
-                                            status: .pending,
-                                            createdAt: "2025-10-01T09:00:00Z",
-                                            updatedAt: "2025-10-30T09:00:00Z",
-                                            adminResponseDTO: adminResponse
-                                        )
-                                        mockDataViewModel.updatePermission(by: permissionId, with: newItem)
-                                        mockDataViewModel.refreshAllLists()
                                         dismiss()
                                     }
                                 }
