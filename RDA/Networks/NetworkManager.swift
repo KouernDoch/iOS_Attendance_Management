@@ -56,7 +56,6 @@
 //}
 import Foundation
 
-// MARK: - Models for API Responses
 struct ApiSuccessResponse<T: Decodable>: Decodable {
     let message: String?
     let status: String?
@@ -82,17 +81,14 @@ struct ApiErrorResponse: Decodable, Error {
     }
 }
 
-// MARK: - HTTP Method
 enum HTTPMethod: String {
     case GET, POST, PUT, DELETE
 }
 
-// MARK: - Network Manager
 final class NetworkManager {
     static let shared = NetworkManager()
     private init() {}
 
-    // MARK: - General Fetch Request
     func fetchData<T: Decodable>(
         from urlString: String,
         type: T.Type,
@@ -108,12 +104,10 @@ final class NetworkManager {
         request.httpMethod = method.rawValue
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
-        // Attach body if provided
         if let body = body {
             request.httpBody = try JSONEncoder().encode(body)
         }
-
-        // Attach token if needed
+        
         if requiresAuth, let token = Authentication.shared.getAccessToken() {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
@@ -126,9 +120,7 @@ final class NetworkManager {
 
         switch httpResponse.statusCode {
         case 200..<300:
-            // Try decoding to your expected type (T)
             if data.isEmpty {
-                // In case of 204 No Content
                 if let empty = EmptyResponse() as? T {
                     return empty
                 }
@@ -153,7 +145,6 @@ final class NetworkManager {
         }
     }
 
-    // MARK: - POST Shortcut (for cleaner calls)
     func postData<T: Encodable, U: Decodable>(
         to urlString: String,
         body: T,
