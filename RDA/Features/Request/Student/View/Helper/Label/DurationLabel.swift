@@ -15,39 +15,41 @@ struct DurationLabel : View {
     var labelName : String = "Duration"
     var iconUrl : String = "clock.arrow.circlepath"
     var body: some View {
-        VStack(alignment: .leading, spacing: 15){
+        VStack(alignment: .leading, spacing: 10){
             Text(languageManager.localizedString(forKey: labelName))
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                .fontWeight(.medium)
             ZStack(alignment: .topTrailing) {
-                HStack{
+                HStack(spacing: 15){
                     if(isViewOnly){
                         Image(systemName: iconUrl)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                             .foregroundStyle(.prime)
                     }
                     VStack(alignment: .leading) {
                         Text(duration)
                             .foregroundStyle(.gra)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                            .fontWeight(.medium)
                     }
                     Spacer()
                     if(!isViewOnly){
                         Image(systemName: iconUrl)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                             .foregroundStyle(.prime)
                     }
                 }
                 .padding(.vertical, 16)
                 .padding(.horizontal)
                 .background(.thinMaterial)
-                .cornerRadius(15)
+                .cornerRadius(10)
                 
             }
         }
     }
 }
 
-#Preview {
-    DurationLabel(duration: "10", isViewOnly: true)
-        .environmentObject(LanguageManager.shared)
-}
+//#Preview {
+//    DurationLabel(duration: "10", isViewOnly: true)
+//        .environmentObject(LanguageManager.shared)
+//}

@@ -53,25 +53,27 @@ struct DateView: View {
 
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 15){
+        VStack(alignment: .leading, spacing: 10){
             Text(languageManager.localizedString(forKey: label))
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                .fontWeight(.medium)
             ZStack(alignment: .topTrailing) {
-                HStack(spacing: 12){
+                HStack(spacing: 15){
                     Image(systemName: iconUrl)
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                         .foregroundStyle(.prime)
                     
                     VStack(alignment: .leading, spacing: 2) {
                         Text(languageManager.localizedString(forKey: formattedDate))
                             .foregroundStyle(.gra)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                            .fontWeight(.medium)
                     }
                 }
                 .frame(maxWidth: .infinity,alignment: .leading)
                 .padding()
                 .background(.thinMaterial)
-                .cornerRadius(15)
+                .cornerRadius(10)
             }
         }
     }

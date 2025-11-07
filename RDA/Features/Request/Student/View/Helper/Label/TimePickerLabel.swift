@@ -21,17 +21,19 @@ struct TimePickerLabel: View {
     @Binding var selectedCheckInTime: Date
     @Binding var isSelectedTime: Bool
     @Binding var showTimePicker : Bool
+    var iconUrl: String = "clock.arrow.trianglehead.counterclockwise.rotate.90"
     var body: some View {
-        VStack(alignment: .leading, spacing: 15){
+        VStack(alignment: .leading, spacing: 10){
             Text(languageManager.localizedString(forKey: labelName))
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                .fontWeight(.medium)
             ZStack(alignment: .topTrailing) {
-               
                 HStack{
                     VStack(alignment: .leading, spacing: 2) {
                         Text(isSelectedTime ? selectedCheckInTime.formatted(date: .omitted, time: .shortened) : "--:--")
                             .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.8) : Color.gra)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .callout).pointSize))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                            .fontWeight(.medium)
                     }
                     Spacer()
                     Button(action:{
@@ -39,21 +41,23 @@ struct TimePickerLabel: View {
                             showTimePicker.toggle()
                         }
                     }){
-                        Image(colorScheme == .dark ? "clockTimeLight" : "clockTimeDark")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 20, height: 20)
+                        if(colorScheme == .dark){
+                            Image(systemName: iconUrl)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundStyle(.white)
+                        }else{
+                            Image(systemName: iconUrl)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundStyle(.primary)
+                        }
+                       
                     }
                     
                 }
-                
+                .frame(maxWidth: .infinity,alignment: .leading)
                 .padding()
                 .background(.thinMaterial)
-                .cornerRadius(15)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color.gray.opacity(0.3), style: StrokeStyle(lineWidth: 1))
-                }
+                .cornerRadius(10)
             }
         }
     }
