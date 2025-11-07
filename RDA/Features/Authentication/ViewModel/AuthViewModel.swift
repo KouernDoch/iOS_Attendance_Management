@@ -5,8 +5,6 @@ import Combine
 final class AuthViewModel: ObservableObject {
     @Published var email = ""
     @Published var password = ""
-    @Published var deviceID = "f9e8d7c6-b5a4-3210-fedc-ba9876543210"
-    @Published var fcmToken = "dGVzdF9mY21fdG9rZW5fc3RhZmZfYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnc3eHl6MTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3"
     
     
     
@@ -89,7 +87,7 @@ final class AuthViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         do {
-            let user = try await UserService.shared.login(email: email, password: password, deviceID: deviceID, fcmToken: fcmToken)
+            let user = try await UserService.shared.login(email: email, password: password)
             self.currentUser = user
             self.isAuthenticated = true
             self.errorMessage = nil
@@ -108,9 +106,16 @@ final class AuthViewModel: ObservableObject {
         password = ""
         errorMessage = nil
         
-        Authentication.shared.clearCredentials()
-        isLoading = false
-        print("Logged out successfully")
+        do {
+            try await UserService.shared.logout()
+            Authentication.shared.clearCredentials()
+            isLoading = false
+            print("Logged out successfully")
+            print(" Logout successful")
+        } catch {
+            errorMessage = error.localizedDescription
+            print(" Logout error:", errorMessage ?? "")
+        }
     }
         
     func getUserRole() -> UserRoles {
