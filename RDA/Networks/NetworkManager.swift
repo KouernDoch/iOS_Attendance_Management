@@ -26,7 +26,7 @@ struct ApiErrorResponse: Decodable, Error {
 }
 
 enum HTTPMethod: String {
-    case GET, POST, PUT, DELETE
+    case GET, POST, PUT, PATCH, DELETE
 }
 
 final class NetworkManager {
@@ -95,6 +95,27 @@ final class NetworkManager {
         type: U.Type
     ) async throws -> U {
         try await fetchData(from: urlString, method: .POST, type: type, body: body)
+    }
+    func deleteData<T: Encodable, U: Decodable>(
+        to urlString: String,
+        body: T,
+        type: U.Type
+    ) async throws -> U {
+        try await fetchData(from: urlString, method: .DELETE, type: type, body: body)
+    }
+    func putData<T: Encodable, U: Decodable>(
+        to urlString: String,
+        body: T,
+        type: U.Type
+    ) async throws -> U {
+        try await fetchData(from: urlString, method: .PUT, type: type, body: body)
+    }
+    func patchData<T: Encodable, U: Decodable>(
+        to urlString: String,
+        body: T,
+        type: U.Type
+    ) async throws -> U {
+        try await fetchData(from: urlString, method: .PATCH, type: type, body: body)
     }
 }
 
