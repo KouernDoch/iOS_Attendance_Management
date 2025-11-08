@@ -1,3 +1,7 @@
+// App
+"version_label" = "버전: %@";
+
+
 "home" = "홈";
 "attendance" = "출석";
 "request" = "요청";
