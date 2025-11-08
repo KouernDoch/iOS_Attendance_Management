@@ -46,21 +46,33 @@ struct CustomRequestCard: View {
         
         return time
     }
-
-    private var formattedDate: String {
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd"
-        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+    private func formattedDate(from date: String) -> String {
+        let possibleFormats = [
+            "yyyy-MM-dd",   // e.g. "2020-11-20"
+            "dd MMMM yyyy", // e.g. "10 November 2025"
+            "dd MMM yyyy"   // optional: "10 Nov 2025"
+        ]
         
-        if let date = dateFormatter.date(from: date) {
-            let outputFormatter = DateFormatter()
-            outputFormatter.dateFormat = "dd MMM yyyy"
-            return outputFormatter.string(from: date)
+        let outputFormatter = DateFormatter()
+        outputFormatter.dateFormat = "dd MMM yyyy" // → "10 Nov 2025"
+        outputFormatter.locale = Locale(identifier: "en_US_POSIX")
+        
+        for format in possibleFormats {
+            let inputFormatter = DateFormatter()
+            inputFormatter.dateFormat = format
+            inputFormatter.locale = Locale(identifier: "en_US_POSIX")
+            
+            if let dateObject = inputFormatter.date(from: date) {
+                return outputFormatter.string(from: dateObject)
+            }
         }
         
+        // fallback if none match
         return date
     }
-    
+
+
+    var iconUrl: String = "gauge.with.needle"
     var body: some View {
         HStack(spacing: 0){
             VStack(alignment: .leading, spacing: 15){
@@ -101,16 +113,16 @@ struct CustomRequestCard: View {
                             .foregroundStyle(.secon)
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                             .fontWeight(.medium)
-                        Text(languageManager.localizedString(forKey: formattedDate))
+                        Text(languageManager.localizedString(forKey: formattedDate(from: date)))
                             .foregroundStyle(colorScheme == .dark ? .white : .gray)
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     }
                     HStack{
-                        Image(systemName: "gauge.with.needle")
+                        Image(systemName: iconUrl)
                             .foregroundStyle(.secon)
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                             .fontWeight(.medium)
-                        Text(languageManager.localizedString(forKey: formattedTime))
+                        Text(languageManager.localizedString(forKey: (iconUrl == "calendar") ? formattedDate(from: time): formattedTime))
                             .foregroundStyle(colorScheme == .dark ? .white : .gray)
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     }
