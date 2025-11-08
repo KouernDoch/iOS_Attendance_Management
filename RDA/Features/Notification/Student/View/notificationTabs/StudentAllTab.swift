@@ -1,43 +1,56 @@
 import SwiftUI
 
 struct StudentAllTab: View {
-    @State var notifications: [StudentNotificationModelMock]
+    @Binding var notifications: [StudentNotificationModel]
     @Binding var allNoticBadge: Int?
-    @State private var selectedNotification: StudentNotificationModelMock?
+    @State var isLoading: Bool
+    @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
-//    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
+
     var body: some View {
-        if notifications.isEmpty{
-            NoneNotification()
-        }else{
-            ScrollView(.vertical){
-                LazyVStack(){
-                    ForEach(Array(notifications.enumerated()), id: \.element.id) { index, notification in
-                        Button {
-                            notifications[index].isRead = true
-                            allNoticBadge = notifications.filter { !$0.isRead }.count
-                            selectedNotification = notification
-                        } label: {
-                            NotificationCard(
-                                description: notification.description,
-                                userName: notification.userName,
-                                userProfile: notification.userProfile,
-                                timeStemp: notification.timeStemp,
-                                isRead: notification.isRead
-                            )
+        if isLoading {
+            VStack {
+                Spacer()
+                ProgressView()
+                    .scaleEffect(1.5)
+                Spacer()
+            }
+        }else {
+            if notifications.isEmpty {
+                NoneNotification()
+            } else {
+                ScrollView(.vertical, showsIndicators:  false){
+                    LazyVStack(){
+                        ForEach(
+                            Array(notifications.enumerated()),
+                            id: \.element.notificationID
+                        ) { index, notification in
+                            Button {
+    //                            notifications[index].isRead = true
+                                allNoticBadge = notifications.filter { !$0.isRead }.count
+                                selectedNotification = notification
+                            } label: {
+                                NotificationCard(
+                                    description: notification.message,
+                                    userName: notification.sender.userName,
+                                    userProfile: notification.sender.imageURL,
+                                    timeStemp: notification.createdAt,
+                                    isRead: notification.isRead
+                                )
+                            }
                         }
                     }
                 }
+                .onAppear {
+                    allNoticBadge = notifications.filter { !$0.isRead }.count
+                }
+    //            .onChange(of: notifications) { oldValue, newValue in
+    //                allNoticBadge = notifications.filter { !$0.isRead }.count
+    //            }
+                .navigationDestination(item: $selectedNotification, destination: { _ in
+    //                PermissionDetailRequestView(role: UserRoles.admin, mockDataViewModel: mockDataViewModel)
+                })
             }
-            .onAppear {
-                allNoticBadge = notifications.filter { !$0.isRead }.count
-            }
-            .onChange(of: notifications) { oldValue, newValue in
-                allNoticBadge = notifications.filter { !$0.isRead }.count
-            }
-            .navigationDestination(item: $selectedNotification, destination: { _ in
-//                PermissionDetailRequestView(role: UserRoles.admin, mockDataViewModel: mockDataViewModel)
-            })
         }
     }
 }

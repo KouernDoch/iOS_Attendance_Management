@@ -29,31 +29,32 @@ struct StudentNotificationView: View {
                 // notification container
                 TabView(selection: $selectedTab) {
                     StudentAllTab(
-                        notifications: notifications.notificationsMockData,
-                        allNoticBadge: $allNoticBadge
+                        notifications: $notifications.all,
+                        allNoticBadge: $allNoticBadge,
+                        isLoading: notifications.isLoading
                     )
                     .tag(NotificationTabStudent.all)
 
                     StudentMyRequestTab(
-                        notifications: notifications.notificationsMockData,
+                        notifications: $notifications.myRequest,
                         myReqNoticBadge: $myReqNoticBadge
                     )
                     .tag(NotificationTabStudent.myRequest)
 
                     StudentPermissionTab(
-                        notifications: notifications.notificationsMockData,
+                        notifications: $notifications.permission,
                         permissionNoticBadge: $permissionNoticBadge
                     )
                     .tag(NotificationTabStudent.permission)
 
                     StudentLeaveTab(
-                        notifications: notifications.notificationsMockData,
+                        notifications: $notifications.leave,
                         leaveNoticBadge: $leaveNoticBadge
                     )
                     .tag(NotificationTabStudent.leave)
 
                     StudentOvertimeTab(
-                        notifications: notifications.notificationsMockData,
+                        notifications: $notifications.overtime,
                         overtimeNoticBadge: $overtimeNoticBadge
                     )
                     .tag(NotificationTabStudent.overtime)
@@ -75,12 +76,11 @@ struct StudentNotificationView: View {
             }
         }
         .onAppear {
+            if notifications.all.isEmpty && !notifications.isLoading {
+                notifications.isLoading = true
+            }
             Task {
-                await notifications.fetchAllStudentNotification()
-                await notifications.fetchMyRequestStudentNotification()
-                await notifications.fetchPermissionStudentNotification()
-                await notifications.fetchLeaveStudentNotification()
-                await notifications.fetchOvertimeStudentNotification()
+                await notifications.fetchAll()
             }
         }
     }

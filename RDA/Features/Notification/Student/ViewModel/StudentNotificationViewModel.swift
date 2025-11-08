@@ -8,75 +8,71 @@ class StudentNotificationViewModel: ObservableObject {
     @Published var leave: [StudentNotificationModel] = []
     @Published var overtime: [StudentNotificationModel] = []
     @Published var errorMessage: String?
+    @Published var isLoading: Bool = false
+    
+    
+    func fetchAll() async {
+        // Only set loading if not already loading to avoid unnecessary updates
+        if !isLoading {
+            await MainActor.run {
+                self.isLoading = true
+            }
+        }
+        
+        async let all = fetchAllStudentNotification()
+        async let myRequest = fetchMyRequestStudentNotification()
+        async let permission = fetchPermissionStudentNotification()
+        async let leave = fetchLeaveStudentNotification()
+        async let overtime = fetchOvertimeStudentNotification()
+        
+        do {
+            let results = try await (
+                all,
+                myRequest,
+                permission,
+                leave,
+                overtime
+            )
+            await MainActor.run {
+                self.all = results.0
+                self.myRequest = results.1
+                self.permission = results.2
+                self.leave = results.3
+                self.overtime = results.4
+                self.errorMessage = nil
+                self.isLoading = false
+            }
+ 
+            print(results.0)
+            print(results.1)
+            
+        } catch {
+            await MainActor.run {
+                self.errorMessage = error.localizedDescription
+                self.isLoading = false
+            }
+            print("error fetching data notification:",errorMessage ?? "nothing error")
+        }
+    }
 
-    func fetchAllStudentNotification() async {
-        do {
-            let studentNotifications = try await NotificationService.shared.getAllStudentNotifications()
-            await MainActor.run {
-                self.all = studentNotifications
-                self.errorMessage = nil
-            }
-            print("total student notification: ", all.count)
-            print("leave tab notification:",all)
-//            print("========= Notification for student ==========")
-//            print(studentNotificationData[0])
-//            print(studentNotificationData[0].sender.userName)
-//            print(studentNotificationData[0].sender.imageURL)
-//            print(studentNotificationData[0].message)
-//            print(studentNotificationData[0].notificationType)
-//            print(studentNotificationData[0].isRead)
-//            print("========================")
-        } catch {
-            self.errorMessage = "fetching student notification error: \(error.localizedDescription)"
-        }
+    func fetchAllStudentNotification() async throws -> [StudentNotificationModel] {
+        try await NotificationService.shared.getAllStudentNotifications()
     }
     
-    func fetchMyRequestStudentNotification() async {
-        do {
-            let studentMyRequestNotification = try await NotificationService.shared.getMyRequestStudentNotification()
-            await MainActor.run {
-                self.myRequest = studentMyRequestNotification
-                self.errorMessage = nil
-            }
-        } catch {
-            self.errorMessage = "fetching student my request notification error: \(error.localizedDescription)"
-        }
+    func fetchMyRequestStudentNotification() async throws -> [StudentNotificationModel] {
+        try await NotificationService.shared.getMyRequestStudentNotification()
     }
     
-    func fetchPermissionStudentNotification() async {
-        do {
-            let studentPermissionNotification = try await NotificationService.shared.getPermissionStudentNotification()
-            await MainActor.run {
-                self.permission = studentPermissionNotification
-                self.errorMessage = nil
-            }
-        } catch {
-            self.errorMessage = "fetching student permission notification error: \(error.localizedDescription)"
-        }
+    func fetchPermissionStudentNotification() async throws -> [StudentNotificationModel] {
+        try await NotificationService.shared.getPermissionStudentNotification()
     }
     
-    func fetchLeaveStudentNotification() async {
-        do {
-            let studentLeaveNotification = try await NotificationService.shared.getLeaveStudentNotification()
-            await MainActor.run {
-                self.leave = studentLeaveNotification
-                self.errorMessage = nil
-            }
-        } catch {
-            self.errorMessage = "fetching student leave notification error: \(error.localizedDescription)"
-        }
+    func fetchLeaveStudentNotification() async throws -> [StudentNotificationModel] {
+        try await NotificationService.shared.getLeaveStudentNotification()
     }
     
-    func fetchOvertimeStudentNotification() async {
-        do {
-            let studentOvertimeNotification = try await NotificationService.shared.getOvertimeStudentNotification()
-            await MainActor.run {
-                self.overtime = studentOvertimeNotification
-                self.errorMessage = nil
-            }
-        } catch {
-            self.errorMessage = "fetching student overtime notification error: \(error.localizedDescription)"
-        }
+    func fetchOvertimeStudentNotification() async throws -> [StudentNotificationModel] {
+        try await NotificationService.shared.getOvertimeStudentNotification()
     }
     
     // mock notification data

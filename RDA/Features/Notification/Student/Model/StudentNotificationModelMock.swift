@@ -9,7 +9,7 @@ struct StudentNotificationModelMock: Identifiable, Codable, Hashable {
     var isRead: Bool
 }
 
-struct StudentNotificationModel: Codable {
+struct StudentNotificationModel: Codable, Hashable {
     let notificationID: String
     let sender: StudentSender
     let message, notificationType: String
@@ -22,7 +22,7 @@ struct StudentNotificationModel: Codable {
     }
 }
 
-struct StudentSender: Codable {
+struct StudentSender: Codable, Equatable, Hashable {
     let userID, userName: String
     let imageURL: String
 
