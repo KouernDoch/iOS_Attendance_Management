@@ -62,7 +62,7 @@ struct StudentNotificationView: View {
         }
         .onAppear {
             Task {
-                await notifications.fetchNotification()
+                await notifications.fetchStudentNotification()
             }
         }
     }

@@ -11,7 +11,7 @@ struct StudentNotificationModelMock: Identifiable, Codable, Hashable {
 
 struct StudentNotificationModel: Codable {
     let notificationID: String
-    let sender: Sender
+    let sender: StudentSender
     let message, notificationType: String
     let isRead: Bool
     let createdAt, updatedAt: String
@@ -22,7 +22,7 @@ struct StudentNotificationModel: Codable {
     }
 }
 
-struct Sender: Codable {
+struct StudentSender: Codable {
     let userID, userName: String
     let imageURL: String
 

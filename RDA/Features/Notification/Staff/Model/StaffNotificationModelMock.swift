@@ -11,7 +11,7 @@ struct StaffNotificationModelMock: Identifiable, Codable, Hashable {
 
 struct StaffNotificationModel: Codable {
     let notificationID: String
-    let sender: Sender
+    let sender: StaffSender
     let message, notificationType: String
     let isRead: Bool
     let createdAt, updatedAt: String
@@ -21,3 +21,23 @@ struct StaffNotificationModel: Codable {
         case sender, message, notificationType, isRead, createdAt, updatedAt
     }
 }
+
+struct StaffSender: Codable {
+    let userID, userName: String
+    let imageURL: String
+
+    enum CodingKeys: String, CodingKey {
+        case userID = "userId"
+        case userName
+        case imageURL = "imageUrl"
+    }
+}
+
+struct StaffNotificationResponse: Codable {
+    let payload: StaffNotificationPayload
+}
+
+struct StaffNotificationPayload: Codable {
+    let items: [StaffNotificationModel]
+}
+

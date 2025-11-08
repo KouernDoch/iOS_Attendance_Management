@@ -1,9 +1,9 @@
 import SwiftUI
 
 struct AdminLeaveTab: View {
-    @State var notifications: [AdminNotificationModel]
+    @State var notifications: [AdminNotificationModelMock]
     @Binding var leaveNoticBadge: Int?
-    @State private var selectedNotification: AdminNotificationModel?
+    @State private var selectedNotification: AdminNotificationModelMock?
     @State private var userRoles: UserRoles = .student
     @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
     var body: some View {

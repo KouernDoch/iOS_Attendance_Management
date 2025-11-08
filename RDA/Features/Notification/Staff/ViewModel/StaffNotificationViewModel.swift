@@ -2,6 +2,24 @@ import SwiftUI
 
 class StaffNotificationViewModel: ObservableObject {
     
+    @Published var stafftNotificationData: [StaffNotificationModel] = []
+    @Published var staffErrorMessage: String?
+    
+    func fetchStaffNotification() async {
+        do {
+            let staffNotifications = try await NotificationService.shared.getAllStaffNotifications()
+            await MainActor.run {
+                self.stafftNotificationData = staffNotifications
+                self.staffErrorMessage = nil
+            }
+            print("========= Notification for staff ==========")
+            print(staffNotifications)
+            print("========================")
+        }catch {
+            self.staffErrorMessage = "fetch staff notification error: \(error.localizedDescription)"
+        }
+    }
+    
     // mock notification data
     @Published var notificationsMockData: [StaffNotificationModelMock] = [
         StaffNotificationModelMock(

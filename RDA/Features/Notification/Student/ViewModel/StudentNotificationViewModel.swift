@@ -2,20 +2,21 @@ import SwiftUI
 
 class StudentNotificationViewModel: ObservableObject {
     
-    @Published var notificationData: [StudentNotificationModel] = []
-    @Published var errorMessage: String?
+    @Published var studentNotificationData: [StudentNotificationModel] = []
+    @Published var studentErrorMessage: String?
 
-    func fetchNotification() async {
+    func fetchStudentNotification() async {
         do {
-            print("fetching data")
-            let notification = try await NotificationService.shared.getAllStudentNotifications()
+            let studentNotifications = try await NotificationService.shared.getAllStudentNotifications()
             await MainActor.run {
-                self.notificationData = notification
-                self.errorMessage = nil
+                self.studentNotificationData = studentNotifications
+                self.studentErrorMessage = nil
             }
-            print("=========\(notification)=========")
+            print("========= Notification for student ==========")
+            print(studentNotificationData[0])
+            print("========================")
         } catch {
-            self.errorMessage = "fetching notification error: \(error.localizedDescription)"
+            self.studentErrorMessage = "fetching student notification error: \(error.localizedDescription)"
         }
     }
     
