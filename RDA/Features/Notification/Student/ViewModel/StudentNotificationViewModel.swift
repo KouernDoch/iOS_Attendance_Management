@@ -7,12 +7,15 @@ class StudentNotificationViewModel: ObservableObject {
 
     func fetchNotification() async {
         do {
-            let notification = try await NotificationService.shared.getAllNotifications()
-            self.notificationData = notification
-            self.errorMessage = nil
-            print("==================",notification)
+            print("fetching data")
+            let notification = try await NotificationService.shared.getAllStudentNotifications()
+            await MainActor.run {
+                self.notificationData = notification
+                self.errorMessage = nil
+            }
+            print("=========\(notification)=========")
         } catch {
-            self.errorMessage = "fetching notification error"
+            self.errorMessage = "fetching notification error: \(error.localizedDescription)"
         }
     }
     

@@ -1,6 +1,7 @@
 import Foundation
 
 protocol NotificationServiceProtocol{
-    func getAllNotifications() async throws -> [StudentNotificationModel]
+    func getAllStudentNotifications() async throws -> [StudentNotificationModel]
+    func getAllStaffNotifications() async throws -> [StaffNotificationModelMock]
 }
 

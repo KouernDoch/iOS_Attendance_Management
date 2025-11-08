@@ -32,3 +32,11 @@ struct Sender: Codable {
         case imageURL = "imageUrl"
     }
 }
+
+struct StudentNotificationResponse: Codable {
+    let payload: StudentNotificationPayload
+}
+
+struct StudentNotificationPayload: Codable {
+    let items: [StudentNotificationModel]
+}

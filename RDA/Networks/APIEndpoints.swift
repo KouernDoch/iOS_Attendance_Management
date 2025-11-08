@@ -9,4 +9,10 @@ enum APIEndpoints {
     static var notification: String{
         return "\(baseURL)/notification"
     }
+    static var logout: String{
+        return "\(baseURL)/auths/logout"
+    }
+    static var forgotPassword: String{
+        return "\(baseURL)/auths/forgot-password"
+    }
 }

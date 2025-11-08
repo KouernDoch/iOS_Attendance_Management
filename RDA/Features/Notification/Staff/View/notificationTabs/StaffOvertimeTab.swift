@@ -1,9 +1,9 @@
 import SwiftUI
 
 struct StaffOvertimeTab: View {
-    @State var notifications: [StaffNotificationModel]
+    @State var notifications: [StaffNotificationModelMock]
     @Binding var overtimeNoticBadge: Int?
-    @State private var selectedNotification: StaffNotificationModel?
+    @State private var selectedNotification: StaffNotificationModelMock?
     @State private var userRoles: UserRoles = .student
     @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
     var body: some View {
