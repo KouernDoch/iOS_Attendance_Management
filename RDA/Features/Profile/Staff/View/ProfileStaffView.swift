@@ -23,16 +23,7 @@ struct ProfileStaffView: View{
         NavigationStack{
             ScrollView{
                 VStack(alignment: .leading){
-                    VStack(alignment: .leading){
-                        ProfileInformation(role: .staff, imageUrl: imageUrl, name: name, email: email)
-                    }
-                    .padding()
-                    .background(Color.whi)
-                    .cornerRadius(12)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 15)
-                            .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
-                    }
+                    ProfileContent(role: .staff)
                     SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
                     PolicySection(policies: policyViewModel.mockPolicies)
                     PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
