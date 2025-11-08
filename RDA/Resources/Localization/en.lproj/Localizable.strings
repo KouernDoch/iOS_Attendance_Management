@@ -1,3 +1,7 @@
+// app
+"version_label" = "Version: %@";
+
+
 "home" = "Home";
 "attendance" = "Attendance";
 "request" = "Request";

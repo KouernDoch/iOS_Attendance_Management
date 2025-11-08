@@ -1,3 +1,7 @@
+// App
+"version_label" = "កំណែ: %@";
+
+
 "home" = "ទំព័រដើម";
 "attendance" = "វត្តមាន";
 "request" = "សំណើរ";
