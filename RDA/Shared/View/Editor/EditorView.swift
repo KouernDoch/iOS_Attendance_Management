@@ -1,11 +1,13 @@
 import SwiftUI
 import PhotosUI
+import UIKit
 
 struct EditorView: View {
     @State var selectedItem: PhotosPickerItem?
     @State var selectImage: UIImage?
     var imageUrl: String
     @State var choosingPhoto: Bool = false
+    @StateObject var updateProfileViewModel: UploadFileImageViewModel = UploadFileImageViewModel()
     
     @State private var showingCamera: Bool = false
     var body: some View {
@@ -18,7 +20,7 @@ struct EditorView: View {
                             .frame(width: 65, height: 65)
                             .overlay{
                                 RoundedRectangle(cornerRadius: 100)
-                                    .stroke(Color.whi, lineWidth: 2)
+                                    .stroke(Color.white, lineWidth: 2)
                             }
                             .clipShape(RoundedRectangle(cornerRadius: 100))
                         VStack{                         Image(systemName: "camera")
@@ -82,15 +84,9 @@ struct EditorView: View {
                         selectedItem = nil
                         choosingPhoto = false
                     }
-                    let result = try await NetworkManager.shared.uploadFile(to: "\(APIEndpoints.baseURL)/files/upload-file", image: image, type: UploadFileImageModel.self, requiresAuth: true)
-//                    print("Upload Image success!\(result.payload.fileURL)")
-                    if !result.payload.fileURL.isEmpty{
-                        print("Upload Image success!\(result.payload.fileURL)")
-                        let response = try await NetworkManager.shared.patchData(
-                            to: "\(APIEndpoints.baseURL)/auths/change-profile?imageUrl=\(result.payload.fileURL)",
-                            type: AdminProfileModel.self,
-                        )
-                        print("Update profile success: \(response.payload.userInfo.imageURL)")
+                    await updateProfileViewModel.uploadProfileImage(image)
+                    if let errorMessage = updateProfileViewModel.errorMessage{
+                        print("erorr: \(errorMessage)")
                     }
                 }
             }
@@ -102,40 +98,9 @@ struct EditorView: View {
      ProfileStaffView()
         .environmentObject(LanguageManager.shared)
 }
-@MainActor
-func upldoadImage(image: UIImage) async{
-    do{
-        let result = try await NetworkManager.shared.uploadFile(to: "\(APIEndpoints.baseURL)/files/upload-file", image: image, type: UploadFileImageModel.self, requiresAuth: true)
-        print("Upload Image success!\(result.payload.fileURL)")
-    }catch{
-        print("Error Image\(error.localizedDescription)")
-    }
-}
-
-
-// MARK: - Welcome
-struct UploadFileImageModel: Codable {
-    let message, status, requestedTime: String
-    let payload: UploadFileImagePayload
-}
-
-// MARK: - Payload
-struct UploadFileImagePayload: Codable {
-    let fileName, fileType: String
-    let fileURL: String
-    let fileSize: Int
-
-    enum CodingKeys: String, CodingKey {
-        case fileName, fileType
-        case fileURL = "fileUrl"
-        case fileSize
-    }
-}
-
-import SwiftUI
-import UIKit
 
 struct CameraView: UIViewControllerRepresentable {
+    @StateObject var updateProfileViewModel: UploadFileImageViewModel = UploadFileImageViewModel()
     @Binding var image: UIImage?
     @Environment(\.presentationMode) var presentationMode
 
@@ -164,6 +129,9 @@ struct CameraView: UIViewControllerRepresentable {
         func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
             if let image = info[.originalImage] as? UIImage {
                 parent.image = image
+                Task {
+                    await parent.updateProfileViewModel.uploadProfileImage(image)
+                }
             }
             parent.presentationMode.wrappedValue.dismiss()
         }
@@ -173,4 +141,3 @@ struct CameraView: UIViewControllerRepresentable {
         }
     }
 }
-
