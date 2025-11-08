@@ -24,7 +24,7 @@ struct ProfileAdminView: View{
         NavigationStack{
             ScrollView{
                 VStack(alignment: .leading){
-                    ProfileContent()
+                    ProfileContent(role: .admin)
                     SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
                     FormDownloadExcell()
                         .padding(.bottom)
@@ -107,6 +107,7 @@ struct ImageAsset: View {
 
 struct ProfileContent: View {
     @StateObject var adminProfileViewModel = ProfileAdminViewModel()
+    var role: UserRoles
     var body: some View {
         VStack(alignment: .leading) {
             let user = adminProfileViewModel.user
@@ -117,7 +118,7 @@ struct ProfileContent: View {
             } else if user != nil {
                 VStack{
                     ProfileInformation(
-                        role: .admin,
+                        role: role,
                         imageUrl: user?.userInfo.imageURL ?? "",
                         name: user?.fullName ?? "",
                         email: user!.email
