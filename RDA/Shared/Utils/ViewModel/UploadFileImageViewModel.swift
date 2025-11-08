@@ -43,7 +43,6 @@ final class UploadFileImageViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
             }
         }
-        
         isLoading = false
     }
 }

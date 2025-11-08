@@ -5,5 +5,6 @@ protocol UserServiceProtocol {
     func forgotPassword(email: String) async throws -> ForgotPasswordModel
     func verifyOPT(email: String, otp: String) async throws -> VerifyOTPModel
     func resetPassword(email: String, newPassword: String, confirmPassword: String) async throws -> ResetPasswordModel
+    func changePassword(oldPassword: String, newPassword: String, confirmPassword: String) async throws -> ChangePasswordModel
     func loadAdminProfile() async throws -> AdminProfileModel
 }

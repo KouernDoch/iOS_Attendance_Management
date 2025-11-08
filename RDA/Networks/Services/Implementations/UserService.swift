@@ -66,6 +66,12 @@ final class UserService: UserServiceProtocol {
         let response = try await NetworkManager.shared.postData(to: APIEndpoints.resetPassword, body: request, type: ResetPasswordModel.self)
         return response
     }
+    func changePassword(oldPassword: String, newPassword: String, confirmPassword: String) async throws -> ChangePasswordModel {
+        let request = ChangePasswordRequest(oldPassword: oldPassword, newPassword: newPassword, confirmPassword: confirmPassword)
+        let response = try await NetworkManager.shared.postData(to: APIEndpoints.changePassword, body: request, requiresAuth: true, type: ChangePasswordModel.self)
+        return response
+    }
+
     func loadAdminProfile() async throws -> AdminProfileModel {
         let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.userInfo, method: .GET, type: AdminProfileModel.self, requiresAuth: true)
         return response

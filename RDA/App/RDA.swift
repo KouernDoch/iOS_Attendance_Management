@@ -21,7 +21,7 @@ struct RDA: App {
             if isSplash {
                 Splash()
                     .onAppear{
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                             isSplash = false
                         }
                     }

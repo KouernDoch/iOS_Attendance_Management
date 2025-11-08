@@ -41,12 +41,8 @@ struct ContentView: View {
                             performBiometricAuth()
                         }
                     }
-//                    Text(Authentication.shared.getRefreshToken() ?? "")
-//                    Text(Authentication.shared.getCredentials(). ?? "")
                 }
                 .edgesIgnoringSafeArea(.bottom)
-                
-                // Custom Biometric Failure Alert Overlay
                 if showBiometricFailureAlert {
                     Color.black.opacity(0.4)
                         .ignoresSafeArea()

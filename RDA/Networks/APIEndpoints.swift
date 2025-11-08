@@ -18,6 +18,9 @@ enum APIEndpoints {
     static var resetPassword: String{
         return "\(baseURL)/auths/reset-password"
     }
+    static var changePassword: String{
+        return "\(baseURL)/auths/change-password"
+    }
     static var userInfo: String{
         return "\(baseURL)/auths/user-info"
     }
