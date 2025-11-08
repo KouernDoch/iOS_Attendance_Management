@@ -12,10 +12,10 @@ struct FallBackPINView: View {
     
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme: ColorScheme
+    @Environment(\.dismiss) private var dismiss
     @StateObject private var pinCodeViewModel = PinCodeViewModel()
     @StateObject private var authViewModel = AuthViewModel()
     @State private var isUnlocked: Bool = false
-    @State private var showHome: Bool = false
     
     var role: UserRoles {
         authViewModel.getUserRole()
@@ -53,7 +53,7 @@ struct FallBackPINView: View {
                     
                     
                     if let errorMessage = pinCodeViewModel.errorMessage {
-                        Text(errorMessage)
+                        Text(languageManager.localizedString(forKey: errorMessage))
                             .foregroundColor(.red)
                             .font(.footnote)
                     }
@@ -67,18 +67,18 @@ struct FallBackPINView: View {
                     if newValue == saved {
                         pinCodeViewModel.isMatchPin = true
                         isUnlocked = true
-                        showHome = true
+                        dismiss()
                     } else {
                         pinCodeViewModel.isMatchPin = false
                         pinCodeViewModel.errorMessage = "pin_not_match"
-                        pinCodeViewModel.reset()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                            withAnimation(.easeInOut) {
+                                pinCodeViewModel.pinCode = ""
+                                pinCodeViewModel.fallbackpin = ""
+                            }
+                        }
                     }
                 }
-            }
-            .navigationDestination(isPresented: $showHome) {
-                ContentView()
-                    .environmentObject(languageManager)
-                    .navigationBarBackButtonHidden(true)
             }
         }
     }

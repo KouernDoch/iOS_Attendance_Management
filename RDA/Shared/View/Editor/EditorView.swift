@@ -1,11 +1,13 @@
 import SwiftUI
 import PhotosUI
+import UIKit
 
 struct EditorView: View {
     @State var selectedItem: PhotosPickerItem?
     @State var selectImage: UIImage?
     var imageUrl: String
     @State var choosingPhoto: Bool = false
+    @StateObject var updateProfileViewModel: UploadFileImageViewModel = UploadFileImageViewModel()
     
     @State private var showingCamera: Bool = false
     var body: some View {
@@ -18,7 +20,7 @@ struct EditorView: View {
                             .frame(width: 65, height: 65)
                             .overlay{
                                 RoundedRectangle(cornerRadius: 100)
-                                    .stroke(Color.whi, lineWidth: 2)
+                                    .stroke(Color.white, lineWidth: 2)
                             }
                             .clipShape(RoundedRectangle(cornerRadius: 100))
                         VStack{                         Image(systemName: "camera")
@@ -66,9 +68,9 @@ struct EditorView: View {
             }
             .padding()
             .padding(.top, 8)
-//            .presentationDetents([.medium])
+//            .presentationDetents([.medium]
             .presentationCornerRadius(24)
-            .presentationDetents([.fraction(0.3)])
+            .presentationDetents([.fraction(0.3), .medium])
             .presentationDragIndicator(.visible)
             Spacer()
         }
@@ -82,8 +84,13 @@ struct EditorView: View {
                         selectedItem = nil
                         choosingPhoto = false
                     }
+                    await updateProfileViewModel.uploadProfileImage(image)
+                    if let errorMessage = updateProfileViewModel.errorMessage{
+                        print("erorr: \(errorMessage)")
+                    }
                 }
             }
+            
         }
     }
 }
@@ -92,10 +99,8 @@ struct EditorView: View {
         .environmentObject(LanguageManager.shared)
 }
 
-import SwiftUI
-import UIKit
-
 struct CameraView: UIViewControllerRepresentable {
+    @StateObject var updateProfileViewModel: UploadFileImageViewModel = UploadFileImageViewModel()
     @Binding var image: UIImage?
     @Environment(\.presentationMode) var presentationMode
 
@@ -124,6 +129,9 @@ struct CameraView: UIViewControllerRepresentable {
         func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
             if let image = info[.originalImage] as? UIImage {
                 parent.image = image
+                Task {
+                    await parent.updateProfileViewModel.uploadProfileImage(image)
+                }
             }
             parent.presentationMode.wrappedValue.dismiss()
         }
@@ -133,4 +141,3 @@ struct CameraView: UIViewControllerRepresentable {
         }
     }
 }
-

@@ -20,6 +20,7 @@ struct ChanngeLanguageItem: View {
     }
 }
 #Preview{
-    ProfileAdminView()
+    ChanngeLanguageItem()
         .environmentObject(LanguageManager.shared)
 }
+

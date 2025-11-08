@@ -306,6 +306,9 @@
 "schedule" = "Schedule";
 "upload_excel" = "Upload Excel";
 "pin_not_match" = "PIN does not match";
+"set_new_pin" = "Set New PIN";
+"you_can_set_new_pin" = "You can set a new PIN";
+
 
 
 

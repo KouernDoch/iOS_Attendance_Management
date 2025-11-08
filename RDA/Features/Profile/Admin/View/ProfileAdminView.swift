@@ -24,7 +24,7 @@ struct ProfileAdminView: View{
         NavigationStack{
             ScrollView{
                 VStack(alignment: .leading){
-                    ProfileContent()
+                    ProfileContent(role: .admin)
                     SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
                     FormDownloadExcell()
                         .padding(.bottom)
@@ -55,7 +55,9 @@ struct ProfileAdminView: View{
                     }
                     
                     Button(role: .destructive, action: {
-                        Task { auth.logout() }
+                        Task {
+                            await authViewModel.logout()
+                        }
                     }) {
                         Label {
                             Text("Sign out")
@@ -70,7 +72,7 @@ struct ProfileAdminView: View{
                     .menuStyle(.automatic)
                     .shadow(radius: 4)
                 } label: {
-                    Image("more")
+                    Image(colorScheme == .dark ? "moreAdminDark" : "more")
                         .renderingMode(.original)
                         .resizable()
                         .scaledToFit()
@@ -107,6 +109,7 @@ struct ImageAsset: View {
 
 struct ProfileContent: View {
     @StateObject var adminProfileViewModel = ProfileAdminViewModel()
+    var role: UserRoles
     var body: some View {
         VStack(alignment: .leading) {
             let user = adminProfileViewModel.user
@@ -117,7 +120,7 @@ struct ProfileContent: View {
             } else if user != nil {
                 VStack{
                     ProfileInformation(
-                        role: .admin,
+                        role: role,
                         imageUrl: user?.userInfo.imageURL ?? "",
                         name: user?.fullName ?? "",
                         email: user!.email

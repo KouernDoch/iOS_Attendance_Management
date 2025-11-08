@@ -1,17 +1,15 @@
 {
   "images" : [
     {
-      "filename" : "cambodia.png",
+      "filename" : "Variant7.svg",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "cambodia 1.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "cambodia 2.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

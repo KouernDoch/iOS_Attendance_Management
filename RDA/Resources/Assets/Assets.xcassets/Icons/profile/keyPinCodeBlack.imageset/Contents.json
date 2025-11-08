@@ -1,17 +1,15 @@
 {
   "images" : [
     {
-      "filename" : "korean.png",
+      "filename" : "Variant7.svg",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "korean 1.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "korean 2.png",
       "idiom" : "universal",
       "scale" : "3x"
     }
