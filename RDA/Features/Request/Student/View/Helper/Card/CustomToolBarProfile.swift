@@ -32,12 +32,13 @@ struct CustomToolBarProfile: View {
         
         HStack {
             HStack {
-                Image(imageUrl)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: geometry.size.width * 0.13,
-                           height: geometry.size.width * 0.13)
-                    .clipShape(RoundedRectangle(cornerRadius: geometry.size.width))
+                KFImageView(imageUrl: imageUrl, size: geometry.size.width * 0.13, cornerRadius: geometry.size.width)
+//                Image(imageUrl)
+//                    .resizable()
+//                    .scaledToFit()
+//                    .frame(width: geometry.size.width * 0.13,
+//                           height: geometry.size.width * 0.13)
+//                    .clipShape(RoundedRectangle(cornerRadius: geometry.size.width))
                 
                 VStack(alignment: .leading, spacing: 5) {
                     // Name
@@ -60,12 +61,13 @@ struct CustomToolBarProfile: View {
             }){
                 Text(languageManager.localizedString(forKey: status.rawValue))
                     .foregroundStyle(color)
-                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                    .bold()
-                    .padding(5)
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
+                    .fontWeight(.medium)
+                    .padding(.horizontal,16)
+                    .padding(.vertical,6)
                     .padding(.horizontal,3)
                     .overlay{
-                        RoundedRectangle(cornerRadius: 10)
+                        RoundedRectangle(cornerRadius: 7)
                             .fill(color.opacity(0.1))
                             .stroke(color, lineWidth: 1)
                     }
@@ -75,9 +77,10 @@ struct CustomToolBarProfile: View {
     }
 }
 
-//#Preview {
-//    GeometryReader { geometry in
-//        CustomToolBarProfile(userRoles: .constant(.student), geometry: geometry)
-//    }
-//    .environmentObject(LanguageManager.shared)
-//}
+
+#Preview {
+    GeometryReader { geometry in
+        CustomToolBarProfile(geometry: geometry)
+    }
+    .environmentObject(LanguageManager.shared)
+}

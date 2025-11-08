@@ -34,9 +34,8 @@ class MockDataViewModel: ObservableObject {
                 userID: UUID().uuidString,
                 fullName: "User \(i)",
                 email: "user\(i)@example.com",
-                userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP"),
-                createdAt: "2025-10-01T09:00:00Z",
-                updatedAt: "2025-10-30T09:00:00Z"
+                userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP")
+                
             )
             
             let adminResponse = i % 2 == 0 ? AdminResponseDTO(responseDialog: "Approved by Admin \(i)") : nil
@@ -46,7 +45,7 @@ class MockDataViewModel: ObservableObject {
                 appUser: user,
                 categoryType: ["Leave Early", "LATE", "Go Outside"].randomElement()!,
                 requestDate: "2025-10-\(String(format: "%02d", i))",
-                leaveTime: i % 2 == 0 ? "14:00" : nil,
+                requestTime: i % 2 == 0 ? "14:00" : nil,
                 shift: ["MORNING", "AFTERNOON", "NIGHT"].randomElement()!,
                 reason: "Reason \(i) — Personal or urgent matter.",
                 status: [Status.pending, .approved, .rejected].randomElement()!,
@@ -65,9 +64,7 @@ class MockDataViewModel: ObservableObject {
                 userID: UUID().uuidString,
                 fullName: "User \(i)",
                 email: "user\(i)@example.com",
-                userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP"),
-                createdAt: "2025-10-01T09:00:00Z",
-                updatedAt: "2025-10-30T09:00:00Z"
+                userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP")
             )
             
             let adminResponse = i % 2 == 0 ? AdminResponseDTO(responseDialog: "Approved by Admin \(i)") : nil
@@ -77,7 +74,7 @@ class MockDataViewModel: ObservableObject {
                 appUser: user,
                 categoryType: ["Special Leave", "Annual Leave", "Sick Leave"].randomElement()!,
                 requestDate: "2025-10-\(String(format: "%02d", i))",
-                leaveTime: i % 2 == 0 ? "14:00" : nil,
+                requestTime: i % 2 == 0 ? "14:00" : nil,
                 shift: ["MORNING", "AFTERNOON", "NIGHT"].randomElement()!,
                 reason: "Reason \(i) — Health or family matters.",
                 status: [Status.pending, .approved, .rejected].randomElement()!,
@@ -206,7 +203,7 @@ class MockDataViewModel: ObservableObject {
                     appUser: found.appUser,
                     categoryType: found.categoryType,
                     requestDate: found.requestDate,
-                    requestTime: found.leaveTime ?? "N/A",
+                    requestTime: found.requestTime ?? "N/A",
                     shift: found.shift,
                     reason: found.reason,
                     status: found.status,
@@ -234,7 +231,7 @@ class MockDataViewModel: ObservableObject {
                     appUser: found.appUser,
                     categoryType: found.categoryType,
                     requestDate: found.requestDate,
-                    requestTime: found.leaveTime ?? "N/A",
+                    requestTime: found.requestTime ?? "N/A",
                     shift: found.shift,
                     reason: found.reason,
                     status: found.status,

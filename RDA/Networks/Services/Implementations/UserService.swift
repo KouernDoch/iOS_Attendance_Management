@@ -5,7 +5,7 @@ import SwiftUI
 
 struct EmptyResponse: Decodable {}
 
-final class UserService: UserServiceProtocol {    
+final class UserService: UserServiceProtocol {
     static let shared = UserService()
     private init() {}
     
@@ -53,5 +53,20 @@ final class UserService: UserServiceProtocol {
         let request = ForgotPasswordRequest(email: email)
         let respone = try await NetworkManager.shared.postData(to: APIEndpoints.forgotPassword, body: request, type: ForgotPasswordModel.self)
         return respone
+    }
+    
+    func verifyOPT(email: String, otp: String) async throws -> VerifyOTPModel{
+        let request = VerifyOTPRequest(email: email, otp: otp)
+        let respone = try await NetworkManager.shared.postData(to: APIEndpoints.verifyOTP, body: request, type: VerifyOTPModel.self)
+        return respone
+    }
+    func resetPassword(email: String, newPassword: String, confirmPassword: String) async throws -> ResetPasswordModel {
+        let request = ResetPasswordRequest(email: email, newPassword: newPassword, confirmPassword: confirmPassword)
+        let response = try await NetworkManager.shared.postData(to: APIEndpoints.resetPassword, body: request, type: ResetPasswordModel.self)
+        return response
+    }
+    func loadAdminProfile() async throws -> AdminProfileModel {
+        let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.userInfo, method: .GET, type: AdminProfileModel.self, requiresAuth: true)
+        return response
     }
 }

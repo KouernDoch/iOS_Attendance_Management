@@ -103,15 +103,18 @@ struct PermissionDetailRequestView : View {
     
     var status : Status = .pending
     var permissionId: String = ""
-    //@ObservedObject var permissionViewModel: PermissionViewModel
-    @ObservedObject var mockDataViewModel: MockDataViewModel
+    @ObservedObject var permissionViewModel: PermissionViewModel
     
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(geometry: geometry, fullname: mockDataViewModel.permissionDetail?.appUser.fullName ?? "", studentClass: mockDataViewModel.permissionDetail?.appUser.userInfo.university ?? "", status: mockDataViewModel.permissionDetail?.status ?? .pending)
+                        CustomToolBarProfile(
+                            geometry: geometry,
+                            fullname: permissionViewModel.permissionDetail?.appUser.fullName ?? "",
+                            studentClass: permissionViewModel.permissionDetail?.appUser.userInfo.university ?? "",
+                            status: permissionViewModel.permissionDetail?.status ?? .pending, imageUrl: permissionViewModel.permissionDetail?.appUser.userInfo.imageURL ?? "")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Request Information"))
@@ -148,8 +151,9 @@ struct PermissionDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-                                    DateView(label: "Date", selectedDate: mockDataViewModel.permissionDetail?.requestDate ?? " ", iconUrl: "calendar")
-                                    DurationLabel(duration: "10 days", isViewOnly: true)
+                                    DateView(label: "Date", selectedDate: permissionViewModel.permissionDetail?.requestDate ?? " ", iconUrl: "calendar")
+//                                    DurationLabel(duration: "10 days", isViewOnly: true)
+                                    DateView(label: "Time", selectedDate: permissionViewModel.permissionDetail?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
                                 }
                             }
                             
@@ -168,8 +172,9 @@ struct PermissionDetailRequestView : View {
                                         .frame(maxWidth: .infinity)
                                     }
                                 } else {
-                                    FieldView(labelName: "Shift", text: mockDataViewModel.permissionDetail?.shift ?? "")
-                                    DateView(label: "Time", selectedDate: mockDataViewModel.permissionDetail?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
+                                    FieldView(labelName: "Shift", text: permissionViewModel.permissionDetail?.shift ?? "")
+//                                    DateView(label: "Time", selectedDate: permissionViewModel.permissionDetail?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
+                                    DurationLabel(duration: permissionViewModel.permissionDetail?.categoryType ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
                                 }
                             }
                             HStack{
@@ -181,44 +186,26 @@ struct PermissionDetailRequestView : View {
                                         CategorySelectionPopup(selectedCategory: $category, geometry: geometry, typeRequest: "Permission Request")
                                     }
                                 } else {
-                                    DurationLabel(duration: mockDataViewModel.permissionDetail?.categoryType ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
+//                                    DurationLabel(duration: permissionViewModel.permissionDetail?.categoryType ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
                                 }
                             }
                             if isEdit {
-                                TextEditField(label: reasonType, briefReasonPlaceholder: mockDataViewModel.permissionDetail?.reason ?? " ", briefReason: $briefReason, isViewOnly: false)
+                                TextEditField(label: reasonType, briefReasonPlaceholder: permissionViewModel.permissionDetail?.reason ?? " ", briefReason: $briefReason, isViewOnly: false)
                             } else{
-                                TextEditField(label: reasonType, briefReasonPlaceholder: mockDataViewModel.permissionDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true)
+                                TextEditField(label: reasonType, briefReasonPlaceholder: permissionViewModel.permissionDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true)
                             }
                             
                             if isEdit{
                                 HStack{
                                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/){
-                                        let user = AppUser(
-                                            userID: mockDataViewModel.permissionDetail?.appUser.userID ?? "",
-                                            fullName: mockDataViewModel.permissionDetail?.appUser.fullName ?? "",
-                                            email: mockDataViewModel.permissionDetail?.appUser.email ?? "",
-                                            userInfo: UserInfor(role: "Student", imageURL: "", university: "RUPP"),
-                                            createdAt: "2025-10-01T09:00:00Z",
-                                            updatedAt: "2025-10-30T09:00:00Z"
+                                        let permissionRequest = PermissionRequest(
+                                            requestDate: selectedEndDate.toRequestDateString(),
+                                            requestTime: selectedStartTime.toRequestTimeString(),
+                                                reason: briefReason
                                         )
-                                        
-                                        let adminResponse = AdminResponseDTO(responseDialog: "Approved by Admin ")
-                                        
-                                        let newItem = Item(
-                                            permissionID: permissionId,
-                                            appUser: user,
-                                            categoryType: category,
-                                            requestDate: selectedDate.formatted(.dateTime.month(.abbreviated).day().year()),
-                                            leaveTime: selectedStartTime.formatted(.dateTime.hour().minute()) ,
-                                            shift: shiftType.rawValue,
-                                            reason: briefReason,
-                                            status: .pending,
-                                            createdAt: "2025-10-01T09:00:00Z",
-                                            updatedAt: "2025-10-30T09:00:00Z",
-                                            adminResponseDTO: adminResponse
+//
+                                        permissionViewModel.updateRequestPermission(permissionId: permissionId, categoryType: category, shiftType: shiftType, permissionRequest: permissionRequest
                                         )
-                                        mockDataViewModel.updatePermission(by: permissionId, with: newItem)
-                                        mockDataViewModel.refreshAllLists()
                                         dismiss()
                                     }
                                 }
@@ -290,11 +277,10 @@ struct PermissionDetailRequestView : View {
                                         }
                                     }
                                     Button(action:{
-                                        mockDataViewModel.deletePermission(by: permissionId)
+                                        permissionViewModel.deletePermission(permissionId: permissionId)
                                         isEdit = false
                                         isDelete = true
                                         showPicker = false
-                                        mockDataViewModel.refreshAllLists()
                                         dismiss()
                                     }){
                                         HStack{
@@ -321,8 +307,8 @@ struct PermissionDetailRequestView : View {
                 hideKeyboard()
             }
             .onAppear{
-//                permissionViewModel.getRequestPermissionByID(perimissionID: permissionId)
-                mockDataViewModel.getPermissionById(permissionId)
+                permissionViewModel.getRequestPermissionByID(perimissionID: permissionId)
+                
             }
         }
     }
@@ -330,7 +316,7 @@ struct PermissionDetailRequestView : View {
 
 #Preview {
     NavigationStack{
-        PermissionDetailRequestView(role: UserRoles.admin, /*permissionViewModel: PermissionViewModel()*/ mockDataViewModel: MockDataViewModel())
+        PermissionDetailRequestView(role: UserRoles.admin, permissionViewModel: PermissionViewModel())
             .environmentObject(LanguageManager.shared)
     }
 }

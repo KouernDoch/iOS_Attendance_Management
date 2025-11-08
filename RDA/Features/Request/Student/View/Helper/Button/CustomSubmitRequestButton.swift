@@ -32,7 +32,7 @@ struct CustomSubmitRequestButton : View {
         }
         .disabled(isFormValid ? false : true)
         .bold()
-        .cornerRadius(15)
+        .cornerRadius(25)
     }
 }
 

@@ -18,15 +18,24 @@ struct CalendaLabel: View {
     @State private var initialDate: Date?
     @State private var hasAppeared: Bool = false
     var body: some View {
-        VStack(alignment: .leading, spacing: 15){
+        VStack(alignment: .leading, spacing: 10){
             Text(languageManager.localizedString(forKey: label))
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                .fontWeight(.medium)
             ZStack(alignment: .topTrailing) {
                 HStack{
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(isDateSelected ? selectedDate.formatted(.dateTime.month(.abbreviated).day().year()) : "mm/dd/yyyy")
-                            .foregroundStyle(.gra)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                        if(colorScheme == .dark){
+                            Text(isDateSelected ? selectedDate.formatted(.dateTime.month(.abbreviated).day().year()) : "--:--:--")
+                                .foregroundStyle(.white)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                .fontWeight(.medium)
+                        }else{
+                            Text(isDateSelected ? selectedDate.formatted(.dateTime.month(.abbreviated).day().year()) : "--:--:--")
+                                .foregroundStyle(.gra)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                .fontWeight(.medium)
+                        }
                     }
                     Spacer()
                     Button(action:{
@@ -34,9 +43,15 @@ struct CalendaLabel: View {
                             showDatePicker.toggle()
                         }
                     }){
-                        Image(systemName: "calendar")
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-                            .foregroundStyle(.prime)
+                        if(colorScheme == .dark){
+                            Image(systemName: "calendar")
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundStyle(.white)
+                        }else{
+                            Image(systemName: "calendar")
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundStyle(.prime)
+                        }
                     }
                     
                 }
@@ -44,7 +59,7 @@ struct CalendaLabel: View {
                 .padding(.vertical, 16)
                 .padding(.horizontal)
                 .background(.thinMaterial)
-                .cornerRadius(15)
+                .cornerRadius(10)
                 .onChange(of: selectedDate) { oldValue, newValue in
                     if let initial = initialDate {
                         if !Calendar.current.isDate(newValue, inSameDayAs: initial) {
@@ -70,7 +85,7 @@ struct CalendaLabel: View {
     }
 }
 
-#Preview {
-    CalendaLabel( label: "Start Date", selectedDate: .constant(Date()), showDatePicker: .constant(false))
-        .environmentObject(LanguageManager.shared)
-}
+//#Preview {
+//    CalendaLabel( label: "Start Date", selectedDate: .constant(Date()), showDatePicker: .constant(false))
+//        .environmentObject(LanguageManager.shared)
+//}
