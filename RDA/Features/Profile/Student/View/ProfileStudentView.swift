@@ -3,24 +3,20 @@ import SwiftUI
 import UIKit
 struct ProfileStudentView: View{
     @EnvironmentObject var languageManager: LanguageManager
-    @StateObject var authViewModel = AuthViewModel()
-    @StateObject var  policyViewModel = PolicyViewModel()
     @Environment(\.colorScheme) var colorScheme
     
-    @State var isPushNotification: Bool = true
-    @State var isShowChangeLanguage: Bool = false
+    @StateObject var  policyViewModel = PolicyViewModel()
     @StateObject private var auth = Authentication.shared
-    @State var imageUrl: String = "https://ik.imagekit.io/vfwwuqb8c/student5.png?updatedAt=1760629751498"
-    @State var name: String = "Nhanh Kimson"
-    @State var email: String = "nhanhkimson.kshrd@gmail.com"
+    @StateObject var authViewModel = AuthViewModel()
+         
+    @State var isShowChangeLanguage: Bool = false
+    @State var isPushNotification: Bool = true
     @State var expandedPolicyId: UUID? = nil
     @State var hint: String = "Select"
-    @State private var scrollOffset: CGFloat = 0
-    @State private var isScrollingUp: Bool = false
     var role: UserRoles = .student
     
-    @StateObject private var storage = UserDefaultsManager.shared
     
+    @StateObject private var storage = UserDefaultsManager.shared
     @State var isPush =  UserDefaultsManager.shared.isPushNotificationEnabled
 
     
@@ -44,19 +40,6 @@ struct ProfileStudentView: View{
             .scrollIndicators(.hidden)
         }
         .navigationTitle(languageManager.localizedString(forKey:  "profile"))
-        .onAppear {
-            loadUserData()
-        }
-        .onChange(of: isPushNotification){ newValue , oldValue in
-            if isPushNotification == true{
-                UserDefaultsManager.shared.togglePushNotification()
-            }
-        }
-    }
-    private func loadUserData() {
-            name = "Name"
-            email = "Email"
-            imageUrl = "Image"
     }
 }
 #Preview {
@@ -67,50 +50,22 @@ import Combine
 
 class UserDefaultsManager: ObservableObject {
     static let shared = UserDefaultsManager()
-    
     @Published var isPushNotificationEnabled: Bool {
         didSet {
             UserDefaults.standard.set(isPushNotificationEnabled, forKey: "isPushNotificationEnabled")
         }
     }
-    
     private init() {
         let defaults = UserDefaults.standard
-        
-        // Check if key exists
         if defaults.object(forKey: "isPushNotificationEnabled") == nil {
-            // Set default value (first launch)
-            
             defaults.set(true, forKey: "isPushNotificationEnabled")
             self.isPushNotificationEnabled = true
         } else {
-            // Load existing value
             self.isPushNotificationEnabled = defaults.bool(forKey: "isPushNotificationEnabled")
         }
-        
-        syncNotificationPermissionToToggle()
     }
     
     func togglePushNotification() {
         isPushNotificationEnabled.toggle()
-    }
-}
-
-
-extension UserDefaultsManager {
-    /// Sync local toggles with the real system permission.
-    /// - If not granted: force toggle OFF.
-    /// - If granted: keep the stored toggle (do nothing).
-    func syncNotificationPermissionToToggle() {
-        LocalNotificationManager.shared.getPermissionStatus { status in
-                    
-            // If the system doesn't allow notifications, force the UI toggle OFF
-            if !status {
-                DispatchQueue.main.async{
-                    self.isPushNotificationEnabled = false
-                }
-            }
-            // If granted, leave isNotificationEnabled as-is (use stored value)
-        }
     }
 }
