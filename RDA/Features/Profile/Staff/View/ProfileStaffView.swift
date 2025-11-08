@@ -3,20 +3,16 @@ import SwiftUI
 import UIKit
 struct ProfileStaffView: View{
     @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.colorScheme) var colorScheme
+
     @StateObject var authViewModel = AuthViewModel()
     @StateObject var  policyViewModel = PolicyViewModel()
-    @Environment(\.colorScheme) var colorScheme
-    
+    @StateObject private var auth = Authentication.shared
+        
     @AppStorage("push_notification") var isPushNotification: Bool = true
     @State var isShowChangeLanguage: Bool = false
-    @StateObject private var auth = Authentication.shared
-    @State var imageUrl: String = "https://ik.imagekit.io/vfwwuqb8c/student5.png?updatedAt=1760629751498"
-    @State var name: String = "Nhanh Kimson"
-    @State var email: String = "nhanhkimson.kshrd@gmail.com"
     @State var expandedPolicyId: UUID? = nil
     @State var hint: String = "Select"
-    @State private var scrollOffset: CGFloat = 0
-    @State private var isScrollingUp: Bool = false
     var role: UserRoles = .staff
     
     var body: some View {
