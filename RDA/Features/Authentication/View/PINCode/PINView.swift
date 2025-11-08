@@ -12,6 +12,7 @@ import Foundation
 struct PinView: View {
     
     @StateObject var pinCodeViewModel = PinCodeViewModel()
+    @EnvironmentObject var languageManager: LanguageManager
     
     var body: some View {
         let saved = pinCodeViewModel.getPinCode() ?? ""

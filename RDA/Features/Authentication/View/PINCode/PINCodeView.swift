@@ -20,7 +20,7 @@ struct PINCodeView: View {
                         .fontWeight(.semibold)
                         .foregroundColor(Color.prime)
                     
-                    Text("please_set_up_a_pin_to_proceed")
+                    Text(languageManager.localizedString(forKey: "please_set_up_a_pin_to_proceed"))
                 }
                 
                 PINIndecatorView(pinCodeViewModel: pinCodeViewModel)
@@ -44,6 +44,12 @@ struct PINCodeView: View {
             .padding()
             
         }
+        .navigationDestination(isPresented: $pinCodeViewModel.isSetPinCode) {
+            FallBackPINView()
+                .environmentObject(languageManager)
+        }
+        
+        
         .onChange(of: pinCodeViewModel.pinCode) { _, newValue in
             if newValue.count >= 6 {
                 Task {
