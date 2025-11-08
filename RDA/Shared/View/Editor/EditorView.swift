@@ -82,6 +82,15 @@ struct EditorView: View {
                         selectedItem = nil
                         choosingPhoto = false
                     }
+                    let result = try await NetworkManager.shared.uploadFile(to: "\(APIEndpoints.baseURL)/files/upload-file", image: image, type: UploadFileImageModel.self, requiresAuth: true)
+                    print("Upload Image success!\(result.payload.fileURL)")
+                    if !result.payload.fileURL.isEmpty {
+                        let response = try await NetworkManager.shared.patchData(
+                            to: "\(APIEndpoints.baseURL)/auths/change-profile?imageUrl=\(result.payload.fileURL)",
+                            type: AdminProfileModel.self,
+                        )
+                        print("✅ Update profile success: \(response.payload.userInfo.imageURL)")
+                    }
                 }
             }
             
@@ -95,9 +104,30 @@ struct EditorView: View {
 @MainActor
 func upldoadImage(image: UIImage) async{
     do{
-//        let result = 
+        let result = try await NetworkManager.shared.uploadFile(to: "\(APIEndpoints.baseURL)/files/upload-file", image: image, type: UploadFileImageModel.self, requiresAuth: true)
+        print("Upload Image success!\(result.payload.fileURL)")
     }catch{
         print("Error Image\(error.localizedDescription)")
+    }
+}
+
+
+// MARK: - Welcome
+struct UploadFileImageModel: Codable {
+    let message, status, requestedTime: String
+    let payload: UploadFileImagePayload
+}
+
+// MARK: - Payload
+struct UploadFileImagePayload: Codable {
+    let fileName, fileType: String
+    let fileURL: String
+    let fileSize: Int
+
+    enum CodingKeys: String, CodingKey {
+        case fileName, fileType
+        case fileURL = "fileUrl"
+        case fileSize
     }
 }
 
