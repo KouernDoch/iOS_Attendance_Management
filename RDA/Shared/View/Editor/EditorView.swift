@@ -83,13 +83,14 @@ struct EditorView: View {
                         choosingPhoto = false
                     }
                     let result = try await NetworkManager.shared.uploadFile(to: "\(APIEndpoints.baseURL)/files/upload-file", image: image, type: UploadFileImageModel.self, requiresAuth: true)
-                    print("Upload Image success!\(result.payload.fileURL)")
-                    if !result.payload.fileURL.isEmpty {
+//                    print("Upload Image success!\(result.payload.fileURL)")
+                    if !result.payload.fileURL.isEmpty{
+                        print("Upload Image success!\(result.payload.fileURL)")
                         let response = try await NetworkManager.shared.patchData(
                             to: "\(APIEndpoints.baseURL)/auths/change-profile?imageUrl=\(result.payload.fileURL)",
                             type: AdminProfileModel.self,
                         )
-                        print("✅ Update profile success: \(response.payload.userInfo.imageURL)")
+                        print("Update profile success: \(response.payload.userInfo.imageURL)")
                     }
                 }
             }
