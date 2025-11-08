@@ -6,9 +6,6 @@ enum APIEndpoints {
     static var login: String{
         return "\(baseURL)/auths/login"
     }
-    static var notification: String{
-        return "\(baseURL)/notification"
-    }
     static var logout: String{
         return "\(baseURL)/auths/logout"
     }
@@ -23,5 +20,26 @@ enum APIEndpoints {
     }
     static var userInfo: String{
         return "\(baseURL)/auths/user-info"
+    }
+    
+    // notification end-point
+    static var notification: String{
+        return "\(baseURL)/notification"
+    }
+    
+    static var myRequestNotification: String{
+        return "\(baseURL)/notification?filter=MY_REQUEST"
+    }
+    
+    static var leaveNotification: String{
+        return "\(baseURL)/notification?filter=LEAVE"
+    }
+    
+    static var permissionNotification: String{
+        return "\(baseURL)/notification?filter=PERMISSION"
+    }
+    
+    static var overtimeNotification: String{
+        return "\(baseURL)/notification?filter=OVERTIME"
     }
 }

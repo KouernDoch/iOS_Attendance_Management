@@ -32,23 +32,31 @@ struct StaffNotificationView: View {
                         notifications: notifications.notificationsMockData,
                         allNoticBadge: $allNoticBadge
                     )
-                        .tag(NotificationTabStaff.all)
+                    .tag(NotificationTabStaff.all)
 
-                    StaffMyRequestTab(notifications: notifications.notificationsMockData,
-                                 myReqNoticBadge: $myReqNoticBadge
+                    StaffMyRequestTab(
+                        notifications: notifications.notificationsMockData,
+                        myReqNoticBadge: $myReqNoticBadge
                     )
-                        .tag(NotificationTabStaff.myRequest)
+                    .tag(NotificationTabStaff.myRequest)
 
-                    StaffPermissionTab(notifications: notifications.notificationsMockData,
-                                  permissionNoticBadge: $permissionNoticBadge
+                    StaffPermissionTab(
+                        notifications: notifications.notificationsMockData,
+                        permissionNoticBadge: $permissionNoticBadge
                         )
                         .tag(NotificationTabStaff.permission)
 
-                    StaffLeaveTab(notifications: notifications.notificationsMockData, leaveNoticBadge: $leaveNoticBadge)
-                        .tag(NotificationTabStaff.leave)
+                    StaffLeaveTab(
+                        notifications: notifications.notificationsMockData,
+                        leaveNoticBadge: $leaveNoticBadge
+                    )
+                    .tag(NotificationTabStaff.leave)
 
-                    StaffOvertimeTab(notifications: notifications.notificationsMockData, overtimeNoticBadge: $overtimeNoticBadge)
-                        .tag(NotificationTabStaff.overtime)
+                    StaffOvertimeTab(
+                        notifications: notifications.notificationsMockData,
+                        overtimeNoticBadge: $overtimeNoticBadge
+                    )
+                    .tag(NotificationTabStaff.overtime)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
             }

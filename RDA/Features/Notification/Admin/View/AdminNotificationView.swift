@@ -28,21 +28,28 @@ struct AdminNotificationView: View {
 
                 // notification container
                 TabView(selection: $selectedTab) {
-                    AdminAllTab(notifications: notifications.notificationsMockData
-                           ,allNoticBadge: $allNoticBadge)
-                        .tag(NotificationTabAdmin.all)
-                    AdminPermissionTab(notifications: notifications.notificationsMockData, permissionNoticBadge: $permissionNoticBadge)
-                        .tag(NotificationTabAdmin.permission)
-
-                    AdminLeaveTab(notifications: notifications.notificationsMockData,
-                             leaveNoticBadge: $leaveNoticBadge
+                    AdminAllTab(
+                        notifications: notifications.notificationsMockData,
+                        allNoticBadge: $allNoticBadge
                     )
-                        .tag(NotificationTabAdmin.leave)
-
-                    AdminOvertimeTab(notifications: notifications.notificationsMockData,
-                                overtimeNoticBadge: $overtimeNoticBadge
+                    .tag(NotificationTabAdmin.all)
+                    AdminPermissionTab(
+                        notifications: notifications.notificationsMockData,
+                        permissionNoticBadge: $permissionNoticBadge
                     )
-                        .tag(NotificationTabAdmin.overtime)
+                    .tag(NotificationTabAdmin.permission)
+
+                    AdminLeaveTab(
+                        notifications: notifications.notificationsMockData,
+                        leaveNoticBadge: $leaveNoticBadge
+                    )
+                    .tag(NotificationTabAdmin.leave)
+
+                    AdminOvertimeTab(
+                        notifications: notifications.notificationsMockData,
+                        overtimeNoticBadge: $overtimeNoticBadge
+                    )
+                    .tag(NotificationTabAdmin.overtime)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
             }

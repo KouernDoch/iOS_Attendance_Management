@@ -28,21 +28,35 @@ struct StudentNotificationView: View {
 
                 // notification container
                 TabView(selection: $selectedTab) {
-                    StudentAllTab(notifications: notifications.notificationsMockData, allNoticBadge: $allNoticBadge)
-                        .tag(NotificationTabStudent.all)
+                    StudentAllTab(
+                        notifications: notifications.notificationsMockData,
+                        allNoticBadge: $allNoticBadge
+                    )
+                    .tag(NotificationTabStudent.all)
 
-                    StudentMyRequestTab(notifications: notifications.notificationsMockData, myReqNoticBadge: $myReqNoticBadge)
-                        .tag(NotificationTabStudent.myRequest)
+                    StudentMyRequestTab(
+                        notifications: notifications.notificationsMockData,
+                        myReqNoticBadge: $myReqNoticBadge
+                    )
+                    .tag(NotificationTabStudent.myRequest)
 
-                    StudentPermissionTab(notifications: notifications.notificationsMockData, permissionNoticBadge: $permissionNoticBadge)
-                        .tag(NotificationTabStudent.permission)
+                    StudentPermissionTab(
+                        notifications: notifications.notificationsMockData,
+                        permissionNoticBadge: $permissionNoticBadge
+                    )
+                    .tag(NotificationTabStudent.permission)
 
-                    StudentLeaveTab(notifications: notifications.notificationsMockData, leaveNoticBadge: $leaveNoticBadge)
-                        .tag(NotificationTabStudent.leave)
+                    StudentLeaveTab(
+                        notifications: notifications.notificationsMockData,
+                        leaveNoticBadge: $leaveNoticBadge
+                    )
+                    .tag(NotificationTabStudent.leave)
 
-                    StudentOvertimeTab(notifications: notifications.notificationsMockData,
-                    overtimeNoticBadge: $overtimeNoticBadge)
-                        .tag(NotificationTabStudent.overtime)
+                    StudentOvertimeTab(
+                        notifications: notifications.notificationsMockData,
+                        overtimeNoticBadge: $overtimeNoticBadge
+                    )
+                    .tag(NotificationTabStudent.overtime)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 
@@ -62,7 +76,11 @@ struct StudentNotificationView: View {
         }
         .onAppear {
             Task {
-                await notifications.fetchStudentNotification()
+                await notifications.fetchAllStudentNotification()
+                await notifications.fetchMyRequestStudentNotification()
+                await notifications.fetchPermissionStudentNotification()
+                await notifications.fetchLeaveStudentNotification()
+                await notifications.fetchOvertimeStudentNotification()
             }
         }
     }
