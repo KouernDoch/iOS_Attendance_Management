@@ -2,6 +2,8 @@
 
 import Foundation
 import SwiftUI
+import FirebaseMessaging
+import SwiftKeychainWrapper
 
 struct EmptyResponse: Decodable {}
 
@@ -41,7 +43,7 @@ final class UserService: UserServiceProtocol {
     func logout() async throws -> LogoutModel? {
         let refreshToken = Authentication.shared.getCredentials().refreshToken ?? ""
         let logoutRequest = LogoutRequest(refreshToken: refreshToken)
-        let response = try await NetworkManager.shared.postData(
+        let response = try await NetworkManager.shared.deleteData(
             to: APIEndpoints.logout,
             body: logoutRequest,
             requiresAuth: false,
@@ -69,6 +71,26 @@ final class UserService: UserServiceProtocol {
     func loadAdminProfile() async throws -> AdminProfileModel {
         let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.userInfo, method: .GET, type: AdminProfileModel.self, requiresAuth: true)
         return response
+    }
+    func refreshFCMToken(){
+        Messaging.messaging().deleteToken() { error in
+            if let error = error{
+                print("Can't refresh FCM Token: \(error.localizedDescription)")
+            }else{
+                print("FCM Token deleted successfull!")
+                Messaging.messaging().token { newToken, error in
+                    if let error = error{
+                        print("Cant' get new FCM Token: \(error.localizedDescription)")
+                    }else if let newToken = newToken{
+                        KeychainWrapper.standard.set(newToken, forKey: Authentication.KeychainKey.fcmToken.rawValue)
+                        print("Updated FCM Token: \(newToken)")
+                        DispatchQueue.main.async {
+                            UIApplication.shared.registerForRemoteNotifications()
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

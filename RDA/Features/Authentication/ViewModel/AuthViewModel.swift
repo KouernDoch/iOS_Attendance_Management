@@ -102,6 +102,7 @@ final class AuthViewModel: ObservableObject {
             let response = try await UserService.shared.logout()
             if response?.status == "OK"{
                 Authentication.shared.clearCredentials()
+                UserService.shared.refreshFCMToken()
                 isLoading = false
                 isAuthenticated = false
                 currentUser = nil
