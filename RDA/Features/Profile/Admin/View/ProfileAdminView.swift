@@ -70,7 +70,7 @@ struct ProfileAdminView: View{
                     .menuStyle(.automatic)
                     .shadow(radius: 4)
                 } label: {
-                    Image("more")
+                    Image(colorScheme == .dark ? "moreAdminDark" : "more")
                         .renderingMode(.original)
                         .resizable()
                         .scaledToFit()
