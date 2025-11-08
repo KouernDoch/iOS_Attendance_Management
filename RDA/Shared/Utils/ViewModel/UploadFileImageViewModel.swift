@@ -11,7 +11,6 @@ final class UploadFileImageViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         successMessage = nil
-        
         do {
             let uploadResponse = try await NetworkManager.shared.uploadFile(
                 to: "\(APIEndpoints.baseURL)/files/upload-file",

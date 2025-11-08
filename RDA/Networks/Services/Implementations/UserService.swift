@@ -1,5 +1,3 @@
-// UserService.swift
-
 import Foundation
 import SwiftUI
 import FirebaseMessaging
