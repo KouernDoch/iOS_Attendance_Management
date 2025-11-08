@@ -19,25 +19,33 @@ struct TextEditField: View {
     var height: CGFloat = 150
     @FocusState var isFocused: Bool
     var body: some View {
-        VStack(alignment: .leading, spacing: 15){
+        VStack(alignment: .leading, spacing: 10){
             Text(languageManager.localizedString(forKey: label))
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                .fontWeight(.medium)
             ZStack(alignment: .topTrailing) {
                 HStack{
                     if(isViewOnly){
                         VStack(alignment: .leading){
-                            Text(briefReasonPlaceholder)
-                                .foregroundStyle(.gray)
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-                                .frame(maxWidth: .infinity, maxHeight: 150, alignment: .topLeading)
+                            if(colorScheme == .dark){
+                                Text(briefReasonPlaceholder)
+                                    .foregroundStyle(.white)
+                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                    .fontWeight(.medium)
+                                    .frame(maxWidth: .infinity, maxHeight: 150, alignment: .topLeading)
+                            }else {
+                                Text(briefReasonPlaceholder)
+                                    .foregroundStyle(.gray)
+                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                    .fontWeight(.medium)
+                                    .frame(maxWidth: .infinity, maxHeight: 150, alignment: .topLeading)
+                            }
                             Spacer()
                         }
-                            .frame(width: .infinity, height: height)
-                            .padding()
-                            .background(.thinMaterial)
-                            .cornerRadius(11)
-                            .allowsHitTesting(false)
-                            
+                        .frame(width: .infinity, height: height)
+                        .padding()
+                        .cornerRadius(10)
+                        .allowsHitTesting(false)
                     } else{
                         ZStack(alignment: .topLeading) {
                             TextEditor(text: Binding(
@@ -51,27 +59,26 @@ struct TextEditField: View {
                                 hideKeyboard()
                             }
                             .focused($isFocused)
-                            .foregroundStyle(.gray)
+                            .foregroundStyle(colorScheme == .dark ? .white : .gray)
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                            .fontWeight(.medium)
                             .scrollContentBackground(.hidden)
                             .padding()
                             .frame(height: 150)
-                            .background(.thinMaterial)
-                            .cornerRadius(15)
-                            
+                            .cornerRadius(10)
                             
                             if briefReason.isEmpty {
                                 VStack {
                                     HStack {
                                         Text(languageManager.localizedString(forKey: briefReasonPlaceholder))
-                                            .foregroundColor(.gray)
-                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                                            .foregroundColor(colorScheme == .dark ? .white : .gray)
+                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                            .fontWeight(.medium)
                                         Spacer()
                                     }
                                     Spacer()
                                 }
                                 .padding()
-                                .background(.thinMaterial)
                                 .allowsHitTesting(false)
                             }
                         }
@@ -79,16 +86,16 @@ struct TextEditField: View {
                     
                 }
                 .background(.thinMaterial)
-                .cornerRadius(15)
+                .cornerRadius(10)
             }
         }
     }
 }
 
-#Preview {
+//#Preview {
 //    @State var test: String = ""
 //    NavigationView{
-//        TextEditField(label: "Brief Reason", briefReasonPlaceholder: "ddkkddklslakdkl", briefReason: $test)
+//        TextEditField(label: "Brief Reason", briefReasonPlaceholder: "I kindly request to attend my thesis defense thesis defense thesis defense thesis defense.", briefReason: $test)
 //            .environmentObject(LanguageManager.shared)
 //    }
-}
+//}

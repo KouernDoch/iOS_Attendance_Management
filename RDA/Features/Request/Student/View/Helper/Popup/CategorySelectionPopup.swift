@@ -28,9 +28,8 @@ struct CategorySelectionPopup: View {
             ]
         } else {
             return [
-                ("Late Check-In", "clock.badge.exclamationmark"),
+                ("Late", "clock.badge.exclamationmark"),
                 ("Leave Early", "clock.badge.checkmark"),
-                ("Ask Permission", "cross.case"),
                 ("Go outside", "exclamationmark.triangle"),
             ]
         }

@@ -6,6 +6,7 @@ class ResetPasswordViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     
+    
     // Fields
     @Published var newPassword: String = ""
     @Published var confirmPassword: String = ""
@@ -76,21 +77,29 @@ class ResetPasswordViewModel: ObservableObject {
             self.errorMessage = nil
         }
         
-        let mockResponse = ResetPasswordModel(
-                message: "Reset password successfully.",
-                status: "OK",
-                requestedTime: "Tuesday, 21 October 2025 19:25:13"
-        )
-        // delay
-        Just(mockResponse)
-            .delay(for: .seconds(2), scheduler: DispatchQueue.main)
-            .sink{
-                [weak self] response in
-                self?.isLoading = false
-                self?.resetPasswordResponse = response
-                self?.isResetPasswordSuccess = true
+        do{
+            let email = UserDefaults.standard.value(forKey: "current_email")
+            let response = try await UserService.shared.resetPassword(email: email as! String, newPassword: newPassword, confirmPassword: confirmPassword)
+            if response.status == "OK"{
+                isResetPasswordSuccess = true
             }
-            .store(in: &cancellables)
+            isLoading = false
+                
+        }catch{
+            isLoading = false
+            errorMessage = error.localizedDescription
+        }
+        
+//        // delay
+//        Just(mockResponse)
+//            .delay(for: .seconds(2), scheduler: DispatchQueue.main)
+//            .sink{
+//                [weak self] response in
+//                self?.isLoading = false
+//                self?.resetPasswordResponse = response
+//                self?.isResetPasswordSuccess = true
+//            }
+//            .store(in: &cancellables)
     }
 }
 

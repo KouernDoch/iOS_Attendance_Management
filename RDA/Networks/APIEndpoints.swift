@@ -6,4 +6,19 @@ enum APIEndpoints {
     static var login: String{
         return "\(baseURL)/auths/login"
     }
+    static var logout: String{
+        return "\(baseURL)/auths/logout"
+    }
+    static var forgotPassword: String{
+        return "\(baseURL)/auths/forgot-password"
+    }
+    static var verifyOTP: String{
+        return "\(baseURL)/auths/verify-otp"
+    }
+    static var resetPassword: String{
+        return "\(baseURL)/auths/reset-password"
+    }
+    static var userInfo: String{
+        return "\(baseURL)/auths/user-info"
+    }
 }

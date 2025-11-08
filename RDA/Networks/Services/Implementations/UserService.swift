@@ -3,12 +3,24 @@
 import Foundation
 import SwiftUI
 
+struct EmptyResponse: Decodable {}
+
 final class UserService: UserServiceProtocol {
     static let shared = UserService()
     private init() {}
     
-    func login(email: String, password: String, deviceID: String, fcmToken: String) async throws -> AuthModel {
-        let loginRequest = LoginRequest(email: email, password: password, deviceID: deviceID, fcmToken: fcmToken)
+    func login(email: String, password: String) async throws -> AuthModel {
+        let creds = Authentication.shared.getCredentials()
+        let deviceID = creds.deviceID ?? ""
+        let fcmToken = creds.fcmToken ?? ""
+        
+        let loginRequest = LoginRequest(
+            email: email,
+            password: password,
+            deviceID: deviceID,
+            fcmToken: fcmToken
+        )
+        
         let response = try await NetworkManager.shared.postData(
             to: APIEndpoints.login,
             body: loginRequest,
@@ -19,9 +31,42 @@ final class UserService: UserServiceProtocol {
         Authentication.shared.setCredentials(
             accessToken: response.payload.accessToken,
             refreshToken: response.payload.refreshToken,
-            role: response.payload.role
+            role: response.payload.role,
+            deviceID: deviceID,
+            fcmToken: fcmToken
         )
-        
+        return response
+    }
+    
+    func logout() async throws {
+        if let refreshToken = Authentication.shared.getCredentials().refreshToken {
+            let logoutRequest = LogoutRequest(refreshToken: refreshToken)
+            _ = try await NetworkManager.shared.postData(
+                to: APIEndpoints.logout,
+                body: logoutRequest,
+                type: EmptyResponse.self
+            )
+        }
+    }
+    
+    func forgotPassword(email: String) async throws -> ForgotPasswordModel{
+        let request = ForgotPasswordRequest(email: email)
+        let respone = try await NetworkManager.shared.postData(to: APIEndpoints.forgotPassword, body: request, type: ForgotPasswordModel.self)
+        return respone
+    }
+    
+    func verifyOPT(email: String, otp: String) async throws -> VerifyOTPModel{
+        let request = VerifyOTPRequest(email: email, otp: otp)
+        let respone = try await NetworkManager.shared.postData(to: APIEndpoints.verifyOTP, body: request, type: VerifyOTPModel.self)
+        return respone
+    }
+    func resetPassword(email: String, newPassword: String, confirmPassword: String) async throws -> ResetPasswordModel {
+        let request = ResetPasswordRequest(email: email, newPassword: newPassword, confirmPassword: confirmPassword)
+        let response = try await NetworkManager.shared.postData(to: APIEndpoints.resetPassword, body: request, type: ResetPasswordModel.self)
+        return response
+    }
+    func loadAdminProfile() async throws -> AdminProfileModel {
+        let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.userInfo, method: .GET, type: AdminProfileModel.self, requiresAuth: true)
         return response
     }
 }
