@@ -66,9 +66,9 @@ struct EditorView: View {
             }
             .padding()
             .padding(.top, 8)
-//            .presentationDetents([.medium])
+//            .presentationDetents([.medium]
             .presentationCornerRadius(24)
-            .presentationDetents([.fraction(0.3)])
+            .presentationDetents([.fraction(0.3), .medium])
             .presentationDragIndicator(.visible)
             Spacer()
         }
@@ -84,12 +84,21 @@ struct EditorView: View {
                     }
                 }
             }
+            
         }
     }
 }
 #Preview{
      ProfileStaffView()
         .environmentObject(LanguageManager.shared)
+}
+@MainActor
+func upldoadImage(image: UIImage) async{
+    do{
+//        let result = 
+    }catch{
+        print("Error Image\(error.localizedDescription)")
+    }
 }
 
 import SwiftUI

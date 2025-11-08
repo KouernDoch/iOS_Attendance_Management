@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 struct ApiSuccessResponse<T: Decodable>: Decodable {
     let message: String?
@@ -24,11 +25,6 @@ struct ApiErrorResponse: Decodable, Error {
         errors?.errorMessage ?? "Unknown error occurred"
     }
 }
-
-enum HTTPMethod: String {
-    case GET, POST, PUT, PATCH, DELETE
-}
-
 final class NetworkManager {
     static let shared = NetworkManager()
     private init() {}
@@ -116,6 +112,64 @@ final class NetworkManager {
         type: U.Type
     ) async throws -> U {
         try await fetchData(from: urlString, method: .PATCH, type: type, body: body)
+    }
+    func uploadFile<T: Decodable>(
+        to urlString: String,
+        image: UIImage,
+        type: T.Type,
+        requiresAuth: Bool = false
+    ) async throws -> T {
+        guard let url = URL(string: urlString) else {
+            throw NetworkError.invalidURL
+        }
+        
+        guard let imageData = image.jpegData(compressionQuality: 0.8) else {
+            throw NetworkError.invalidResponse
+        }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+
+        let boundary = UUID().uuidString
+        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+
+        if requiresAuth, let token = Authentication.shared.getAccessToken() {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        var body = Data()
+        body.append("--\(boundary)\r\n".data(using: .utf8)!)
+        body.append("Content-Disposition: form-data; name=\"file\"; filename=\"profile.jpg\"\r\n".data(using: .utf8)!)
+        body.append("Content-Type: image/jpeg\r\n\r\n".data(using: .utf8)!)
+        body.append(imageData)
+        body.append("\r\n".data(using: .utf8)!)
+        body.append("--\(boundary)--\r\n".data(using: .utf8)!)
+
+        request.httpBody = body
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw NetworkError.invalidResponse
+        }
+
+        switch httpResponse.statusCode {
+        case 200..<300:
+            do {
+                return try JSONDecoder().decode(T.self, from: data)
+            } catch {
+                throw NetworkError.decodingError
+            }
+
+        case 401:
+            throw NetworkError.unauthorized
+
+        default:
+            if let apiError = try? JSONDecoder().decode(ApiErrorResponse.self, from: data) {
+                throw NetworkError.custom(apiError.localizedDescription)
+            } else {
+                throw NetworkError.invalidResponse
+            }
+        }
     }
 }
 
