@@ -32,7 +32,9 @@ struct ProfileStudentView: View{
                     SettingSection(isPushNotification: $isPush, isShowChangeLanguage: $isShowChangeLanguage)
                     PolicySection(policies: policyViewModel.mockPolicies)
                     PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
-                        auth.logout()
+                        Task{
+                            await authViewModel.logout()
+                        }
                     })
                     .padding(.bottom)
                     .padding(.top, 8)

@@ -97,23 +97,26 @@ final class AuthViewModel: ObservableObject {
     }
     
     func logout() async {
-        isLoading = true
-        isAuthenticated = false
-        currentUser = nil
-        email = ""
-        password = ""
-        errorMessage = nil
-        
         do {
-            try await UserService.shared.logout()
-            Authentication.shared.clearCredentials()
-            isLoading = false
-            print("Logged out successfully")
-            print(" Logout successful")
+            isLoading = true
+            let response = try await UserService.shared.logout()
+            if response?.status == "OK"{
+                Authentication.shared.clearCredentials()
+                isLoading = false
+                isAuthenticated = false
+                currentUser = nil
+                email = ""
+                password = ""
+                errorMessage = nil
+                print("Logged out successfully")
+                print(" Logout successful")
+            }
         } catch {
             errorMessage = error.localizedDescription
             print(" Logout error:", errorMessage ?? "")
+            isLoading = false
         }
+        isLoading = false
     }
         
     func getUserRole() -> UserRoles {

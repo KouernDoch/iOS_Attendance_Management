@@ -38,15 +38,16 @@ final class UserService: UserServiceProtocol {
         return response
     }
     
-    func logout() async throws {
-        if let refreshToken = Authentication.shared.getCredentials().refreshToken {
-            let logoutRequest = LogoutRequest(refreshToken: refreshToken)
-            _ = try await NetworkManager.shared.postData(
-                to: APIEndpoints.logout,
-                body: logoutRequest,
-                type: EmptyResponse.self
-            )
-        }
+    func logout() async throws -> LogoutModel? {
+        let refreshToken = Authentication.shared.getCredentials().refreshToken ?? ""
+        let logoutRequest = LogoutRequest(refreshToken: refreshToken)
+        let response = try await NetworkManager.shared.postData(
+            to: APIEndpoints.logout,
+            body: logoutRequest,
+            requiresAuth: false,
+            type: LogoutModel.self,
+        )
+        return response
     }
     
     func forgotPassword(email: String) async throws -> ForgotPasswordModel{
@@ -70,3 +71,4 @@ final class UserService: UserServiceProtocol {
         return response
     }
 }
+

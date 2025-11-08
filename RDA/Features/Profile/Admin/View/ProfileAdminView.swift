@@ -55,7 +55,9 @@ struct ProfileAdminView: View{
                     }
                     
                     Button(role: .destructive, action: {
-                        Task { auth.logout() }
+                        Task {
+                            await authViewModel.logout()
+                        }
                     }) {
                         Label {
                             Text("Sign out")

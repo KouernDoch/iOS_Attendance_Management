@@ -23,11 +23,15 @@ struct ProfileStaffView: View{
         NavigationStack{
             ScrollView{
                 VStack(alignment: .leading){
+                    Text("\(Authentication.shared.getCredentials().refreshToken)")
                     ProfileContent(role: .staff)
                     SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
                     PolicySection(policies: policyViewModel.mockPolicies)
                     PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
-                        auth.logout()
+                        Task{
+//                            auth.logout()
+                            await authViewModel.logout()
+                        }
                     })
                     .padding(.bottom)
                     .padding(.top, 8)

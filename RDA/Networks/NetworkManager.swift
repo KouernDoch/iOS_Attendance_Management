@@ -88,27 +88,31 @@ final class NetworkManager {
     func postData<U: Decodable>(
         to urlString: String,
         body: Encodable? = nil,
+        requiresAuth: Bool? = false,
         type: U.Type
     ) async throws -> U {
-        try await fetchData(from: urlString, method: .POST, type: type, body: body)
+        try await fetchData(from: urlString, method: .POST, type: type, requiresAuth: requiresAuth ?? false, body: body)
     }
     func deleteData<U: Decodable>(
         to urlString: String,
         body: Encodable? = nil,
+        requiresAuth: Bool? = false,
         type: U.Type
     ) async throws -> U {
-        try await fetchData(from: urlString, method: .DELETE, type: type, body: body)
+        try await fetchData(from: urlString, method: .DELETE, type: type, requiresAuth: true, body: body)
     }
     func putData<U: Decodable>(
         to urlString: String,
         body: Encodable? = nil,
+        requiresAuth: Bool? = false,
         type: U.Type
     ) async throws -> U {
-        try await fetchData(from: urlString, method: .PUT, type: type, body: body)
+        try await fetchData(from: urlString, method: .PUT, type: type, requiresAuth: true, body: body)
     }
     func patchData<U: Decodable>(
         to urlString: String,
         body: Encodable? = nil,
+        requiresAuth: Bool? = false,
         type: U.Type,
     ) async throws -> U {
         try await fetchData(from: urlString, method: .PATCH, type: type, requiresAuth: true, body: body)
