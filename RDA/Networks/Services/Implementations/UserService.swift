@@ -26,8 +26,7 @@ final class UserService: UserServiceProtocol {
             body: loginRequest,
             type: AuthModel.self
         )
-        
-        // Save tokens to Keychain
+    
         Authentication.shared.setCredentials(
             accessToken: response.payload.accessToken,
             refreshToken: response.payload.refreshToken,
@@ -97,4 +96,3 @@ final class UserService: UserServiceProtocol {
         }
     }
 }
-

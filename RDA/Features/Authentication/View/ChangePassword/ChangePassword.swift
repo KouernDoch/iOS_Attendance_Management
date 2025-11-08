@@ -79,6 +79,9 @@ struct ChangePassword: View {
             .navigationDestination(isPresented: $isNavigateToLogin) {
                 ProfileAdminView()
             }
+            .navigationDestination(isPresented: $viewModel.isChangedPassword) {
+                ProfileAdminView()
+            }
             .navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
