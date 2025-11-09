@@ -128,5 +128,4 @@ class PermissionViewModel : ObservableObject {
             .store(in: &cancellables)
     }
 
-    
 }

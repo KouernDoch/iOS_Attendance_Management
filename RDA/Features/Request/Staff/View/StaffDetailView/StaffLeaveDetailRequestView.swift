@@ -1,0 +1,309 @@
+//
+//  LeaveDetailRequestView.swift
+//  RDA
+//
+//  Created by Eang Kimlong on 10/16/25.
+//
+
+import SwiftUI
+
+struct StaffLeaveDetailRequestView: View {
+    @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.dismiss) private var dismiss
+    
+    var requestDetailType = "Overtime"
+    var reasonType: String = "Reason For Leave"
+    var role: UserRoles
+    
+    @State private var showPicker = false
+    @State private var isEdit = false
+    @State private var isDelete = false
+    
+    @State private var isRotated = false
+    @State private var category : String = ""
+    @State private var showPopup = false
+    @State private var showStartDatePicker = false
+    @State private var showEndDatePicker = false
+    @State private var selectedStartDate = Date()
+    @State private var selectedEndDate = Date()
+    @State private var showStartTimePicker = false
+    @State private var showEndTimePicker = false
+    @State private var selectedStartTime = Date()
+    @State private var selectedEndTime = Date()
+    @State private var isTicked = false
+    @State private var shiftType: ShiftType = .defaultValue
+    @State private var briefReason : String = ""
+    @State private var isStartTimeSelected: Bool = false
+    @State private var isEndTimeSelected: Bool = false
+    var status: Status = .pending
+    
+    var duration: String {
+        let calendar = Calendar.current
+        let daysBetween = calendar.dateComponents([.day], from: selectedStartDate, to: selectedEndDate).day ?? 0
+        
+        if daysBetween == 0 {
+            return "0 day"
+        } else if daysBetween == 1 {
+            return "\(daysBetween) day"
+        } else if daysBetween > 1 {
+            return "\(daysBetween) days"
+        } else {
+            return ""
+        }
+    }
+    
+    
+
+    
+    var leaveId: String = ""
+    @ObservedObject var leaveViewModel: StaffLeaveRequestViewModel
+    //@ObservedObject var mockDataViewModel: MockDataViewModel
+    var body: some View {
+        GeometryReader { geometry in
+            ScrollView(showsIndicators: false){
+                VStack(spacing: 20) {
+                    VStack(spacing: 18) {
+                        CustomToolBarProfile(geometry: geometry, fullname: "Nami", studentClass: "PVH", status: .pending)
+                        Divider()
+                        VStack(alignment:.leading, spacing: 20){
+                            Text(languageManager.localizedString(forKey: "Request Information"))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundStyle(.prime)
+                                .bold()
+                            if isEdit{
+                                
+                                VStack(alignment: .leading){
+                                    Text(languageManager.localizedString(forKey: "Category"))
+                                        .foregroundStyle(.blac)
+                                    CategorySelectionPopup(selectedCategory: $category, geometry: geometry, typeRequest: "Leave Request")
+                                }
+                                
+                                HStack{
+                                    VStack{
+                                        CalendaLabel( label: "Start Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
+                                    }
+                                    .popover(isPresented: $showStartDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
+                                        VStack{
+                                            DatePickerPopup(
+                                                isPresented: $showStartDatePicker,
+                                                selectedDate: $selectedStartDate
+                                            )
+                                        }
+                                        .frame(minWidth: 300)
+                                        .presentationCompactAdaptation(.popover)
+                                    }
+                                    VStack{
+                                        CalendaLabel( label: "End Date", selectedDate: $selectedEndDate, showDatePicker: $showEndDatePicker)
+                                    }
+                                    .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
+                                        VStack{
+                                            DatePickerPopup(
+                                                isPresented: $showEndDatePicker,
+                                                selectedDate: $selectedEndDate
+                                            )
+                                        }
+                                        .frame(minWidth: 300)
+                                        .presentationCompactAdaptation(.popover)
+                                    }
+                                }
+                            } else {
+                                
+                                DurationLabel(duration: leaveViewModel.leaveRequestDetailResponse?.leaveType ?? "", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
+                                HStack{
+                                    DateView(label: "Start Date", selectedDate: leaveViewModel.leaveRequestDetailResponse?.startedDate ?? "")
+                                    DateView(label: "End Date", selectedDate: leaveViewModel.leaveRequestDetailResponse?.endedDate ?? "")
+                                }
+                            }
+                            
+                            HStack{
+                                if isEdit {
+                                    VStack(alignment: .leading){
+                                        Text(languageManager.localizedString(forKey: "Shift"))
+                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                        HStack() {
+                                            TickLabelView(shiftType: $shiftType, label: ShiftType.morning)
+                                            TickLabelView(shiftType: $shiftType, label: ShiftType.afternoon)
+                                            TickLabelView(shiftType: $shiftType, label: ShiftType.fullday)
+                                        }
+                                    }
+                                } else {
+                                    DurationLabel(
+                                        duration: calculateDuration(
+                                            startedDate: leaveViewModel.leaveRequestDetailResponse?.startedDate ?? "",
+                                            endedDate: leaveViewModel.leaveRequestDetailResponse?.endedDate ?? ""),
+                                        isViewOnly: true
+                                    )
+
+                                    FieldView(labelName: "Shift", text: leaveViewModel.leaveRequestDetailResponse?.shiftType.rawValue ?? "")
+                                }
+                            }
+                
+                            HStack{
+                                if isEdit{
+                                    TextEditField(label: reasonType, briefReasonPlaceholder: leaveViewModel.leaveRequestDetailResponse?.reason ?? "", briefReason: $briefReason, isViewOnly: false, height: 180)
+                                } else {
+                                    TextEditField(label: reasonType, briefReasonPlaceholder: leaveViewModel.leaveRequestDetailResponse?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 180)
+                                }
+                            }
+                            if isEdit{
+                                HStack{
+                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/){
+                                        let leaveRequest = StaffLeaveRequest(startedDate: selectedStartDate.toRequestDateString(), endedDate: selectedEndDate.toRequestDateString(), reason: briefReason)
+                                        leaveViewModel.updateLeaveRequest(leaveId: leaveId,categoryType: category, shiftType: shiftType, leaveRequest: leaveRequest)
+                                        dismiss()
+                                    }
+                                }
+                            }
+                        }
+                        .padding()
+                        .padding(.top,20)
+                        .background(.whi)
+                        .cornerRadius(15)
+                        
+                        Spacer()
+                    }
+                    .padding()
+                }
+                .navigationBarTitleDisplayMode(.inline)
+                .navigationBarBackButtonHidden(true)
+                .toolbarBackground(.clear, for: .navigationBar)
+                .toolbarBackground(.visible, for: .navigationBar)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarLeading) {
+                        Button(action: {
+                            dismiss()
+                        }) {
+                            Image(systemName: "chevron.backward")
+                                .font(.system(size: 18, weight: .semibold))
+                                .foregroundStyle(.black)
+                                .padding(8)
+                                .background(Color.clear)
+                        }
+                    }
+                    
+                    ToolbarItem(placement: .principal) {
+                        Text("Leave Detail")
+                            .font(.headline)
+                            .foregroundStyle(.black)
+                    }
+                    
+                    if(status == .pending){
+                        ToolbarItem(placement: .navigationBarTrailing) {
+                            VStack{
+                                Button(action: {
+                                    showPicker.toggle()
+                                }) {
+                                    Image(systemName: "ellipsis")
+                                        .font(.system(size: 18))
+                                        .foregroundStyle(.black)
+                                        .padding(8)
+                                        .background(.clear)
+                                        .rotationEffect(Angle.degrees(90))
+                                        .background(Color.clear)
+                                }
+                            }
+                            .popover(isPresented: $showPicker, attachmentAnchor: .point(.bottom)) {
+                                VStack(spacing: 15) {
+                                    Button(action:{
+                                        isEdit.toggle()
+                                        isDelete = false
+                                        showPicker = false
+                                    }){
+                                        HStack{
+                                            Image(systemName: "pencil.and.list.clipboard")
+                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                .foregroundStyle(.prime)
+                                            Text(languageManager.localizedString(forKey: "Edit"))
+                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                .foregroundStyle(.blac)
+                                            Spacer()
+                                        }
+                                    }
+                                    Button(action:{
+                                        leaveViewModel.deleteLeaveRequestById(leaveId: leaveId)
+                                        isEdit = false
+                                        isDelete = true
+                                        showPicker = false
+                                        dismiss()
+                                    }){
+                                        HStack{
+                                            Image(systemName: "trash")
+                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                .foregroundStyle(.error)
+                                            Text(languageManager.localizedString(forKey: "Delete"))
+                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                .foregroundStyle(.blac)
+                                            Spacer()
+                                        }
+                                    }
+                                }
+                                .padding(.leading, 20)
+                                .padding()
+                                .frame(minWidth: 180)
+                                .presentationCompactAdaptation(.popover)
+                            }
+                        }
+                    }
+                    
+                }
+            }
+            .onTapGesture {
+                hideKeyboard()
+            }
+            .onAppear{
+                leaveViewModel.getLeaveRequestById(leaveId: leaveId)
+            }
+        }
+        
+    }
+    
+    private func calculateDuration(startedDate: String, endedDate: String) -> String {
+        let possibleFormats = [
+            "yyyy-MM-dd",
+            "dd MMMM yyyy",
+            "dd MMM yyyy"
+        ]
+        
+        let locale = Locale(identifier: "en_US_POSIX")
+        var startDateObj: Date?
+        var endDateObj: Date?
+        
+        for format in possibleFormats {
+            let formatter = DateFormatter()
+            formatter.dateFormat = format
+            formatter.locale = locale
+            
+            if startDateObj == nil {
+                startDateObj = formatter.date(from: startedDate)
+            }
+            if endDateObj == nil {
+                endDateObj = formatter.date(from: endedDate)
+            }
+            
+            if startDateObj != nil && endDateObj != nil {
+                break
+            }
+        }
+        
+        guard let start = startDateObj, let end = endDateObj else {
+            return ""
+        }
+        
+        // Calculate number of days
+        let calendar = Calendar.current
+        let components = calendar.dateComponents([.day], from: start, to: end)
+        let days = (components.day ?? 0) + 1  // +1 to include both start and end
+        
+        // Return formatted text
+        return days == 1 ? "1 day" : "\(days) days"
+    }
+
+}
+
+#Preview {
+    NavigationStack{
+        StaffLeaveDetailRequestView(role: UserRoles.staff,leaveId: "", leaveViewModel: StaffLeaveRequestViewModel())
+            .environmentObject(LanguageManager.shared)
+            //.preferredColorScheme(.dark)
+    }
+}

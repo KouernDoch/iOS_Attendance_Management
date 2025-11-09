@@ -71,11 +71,13 @@ struct LeaveDetailRequestView: View {
                                 .foregroundStyle(.prime)
                                 .bold()
                             if isEdit{
-//                                VStack(alignment: .leading){
-//                                    Text(languageManager.localizedString(forKey: "Category"))
-//                                        .foregroundStyle(.blac)
-//                                    CategorySelectionPopup(selectedCategory: $category, geometry: geometry, typeRequest: "Leave Request")
-//                                }
+                                if role == .staff{
+                                    VStack(alignment: .leading){
+                                        Text(languageManager.localizedString(forKey: "Category"))
+                                            .foregroundStyle(.blac)
+                                        CategorySelectionPopup(selectedCategory: $category, geometry: geometry, typeRequest: "Leave Request")
+                                    }
+                                }
                                 HStack{
                                     VStack{
                                         CalendaLabel( label: "Start Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
@@ -105,14 +107,15 @@ struct LeaveDetailRequestView: View {
                                     }
                                 }
                             } else {
+                                if role == .staff {
+                                    DurationLabel(duration: "Leave Early", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
+                                }
                                 HStack{
                                     DateView(label: "Start Date", selectedDate: leaveViewModel.leaveRequestDetailResponse?.startedDate ?? "")
                                     DateView(label: "End Date", selectedDate: leaveViewModel.leaveRequestDetailResponse?.endedDate ?? "")
                                 }
                             }
                             
-                            
-//                            DurationLabel(duration: "Leave Early", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
                             HStack{
                                 if isEdit {
                                     VStack(alignment: .leading){
@@ -135,6 +138,7 @@ struct LeaveDetailRequestView: View {
                                     FieldView(labelName: "Shift", text: leaveViewModel.leaveRequestDetailResponse?.shiftType.rawValue ?? "")
                                 }
                             }
+                
                             HStack{
                                 if isEdit{
                                     TextEditField(label: reasonType, briefReasonPlaceholder: leaveViewModel.leaveRequestDetailResponse?.reason ?? "", briefReason: $briefReason, isViewOnly: false, height: 180)
@@ -283,7 +287,7 @@ struct LeaveDetailRequestView: View {
         }
         
         guard let start = startDateObj, let end = endDateObj else {
-            return "Invalid date"
+            return ""
         }
         
         // Calculate number of days
@@ -299,7 +303,7 @@ struct LeaveDetailRequestView: View {
 
 #Preview {
     NavigationStack{
-        LeaveDetailRequestView(role: UserRoles.student,leaveId: "", leaveViewModel: LeaveRequestViewModel())
+        LeaveDetailRequestView(role: UserRoles.staff,leaveId: "", leaveViewModel: LeaveRequestViewModel())
             .environmentObject(LanguageManager.shared)
             //.preferredColorScheme(.dark)
     }

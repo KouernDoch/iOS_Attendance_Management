@@ -15,59 +15,41 @@ import SwiftUI
 //    }
 //}
 
+enum FilterRole : String, CaseIterable {
+    case student
+    case staff
+}
 struct PermissionButtonSheet : View {
     
-    @State private var selectFilterDateLeft: Date? = nil
-    @State private var selectFilterDateRight: Date? = nil
+    @Binding var selectFilterDateLeft: Date?
     @State private var showPickerLeft = false
-    @State private var showPickerRight = false
-    @State private var showMenu = false
-    @State private var selectMenu = ""
-    @State private var selectedClass = ""
-    @State private var selectedInstructor = ""
-    @State private var selectedStatus = ""
     
-    @Environment(\.colorScheme) var colorScheme : ColorScheme
-    @EnvironmentObject var languageManager : LanguageManager
-    @State var selectFilterRole : SelectFilterRole? = .student
+    @Binding var selectedStatus : Status
+    @Binding var selectFilterRole: FilterRole
+    
+    @Environment(\.colorScheme) var colorScheme: ColorScheme
+    @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.dismiss) var dismiss
     
-    var geometry : GeometryProxy
+    var geometry: GeometryProxy
+    @Binding var isApplyFilter: Bool
     private func resetRole() {
         selectFilterRole = .student
-        selectMenu = ""
-        selectedClass = ""
-        selectedInstructor = ""
-        selectedStatus = ""
     }
-    
+        
     private func resetDateRange() {
         selectFilterDateLeft = nil
-        selectFilterDateRight = nil
         showPickerLeft = false
-        showPickerRight = false
     }
-    
-    private func resetDepartment() {
-        selectMenu = ""
-        selectedClass = ""
-        selectedInstructor = ""
-    }
-    
+        
     private func resetStatus() {
-        selectedStatus = ""
+        //selectedStatus = .pending
     }
-    
+        
     private func resetAll() {
         selectFilterRole = .student
-        selectMenu = ""
-        selectedClass = ""
-        selectedInstructor = ""
-        selectedStatus = ""
         selectFilterDateLeft = nil
-        selectFilterDateRight = nil
         showPickerLeft = false
-        showPickerRight = false
     }
     
     var body: some View {
@@ -91,9 +73,7 @@ struct PermissionButtonSheet : View {
                 
                 Button(action : {
                     selectFilterRole = .student
-                    selectMenu = ""
-                    selectedClass = ""
-                    selectedInstructor = ""
+                    
                 }){
                     if selectFilterRole == .student{
                         Image(systemName: "checkmark")
@@ -115,9 +95,6 @@ struct PermissionButtonSheet : View {
                 
                 Button(action : {
                     selectFilterRole = .staff
-                    selectMenu = ""
-                    selectedClass = ""
-                    selectedInstructor = ""
                 }){
                     if selectFilterRole == .staff {
                         Image(systemName: "checkmark")
@@ -149,7 +126,6 @@ struct PermissionButtonSheet : View {
             HStack{
                 Button(action : {
                     showPickerLeft.toggle()
-                    showPickerRight = false
                 }){
                     HStack{
                         Text(selectFilterDateLeft?.formattedWithDash ?? languageManager.localizedString(forKey: "please_select_date"))
@@ -200,69 +176,6 @@ struct PermissionButtonSheet : View {
                     .frame(minWidth: 400, minHeight: 400)
                     .presentationCompactAdaptation(.popover)
                 }
-                
-                
-                Button(action : {
-                    withAnimation{
-                        showPickerRight.toggle()
-                        showPickerLeft = false
-                    }
-                }){
-                    HStack{
-                        
-                        
-                        Text(selectFilterDateRight?.formattedWithDash ?? languageManager.localizedString(forKey: "please_select_date"))
-                            .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
-                            .fontWeight(.medium)
-                            .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56) )
-                        
-                        Spacer()
-                        
-                        Rectangle()
-                            .fill(Color.gray.opacity(0.1))
-                            .frame(width: geometry.size.width*0.1, height: geometry.size.height*0.05)
-                            .cornerRadius(8, corners: .allCorners)
-                            .overlay(
-                                Image("calendar")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: geometry.size.width*0.04)
-                                    .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
-                            )
-                    }
-                }
-                .padding(10)
-                .frame(maxWidth: .infinity)
-                .background(Color.gray.opacity(0.05))
-                .cornerRadius(10)
-                .overlay(
-                    RoundedRectangle(cornerRadius: geometry.size.width*0.03)
-                        .stroke(Color.gray.opacity(0.4), lineWidth: 0.5)
-                )
-                .popover(isPresented: $showPickerRight, attachmentAnchor: .point(.bottom)) {
-                    VStack {
-                        Text(languageManager.localizedString(forKey: "select_end_date"))
-                            .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
-                            .fontWeight(.bold)
-                            .padding(.top)
-                        
-                        DatePicker(
-                            "",
-                            selection: Binding(
-                                get: { selectFilterDateRight ?? Date() },
-                                set: { selectFilterDateRight = $0 }
-                            ),
-                            displayedComponents: .date
-                        )
-                        .datePickerStyle(.graphical)
-                        .labelsHidden()
-                        .padding()
-                    }
-                    .frame(minWidth: 400, minHeight: 400)
-                    .presentationCompactAdaptation(.popover)
-                }
-                
-                
             }
                 HStack{
                 Text(languageManager.localizedString(forKey: "status"))
@@ -275,21 +188,18 @@ struct PermissionButtonSheet : View {
             }
             
             Menu {
-                 Button("On Time") {
-                     selectedStatus = "On Time"
+                Button("\(Status.approved.rawValue)") {
+                    selectedStatus = .approved
                  }
-                 Button("Late") {
-                     selectedStatus = "Late"
+                 Button("\(Status.rejected.rawValue)") {
+                     selectedStatus = .rejected
                  }
-                 Button("Permission") {
-                     selectedStatus = "Permission"
-                 }
-                 Button("Miss Check") {
-                     selectedStatus = "Miss Check"
+                 Button("\(Status.pending.rawValue)") {
+                     selectedStatus = .pending
                  }
              } label: {
                  HStack{
-                     Text(selectedStatus.isEmpty ? languageManager.localizedString(forKey: "select_status") : selectedStatus)
+                     Text(selectedStatus.rawValue.isEmpty ? languageManager.localizedString(forKey: "select_status") : selectedStatus.rawValue)
                          .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
                          .fontWeight(.medium)
                          .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
@@ -340,6 +250,7 @@ struct PermissionButtonSheet : View {
                 
                 
                 Button(action : {
+                    isApplyFilter = true
                     dismiss()
                 }){
                     Text(languageManager.localizedString(forKey: "apply_filters"))
@@ -367,10 +278,10 @@ struct PermissionButtonSheet : View {
 }
 
 
-#Preview {
-    GeometryReader { geometry in
-        PermissionButtonSheet(geometry: geometry)
-    }
-    .environmentObject(LanguageManager.shared)
-}
+//#Preview {
+//    GeometryReader { geometry in
+//        PermissionButtonSheet(selectedStatus: .constant(Status.approved),geometry: geometry)
+//    }
+//    .environmentObject(LanguageManager.shared)
+//}
 

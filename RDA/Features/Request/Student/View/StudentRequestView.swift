@@ -20,7 +20,7 @@ struct StudentRequestView : View {
     @State private var showLeaveRequest = false
     @State private var showPermissionRequest = false
     @State private var showFullScreen = false
-    var role: String? = "student"
+    var role: UserRoles = .student
     @State private var userRoles: UserRoles = .student
     let columns = [
         GridItem(.flexible())
@@ -117,7 +117,7 @@ struct StudentRequestView : View {
                                 showOvertimeRequest: $showOvertimeRequest,
                                 showLeaveRequest: $showLeaveRequest,
                                 showPermissionRequest: $showPermissionRequest,
-                                role: role ?? "staff", permissionViewModel: permissionViewModel,
+                                role: role, permissionViewModel: permissionViewModel,
                                 leaveViewModel: leaveViewModel
                             )
                             .offset(y: 35)

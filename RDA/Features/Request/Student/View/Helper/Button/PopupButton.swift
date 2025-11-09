@@ -16,7 +16,7 @@ struct PopupButton: View {
     @Binding var showOvertimeRequest: Bool
     @Binding var showLeaveRequest: Bool
     @Binding var showPermissionRequest: Bool
-    let role : String
+    let role : UserRoles
 
     var requestTypes: [(String, String, String)] =
        [
