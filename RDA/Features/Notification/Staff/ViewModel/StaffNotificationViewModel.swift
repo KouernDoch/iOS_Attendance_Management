@@ -7,7 +7,9 @@ class StaffNotificationViewModel: ObservableObject {
     
     func fetchStaffNotification() async {
         do {
-            let staffNotifications = try await NotificationService.shared.getAllStaffNotifications()
+            let staffNotifications = try await NotificationService.shared.getAllStaffNotifications(
+                page: 1
+            )
             await MainActor.run {
                 self.stafftNotificationData = staffNotifications
                 self.staffErrorMessage = nil

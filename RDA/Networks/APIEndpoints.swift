@@ -18,13 +18,16 @@ enum APIEndpoints {
     static var resetPassword: String{
         return "\(baseURL)/auths/reset-password"
     }
+    static var changePassword: String{
+        return "\(baseURL)/auths/change-password"
+    }
     static var userInfo: String{
         return "\(baseURL)/auths/user-info"
     }
     
     // notification end-point
-    static var notification: String{
-        return "\(baseURL)/notification"
+    static func notification(page: Int)-> String{
+        return "\(baseURL)/notification?filter=ALL&page=\(page)&size=10"
     }
     
     static var myRequestNotification: String{

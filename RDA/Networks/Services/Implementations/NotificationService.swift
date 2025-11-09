@@ -6,9 +6,9 @@ final class NotificationService: NotificationServiceProtocol{
     private init(){}
     
     // student notification impl
-    func getAllStudentNotifications() async throws -> [StudentNotificationModel] {
+    func getAllStudentNotifications(page: Int) async throws -> [StudentNotificationModel] {
         let response = try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.notification,
+            from: APIEndpoints.notification(page: page),
             method: HTTPMethod.GET,
             type: StudentNotificationResponse.self,
             requiresAuth: true
@@ -57,9 +57,9 @@ final class NotificationService: NotificationServiceProtocol{
     }
     
     // staff notification impl
-    func getAllStaffNotifications() async throws -> [StaffNotificationModel] {
+    func getAllStaffNotifications(page: Int) async throws -> [StaffNotificationModel] {
         let response = try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.notification,
+            from: APIEndpoints.notification(page: page),
             method: HTTPMethod.GET,
             type: StaffNotificationResponse.self,
             requiresAuth: true
@@ -108,9 +108,9 @@ final class NotificationService: NotificationServiceProtocol{
     }
     
     // admin notification impl
-    func getAllAdminNotifications() async throws -> [AdminNotificationModel] {
+    func getAllAdminNotifications(page: Int) async throws -> [AdminNotificationModel] {
         let response = try  await NetworkManager.shared.fetchData(
-            from: APIEndpoints.notification,
+            from: APIEndpoints.notification(page: page),
             method: HTTPMethod.GET,
             type: AdminNotificationResponse.self,
             requiresAuth: true

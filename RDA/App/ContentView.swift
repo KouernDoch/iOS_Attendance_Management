@@ -1,28 +1,28 @@
 import SwiftUI
 
 struct ContentView: View {
-    var biometricManager = BiometricManager.shared
-    let role: UserRoles = AuthViewModel().getUserRole()
-    var notification: LocalNotificationManager = LocalNotificationManager()
-    @StateObject private var tracker = RealTimeSchoolTracker.shared
-    
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
+    
+    @StateObject private var tracker = RealTimeSchoolTracker.shared
+    
     @State private var selectedTab = 0
-    @State var checkBio = true
-    @State var isUnlockBio: Bool = false
+    @State private var checkBio = true
+    @State private var isUnlockBio: Bool = false
     @State private var showingAlert = false
     
-    // NEW: States for biometric failure handling
     @State private var showBiometricFailureAlert = false
     @State private var biometricErrorMessage = ""
     @State private var biometricAttemptCount = 0
-    
+
+    var notification: LocalNotificationManager = LocalNotificationManager()
+    let role: UserRoles = AuthViewModel().getUserRole()
+    var biometricManager = BiometricManager.shared
+        
     @State var showPin: Bool = false
     
     @StateObject private var storage = UserDefaultsManager.shared
     
-
     var body: some View {
         NavigationStack {
             ZStack {
@@ -41,17 +41,13 @@ struct ContentView: View {
                             performBiometricAuth()
                         }
                     }
-//                    Text(Authentication.shared.getRefreshToken() ?? "")
-//                    Text(Authentication.shared.getCredentials(). ?? "")
                 }
                 .edgesIgnoringSafeArea(.bottom)
-                
-                // Custom Biometric Failure Alert Overlay
                 if showBiometricFailureAlert {
                     Color.black.opacity(0.4)
                         .ignoresSafeArea()
                         .onTapGesture {
-                            // Prevent dismissing by tapping outside
+                            // prevent dissmiss click outsite
                         }
                 }
             }
@@ -60,7 +56,6 @@ struct ContentView: View {
             }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
-                // Check biometric support and route accordingly
                 notification.askPermission()
                 notification.cancelNotifications()
                 if role != .admin {
@@ -81,8 +76,6 @@ struct ContentView: View {
                     }
                 } else {
                     print("Device doesn't support biometric!")
-                    // Automatically route to PIN setup
-//                    showPin = true
                 }
             }
             .alert(
@@ -99,10 +92,7 @@ struct ContentView: View {
             }
         }
     }
-    
-    // MARK: - Biometric Authentication Function
     private func performBiometricAuth() {
-        // Check if biometrics is available first
         if !biometricManager.isSupportBiometric() {
             print("Biometrics not supported - routing to PIN")
             showPin = true
@@ -124,14 +114,10 @@ struct ContentView: View {
                     showingAlert = true
                 }
             } else {
-                // Check if user cancelled (errorMessage is nil)
                 if let error = errorMessage {
                     print("Biometric failed: \(error)")
                     biometricErrorMessage = error
-                    
-                    // Check if biometric is not available or not enrolled
                     if error.contains("not available") || error.contains("not enrolled") {
-                        // Route to PIN setup instead of showing alert
                         showPin = true
                         biometricAttemptCount = 0
                         return
@@ -141,7 +127,7 @@ struct ContentView: View {
                         biometricErrorMessage += "\n\n\(language.localizedString(forKey: "attempt")) \(biometricAttemptCount)"
                     }
                 } else {
-                    print("ℹ️ User cancelled biometric authentication")
+                    print("User cancelled biometric authentication")
                     biometricAttemptCount = 0
                     isUnlockBio = false
                     showPin = true

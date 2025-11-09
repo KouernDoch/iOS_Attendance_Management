@@ -1,7 +1,7 @@
-// UserService.swift
-
 import Foundation
 import SwiftUI
+import FirebaseMessaging
+import SwiftKeychainWrapper
 
 struct EmptyResponse: Decodable {}
 
@@ -26,8 +26,7 @@ final class UserService: UserServiceProtocol {
             body: loginRequest,
             type: AuthModel.self
         )
-        
-        // Save tokens to Keychain
+    
         Authentication.shared.setCredentials(
             accessToken: response.payload.accessToken,
             refreshToken: response.payload.refreshToken,
@@ -38,15 +37,16 @@ final class UserService: UserServiceProtocol {
         return response
     }
     
-    func logout() async throws {
-        if let refreshToken = Authentication.shared.getCredentials().refreshToken {
-            let logoutRequest = LogoutRequest(refreshToken: refreshToken)
-            _ = try await NetworkManager.shared.postData(
-                to: APIEndpoints.logout,
-                body: logoutRequest,
-                type: EmptyResponse.self
-            )
-        }
+    func logout() async throws -> LogoutModel? {
+        let refreshToken = Authentication.shared.getCredentials().refreshToken ?? ""
+        let logoutRequest = LogoutRequest(refreshToken: refreshToken)
+        let response = try await NetworkManager.shared.deleteData(
+            to: APIEndpoints.logout,
+            body: logoutRequest,
+            requiresAuth: false,
+            type: LogoutModel.self,
+        )
+        return response
     }
     
     func forgotPassword(email: String) async throws -> ForgotPasswordModel{
@@ -65,8 +65,34 @@ final class UserService: UserServiceProtocol {
         let response = try await NetworkManager.shared.postData(to: APIEndpoints.resetPassword, body: request, type: ResetPasswordModel.self)
         return response
     }
+    func changePassword(oldPassword: String, newPassword: String, confirmPassword: String) async throws -> ChangePasswordModel {
+        let request = ChangePasswordRequest(oldPassword: oldPassword, newPassword: newPassword, confirmPassword: confirmPassword)
+        let response = try await NetworkManager.shared.postData(to: APIEndpoints.changePassword, body: request, requiresAuth: true, type: ChangePasswordModel.self)
+        return response
+    }
+
     func loadAdminProfile() async throws -> AdminProfileModel {
         let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.userInfo, method: .GET, type: AdminProfileModel.self, requiresAuth: true)
         return response
+    }
+    func refreshFCMToken(){
+        Messaging.messaging().deleteToken() { error in
+            if let error = error{
+                print("Can't refresh FCM Token: \(error.localizedDescription)")
+            }else{
+                print("FCM Token deleted successfull!")
+                Messaging.messaging().token { newToken, error in
+                    if let error = error{
+                        print("Cant' get new FCM Token: \(error.localizedDescription)")
+                    }else if let newToken = newToken{
+                        KeychainWrapper.standard.set(newToken, forKey: Authentication.KeychainKey.fcmToken.rawValue)
+                        print("Updated FCM Token: \(newToken)")
+                        DispatchQueue.main.async {
+                            UIApplication.shared.registerForRemoteNotifications()
+                        }
+                    }
+                }
+            }
+        }
     }
 }

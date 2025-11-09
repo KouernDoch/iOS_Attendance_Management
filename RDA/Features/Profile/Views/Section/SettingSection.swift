@@ -126,6 +126,50 @@ struct SettingSection: View {
                 }
                 .buttonStyle(CustomButtonStyle())
             }
+            
+            NavigationLink{
+                PINCodeForSetting()
+            } label: {
+                HStack{
+                    ListItem(icon: colorScheme == .dark ? "keyPinCode" : "keyPinCodeBlack", name: "set_new_pin", description: "you_can_set_new_pin")
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption)
+                        .opacity(0.5)
+                }
+                .padding()
+                .background(Color.whi)
+                .cornerRadius(12)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 15)
+                        .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+                }
+            }
+            .buttonStyle(CustomButtonStyle())
+            if authViewModel.getUserRole() == .admin{
+                NavigationLink{
+                    RealTimeSchoolView()
+                } label: {
+                    HStack{
+                        ListItem(icon: "location.app", name: "Set Location", description: "Change location")
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .opacity(0.5)
+                    }
+                    .padding()
+                    .background(Color.whi)
+                    .cornerRadius(12)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 15)
+                            .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+                    }
+                }
+                .buttonStyle(CustomButtonStyle())
+            }
+            
+            
+            
         } header: {
             Text(languageManager.localizedString(forKey: "settings").capitalized)
                 .font(.custom(languageManager.getFont(),

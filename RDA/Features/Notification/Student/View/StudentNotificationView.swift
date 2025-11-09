@@ -81,8 +81,35 @@ struct StudentNotificationView: View {
             }
             Task {
                 await notifications.fetchAll()
+                // cal number of notic
+                await MainActor.run {
+                    updateAllBadgeCounts()
+                }
             }
         }
+        .onChange(of: notifications.all) {
+            allNoticBadge = notifications.all.filter { !$0.isRead }.count
+        }
+        .onChange(of: notifications.myRequest) {
+            myReqNoticBadge = notifications.myRequest.filter { !$0.isRead }.count
+        }
+        .onChange(of: notifications.permission) {
+            permissionNoticBadge = notifications.permission.filter { !$0.isRead }.count
+        }
+        .onChange(of: notifications.leave) {
+            leaveNoticBadge = notifications.leave.filter { !$0.isRead }.count
+        }
+        .onChange(of: notifications.overtime) {
+            overtimeNoticBadge = notifications.overtime.filter { !$0.isRead }.count
+        }
+    }
+    
+    private func updateAllBadgeCounts() {
+        allNoticBadge = notifications.all.filter { !$0.isRead }.count
+        myReqNoticBadge = notifications.myRequest.filter { !$0.isRead }.count
+        permissionNoticBadge = notifications.permission.filter { !$0.isRead }.count
+        leaveNoticBadge = notifications.leave.filter { !$0.isRead }.count
+        overtimeNoticBadge = notifications.overtime.filter { !$0.isRead }.count
     }
 }
 

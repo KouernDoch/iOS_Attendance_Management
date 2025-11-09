@@ -40,7 +40,7 @@ class RealTimeSchoolTracker: NSObject, ObservableObject, CLLocationManagerDelega
             self.distanceToSchool = distance
             self.isInSchool = inside
             
-            print(String(format: "Distance to school: %.2f m → %@", distance, inside ? "INSIDE" : "OUTSIDE"))
+//            print(String(format: "Distance to school: %.2f m → %@", distance, inside ? "INSIDE" : "OUTSIDE"))
         }
     }
     

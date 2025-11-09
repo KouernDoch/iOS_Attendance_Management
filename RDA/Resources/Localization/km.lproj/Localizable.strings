@@ -1,3 +1,7 @@
+// App
+"version_label" = "កំណែ: %@";
+
+
 "home" = "ទំព័រដើម";
 "attendance" = "វត្តមាន";
 "request" = "សំណើរ";
@@ -303,3 +307,5 @@
 "schedule" = "កាលវិភាគ";
 "upload_excel" = "បញ្ចូលឯកសារ Excel";
 "pin_not_match" = "PIN មិនត្រូវគ្នា";
+"set_new_pin" = "កំណត់ PIN ថ្មី";
+"you_can_set_new_pin" = "អ្នកអាចកំណត់ PIN ថ្មីបាន";

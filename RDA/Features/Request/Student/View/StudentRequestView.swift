@@ -26,6 +26,8 @@ struct StudentRequestView : View {
         GridItem(.flexible())
     ]
     @StateObject var permissionViewModel : PermissionViewModel = PermissionViewModel()
+    
+    @StateObject var leaveViewModel: LeaveRequestViewModel = LeaveRequestViewModel()
 //    @EnvironmentObject var mockDataViewModel: MockDataViewModel
     private var mockDataViewModel = MockDataViewModel.shared
     
@@ -61,12 +63,11 @@ struct StudentRequestView : View {
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
                                     if tabname == "Leave" {
-                                        ForEach(/*permissionViewModel.permissionResponseList*/
-                                            mockDataViewModel.leaveList, id: \.permissionID){ item in
+                                        ForEach(leaveViewModel.leaveRequestListResponse, id: \.leaveID){ item in
                                             NavigationLink(
-                                                destination: LeaveDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, /*permissionViewModel: permissionViewModel*/ mockDataViewModel: mockDataViewModel)
+                                                destination: LeaveDetailRequestView(role: userRoles, status: item.statusType, leaveId: item.leaveID, leaveViewModel: leaveViewModel)
                                             ){
-                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.requestTime ?? "12:00", status: .constant(item.status))
+                                                CustomRequestCard(title: "Leave Request",desc: item.reason,date: item.startedDate,time: item.endedDate, status: .constant(item.statusType), iconUrl: "calendar")
                                             }
                                         }
                                     }
@@ -116,24 +117,24 @@ struct StudentRequestView : View {
                                 showOvertimeRequest: $showOvertimeRequest,
                                 showLeaveRequest: $showLeaveRequest,
                                 showPermissionRequest: $showPermissionRequest,
-                                role: role ?? "staff", permissionViewModel: permissionViewModel
+                                role: role ?? "staff", permissionViewModel: permissionViewModel,
+                                leaveViewModel: leaveViewModel
                             )
                             .offset(y: 35)
                         }
                     }
                 }
             }
-            .onReceive(mockDataViewModel.$leaveList){ newLeaveList in
+            .onReceive(permissionViewModel.$permissionResponseList){ newLeaveList in
                 refreshID = UUID()
             }
-            .onReceive(mockDataViewModel.$permissionList){ newLeaveList in
+            .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
                 refreshID = UUID()
             }
-            .onReceive(mockDataViewModel.$overtimeList){ newLeaveList in
-                refreshID = UUID()
-            }
+            
             .onAppear {
                 permissionViewModel.getRequestPermission()
+                leaveViewModel.getAllLeaveRequest()
 //                mockDataViewModel
 //                mockDataViewModel.getLeaveData()
 //                mockDataViewModel.getAllOvertime()

@@ -9,17 +9,17 @@ class StudentNotificationViewModel: ObservableObject {
     @Published var overtime: [StudentNotificationModel] = []
     @Published var errorMessage: String?
     @Published var isLoading: Bool = false
-    
+    @Published var currentAllPage = 1
     
     func fetchAll() async {
-        // Only set loading if not already loading to avoid unnecessary updates
+        
         if !isLoading {
             await MainActor.run {
                 self.isLoading = true
             }
         }
         
-        async let all = fetchAllStudentNotification()
+        async let all = fetchAllStudentNotification(page: currentAllPage)
         async let myRequest = fetchMyRequestStudentNotification()
         async let permission = fetchPermissionStudentNotification()
         async let leave = fetchLeaveStudentNotification()
@@ -44,7 +44,6 @@ class StudentNotificationViewModel: ObservableObject {
             }
  
             print(results.0)
-            print(results.1)
             
         } catch {
             await MainActor.run {
@@ -55,8 +54,8 @@ class StudentNotificationViewModel: ObservableObject {
         }
     }
 
-    func fetchAllStudentNotification() async throws -> [StudentNotificationModel] {
-        try await NotificationService.shared.getAllStudentNotifications()
+    func fetchAllStudentNotification(page: Int) async throws -> [StudentNotificationModel] {
+        try await NotificationService.shared.getAllStudentNotifications(page: page)
     }
     
     func fetchMyRequestStudentNotification() async throws -> [StudentNotificationModel] {

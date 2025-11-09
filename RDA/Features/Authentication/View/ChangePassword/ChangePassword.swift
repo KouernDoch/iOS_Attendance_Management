@@ -80,6 +80,10 @@ struct ChangePassword: View {
                 ProfileAdminView()
             }
             .navigationBarBackButtonHidden(true)
+            .navigationDestination(isPresented: $viewModel.isChangedPassword) {
+                ProfileAdminView()
+            }
+            .navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     CustomBackButtonView(icon: "arrow.left")

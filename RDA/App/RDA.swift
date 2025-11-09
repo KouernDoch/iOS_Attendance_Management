@@ -18,24 +18,23 @@ struct RDA: App {
     @State private var isSplash: Bool = true
     var body: some Scene {
         WindowGroup {
-            if isSplash {
-                Splash()
-                    .onAppear{
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                            isSplash = false
-                        }
-                    }
-            }else{
-                if auth.loggedIn{
+            Group {
+                if isSplash {
+                    Splash()
+                } else if auth.loggedIn {
                     ContentView()
                         .environment(\.locale, languageManager.currentLocale)
-                        .preferredColorScheme(colorScheme)
-                        .onAppear{
+                        .preferredColorScheme(.light)
+                        .onAppear {
                             UNUserNotificationCenter.current().delegate = appDelegate
                         }
-                }else{
+                } else {
                     WelcomeScreen()
                 }
+            }
+            .task {
+                try? await Task.sleep(nanoseconds: 800_000_000)
+                withAnimation(.smooth) { isSplash = false }
             }
         }
         .environmentObject(languageManager)

@@ -7,7 +7,9 @@ class AdminNotificationViewModel: ObservableObject {
     
     func fetchAdminNotification() async {
         do{
-            let adminNotifications = try await NotificationService.shared.getAllAdminNotifications()
+            let adminNotifications = try await NotificationService.shared.getAllAdminNotifications(
+                page: 1
+            )
             await MainActor.run {
                 self.adminNotificationData = adminNotifications
                 self.adminErrorMessage = nil

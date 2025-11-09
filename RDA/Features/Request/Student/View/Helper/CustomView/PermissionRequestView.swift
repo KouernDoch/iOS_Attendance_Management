@@ -9,10 +9,10 @@
 import SwiftUI
 import Foundation
 
-enum ShiftType: String, CaseIterable {
-    case morning = "morning"
-    case afternoon = "afternoon"
-    case fullday = "full_day"
+enum ShiftType: String, Codable, CaseIterable {
+    case morning = "MORNING"
+    case afternoon = "AFTERNOON"
+    case fullday = "FULL_DAY"
     case defaultValue
 }
 enum CategoryType : String, CaseIterable {

@@ -3,7 +3,7 @@ import SwiftUI
 struct StudentAllTab: View {
     @Binding var notifications: [StudentNotificationModel]
     @Binding var allNoticBadge: Int?
-    @State var isLoading: Bool
+    var isLoading: Bool
     @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
 

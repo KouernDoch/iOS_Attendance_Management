@@ -16,31 +16,41 @@ struct DateView: View {
     var iconUrl: String = "calendar"
     
     private var formattedDate: String {
+        let possibleFormats = [
+            "HH:mm:ss",
+            "yyyy-MM-dd",
+            "dd MMMM yyyy", 
+            "dd MMM yyyy"   
+        ]
         
-        let timeFormatter = DateFormatter()
-        timeFormatter.dateFormat = "HH:mm:ss"
-        timeFormatter.locale = Locale(identifier: "en_US_POSIX")
+        let outputFormatForTime = "HH:mm"
+        let outputFormatForDate = "dd MMM yyyy"
+        let locale = Locale(identifier: "en_US_POSIX")
         
-        if let date = timeFormatter.date(from: selectedDate) {
-            let timeOutputFormatter = DateFormatter()
-            timeOutputFormatter.dateFormat = "HH:mm"
-            return timeOutputFormatter.string(from: date)
+        for format in possibleFormats {
+            let inputFormatter = DateFormatter()
+            inputFormatter.dateFormat = format
+            inputFormatter.locale = locale
+            
+            if let parsedDate = inputFormatter.date(from: selectedDate) {
+                let outputFormatter = DateFormatter()
+                outputFormatter.locale = locale
+                
+                // If format includes time, use time output; otherwise, use date output
+                if format.contains("H") {
+                    outputFormatter.dateFormat = outputFormatForTime
+                } else {
+                    outputFormatter.dateFormat = outputFormatForDate
+                }
+                
+                return outputFormatter.string(from: parsedDate)
+            }
         }
         
-        
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd"
-        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-        
-        if let date = dateFormatter.date(from: selectedDate) {
-            let dateOutputFormatter = DateFormatter()
-            dateOutputFormatter.dateFormat = "dd MMM yyyy" // "07 Nov 2025"
-            return dateOutputFormatter.string(from: date)
-        }
-        
-        
+        // fallback if nothing matched
         return selectedDate
     }
+
     
     var body: some View {
         VStack(alignment: .leading, spacing: 10){

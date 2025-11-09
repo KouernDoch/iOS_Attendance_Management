@@ -5,6 +5,7 @@ class ChangePasswordViewModel: ObservableObject {
     @Published var changePasswordResponse: ChangePasswordModel?
     @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published var isChangedPassword: Bool = false
     
     // Fields
     @Published var oldPassword: String = ""
@@ -58,25 +59,20 @@ class ChangePasswordViewModel: ObservableObject {
             errorMessage = "All field are require."
             return
         }
-        
-        DispatchQueue.main.async {
+        do{
             self.isLoading = true
             self.errorMessage = nil
+            isChangedPassword = false
+            let response = try await UserService.shared.changePassword(oldPassword: oldPassword, newPassword: newPassword, confirmPassword: confirmPassword)
+            isLoading = false
+            changePasswordResponse = response
+            isLoading = false
+            isChangedPassword = true
+        }catch{
+            errorMessage = error.localizedDescription
+            isLoading = false
+            isChangedPassword = false
         }
-        
-        let mockResponse = ChangePasswordModel(
-            message: "Change password successfully.",
-            status: "OK",
-            requestedTime: "Tuesday, 21 October 2025 19:25:13"
-        )
-        // delay
-        Just(mockResponse)
-            .delay(for: .seconds(2), scheduler: DispatchQueue.main)
-            .sink{
-                [weak self] response in
-                self?.isLoading = false
-                self?.changePasswordResponse = response
-            }
-            .store(in: &cancellables)
+        isLoading = false
     }
 }

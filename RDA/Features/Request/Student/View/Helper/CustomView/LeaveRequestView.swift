@@ -50,7 +50,8 @@ struct LeaveRequestView: View {
             return ""
         }
     }
-    private var mockData = MockDataViewModel.shared
+    
+    @ObservedObject var leaveViewModel: LeaveRequestViewModel
     
     var body: some View {
         GeometryReader{(geo) in
@@ -59,14 +60,14 @@ struct LeaveRequestView: View {
                 VStack(spacing: 25){
                     CustomHeaderRequest(title: "Leave Request", caption: "Submit a request to access your location", warning: "10", permission: "0")
                     
-                    VStack(alignment: .leading){
-                        Text(languageManager.localizedString(forKey: "Category"))
-                            .foregroundStyle(.blac)
-                        CategorySelectionPopup(selectedCategory: $category, geometry: geo, typeRequest: "Leave Request")
-                    }
+//                    VStack(alignment: .leading){
+//                        Text(languageManager.localizedString(forKey: "Category"))
+//                            .foregroundStyle(.blac)
+//                        CategorySelectionPopup(selectedCategory: $category, geometry: geo, typeRequest: "Leave Request")
+//                    }
                     HStack{
                         VStack{
-                            CalendaLabel( label: "Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
+                            CalendaLabel( label: "Start Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
                         }
                         .popover(isPresented: $showStartDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
                             VStack{
@@ -79,19 +80,32 @@ struct LeaveRequestView: View {
                             .presentationCompactAdaptation(.popover)
                         }
                         VStack{
-                            TimePickerLabel(labelName: "Time", selectedCheckInTime: $selectedStartTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
+                            CalendaLabel( label: "End Date", selectedDate: $selectedEndDate, showDatePicker: $showEndDatePicker)
                         }
-                        .popover(isPresented: $showStartTimePicker, attachmentAnchor: .point(.bottomTrailing)) {
+                        .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
                             VStack{
-                                TimePickerPopup(
-                                    isPresented: $showStartTimePicker,
-                                    selectedTime: $selectedStartTime,
-                                    isSelectedTime: $isStartTimeSelected
+                                DatePickerPopup(
+                                    isPresented: $showEndDatePicker,
+                                    selectedDate: $selectedEndDate
                                 )
                             }
                             .frame(minWidth: 300)
                             .presentationCompactAdaptation(.popover)
                         }
+//                        VStack{
+//                            TimePickerLabel(labelName: "Time", selectedCheckInTime: $selectedStartTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
+//                        }
+//                        .popover(isPresented: $showStartTimePicker, attachmentAnchor: .point(.bottomTrailing)) {
+//                            VStack{
+//                                TimePickerPopup(
+//                                    isPresented: $showStartTimePicker,
+//                                    selectedTime: $selectedStartTime,
+//                                    isSelectedTime: $isStartTimeSelected
+//                                )
+//                            }
+//                            .frame(minWidth: 300)
+//                            .presentationCompactAdaptation(.popover)
+//                        }
                     }
                     
                     VStack(alignment: .leading){
@@ -112,7 +126,11 @@ struct LeaveRequestView: View {
                     Spacer()
                     
                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: isFormatValid()){
-                        
+                        let leaveRequest = StudentLeaveRequest(
+                            startedDate: selectedStartDate.toRequestDateString(),
+                            endedDate: selectedEndDate.toRequestDateString(),
+                            reason: briefReason)
+                        leaveViewModel.postLeaveRequest(shiftType: shiftType, leaveRequest: leaveRequest)
                         dismiss()
                     }
                     
@@ -141,7 +159,7 @@ struct LeaveRequestView: View {
     }
     
     private func isFormatValid() -> Bool {
-        return !category.isEmpty &&
+        return
                !briefReason.isEmpty &&
 //               selectedStartDate >= Date() &&
 //               selectedStartTime >= Date() &&
@@ -151,7 +169,7 @@ struct LeaveRequestView: View {
 
 #Preview {
     NavigationStack{
-        LeaveRequestView()
+        LeaveRequestView(leaveViewModel: LeaveRequestViewModel())
             .environmentObject(LanguageManager.shared)
     }
 }

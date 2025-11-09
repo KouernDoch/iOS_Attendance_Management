@@ -21,8 +21,7 @@ struct StaffRequestView : View {
     var role: String? = "staff"
     @State private var userRoles: UserRoles = .student
     @StateObject private var permissionViewModel: PermissionViewModel = PermissionViewModel()
-//    @StateObject private var mockDataViewModel: MockDataViewModel = MockDataViewModel()
-//    @EnvironmentObject var mockDataViewModel: MockDataViewModel
+    @StateObject private var leaveViewModel: LeaveRequestViewModel = LeaveRequestViewModel()
     private var mockDataViewModel = MockDataViewModel.shared
     let columns = [
         GridItem(.flexible())
@@ -57,16 +56,16 @@ struct StaffRequestView : View {
                             ScrollView(.vertical, showsIndicators: false){
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
-                                    if tabname == "Leave" {
-                                        ForEach(/*permissionViewModel.permissionResponseList*/
-                                            mockDataViewModel.leaveList, id: \.permissionID){ item in
-                                            NavigationLink(
-                                                destination: LeaveDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, /*permissionViewModel: permissionViewModel*/ mockDataViewModel: mockDataViewModel)
-                                            ){
-                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.requestTime ?? "2-houre", status: .constant(item.status))
-                                            }
-                                        }
-                                    }
+//                                    if tabname == "Leave" {
+//                                        ForEach(/*permissionViewModel.permissionResponseList*/
+//                                            mockDataViewModel.leaveList, id: \.permissionID){ item in
+//                                            NavigationLink(
+//                                                destination: LeaveDetailRequestView(role: userRoles, status: item.status, leaveId: item.permissionID, )
+//                                            ){
+//                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.requestTime ?? "2-houre", status: .constant(item.status))
+//                                            }
+//                                        }
+//                                    }
                                     
 //                                    if(tabname == "Permission"){
 //                                        ForEach(/*permissionViewModel.permissionResponseList*/
@@ -114,7 +113,7 @@ struct StaffRequestView : View {
                                 showOvertimeRequest: $showOvertimeRequest,
                                 showLeaveRequest: $showLeaveRequest,
                                 showPermissionRequest: $showPermissionRequest,
-                                role: role ?? "staff", permissionViewModel: permissionViewModel
+                                role: role ?? "staff", permissionViewModel: permissionViewModel, leaveViewModel: leaveViewModel
                             )
                             .offset(y: 35)
                         }

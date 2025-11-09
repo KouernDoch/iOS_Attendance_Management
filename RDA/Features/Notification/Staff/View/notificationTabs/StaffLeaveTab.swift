@@ -32,7 +32,7 @@ struct StaffLeaveTab: View {
                     leaveNoticBadge = notifications.count
                 }
                 .navigationDestination(item: $selectedNotification, destination: { _ in
-                    LeaveDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
+                    //LeaveDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
                 })
             }
         }
