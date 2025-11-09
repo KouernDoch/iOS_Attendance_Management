@@ -24,4 +24,9 @@ enum APIEndpoints {
     static var userInfo: String{
         return "\(baseURL)/auths/user-info"
     }
+    
+    // home screen
+    static var attendanceStatistics: String{
+        return "\(baseURL)/auths/user-info"
+    }
 }

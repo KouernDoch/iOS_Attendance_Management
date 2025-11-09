@@ -68,10 +68,19 @@ final class NetworkManager {
             }
             do {
                 return try JSONDecoder().decode(T.self, from: data)
-            } catch {
+            }catch let error as DecodingError {
+                switch error {
+                case .typeMismatch(let type, let context):
+                    print("Type mismatch for \(type):", context.debugDescription)
+                case .keyNotFound(let key, let context):
+                    print("Missing key \(key):", context.debugDescription)
+                case .valueNotFound(let value, let context):
+                    print("Missing value \(value):", context.debugDescription)
+                default:
+                    print("Decoding error:", error.localizedDescription)
+                }
                 throw NetworkError.decodingError
             }
-
         case 401:
             throw NetworkError.unauthorized
 
