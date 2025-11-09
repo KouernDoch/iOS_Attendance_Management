@@ -31,13 +31,15 @@ struct StudentNotificationView: View {
                     StudentAllTab(
                         notifications: $notifications.all,
                         allNoticBadge: $allNoticBadge,
-                        isLoading: notifications.isLoading
+                        isLoading: notifications.isLoading,
+                        viewModel: notifications
                     )
                     .tag(NotificationTabStudent.all)
 
                     StudentMyRequestTab(
                         notifications: $notifications.myRequest,
-                        myReqNoticBadge: $myReqNoticBadge
+                        myReqNoticBadge: $myReqNoticBadge,
+                        viewModel: notifications
                     )
                     .tag(NotificationTabStudent.myRequest)
 

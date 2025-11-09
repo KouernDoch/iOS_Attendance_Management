@@ -4,6 +4,7 @@ struct StudentAllTab: View {
     @Binding var notifications: [StudentNotificationModel]
     @Binding var allNoticBadge: Int?
     var isLoading: Bool
+    @ObservedObject var viewModel: StudentNotificationViewModel
     @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
 
@@ -20,7 +21,7 @@ struct StudentAllTab: View {
                 NoneNotification()
             } else {
                 ScrollView(.vertical, showsIndicators:  false){
-                    LazyVStack(){
+                    VStack(spacing: 0){
                         ForEach(
                             Array(notifications.enumerated()),
                             id: \.element.notificationID
@@ -38,6 +39,29 @@ struct StudentAllTab: View {
                                     isRead: notification.isRead
                                 )
                             }
+                        }
+                        
+                        // See More button
+                        if viewModel.hasMoreAll {
+                            Button {
+                                Task {
+                                    await viewModel.loadMoreAll()
+                                }
+                            } label: {
+                                HStack {
+                                    if viewModel.isLoadingMore {
+                                        ProgressView()
+                                            .progressViewStyle(CircularProgressViewStyle())
+                                            .scaleEffect(0.8)
+                                    }
+                                    Text(viewModel.isLoadingMore ? "Loading..." : "See More")
+                                        .font(.system(size: 16, weight: .medium))
+                                        .foregroundColor(.blue)
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 16)
+                            }
+                            .disabled(viewModel.isLoadingMore)
                         }
                     }
                 }

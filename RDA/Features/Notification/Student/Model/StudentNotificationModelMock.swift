@@ -39,4 +39,13 @@ struct StudentNotificationResponse: Codable {
 
 struct StudentNotificationPayload: Codable {
     let items: [StudentNotificationModel]
+    let pagination: NotificationPagination?
+}
+
+struct NotificationPagination: Codable {
+    let totalElements, currentPage, pageSize, totalPages: Int
+    
+    var hasMore: Bool {
+        currentPage < totalPages
+    }
 }

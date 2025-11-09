@@ -3,6 +3,7 @@ import SwiftUI
 struct StudentMyRequestTab: View {
     @Binding var notifications: [StudentNotificationModel]
     @Binding var myReqNoticBadge: Int?
+    @ObservedObject var viewModel: StudentNotificationViewModel
     @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
 //    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
@@ -11,7 +12,7 @@ struct StudentMyRequestTab: View {
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                LazyVStack(){
+                VStack(spacing: 0){
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
@@ -30,6 +31,29 @@ struct StudentMyRequestTab: View {
                                 isRead: notification.isRead
                             )
                         }
+                    }
+                    
+                    // See More button
+                    if viewModel.hasMoreMyRequest {
+                        Button {
+                            Task {
+                                await viewModel.loadMoreMyRequest()
+                            }
+                        } label: {
+                            HStack {
+                                if viewModel.isLoadingMore {
+                                    ProgressView()
+                                        .progressViewStyle(CircularProgressViewStyle())
+                                        .scaleEffect(0.8)
+                                }
+                                Text(viewModel.isLoadingMore ? "Loading..." : "See More")
+                                    .font(.system(size: 16, weight: .medium))
+                                    .foregroundColor(.blue)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                        }
+                        .disabled(viewModel.isLoadingMore)
                     }
                 }
             }

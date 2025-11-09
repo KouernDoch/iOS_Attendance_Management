@@ -3,7 +3,7 @@ import Foundation
 protocol NotificationServiceProtocol{
     // student notification protocol
     func getAllStudentNotifications(page: Int) async throws -> [StudentNotificationModel]
-    func getMyRequestStudentNotification() async throws -> [StudentNotificationModel]
+    func getMyRequestStudentNotification(page: Int) async throws -> [StudentNotificationModel]
     func getPermissionStudentNotification() async throws -> [StudentNotificationModel]
     func getLeaveStudentNotification() async throws -> [StudentNotificationModel]
     func getOvertimeStudentNotification() async throws -> [StudentNotificationModel]

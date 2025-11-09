@@ -16,14 +16,32 @@ final class NotificationService: NotificationServiceProtocol{
         return response.payload.items
     }
     
-    func getMyRequestStudentNotification() async throws -> [StudentNotificationModel] {
+    func getAllStudentNotificationsWithPagination(page: Int) async throws -> StudentNotificationResponse {
+        return try await NetworkManager.shared.fetchData(
+            from: APIEndpoints.notification(page: page),
+            method: HTTPMethod.GET,
+            type: StudentNotificationResponse.self,
+            requiresAuth: true
+        )
+    }
+    
+    func getMyRequestStudentNotification(page: Int) async throws -> [StudentNotificationModel] {
         let response = try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.myRequestNotification,
+            from: APIEndpoints.myRequestNotification(page: page),
             method: HTTPMethod.GET,
             type: StudentNotificationResponse.self,
             requiresAuth: true
         )
         return response.payload.items
+    }
+    
+    func getMyRequestStudentNotificationWithPagination(page: Int) async throws -> StudentNotificationResponse {
+        return try await NetworkManager.shared.fetchData(
+            from: APIEndpoints.myRequestNotification(page: page),
+            method: HTTPMethod.GET,
+            type: StudentNotificationResponse.self,
+            requiresAuth: true
+        )
     }
     
     func  getPermissionStudentNotification() async throws -> [StudentNotificationModel] {
@@ -69,7 +87,7 @@ final class NotificationService: NotificationServiceProtocol{
     
     func getMyRequestStaffNotification() async throws -> [StaffNotificationModel] {
         let response = try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.myRequestNotification,
+            from: APIEndpoints.myRequestNotification(page: 1),
             method: HTTPMethod.GET,
             type: StaffNotificationResponse.self,
             requiresAuth: true

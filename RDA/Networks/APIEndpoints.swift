@@ -30,8 +30,8 @@ enum APIEndpoints {
         return "\(baseURL)/notification?filter=ALL&page=\(page)&size=10"
     }
     
-    static var myRequestNotification: String{
-        return "\(baseURL)/notification?filter=MY_REQUEST"
+    static func myRequestNotification(page: Int) -> String {
+        return "\(baseURL)/notification?filter=MY_REQUEST&page=\(page)&size=10"
     }
     
     static var leaveNotification: String{

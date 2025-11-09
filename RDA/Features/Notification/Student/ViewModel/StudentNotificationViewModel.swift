@@ -9,7 +9,13 @@ class StudentNotificationViewModel: ObservableObject {
     @Published var overtime: [StudentNotificationModel] = []
     @Published var errorMessage: String?
     @Published var isLoading: Bool = false
+    @Published var isLoadingMore: Bool = false
+    
+    // Pagination state
     @Published var currentAllPage = 1
+    @Published var currentMyRequestPage = 1
+    @Published var hasMoreAll: Bool = true
+    @Published var hasMoreMyRequest: Bool = true
     
     func fetchAll() async {
         
@@ -19,31 +25,47 @@ class StudentNotificationViewModel: ObservableObject {
             }
         }
         
-        async let all = fetchAllStudentNotification(page: currentAllPage)
-        async let myRequest = fetchMyRequestStudentNotification()
+        async let allResponse = NotificationService.shared.getAllStudentNotificationsWithPagination(page: 1)
+        async let myRequestResponse = NotificationService.shared.getMyRequestStudentNotificationWithPagination(page: 1)
         async let permission = fetchPermissionStudentNotification()
         async let leave = fetchLeaveStudentNotification()
         async let overtime = fetchOvertimeStudentNotification()
         
         do {
+            let allResponseResult = try await allResponse
+            let myRequestResponseResult = try await myRequestResponse
             let results = try await (
-                all,
-                myRequest,
                 permission,
                 leave,
                 overtime
             )
             await MainActor.run {
-                self.all = results.0
-                self.myRequest = results.1
-                self.permission = results.2
-                self.leave = results.3
-                self.overtime = results.4
+                self.all = allResponseResult.payload.items
+                self.myRequest = myRequestResponseResult.payload.items
+                self.permission = results.0
+                self.leave = results.1
+                self.overtime = results.2
+                self.currentAllPage = 1
+                self.currentMyRequestPage = 1
+                
+                // Update pagination state
+                if let pagination = allResponseResult.payload.pagination {
+                    self.hasMoreAll = pagination.hasMore
+                } else {
+                    self.hasMoreAll = false
+                }
+                
+                if let pagination = myRequestResponseResult.payload.pagination {
+                    self.hasMoreMyRequest = pagination.hasMore
+                } else {
+                    self.hasMoreMyRequest = false
+                }
+                
                 self.errorMessage = nil
                 self.isLoading = false
             }
  
-            print(results.0)
+            print("All notifications count:", allResponseResult.payload.items.count)
             
         } catch {
             await MainActor.run {
@@ -58,9 +80,72 @@ class StudentNotificationViewModel: ObservableObject {
         try await NotificationService.shared.getAllStudentNotifications(page: page)
     }
     
-    func fetchMyRequestStudentNotification() async throws -> [StudentNotificationModel] {
-        try await NotificationService.shared.getMyRequestStudentNotification()
+    func fetchMyRequestStudentNotification(page: Int) async throws -> [StudentNotificationModel] {
+        try await NotificationService.shared.getMyRequestStudentNotification(page: page)
     }
+    
+    // Load more notifications for "All" tab
+    func loadMoreAll() async {
+        guard hasMoreAll && !isLoadingMore else { return }
+        
+        await MainActor.run {
+            self.isLoadingMore = true
+        }
+        
+        let nextPage = currentAllPage + 1
+        
+        do {
+            let response = try await NotificationService.shared.getAllStudentNotificationsWithPagination(page: nextPage)
+            await MainActor.run {
+                self.all.append(contentsOf: response.payload.items)
+                self.currentAllPage = nextPage
+                if let pagination = response.payload.pagination {
+                    self.hasMoreAll = pagination.hasMore
+                } else {
+                    self.hasMoreAll = false
+                }
+                self.isLoadingMore = false
+            }
+        } catch {
+            await MainActor.run {
+                self.errorMessage = error.localizedDescription
+                self.isLoadingMore = false
+            }
+            print("error loading more all notifications:", error.localizedDescription)
+        }
+    }
+    
+    // Load more notifications for "My Request" tab
+    func loadMoreMyRequest() async {
+        guard hasMoreMyRequest && !isLoadingMore else { return }
+        
+        await MainActor.run {
+            self.isLoadingMore = true
+        }
+        
+        let nextPage = currentMyRequestPage + 1
+        
+        do {
+            let response = try await NotificationService.shared.getMyRequestStudentNotificationWithPagination(page: nextPage)
+            await MainActor.run {
+                self.myRequest.append(contentsOf: response.payload.items)
+                self.currentMyRequestPage = nextPage
+                if let pagination = response.payload.pagination {
+                    self.hasMoreMyRequest = pagination.hasMore
+                } else {
+                    self.hasMoreMyRequest = false
+                }
+                self.isLoadingMore = false
+            }
+        } catch {
+            await MainActor.run {
+                self.errorMessage = error.localizedDescription
+                self.isLoadingMore = false
+            }
+            print("error loading more my request notifications:", error.localizedDescription)
+        }
+    }
+    
     
     func fetchPermissionStudentNotification() async throws -> [StudentNotificationModel] {
         try await NotificationService.shared.getPermissionStudentNotification()
