@@ -9,7 +9,6 @@ enum NotificationTabStudent: String, CaseIterable{
 }
 
 struct StudentNotificationTab: View{
-    @Namespace private var namespace
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var languageManager: LanguageManager
     @Binding var selectedTab: NotificationTabStudent
@@ -19,8 +18,6 @@ struct StudentNotificationTab: View{
     @Binding var permissionNoticBadge: Int?
     @Binding var leaveNoticBadge: Int?
     @Binding var overtimeNoticBadge: Int?
-    
-    @StateObject private var notifications = StudentNotificationViewModel()
     
     func badgeCount(for studentTab: NotificationTabStudent) -> Int {
 
@@ -68,11 +65,18 @@ struct StudentNotificationTab: View{
                                         )
                                         .padding(.horizontal,5)
                                     if badgeCount(for: tab) != 0 {
-                                        Text("\(badgeCount(for: tab))")
-                                            .frame(width: 20, height: 20)
-                                            .background(.red)
-                                            .foregroundStyle(.white)
-                                            .cornerRadius(50)
+                                        if badgeCount(for: tab) > 9 {
+                                            Text("9+")
+                                                .frame(width: 22, height: 22)
+                                                .background(.red)
+                                                .foregroundStyle(.white)
+                                                .cornerRadius(50)
+                                        }else{Text("\(badgeCount(for: tab))")
+                                                .frame(width: 25, height: 22)
+                                                .background(.red)
+                                                .foregroundStyle(.white)
+                                                .cornerRadius(50)
+                                        }
                                     }
                                 }
                                 Rectangle()
@@ -87,12 +91,6 @@ struct StudentNotificationTab: View{
                     }
                 }
                 .padding(.vertical)
-                }
-                .onReceive(notifications.$notificationsMockData) { _ in
-                allNoticBadge = notifications.notificationsMockData.filter { !$0.isRead }.count
-                overtimeNoticBadge = notifications.notificationsMockData.filter { !$0.isRead }.count
-                leaveNoticBadge = notifications.notificationsMockData.filter { !$0.isRead }.count
-                permissionNoticBadge = notifications.notificationsMockData.filter { !$0.isRead }.count
                 }
                 .onChange(of: selectedTab) { _ ,newValue in
                 withAnimation {
@@ -110,14 +108,9 @@ struct StudentNotificationTab: View{
             
             Button{
                 // action to mark all as read
-                for index in notifications.notificationsMockData.indices {
-                    notifications.notificationsMockData[index].isRead = true
-                }
-                allNoticBadge = 0
-                myReqNoticBadge = 0
-                permissionNoticBadge = 0
-                leaveNoticBadge = 0
-                overtimeNoticBadge = 0
+//                for index in notifications.notificationsMockData.indices {
+//                    notifications.notificationsMockData[index].isRead = true
+//                }
             }label: {
                 Text("Mark All as Read")
                     .font(.custom(languageManager.getFont(), size: 14))

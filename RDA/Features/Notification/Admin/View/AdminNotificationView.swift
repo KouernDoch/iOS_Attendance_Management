@@ -28,21 +28,33 @@ struct AdminNotificationView: View {
 
                 // notification container
                 TabView(selection: $selectedTab) {
-                    AdminAllTab(notifications: notifications.notificationsMockData
-                           ,allNoticBadge: $allNoticBadge)
-                        .tag(NotificationTabAdmin.all)
-                    AdminPermissionTab(notifications: notifications.notificationsMockData, permissionNoticBadge: $permissionNoticBadge)
-                        .tag(NotificationTabAdmin.permission)
-
-                    AdminLeaveTab(notifications: notifications.notificationsMockData,
-                             leaveNoticBadge: $leaveNoticBadge
+                    AdminAllTab(
+                        notifications: $notifications.all,
+                        allNoticBadge: $allNoticBadge,
+                        isLoading: notifications.isLoading,
+                        viewModel: notifications
                     )
-                        .tag(NotificationTabAdmin.leave)
-
-                    AdminOvertimeTab(notifications: notifications.notificationsMockData,
-                                overtimeNoticBadge: $overtimeNoticBadge
+                    .tag(NotificationTabAdmin.all)
+                    AdminPermissionTab(
+                        notifications: notifications.permission,
+                        permissionNoticBadge: $permissionNoticBadge,
+                        viewModel: notifications
                     )
-                        .tag(NotificationTabAdmin.overtime)
+                    .tag(NotificationTabAdmin.permission)
+
+                    AdminLeaveTab(
+                        notifications: notifications.leave,
+                        leaveNoticBadge: $leaveNoticBadge,
+                        viewModel: notifications
+                    )
+                    .tag(NotificationTabAdmin.leave)
+
+                    AdminOvertimeTab(
+                        notifications: notifications.overtime,
+                        overtimeNoticBadge: $overtimeNoticBadge,
+                        viewModel: notifications
+                    )
+                    .tag(NotificationTabAdmin.overtime)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
             }

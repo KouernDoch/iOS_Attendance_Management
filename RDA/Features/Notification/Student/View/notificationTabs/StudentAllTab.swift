@@ -1,43 +1,78 @@
 import SwiftUI
 
 struct StudentAllTab: View {
-    @State var notifications: [StudentNotificationModel]
+    @Binding var notifications: [StudentNotificationModel]
     @Binding var allNoticBadge: Int?
+    var isLoading: Bool
+    @ObservedObject var viewModel: StudentNotificationViewModel
     @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
-//    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
+
     var body: some View {
-        if notifications.isEmpty{
-            NoneNotification()
-        }else{
-            ScrollView(.vertical){
-                LazyVStack(){
-                    ForEach(Array(notifications.enumerated()), id: \.element.id) { index, notification in
-                        Button {
-                            notifications[index].isRead = true
-                            allNoticBadge = notifications.filter { !$0.isRead }.count
-                            selectedNotification = notification
-                        } label: {
-                            NotificationCard(
-                                description: notification.description,
-                                userName: notification.userName,
-                                userProfile: notification.userProfile,
-                                timeStemp: notification.timeStemp,
-                                isRead: notification.isRead
-                            )
+        if isLoading {
+            VStack {
+                Spacer()
+                ProgressView()
+                    .scaleEffect(1.5)
+                Spacer()
+            }
+        }else {
+            if notifications.isEmpty {
+                NoneNotification()
+            } else {
+                ScrollView(.vertical, showsIndicators:  false){
+                    VStack(spacing: 5){
+                        ForEach(
+                            Array(notifications.enumerated()),
+                            id: \.element.notificationID
+                        ) { index, notification in
+                            Button {
+                                // notifications[index].isRead = true
+                                allNoticBadge = notifications.filter { !$0.isRead }.count
+                                selectedNotification = notification
+                            } label: {
+                                NotificationCard(
+                                    description: notification.message,
+                                    userName: notification.sender.userName,
+                                    userProfile: notification.sender.imageURL ?? "",
+                                    timeStemp: notification.createdAt,
+                                    isRead: notification.isRead
+                                )
+                            }
+                        }
+                        
+                        // See More button
+                        if viewModel.hasMoreAll {
+                            Button {
+                                Task {
+                                    await viewModel.loadMoreAll()
+                                }
+                            } label: {
+                                HStack {
+                                    if viewModel.isLoadingMore {
+                                        ProgressView()
+                                            .progressViewStyle(CircularProgressViewStyle())
+                                            .scaleEffect(0.8)
+                                    }
+                                    Text(viewModel.isLoadingMore ? "Loading..." : "See More")
+                                        .font(.system(size: 16, weight: .medium))
+                                        .foregroundColor(.blue)
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 16)
+                            }
+                            .disabled(viewModel.isLoadingMore)
                         }
                     }
                 }
+                .onAppear {
+                    allNoticBadge = notifications.filter { !$0.isRead }.count
+                }
+                .navigationDestination(item: $selectedNotification) { notification in
+                    // Notification 
+                    EmptyView()
+                }
             }
-            .onAppear {
-                allNoticBadge = notifications.filter { !$0.isRead }.count
-            }
-            .onChange(of: notifications) { oldValue, newValue in
-                allNoticBadge = notifications.filter { !$0.isRead }.count
-            }
-            .navigationDestination(item: $selectedNotification, destination: { _ in
-//                PermissionDetailRequestView(role: UserRoles.admin, mockDataViewModel: mockDataViewModel)
-            })
         }
     }
 }

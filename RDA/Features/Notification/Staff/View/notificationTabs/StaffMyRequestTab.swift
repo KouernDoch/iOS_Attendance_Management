@@ -1,39 +1,71 @@
 import SwiftUI
 
 struct StaffMyRequestTab: View {
-    @State var notifications: [StaffNotificationModel]
+    @Binding var notifications: [StaffNotificationModel]
     @Binding var myReqNoticBadge: Int?
+    @ObservedObject var viewModel: StaffNotificationViewModel
     @State private var selectedNotification: StaffNotificationModel?
-    @State private var userRoles: UserRoles = .student
-//    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
+    @State private var userRoles: UserRoles = .staff
+
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
         }else{
-            ScrollView(.vertical){
-                LazyVStack(){
-                    ForEach(Array(notifications.enumerated()), id: \.element.id) { index, notification in
+            ScrollView(.vertical, showsIndicators: false){
+                VStack(spacing: 5){
+                    ForEach(
+                        Array(notifications.enumerated()),
+                        id: \.element.notificationID
+                    ) { index, notification in
                         Button {
-                            notifications[index].isRead = true
+//                            notifications[index].isRead = true
                             myReqNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
                             NotificationCard(
-                                description: notification.description,
-                                userName: notification.userName,
-                                userProfile: notification.userProfile,
-                                timeStemp: notification.timeStemp,
+                                description: notification.message,
+                                userName: notification.sender.userName,
+                                userProfile: notification.sender.imageURL ?? "",
+                                timeStemp: notification.createdAt,
                                 isRead: notification.isRead
                             )
                         }
                     }
+                    
+                    // see more button
+                    if viewModel.hasMoreMyRequest {
+                        Button{
+                            Task{
+                                await viewModel
+                                    .loadMoreMyRequest()
+                            }
+                        }label: {
+                            HStack {
+                                if viewModel.isLoadingMore {
+                                    ProgressView()
+                                        .progressViewStyle(CircularProgressViewStyle())
+                                        .scaleEffect(0.8)
+                                }
+                                Text(viewModel.isLoadingMore ? "Loading..." : "See More")
+                                    .font(.system(size: 16, weight: .medium))
+                                    .foregroundColor(.blue)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                        }
+                        .disabled(viewModel.isLoadingMore)
+                    }
                 }
-                .onChange(of: notifications) { oldValue, newValue in
-                    myReqNoticBadge = notifications.count
-                }
-                .navigationDestination(item: $selectedNotification, destination: { _ in
-//                    PermissionDetailRequestView(role: UserRoles.admin, mockDataViewModel: mockDataViewModel)
+                .onAppear(perform: {
+                    myReqNoticBadge = notifications.filter{!$0.isRead}.count
                 })
+                .onChange(of: notifications) { oldValue, newValue in
+                    myReqNoticBadge = notifications.filter { !$0.isRead }.count
+                }
+                .navigationDestination(item: $selectedNotification) { notification in
+                    // to implement navigate to detail notic
+                    EmptyView()
+                }
             }
         }
     }

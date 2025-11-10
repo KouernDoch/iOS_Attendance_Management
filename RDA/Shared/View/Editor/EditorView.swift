@@ -102,7 +102,7 @@ struct EditorView: View {
     }
 }
 #Preview{
-     ProfileStaffView()
+    PreviewProfilePicture()
         .environmentObject(LanguageManager.shared)
 }
 
@@ -111,10 +111,26 @@ struct PreviewProfilePicture: View {
     var imageURL: String = ""
     var body: some View {
         VStack{
-            Button("X"){
+            HStack{
+                Button(action: {
+                    withAnimation{
+                        dismiss()
+                    }
+                }, label: {
+                    Image(systemName: "xmark")
+                })
+                .buttonStyle(CustomButtonStyle())
+                .padding()
+                Spacer()
+            }
+            .padding(.top)
+            KFImageView(imageUrl: imageURL, size: .infinity, cornerRadius: 0)
+        }
+        .padding()
+        .onTapGesture {
+            withAnimation(.snappy){
                 dismiss()
             }
-            KFImageView(imageUrl: imageURL, size: .infinity, cornerRadius: 0)
         }
     }
 }

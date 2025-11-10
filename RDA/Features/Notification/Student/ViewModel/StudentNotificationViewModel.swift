@@ -2,44 +2,256 @@ import SwiftUI
 
 class StudentNotificationViewModel: ObservableObject {
     
-    // mock notification data
-    @Published var notificationsMockData: [StudentNotificationModel] = [
-        StudentNotificationModel(
-               description: "Dear teacher Sok Polen and teacher Von Tavan, my name is Alice Johnson from Class A1. I would like to ask for permission to be absent this afternoon as I have a medical appointment. Thank you for your understanding.",
-               userName: "Alice Johnson",
-               userProfile: "https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg",
-               timeStemp: "2",
-               isRead: false
-           ),
-        StudentNotificationModel(
-               description: "Good afternoon teacher, this is Brian Lee from BTB class. I just wanted to inform you that I will be a bit late for class today due to heavy rain in my area. I apologize for the inconvenience and appreciate your patience.",
-               userName: "Brian Lee",
-               userProfile: "https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg",
-               timeStemp: "5",
-               isRead: true
-           ),
-        StudentNotificationModel(
-               description: "Dear teacher, I am Sophia Kim from the morning shift. I am currently not feeling well and would like to request permission to rest today. I will make sure to catch up with all the lessons I missed. Thank you for your kind understanding.",
-               userName: "Sophia Kim",
-               userProfile: "https://images.pexels.com/photos/1704488/pexels-photo-1704488.jpeg",
-               timeStemp: "8",
-               isRead: true
-           ),
-        StudentNotificationModel(
-               description: "Hello teacher, this is Daniel Park from Class B. I would like to inform you that our group has completed the project early and submitted it via Google Classroom. Please kindly check it when you have time. Thank you so much.",
-               userName: "Daniel Park",
-               userProfile: "https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg",
-               timeStemp: "12",
-               isRead: true
-           )
-       ]
+    @Published var all: [StudentNotificationModel] = []
+    @Published var myRequest: [StudentNotificationModel] = []
+    @Published var permission: [StudentNotificationModel] = []
+    @Published var leave: [StudentNotificationModel] = []
+    @Published var overtime: [StudentNotificationModel] = []
+    @Published var errorMessage: String?
+    @Published var isLoading: Bool = false
+    @Published var isLoadingMore: Bool = false
     
-    var unreadNotifications: [StudentNotificationModel] {
-        notificationsMockData.filter { !$0.isRead }
-    }
+    // Pagination state
+    @Published var currentAllPage = 1
+    @Published var currentMyRequestPage = 1
+    @Published var currentPermissionPage = 1
+    @Published var currentLeavePage = 1
+    @Published var currentOvertimePage = 1
+    @Published var hasMoreAll: Bool = true
+    @Published var hasMoreMyRequest: Bool = true
+    @Published var hasMorePermission: Bool = true
+    @Published var hasMoreLeave: Bool = true
+    @Published var hasMoreOvertime: Bool = true
+    
+    func fetchAll() async {
         
-    var unreadCount: Int {
-        unreadNotifications.count
+        if !isLoading {
+            await MainActor.run {
+                self.isLoading = true
+            }
+        }
+        
+        async let allResponse = NotificationService.shared.getAllStudentNotifications(page: 1)
+        async let myRequestResponse = NotificationService.shared.getMyRequestStudentNotification(page: 1)
+        async let permissionResponse = NotificationService.shared.getPermissionStudentNotification(page: 1)
+        async let leaveResponse = NotificationService.shared.getLeaveStudentNotification(page: 1)
+        async let overtimeResponse = NotificationService.shared.getOvertimeStudentNotification(page: 1)
+        
+        do {
+            let allResult = try await allResponse
+            let myRequestResult = try await myRequestResponse
+            let permissionResult = try await permissionResponse
+            let leaveResult = try await leaveResponse
+            let overtimeResult = try await overtimeResponse
+            
+            await MainActor.run {
+                self.all = allResult.payload.items
+                self.myRequest = myRequestResult.payload.items
+                self.permission = permissionResult.payload.items
+                self.leave = leaveResult.payload.items
+                self.overtime = overtimeResult.payload.items
+                self.currentAllPage = 1
+                self.currentMyRequestPage = 1
+                self.currentPermissionPage = 1
+                self.currentLeavePage = 1
+                self.currentOvertimePage = 1
+                
+                // Update pagination state
+                if let pagination = allResult.payload.pagination {
+                    self.hasMoreAll = pagination.hasMore
+                } else {
+                    self.hasMoreAll = false
+                }
+                
+                if let pagination = myRequestResult.payload.pagination {
+                    self.hasMoreMyRequest = pagination.hasMore
+                } else {
+                    self.hasMoreMyRequest = false
+                }
+                
+                if let pagination = permissionResult.payload.pagination {
+                    self.hasMorePermission = pagination.hasMore
+                } else {
+                    self.hasMorePermission = false
+                }
+                
+                if let pagination = leaveResult.payload.pagination{
+                    self.hasMoreLeave = pagination.hasMore
+                }else {
+                    self.hasMoreLeave = false
+                }
+                
+                if let pagination = overtimeResult.payload.pagination{
+                    self.hasMoreOvertime = pagination.hasMore
+                }else {
+                    self.hasMoreOvertime = false
+                }
+                
+                self.errorMessage = nil
+                self.isLoading = false
+            }
+            
+        } catch {
+            await MainActor.run {
+                self.errorMessage = error.localizedDescription
+                self.isLoading = false
+            }
+            print("Error fetching notifications: \(error.localizedDescription)")
+        }
     }
     
+    // Load more notifications for "All" tab
+    func loadMoreAll() async {
+        guard hasMoreAll && !isLoadingMore else { return }
+        
+        await MainActor.run {
+            self.isLoadingMore = true
+        }
+        
+        let nextPage = currentAllPage + 1
+        
+        do {
+            let response = try await NotificationService.shared.getAllStudentNotifications(page: nextPage)
+            await MainActor.run {
+                self.all.append(contentsOf: response.payload.items)
+                self.currentAllPage = nextPage
+                if let pagination = response.payload.pagination {
+                    self.hasMoreAll = pagination.hasMore
+                } else {
+                    self.hasMoreAll = false
+                }
+                self.isLoadingMore = false
+            }
+        } catch {
+            await MainActor.run {
+                self.errorMessage = error.localizedDescription
+                self.isLoadingMore = false
+            }
+            print("Error loading more all notifications: \(error.localizedDescription)")
+        }
+    }
+    
+    // Load more notifications for "My Request" tab
+    func loadMoreMyRequest() async {
+        guard hasMoreMyRequest && !isLoadingMore else { return }
+        
+        await MainActor.run {
+            self.isLoadingMore = true
+        }
+        
+        let nextPage = currentMyRequestPage + 1
+        
+        do {
+            let response = try await NotificationService.shared.getMyRequestStudentNotification(page: nextPage)
+            await MainActor.run {
+                self.myRequest.append(contentsOf: response.payload.items)
+                self.currentMyRequestPage = nextPage
+                if let pagination = response.payload.pagination {
+                    self.hasMoreMyRequest = pagination.hasMore
+                } else {
+                    self.hasMoreMyRequest = false
+                }
+                self.isLoadingMore = false
+            }
+        } catch {
+            await MainActor.run {
+                self.errorMessage = error.localizedDescription
+                self.isLoadingMore = false
+            }
+            print("Error loading more my request notifications: \(error.localizedDescription)")
+        }
+    }
+    
+    // Load more permission
+    func loadMorePermission() async {
+        guard hasMorePermission && !isLoadingMore else { return }
+        
+        await MainActor.run {
+            self.isLoadingMore = true
+        }
+        
+        let nextPage = currentPermissionPage + 1
+        
+        do {
+            let response = try await NotificationService.shared.getPermissionStudentNotification(page: nextPage)
+            await MainActor.run {
+                self.permission.append(contentsOf: response.payload.items)
+                self.currentPermissionPage = nextPage
+                if let pagination = response.payload.pagination {
+                    self.hasMorePermission = pagination.hasMore
+                } else {
+                    self.hasMorePermission = false
+                }
+                self.isLoadingMore = false
+            }
+        } catch {
+            await MainActor.run {
+                self.errorMessage = error.localizedDescription
+                self.isLoadingMore = false
+            }
+            print("Error loading more permission notifications: \(error.localizedDescription)")
+        }
+    }
+    
+    // load more leave
+    func loadMoreLeave() async {
+        guard hasMoreLeave && !isLoadingMore else { return }
+        
+        await MainActor.run {
+            self.isLoadingMore = true
+        }
+        
+        let nextPage = currentLeavePage + 1
+        
+        do {
+            let response = try await NotificationService.shared.getLeaveStudentNotification(page: nextPage)
+            await MainActor.run {
+                self.leave.append(contentsOf: response.payload.items)
+                self.currentLeavePage = nextPage
+                if let pagination = response.payload.pagination {
+                    self.hasMoreLeave = pagination.hasMore
+                } else {
+                    self.hasMoreLeave = false
+                }
+                self.isLoadingMore = false
+            }
+        } catch {
+            await MainActor.run {
+                self.errorMessage = error.localizedDescription
+                self.isLoadingMore = false
+            }
+            print("Error loading more leave notifications: \(error.localizedDescription)")
+        }
+    }
+    
+    // load more overtime
+    func loadMoreOvertime() async {
+        guard hasMoreOvertime && !isLoadingMore else { return }
+        
+        await MainActor.run {
+            self.isLoadingMore = true
+        }
+        
+        let nextPage = currentOvertimePage + 1
+        
+        do {
+            let response = try await NotificationService.shared.getOvertimeStudentNotification(page: nextPage)
+            await MainActor.run {
+                self.overtime.append(contentsOf: response.payload.items)
+                self.currentOvertimePage = nextPage
+                if let pagination = response.payload.pagination {
+                    self.hasMoreOvertime = pagination.hasMore
+                } else {
+                    self.hasMoreOvertime = false
+                }
+                self.isLoadingMore = false
+            }
+        } catch {
+            await MainActor.run {
+                self.errorMessage = error.localizedDescription
+                self.isLoadingMore = false
+            }
+            print("Error loading more overtime notifications: \(error.localizedDescription)")
+        }
+    }
 }

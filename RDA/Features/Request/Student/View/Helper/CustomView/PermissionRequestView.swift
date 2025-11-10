@@ -165,10 +165,10 @@ struct PermissionRequestView: View {
 
 }
 
-//#Preview {
-//    NavigationView{
-//        PermissionRequestView()
-//            .environmentObject(LanguageManager.shared)
-//            //.environmentObject(MockDataViewModel.shared)
-//    }
-//}
+#Preview {
+    NavigationView{
+        PermissionRequestView(permissionViewModel: PermissionViewModel())
+            .environmentObject(LanguageManager.shared)
+            //.environmentObject(MockDataViewModel.shared)
+    }
+}

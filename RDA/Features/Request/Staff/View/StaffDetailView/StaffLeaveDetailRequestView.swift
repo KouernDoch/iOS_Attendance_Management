@@ -58,12 +58,13 @@ struct StaffLeaveDetailRequestView: View {
     var leaveId: String = ""
     @ObservedObject var leaveViewModel: StaffLeaveRequestViewModel
     //@ObservedObject var mockDataViewModel: MockDataViewModel
+    @StateObject var adminProfileViewModel = ProfileAdminViewModel()
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(geometry: geometry, fullname: "Nami", studentClass: "PVH", status: .pending)
+                        CustomToolBarProfile(geometry: geometry, fullname: adminProfileViewModel.user?.fullName ?? "", studentClass: adminProfileViewModel.user?.userInfo.university ?? "", status: leaveViewModel.leaveRequestDetailResponse?.statusType ?? .pending, imageUrl: adminProfileViewModel.user?.userInfo.imageURL ?? "")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Request Information"))
@@ -253,6 +254,9 @@ struct StaffLeaveDetailRequestView: View {
             .onAppear{
                 leaveViewModel.getLeaveRequestById(leaveId: leaveId)
             }
+            .task {
+                await adminProfileViewModel.loadAdminProfile()
+            }
         }
         
     }
@@ -289,7 +293,7 @@ struct StaffLeaveDetailRequestView: View {
             return ""
         }
         
-        // Calculate number of days
+        
         let calendar = Calendar.current
         let components = calendar.dateComponents([.day], from: start, to: end)
         let days = (components.day ?? 0) + 1  // +1 to include both start and end

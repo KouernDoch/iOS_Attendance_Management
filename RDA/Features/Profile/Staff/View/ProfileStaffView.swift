@@ -14,7 +14,6 @@ struct ProfileStaffView: View{
     @State var expandedPolicyId: UUID? = nil
     @State var hint: String = "Select"
     var role: UserRoles = .staff
-    
     var body: some View {
         NavigationStack{
             ScrollView{
