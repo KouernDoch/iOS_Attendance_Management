@@ -43,8 +43,7 @@ struct StaffPermissionRequestView: View {
             return "00:00"
         }
     }
-//    @EnvironmentObject var mockData: MockDataViewModel
-    var mockData = MockDataViewModel.shared
+
     @ObservedObject var permissionViewModel: StaffPermissionViewModel
     var body: some View {
         GeometryReader{ geo in
@@ -159,6 +158,5 @@ struct StaffPermissionRequestView: View {
 //    NavigationView{
 //        PermissionRequestView()
 //            .environmentObject(LanguageManager.shared)
-//            //.environmentObject(MockDataViewModel.shared)
 //    }
 //}

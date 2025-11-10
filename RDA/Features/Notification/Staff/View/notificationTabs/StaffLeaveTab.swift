@@ -5,7 +5,6 @@ struct StaffLeaveTab: View {
     @Binding var leaveNoticBadge: Int?
     @State private var selectedNotification: StaffNotificationModel?
     @State private var userRoles: UserRoles = .student
-    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()

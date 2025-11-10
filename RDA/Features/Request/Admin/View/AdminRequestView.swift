@@ -25,10 +25,7 @@ struct AdminRequestView : View {
     let columns = [
         GridItem(.flexible())
     ]
-    //@StateObject var mockDataViewModel : MockDataViewModel  = MockDataViewModel()
-    private var mockDataViewModel = MockDataViewModel.shared
-//    @EnvironmentObject var mockDataViewModel : MockDataViewModel
-    private var adminMockViewModel = AdminMockDataViewModel.shared
+    
     
     @State private var selectedDate : Date?
     @State private var selectedStatus1 : String = ""
@@ -109,17 +106,17 @@ struct AdminRequestView : View {
                                     }
                                         
                                     
-                                    if(tabname == "Overtime"){
-                                        ForEach(adminMockViewModel.overtimeList, id: \.overtimeID){ item in
-                                            NavigationLink(
-                                                destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.overtimeID, adminMockDataViewModel: adminMockViewModel)
-                                            ){
-                                                CustomOvertimeCard(name: item.instructorStandbys.compactMap { standby in
-                                                    standby.instructor.name
-                                                },startTime: item.startedTime,endTime: item.endedTime, date: item.requestTime, status: .constant(item.status), overtimeID: item.overtimeID, adminMockDataViewModel: adminMockViewModel)
-                                            }
-                                        }
-                                    }
+//                                    if(tabname == "Overtime"){
+//                                        ForEach(adminMockViewModel.overtimeList, id: \.overtimeID){ item in
+//                                            NavigationLink(
+//                                                destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.overtimeID, adminMockDataViewModel: adminMockViewModel)
+//                                            ){
+//                                                CustomOvertimeCard(name: item.instructorStandbys.compactMap { standby in
+//                                                    standby.instructor.name
+//                                                },startTime: item.startedTime,endTime: item.endedTime, date: item.requestTime, status: .constant(item.status), overtimeID: item.overtimeID, adminMockDataViewModel: adminMockViewModel)
+//                                            }
+//                                        }
+//                                    }
                                 }
                                 .padding(.vertical)
                             }

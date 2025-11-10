@@ -55,7 +55,7 @@ struct ExtraActivityCardView: View {
                 }
             }
             .navigationDestination(isPresented: $navigateToOvertimeRequest) {
-                OvertimeRequestView().navigationBarBackButtonHidden(true)
+//                OvertimeRequestView().navigationBarBackButtonHidden(true)
             }
         }
     }

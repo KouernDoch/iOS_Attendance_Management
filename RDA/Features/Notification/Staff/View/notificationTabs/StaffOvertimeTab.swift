@@ -5,7 +5,7 @@ struct StaffOvertimeTab: View {
     @Binding var overtimeNoticBadge: Int?
     @State private var selectedNotification: StaffNotificationModel?
     @State private var userRoles: UserRoles = .student
-    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
+    
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
@@ -32,7 +32,7 @@ struct StaffOvertimeTab: View {
                     overtimeNoticBadge = notifications.count
                 }
                 .navigationDestination(item: $selectedNotification, destination: { _ in
-                    OvertimeDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
+//                    OvertimeDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
                 })
             }
         }
