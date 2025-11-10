@@ -57,8 +57,8 @@ struct ProfileContentSkeleton: View {
                 .frame(height: 100)
         }
         .padding()
-        .frame(maxHeight: 200)
-        .background(.white)
+        .frame(maxHeight: 220)
+        .background(.whi)
         .cornerRadius(12)
         .overlay {
             RoundedRectangle(cornerRadius: 15)

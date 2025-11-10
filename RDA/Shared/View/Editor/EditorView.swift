@@ -8,8 +8,10 @@ struct EditorView: View {
     var imageUrl: String
     @State var choosingPhoto: Bool = false
     @StateObject var updateProfileViewModel: UploadFileImageViewModel = UploadFileImageViewModel()
+    @StateObject var profileViewModel = ProfileAdminViewModel()
     
     @State private var showingCamera: Bool = false
+    @State private var isSeePicture: Bool = false
     var body: some View {
         VStack{
                 if let selectImage = selectImage{
@@ -23,7 +25,8 @@ struct EditorView: View {
                                     .stroke(Color.white, lineWidth: 2)
                             }
                             .clipShape(RoundedRectangle(cornerRadius: 100))
-                        VStack{                         Image(systemName: "camera")
+                        VStack{
+                            Image(systemName: "camera")
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: 12, height: 12)
@@ -31,19 +34,23 @@ struct EditorView: View {
                                 .onTapGesture {
                                     choosingPhoto = true
                                 }
-                            
                         }
                         .padding(5)
                         .background(Color.white)
                         .cornerRadius(100)
                         .offset(x: 22, y: 22)
-                        
                     }
                 }else{
                     UserProfile(imageUrl: imageUrl, choosingPhoto: $choosingPhoto)
                 }
         }
+        .onTapGesture {
+            isSeePicture.toggle()
+        }
         .shadow(radius: 2)
+        .fullScreenCover(isPresented: $isSeePicture){
+            PreviewProfilePicture(imageURL: imageUrl)
+        }
         .sheet(isPresented: $choosingPhoto){
             VStack(alignment: .leading, spacing: 16){
                 PrimaryButton(title: "Take photo", backgroundColor: Color.clear, textColor: Color.prime, shadow: 0, border: Color.secon){
@@ -97,6 +104,19 @@ struct EditorView: View {
 #Preview{
      ProfileStaffView()
         .environmentObject(LanguageManager.shared)
+}
+
+struct PreviewProfilePicture: View {
+    @Environment(\.dismiss) var dismiss
+    var imageURL: String = ""
+    var body: some View {
+        VStack{
+            Button("X"){
+                dismiss()
+            }
+            KFImageView(imageUrl: imageURL, size: .infinity, cornerRadius: 0)
+        }
+    }
 }
 
 struct CameraView: UIViewControllerRepresentable {
