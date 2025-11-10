@@ -3,6 +3,7 @@ import SwiftUI
 struct StaffLeaveTab: View {
     @Binding var notifications: [StaffNotificationModel]
     @Binding var leaveNoticBadge: Int?
+    @ObservedObject var viewModel: StaffNotificationViewModel
     @State private var selectedNotification: StaffNotificationModel?
     @State private var userRoles: UserRoles = .staff
     
@@ -11,7 +12,7 @@ struct StaffLeaveTab: View {
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                LazyVStack(){
+                VStack(){
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
@@ -28,6 +29,33 @@ struct StaffLeaveTab: View {
                                 isRead: notification.isRead
                             )
                         }
+                    }
+                    // See More button
+                    if viewModel.hasMoreLeave {
+                        Button {
+                            Task {
+                                await viewModel.loadMoreLeave()
+                            }
+                        } label: {
+                            HStack {
+                                if viewModel.isLoadingMore {
+                                    ProgressView()
+                                        .progressViewStyle(
+                                            CircularProgressViewStyle()
+                                        )
+                                        .scaleEffect(0.8)
+                                }
+                                Text(
+                                    viewModel.isLoadingMore
+                                        ? "Loading..." : "See More"
+                                )
+                                .font(.system(size: 16, weight: .medium))
+                                .foregroundColor(.blue)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                        }
+                        .disabled(viewModel.isLoadingMore)
                     }
                 }
             }

@@ -23,8 +23,9 @@ struct RDA: App {
                     Splash()
                 } else if auth.loggedIn {
                     ContentView()
+                        .environmentObject(languageManager)
                         .environment(\.locale, languageManager.currentLocale)
-                        .preferredColorScheme(.light)
+                        .preferredColorScheme(colorScheme)
                         .onAppear {
                             UNUserNotificationCenter.current().delegate = appDelegate
                         }

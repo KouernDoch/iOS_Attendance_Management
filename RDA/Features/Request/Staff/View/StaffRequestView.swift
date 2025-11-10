@@ -18,15 +18,19 @@ struct StaffRequestView : View {
     @State private var showLeaveRequest = false
     @State private var showPermissionRequest = false
     @State private var showFullScreen = false
-    var role: String? = "staff"
+    var role: UserRoles = .staff
     @State private var userRoles: UserRoles = .student
-    @StateObject private var permissionViewModel: PermissionViewModel = PermissionViewModel()
-    @StateObject private var leaveViewModel: LeaveRequestViewModel = LeaveRequestViewModel()
-    private var mockDataViewModel = MockDataViewModel.shared
     let columns = [
         GridItem(.flexible())
     ]
+    @StateObject var permissionViewModel : StaffPermissionViewModel = StaffPermissionViewModel()
+    
+    @StateObject var leaveViewModel: StaffLeaveRequestViewModel = StaffLeaveRequestViewModel()
+//    @EnvironmentObject var mockDataViewModel: MockDataViewModel
+    private var mockDataViewModel = MockDataViewModel.shared
+    
     @State private var refreshID = UUID()
+    
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -56,27 +60,29 @@ struct StaffRequestView : View {
                             ScrollView(.vertical, showsIndicators: false){
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
-//                                    if tabname == "Leave" {
-//                                        ForEach(/*permissionViewModel.permissionResponseList*/
-//                                            mockDataViewModel.leaveList, id: \.permissionID){ item in
-//                                            NavigationLink(
-//                                                destination: LeaveDetailRequestView(role: userRoles, status: item.status, leaveId: item.permissionID, )
-//                                            ){
-//                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.requestTime ?? "2-houre", status: .constant(item.status))
-//                                            }
-//                                        }
-//                                    }
+                                    if tabname == "Leave" {
+                                        ForEach(leaveViewModel.leaveRequestListResponse, id: \.leaveID){ item in
+                                            NavigationLink(
+                                                destination: StaffLeaveDetailRequestView(role: role, status: item.statusType, leaveId: item.leaveID, leaveViewModel: leaveViewModel)
+                                            ){
+                                                CustomRequestCard(title: item.leaveType,desc: item.reason,date: item.startedDate,time: item.endedDate, status: .constant(item.statusType), iconUrl: "calendar")
+                                            }
+                                        }
+                                    }
                                     
-//                                    if(tabname == "Permission"){
-//                                        ForEach(/*permissionViewModel.permissionResponseList*/
-//                                            mockDataViewModel.permissionList, id: \.permissionID){ item in
-//                                            NavigationLink(
-//                                                destination: PermissionDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, /*permissionViewModel: permissionViewModel*/mockDataViewModel: mockDataViewModel)
-//                                            ){
-//                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.leaveTime ?? "2-houre", status: .constant(item.status))
-//                                            }
-//                                        }
-//                                    }
+                                    if(tabname == "Permission"){
+                                        if(permissionViewModel.permissionResponseList.isEmpty){
+                                            Text("No data available")
+                                                .foregroundStyle(.red)
+                                        }
+                                        ForEach(permissionViewModel.permissionResponseList, id: \.permissionID){ item in
+                                            NavigationLink(
+                                                destination: StaffPermissionDetailRequestView(role: role, status: item.status, permissionId: item.permissionID, permissionViewModel: permissionViewModel)
+                                            ){
+                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.requestTime ?? "2-hour", status: .constant(item.status))
+                                            }
+                                        }
+                                    }
                                     if tabname == "Overtime" {
                                         ForEach(mockDataViewModel.overtimeList, id: \.overtimeID) { item in
                                             NavigationLink(
@@ -86,7 +92,7 @@ struct StaffRequestView : View {
                                                     title: "Overtime",
                                                     desc: item.objective,
                                                     date: item.requestTime,
-                                                    time: item.duration, 
+                                                    time: item.duration,
                                                     status: .constant(item.status)
                                                 )
                                             }
@@ -108,32 +114,30 @@ struct StaffRequestView : View {
                                 Color(.gra).opacity(0.5)
                                     .ignoresSafeArea(.all)
                             }
-                            PopupButton(
+                            StaffPopupButton(
                                 isPopup: $isPopup,
                                 showOvertimeRequest: $showOvertimeRequest,
                                 showLeaveRequest: $showLeaveRequest,
                                 showPermissionRequest: $showPermissionRequest,
-                                role: role ?? "staff", permissionViewModel: permissionViewModel, leaveViewModel: leaveViewModel
+                                role: role, permissionViewModel: permissionViewModel,
+                                leaveViewModel: leaveViewModel
                             )
                             .offset(y: 35)
                         }
                     }
                 }
             }
-            .onReceive(mockDataViewModel.$leaveList){ newLeaveList in
+//            .onReceive(permissionViewModel.$permissionResponseList){ newLeaveList in
+//                refreshID = UUID()
+//            }
+            .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
+                leaveViewModel.getAllLeaveRequest()
                 refreshID = UUID()
             }
-            .onReceive(mockDataViewModel.$permissionList){ newLeaveList in
-                refreshID = UUID()
-            }
-            .onReceive(mockDataViewModel.$overtimeList){ newLeaveList in
-                refreshID = UUID()
-            }
+//            
             .onAppear {
-                //permissionViewModel.getRequestPermission()
-//                mockDataViewModel.getPermissionData()
-//                mockDataViewModel.getLeaveData()
-//                mockDataViewModel.getAllOvertime()
+                permissionViewModel.getRequestPermission()
+                leaveViewModel.getAllLeaveRequest()
             }
         }
     }

@@ -18,7 +18,7 @@ struct StudentMyRequestTab: View {
                         id: \.element.notificationID
                     ) { index, notification in
                         Button {
-//                            notifications[index].isRead = true
+                            // notifications[index].isRead = true
                             myReqNoticBadge = notifications
                                 .filter { !$0.isRead }.count
                             selectedNotification = notification

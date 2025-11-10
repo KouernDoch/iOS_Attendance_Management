@@ -5,8 +5,7 @@ struct StudentHome: View {
     
     @StateObject var attendanceStudentViewModel: AttenanceStudentViewModel
     = AttenanceStudentViewModel()
-    @StateObject var studentAttendanceViewModel = StudentAttendanceViewModel()
-    
+    @StateObject var studentAttendanceViewModel = StudentAttendanceViewModel()    
     
     @State private var isVerified = false
     @State private var showSuccessMessage = false
@@ -55,6 +54,7 @@ struct StudentHome: View {
                                 .fontWeight(.semibold)
                             StuMultiGaugeView()
                                 .frame(height: geo.size.width * 0.31)
+//                            AttendanceStatisticsView()
                             Text(languageManager.localizedString(forKey: "extra_activity"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)

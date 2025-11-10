@@ -3,14 +3,16 @@ import SwiftUI
 struct StudentPermissionTab: View {
     @Binding var notifications: [StudentNotificationModel]
     @Binding var permissionNoticBadge: Int?
+    @ObservedObject var viewModel: StudentNotificationViewModel
     @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
+    
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                LazyVStack(){
+                VStack(){
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
@@ -29,6 +31,28 @@ struct StudentPermissionTab: View {
                                 isRead: notification.isRead
                             )
                         }
+                    }
+                    // See More button
+                    if viewModel.hasMorePermission {
+                        Button {
+                            Task {
+                                await viewModel.loadMorePermission()
+                            }
+                        } label: {
+                            HStack {
+                                if viewModel.isLoadingMore {
+                                    ProgressView()
+                                        .progressViewStyle(CircularProgressViewStyle())
+                                        .scaleEffect(0.8)
+                                }
+                                Text(viewModel.isLoadingMore ? "Loading..." : "See More")
+                                    .font(.system(size: 16, weight: .medium))
+                                    .foregroundColor(.blue)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                        }
+                        .disabled(viewModel.isLoadingMore)
                     }
                 }
             }

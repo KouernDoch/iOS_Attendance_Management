@@ -45,19 +45,22 @@ struct StaffNotificationView: View {
 
                     StaffPermissionTab(
                         notifications: $notifications.permission,
-                        permissionNoticBadge: $permissionNoticBadge
+                        permissionNoticBadge: $permissionNoticBadge,
+                        viewModel: notifications
                     )
                     .tag(NotificationTabStaff.permission)
 
                     StaffLeaveTab(
                         notifications: $notifications.leave,
-                        leaveNoticBadge: $leaveNoticBadge
+                        leaveNoticBadge: $leaveNoticBadge,
+                        viewModel: notifications
                     )
                     .tag(NotificationTabStaff.leave)
 
                     StaffOvertimeTab(
                         notifications: $notifications.overtime,
-                        overtimeNoticBadge: $overtimeNoticBadge
+                        overtimeNoticBadge: $overtimeNoticBadge,
+                        viewModel: notifications
                     )
                     .tag(NotificationTabStaff.overtime)
                 }

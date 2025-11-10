@@ -85,7 +85,9 @@ struct StuGaugeChartView: View {
 
 struct StuMultiGaugeView: View {
     @EnvironmentObject var languageManager : LanguageManager
-
+    
+    var attendanceStatisticsViewModel: AttendanceStatisticsViewModel = AttendanceStatisticsViewModel()
+    
     // progress color
     let presentColor: Color = Color(red: 123/255, green: 221/255, blue: 123/255)
     let lateColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255)
@@ -113,33 +115,42 @@ struct StuMultiGaugeView: View {
             VStack(alignment: .center){
                 Group {
                     HStack(spacing: 16) {
-                        StuGaugeChartView(
-                            value: presentCount,
-                            maxValue: totalDays,
-                            backgroundColor: presentBGColor,
-                            foregroundColor: presentColor,
-                            valueColor: presentColor,
-                            statusLabel: languageManager.localizedString(forKey: "present")
-                        )
-                        
-                        StuGaugeChartView(
-                            value: lateCount,
-                            maxValue: totalDays,
-                            backgroundColor: lateBGColor,
-                            foregroundColor: lateColor,
-                            valueColor: lateColor,
-                            statusLabel: languageManager.localizedString(forKey: "late")
-                        )
-                        
-                        StuGaugeChartView(
-                            value: absentCount,
-                            maxValue: totalDays,
-                            backgroundColor: absentBGColor,
-                            foregroundColor: absentColor,
-                            valueColor: absentColor,
-                            statusLabel: languageManager.localizedString(forKey: "absent")
-                        )
-
+                        if attendanceStatisticsViewModel.isLoading {
+                            ProgressView(languageManager.localizedString(forKey: "Loading..."))
+                        }else{
+                            if let errorMessage = attendanceStatisticsViewModel.errorMessage{
+                                Text("Status Debug: \(errorMessage)")
+                            }
+                            if let status = attendanceStatisticsViewModel.data{
+                                Text("Status Debug: \(status.status)")
+                            }
+                            StuGaugeChartView(
+                                value: presentCount,
+                                maxValue: totalDays,
+                                backgroundColor: presentBGColor,
+                                foregroundColor: presentColor,
+                                valueColor: presentColor,
+                                statusLabel: languageManager.localizedString(forKey: "present")
+                            )
+                            
+                            StuGaugeChartView(
+                                value: lateCount,
+                                maxValue: totalDays,
+                                backgroundColor: lateBGColor,
+                                foregroundColor: lateColor,
+                                valueColor: lateColor,
+                                statusLabel: languageManager.localizedString(forKey: "late")
+                            )
+                            
+                            StuGaugeChartView(
+                                value: absentCount,
+                                maxValue: totalDays,
+                                backgroundColor: absentBGColor,
+                                foregroundColor: absentColor,
+                                valueColor: absentColor,
+                                statusLabel: languageManager.localizedString(forKey: "absent")
+                            )
+                        }
                     }
                 }
                 .offset(x: geo.size.width * 0.014)
@@ -153,6 +164,9 @@ struct StuMultiGaugeView: View {
                     RoundedRectangle(cornerRadius: 20)
                         .stroke(Color.gray.opacity(0.3), lineWidth: 1)
                 )
+            }
+            .task {
+                await attendanceStatisticsViewModel.statistics()
             }
         }
     }

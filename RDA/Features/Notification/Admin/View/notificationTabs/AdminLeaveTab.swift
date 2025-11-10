@@ -1,28 +1,32 @@
 import SwiftUI
 
 struct AdminLeaveTab: View {
-    @State var notifications: [AdminNotificationModelMock]
+    @State var notifications: [AdminNotificationModel]
     @Binding var leaveNoticBadge: Int?
-    @State private var selectedNotification: AdminNotificationModelMock?
-    @State private var userRoles: UserRoles = .student
-//    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
+    @ObservedObject var viewModel: AdminNotificationViewModel
+    @State private var selectedNotification: AdminNotificationModel?
+    @State private var userRoles: UserRoles = .admin
+
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
         }else{
-            ScrollView(.vertical){
-                LazyVStack(){
-                    ForEach(Array(notifications.enumerated()), id: \.element.id) { index, notification in
+            ScrollView(.vertical, showsIndicators: false){
+                VStack(){
+                    ForEach(
+                        Array(notifications.enumerated()),
+                        id: \.element.notificationID
+                    ) { index, notification in
                         Button {
-                            notifications[index].isRead = true
+//                            notifications[index].isRead = true
                             leaveNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
                             NotificationCard(
-                                description: notification.description,
-                                userName: notification.userName,
-                                userProfile: notification.userProfile,
-                                timeStemp: notification.timeStemp,
+                                description: notification.message,
+                                userName: notification.sender.userName,
+                                userProfile: notification.sender.imageURL ?? "",
+                                timeStemp: notification.createdAt,
                                 isRead: notification.isRead
                             )
                         }

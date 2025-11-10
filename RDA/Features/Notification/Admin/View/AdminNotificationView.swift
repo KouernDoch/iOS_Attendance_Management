@@ -29,25 +29,30 @@ struct AdminNotificationView: View {
                 // notification container
                 TabView(selection: $selectedTab) {
                     AdminAllTab(
-                        notifications: notifications.notificationsMockData,
-                        allNoticBadge: $allNoticBadge
+                        notifications: $notifications.all,
+                        allNoticBadge: $allNoticBadge,
+                        isLoading: notifications.isLoading,
+                        viewModel: notifications
                     )
                     .tag(NotificationTabAdmin.all)
                     AdminPermissionTab(
-                        notifications: notifications.notificationsMockData,
-                        permissionNoticBadge: $permissionNoticBadge
+                        notifications: notifications.permission,
+                        permissionNoticBadge: $permissionNoticBadge,
+                        viewModel: notifications
                     )
                     .tag(NotificationTabAdmin.permission)
 
                     AdminLeaveTab(
-                        notifications: notifications.notificationsMockData,
-                        leaveNoticBadge: $leaveNoticBadge
+                        notifications: notifications.leave,
+                        leaveNoticBadge: $leaveNoticBadge,
+                        viewModel: notifications
                     )
                     .tag(NotificationTabAdmin.leave)
 
                     AdminOvertimeTab(
-                        notifications: notifications.notificationsMockData,
-                        overtimeNoticBadge: $overtimeNoticBadge
+                        notifications: notifications.overtime,
+                        overtimeNoticBadge: $overtimeNoticBadge,
+                        viewModel: notifications
                     )
                     .tag(NotificationTabAdmin.overtime)
                 }

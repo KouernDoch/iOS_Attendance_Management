@@ -27,13 +27,13 @@ struct PermissionDetailView : View {
         }
     }
     var permissionId: String = ""
-    @ObservedObject var mockPermissionDetailData: MockDataViewModel
+    @ObservedObject var adminPermissionViewModel: AdminPermissionViewModel
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(geometry: geometry, fullname: mockPermissionDetailData.permissionDetail?.appUser.fullName ?? "", studentClass: mockPermissionDetailData.permissionDetail?.appUser.userInfo.university ?? "", status: mockPermissionDetailData.permissionDetail?.status ?? .pending, imageUrl: "student2")
+                        CustomToolBarProfile(geometry: geometry, fullname: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.fullName ?? "", studentClass: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.userInfo.university ?? "", status: adminPermissionViewModel.adminPermissionDetailResponse?.status ?? .pending, imageUrl: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.userInfo.imageURL ?? "")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             HStack{
@@ -45,14 +45,16 @@ struct PermissionDetailView : View {
                             Divider()
                             
                             HStack{
-                                DateView(label: "Date", selectedDate: mockPermissionDetailData.permissionDetail?.requestDate ?? "", iconUrl: "calendar")
-                                DurationLabel(duration: mockPermissionDetailData.permissionDetail?.requestTime ?? "" , isViewOnly: true)
+                                DateView(label: "Date", selectedDate: adminPermissionViewModel.adminPermissionDetailResponse?.requestDate ?? "", iconUrl: "calendar")
+//                                DurationLabel(duration: adminPermissionViewModel.adminPermissionDetailResponse?.requestTime ?? "" , isViewOnly: true)
+                                DateView(label: "Time", selectedDate: adminPermissionViewModel.adminPermissionDetailResponse?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
                             }
                             HStack{
-                                DurationLabel(duration: mockPermissionDetailData.permissionDetail?.categoryType ?? "", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
-                                DateView(label: "Time", selectedDate: mockPermissionDetailData.permissionDetail?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
+                                DurationLabel(duration: adminPermissionViewModel.adminPermissionDetailResponse?.categoryType ?? "", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
+//                                DateView(label: "Time", selectedDate: adminPermissionViewModel.adminPermissionDetailResponse?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
+                                FieldView(labelName: "Shift", text: adminPermissionViewModel.adminPermissionDetailResponse?.shift ?? "")
                             }
-                            TextEditField(label: "Reason", briefReasonPlaceholder: mockPermissionDetailData.permissionDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 170)
+                            TextEditField(label: "Reason", briefReasonPlaceholder: adminPermissionViewModel.adminPermissionDetailResponse?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 170)
                         }
                         .padding()
                         .padding(.top, 20)
@@ -61,11 +63,13 @@ struct PermissionDetailView : View {
                         
                         HStack{
                             CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-                                mockPermissionDetailData.rejectPermission(id: permissionId)
+                                let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
+                                adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .rejected, responseDialog: responseDialog)
                                 dismiss()
                             }
                             CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
-                                mockPermissionDetailData.approvePermission(id: permissionId)
+                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .approved, responseDialog: responseDialog)
                                 dismiss()
                             }
                         }
@@ -101,15 +105,15 @@ struct PermissionDetailView : View {
                 }
             }
             .onAppear{
-                mockPermissionDetailData.getPermissionById(permissionId)
+                adminPermissionViewModel.getRequestPermissionByID(perimissionID: permissionId)
             }
         }
     }
 }
 
-#Preview {
-    NavigationView{
-        PermissionDetailView(role: UserRoles.admin, mockPermissionDetailData:  MockDataViewModel())
-            .environmentObject(LanguageManager.shared)
-    }
-}
+//#Preview {
+//    NavigationView{
+//        PermissionDetailView(role: UserRoles.admin, mockPermissionDetailData:  MockDataViewModel())
+//            .environmentObject(LanguageManager.shared)
+//    }
+//}

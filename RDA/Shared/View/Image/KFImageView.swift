@@ -11,7 +11,7 @@ struct KFImageView: View {
     var body: some View {
         KFImage(URL(string: imageUrl))
             .placeholder {
-                ProgressView()
+                SkeletonView(shape: Circle())
                     .frame(width: size, height: size)
             }
             .onFailure { error in

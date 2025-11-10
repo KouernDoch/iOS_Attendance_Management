@@ -19,6 +19,9 @@ class StaffNotificationViewModel: ObservableObject {
     @Published var currentOvertimePage = 1
     @Published var hasMoreAll: Bool = true
     @Published var hasMoreMyRequest: Bool = true
+    @Published var hasMorePermission: Bool = true
+    @Published var hasMoreLeave: Bool = true
+    @Published var hasMoreOvertime: Bool = true
     
     func fetchAll() async {
         
@@ -30,9 +33,15 @@ class StaffNotificationViewModel: ObservableObject {
         
         async let allResponse = NotificationService.shared.getAllStaffNotifications(page: 1)
         async let myRequestResponse = NotificationService.shared.getMyRequestStaffNotification(page: 1)
-        async let permissionResponse = NotificationService.shared.getPermissionStaffNotification()
-        async let leaveResponse = NotificationService.shared.getLeaveStaffNotification()
-        async let overtimeResponse = NotificationService.shared.getOvertimeStaffNotification()
+        async let permissionResponse = NotificationService.shared.getPermissionStaffNotification(
+            page: 1
+        )
+        async let leaveResponse = NotificationService.shared.getLeaveStaffNotification(
+            page: 1
+        )
+        async let overtimeResponse = NotificationService.shared.getOvertimeStaffNotification(
+            page: 1
+        )
         
         do {
             let allResponseResult = try await allResponse
@@ -49,6 +58,9 @@ class StaffNotificationViewModel: ObservableObject {
                 self.overtime = overtimeResult.payload.items
                 self.currentAllPage = 1
                 self.currentMyRequestPage = 1
+                self.currentPermissionPage = 1
+                self.currentLeavePage = 1
+                self.currentOvertimePage = 1
                 
                 // Update pagination state
                 if let pagination = allResponseResult.payload.pagination {
@@ -61,6 +73,24 @@ class StaffNotificationViewModel: ObservableObject {
                     self.hasMoreMyRequest = pagination.hasMore
                 } else {
                     self.hasMoreMyRequest = false
+                }
+                
+                if let pagination = permissionResult.payload.pagination {
+                    self.hasMorePermission = pagination.hasMore
+                } else {
+                    self.hasMorePermission = false
+                }
+                
+                if let pagination = leaveResult.payload.pagination {
+                    self.hasMoreLeave = pagination.hasMore
+                } else {
+                    self.hasMoreLeave = false
+                }
+                
+                if let pagination = overtimeResult.payload.pagination {
+                    self.hasMoreOvertime = pagination.hasMore
+                } else {
+                    self.hasMoreOvertime = false
                 }
                 
                 self.errorMessage = nil
@@ -137,5 +167,99 @@ class StaffNotificationViewModel: ObservableObject {
             print("Error loading more my request notifications: \(error.localizedDescription)")
         }
     }
+    
+    // loadMorePermission
+    func loadMorePermission() async {
+        guard hasMorePermission && !isLoadingMore else { return }
+        
+        await MainActor.run {
+            self.isLoadingMore = true
+        }
+        
+        let nextPage = currentPermissionPage + 1
+        
+        do {
+            let response = try await NotificationService.shared.getPermissionStaffNotification(page: nextPage)
+            await MainActor.run {
+                self.permission.append(contentsOf: response.payload.items)
+                self.currentPermissionPage = nextPage
+                if let pagination = response.payload.pagination {
+                    self.hasMorePermission = pagination.hasMore
+                } else {
+                    self.hasMorePermission = false
+                }
+                self.isLoadingMore = false
+            }
+        } catch {
+            await MainActor.run {
+                self.errorMessage = error.localizedDescription
+                self.isLoadingMore = false
+            }
+            print("Error loading more my request notifications: \(error.localizedDescription)")
+        }
+    }
+    
+    // loadMoreLeave
+    func loadMoreLeave() async {
+        guard hasMoreLeave && !isLoadingMore else { return }
+        
+        await MainActor.run {
+            self.isLoadingMore = true
+        }
+        
+        let nextPage = currentLeavePage + 1
+        
+        do {
+            let response = try await NotificationService.shared.getLeaveStaffNotification(page: nextPage)
+            await MainActor.run {
+                self.leave.append(contentsOf: response.payload.items)
+                self.currentLeavePage = nextPage
+                if let pagination = response.payload.pagination {
+                    self.hasMoreLeave = pagination.hasMore
+                } else {
+                    self.hasMoreLeave = false
+                }
+                self.isLoadingMore = false
+            }
+        } catch {
+            await MainActor.run {
+                self.errorMessage = error.localizedDescription
+                self.isLoadingMore = false
+            }
+            print("Error loading more my request notifications: \(error.localizedDescription)")
+        }
+    }
+    
+    // loadMoreOvertime
+    func loadMoreOvertime() async {
+        guard hasMoreOvertime && !isLoadingMore else { return }
+        
+        await MainActor.run {
+            self.isLoadingMore = true
+        }
+        
+        let nextPage = currentOvertimePage + 1
+        
+        do {
+            let response = try await NotificationService.shared.getOvertimeStaffNotification(page: nextPage)
+            await MainActor.run {
+                self.overtime.append(contentsOf: response.payload.items)
+                self.currentOvertimePage = nextPage
+                if let pagination = response.payload.pagination {
+                    self.hasMoreOvertime = pagination.hasMore
+                } else {
+                    self.hasMoreOvertime = false
+                }
+                self.isLoadingMore = false
+            }
+        } catch {
+            await MainActor.run {
+                self.errorMessage = error.localizedDescription
+                self.isLoadingMore = false
+            }
+            print("Error loading more my request notifications: \(error.localizedDescription)")
+        }
+    }
+    
 }
 

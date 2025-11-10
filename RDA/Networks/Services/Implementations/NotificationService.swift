@@ -25,27 +25,27 @@ final class NotificationService: NotificationServiceProtocol{
         )
     }
     
-    func getPermissionStudentNotification() async throws -> StudentNotificationResponse {
+    func getPermissionStudentNotification(page: Int) async throws -> StudentNotificationResponse {
         return try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.permissionNotification,
+            from: APIEndpoints.permissionNotification(page: page),
             method: HTTPMethod.GET,
             type: StudentNotificationResponse.self,
             requiresAuth: true
         )
     }
     
-    func getLeaveStudentNotification() async throws -> StudentNotificationResponse {
+    func getLeaveStudentNotification(page: Int) async throws -> StudentNotificationResponse {
         return try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.leaveNotification,
+            from: APIEndpoints.leaveNotification(page: page),
             method: HTTPMethod.GET,
             type: StudentNotificationResponse.self,
             requiresAuth: true
         )
     }
     
-    func getOvertimeStudentNotification() async throws -> StudentNotificationResponse {
+    func getOvertimeStudentNotification(page: Int) async throws -> StudentNotificationResponse {
         return try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.overtimeNotification,
+            from: APIEndpoints.overtimeNotification(page: page),
             method: HTTPMethod.GET,
             type: StudentNotificationResponse.self,
             requiresAuth: true
@@ -71,27 +71,27 @@ final class NotificationService: NotificationServiceProtocol{
         )
     }
     
-    func getPermissionStaffNotification() async throws -> StaffNotificationResponse {
+    func getPermissionStaffNotification(page: Int) async throws -> StaffNotificationResponse {
         return try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.permissionNotification,
+            from: APIEndpoints.permissionNotification(page: page),
             method: HTTPMethod.GET,
             type: StaffNotificationResponse.self,
             requiresAuth: true
         )
     }
     
-    func getLeaveStaffNotification() async throws -> StaffNotificationResponse {
+    func getLeaveStaffNotification(page: Int) async throws -> StaffNotificationResponse {
         return try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.leaveNotification,
+            from: APIEndpoints.leaveNotification(page: page),
             method: HTTPMethod.GET,
             type: StaffNotificationResponse.self,
             requiresAuth: true
         )
     }
     
-    func getOvertimeStaffNotification() async throws -> StaffNotificationResponse {
+    func getOvertimeStaffNotification(page: Int) async throws -> StaffNotificationResponse {
         return try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.overtimeNotification,
+            from: APIEndpoints.overtimeNotification(page: page),
             method: HTTPMethod.GET,
             type: StaffNotificationResponse.self,
             requiresAuth: true
@@ -99,44 +99,40 @@ final class NotificationService: NotificationServiceProtocol{
     }
     
     // admin notification impl
-    func getAllAdminNotifications(page: Int) async throws -> [AdminNotificationModel] {
-        let response = try  await NetworkManager.shared.fetchData(
+    func getAllAdminNotifications(page: Int) async throws -> AdminNotificationResponse {
+        return try await NetworkManager.shared.fetchData(
             from: APIEndpoints.notification(page: page),
             method: HTTPMethod.GET,
             type: AdminNotificationResponse.self,
             requiresAuth: true
         )
-        return response.payload.items
     }
     
-    func getPermissionAdminNotification() async throws -> [AdminNotificationModel] {
-        let response = try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.permissionNotification,
+    func getPermissionAdminNotification(page: Int) async throws -> AdminNotificationResponse {
+        return try await NetworkManager.shared.fetchData(
+            from: APIEndpoints.permissionNotification(page: page),
             method: HTTPMethod.GET,
             type: AdminNotificationResponse.self,
             requiresAuth: true
         )
-        return response.payload.items
     }
     
-    func getLeaveAdminNotification() async throws -> [AdminNotificationModel] {
-        let response = try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.leaveNotification,
+    func getLeaveAdminNotification(page: Int) async throws -> AdminNotificationResponse {
+        return try await NetworkManager.shared.fetchData(
+            from: APIEndpoints.leaveNotification(page: page),
             method: HTTPMethod.GET,
             type: AdminNotificationResponse.self,
             requiresAuth: true
         )
-        return response.payload.items
     }
     
-    func getOvertimeNotification() async throws -> [AdminNotificationModel] {
-        let response = try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.overtimeNotification,
+    func getOvertimeAdminNotification(page: Int) async throws -> AdminNotificationResponse {
+        return try await NetworkManager.shared.fetchData(
+            from: APIEndpoints.overtimeNotification(page: page),
             method: HTTPMethod.GET,
             type: AdminNotificationResponse.self,
             requiresAuth: true
         )
-        return response.payload.items
     }
     
 }

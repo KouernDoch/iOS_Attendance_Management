@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Kingfisher
 
 struct CustomAdminRequestCard: View {
     @EnvironmentObject var languageManager: LanguageManager
@@ -41,19 +42,22 @@ struct CustomAdminRequestCard: View {
     }
     var leaveID : String = ""
     var permissionID : String = ""
-    @ObservedObject var mockDataViewModel: MockDataViewModel
+    @ObservedObject var adminPermissionViewModel: AdminPermissionViewModel
     @Binding var isChangeStatus: Bool
     var body: some View {
         HStack(spacing: 15){
             VStack(spacing: 10){
-                Image(imageProfile)
-                    .resizable()
-                    .frame(width: 60, height: 60)
-                    .clipShape(.capsule)
+//                Image(imageProfile)
+//                    .resizable()
+//                    .frame(width: 60, height: 60)
+//                    .clipShape(.capsule)
+                KFImageView(imageUrl: imageProfile, size: 60)
+                    .clipShape(Capsule())
                 Text(languageManager.localizedString(forKey: name))
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
                     .foregroundStyle(.blac)
             }
+            .frame(width: 80)
             Rectangle()
                 .frame(width: 4, height: 110)
                 .foregroundStyle(color)
@@ -91,14 +95,14 @@ struct CustomAdminRequestCard: View {
                     HStack{
                         Image(systemName: "calendar")
                             .foregroundStyle(.secon)
-                        Text(languageManager.localizedString(forKey: date))
+                        Text(languageManager.localizedString(forKey: date.formattedDate()))
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                             .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     }
                     HStack{
                         Image(systemName: "gauge.with.needle")
                             .foregroundStyle(.secon)
-                        Text(languageManager.localizedString(forKey: time))
+                        Text(languageManager.localizedString(forKey: time.formattedTime()))
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                             .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     }
@@ -143,23 +147,26 @@ struct CustomAdminRequestCard: View {
                     Button(action: {
                         if leaveID == "" {
                             if status == .approved {
-                                mockDataViewModel.pendingPermission(id: permissionID)
+                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                adminPermissionViewModel.updateStatus(permissionId: permissionID, statusType: .pending, responseDialog: responseDialog)
                                 status = .pending
                             } else {
-                                mockDataViewModel.approvePermission(id: permissionID)
+                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                adminPermissionViewModel.updateStatus(permissionId: permissionID, statusType: .approved, responseDialog: responseDialog)
                                 status = .approved
                             }
                         }
                         if permissionID == "" {
                             if status == .approved {
-                                mockDataViewModel.pendingLeave(id: leaveID)
+                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                adminPermissionViewModel.updateStatus(permissionId: leaveID, statusType: .pending, responseDialog: responseDialog)
                                 status = .pending
                             } else {
-                                mockDataViewModel.approveLeave(id: leaveID)
+                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                adminPermissionViewModel.updateStatus(permissionId: leaveID, statusType: .approved, responseDialog: responseDialog)
                                 status = .approved
                             }
                         }
-                        mockDataViewModel.refreshAllLists()
                         isChangeStatus = true
                         showStatusPopup = false
                     }) {
@@ -177,26 +184,28 @@ struct CustomAdminRequestCard: View {
                     
                     // Reject Button
                     Button(action: {
-                        
                         if leaveID == "" {
                             if status == .rejected {
-                                mockDataViewModel.pendingPermission(id: permissionID)
+                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                adminPermissionViewModel.updateStatus(permissionId: permissionID, statusType: .pending, responseDialog: responseDialog)
                                 status = .pending
                             } else {
-                                mockDataViewModel.rejectPermission(id: permissionID)
+                                let responseDialog = AdminPermissionRequest(responseDialog: "Yes Yes")
+                                adminPermissionViewModel.updateStatus(permissionId: permissionID, statusType: .rejected, responseDialog: responseDialog)
                                 status = .rejected
                             }
                         }
                         if permissionID == "" {
                             if status == .rejected {
-                                mockDataViewModel.pendingLeave(id: leaveID)
+                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                adminPermissionViewModel.updateStatus(permissionId: leaveID, statusType: .pending, responseDialog: responseDialog)
                                 status = .pending
                             } else {
-                                mockDataViewModel.rejectLeave(id: leaveID)
+                                let responseDialog = AdminPermissionRequest(responseDialog: "Yes Yes")
+                                adminPermissionViewModel.updateStatus(permissionId: leaveID, statusType: .rejected, responseDialog: responseDialog)
                                 status = .rejected
                             }
                         }
-                        mockDataViewModel.refreshAllLists()
                         showStatusPopup = false
                     }) {
                         HStack {
@@ -234,8 +243,8 @@ struct CustomAdminRequestCard: View {
     }
 }
 
-#Preview {
-    CustomAdminRequestCard(status: .constant(.rejected), leaveID: "", mockDataViewModel: MockDataViewModel(), isChangeStatus: .constant(false))
-        .padding()
-        .environmentObject(LanguageManager.shared)
-}
+//#Preview {
+//    CustomAdminRequestCard(status: .constant(.rejected), leaveID: "", mockDataViewModel: MockDataViewModel(), isChangeStatus: .constant(false))
+//        .padding()
+//        .environmentObject(LanguageManager.shared)
+//}

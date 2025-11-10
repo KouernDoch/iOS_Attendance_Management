@@ -57,8 +57,7 @@ final class AuthViewModel: ObservableObject {
                 guard !password.isEmpty else{
                     return true
                 }
-                //                let regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d).{8,}$"
-                let regex = "^[A-Za-z0-9]{3,}$"
+                let regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d).{8,}$"
                 return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: password)
             }
             .sink{ [weak self] isValidPassword in

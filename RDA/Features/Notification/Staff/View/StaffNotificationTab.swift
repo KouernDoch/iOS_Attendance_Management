@@ -68,11 +68,18 @@ struct StaffNotificationTab: View{
                                         )
                                         .padding(.horizontal,5)
                                     if badgeCount(for: tab) != 0 {
-                                        Text("\(badgeCount(for: tab))")
-                                            .frame(width: 20, height: 20)
-                                            .background(.red)
-                                            .foregroundStyle(.white)
-                                            .cornerRadius(50)
+                                        if badgeCount(for: tab) > 9 {
+                                            Text("9+")
+                                                .frame(width: 22, height: 22)
+                                                .background(.red)
+                                                .foregroundStyle(.white)
+                                                .cornerRadius(50)
+                                        }else{Text("\(badgeCount(for: tab))")
+                                                .frame(width: 25, height: 22)
+                                                .background(.red)
+                                                .foregroundStyle(.white)
+                                                .cornerRadius(50)
+                                        }
                                     }
                                 }
                                 Rectangle()

@@ -27,7 +27,7 @@ struct StaffAllTab: View {
                             id: \.element.notificationID
                         ) { index, notification in
                             Button {
-    //                            notifications[index].isRead = true
+                                //  notifications[index].isRead = true
                                 allNoticBadge = notifications.filter { !$0.isRead }.count
                                 selectedNotification = notification
                             } label: {
