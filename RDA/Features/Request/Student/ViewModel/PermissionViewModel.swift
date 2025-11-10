@@ -50,11 +50,11 @@ class PermissionViewModel : ObservableObject {
             .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
-                    print("❌ Error fetching permissions: \(error)")
+                    print("Error fetching permissions: \(error)")
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] permissionDetailResponse in
-                print("✅ Successfully fetched \(permissionDetailResponse) items")
+                print("Successfully fetched \(permissionDetailResponse) items")
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
             })
@@ -95,12 +95,12 @@ class PermissionViewModel : ObservableObject {
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] response in
-                // Extract the message from the response
+                
                 print("✅ Delete response: \(response.message)")
                 print("📊 Status: \(response.status)")
                 print("🕐 Time: \(response.requestedTime)")
                 
-                // Store the success message
+                
                 self?.deleteSuccessMessage = response.message
                 self?.isDeleteSuccess = response.status == "OK"
             })
