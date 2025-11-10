@@ -12,7 +12,7 @@ struct StaffLeaveTab: View {
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                VStack(){
+                VStack(spacing: 5){
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
@@ -65,10 +65,10 @@ struct StaffLeaveTab: View {
             .onChange(of: notifications) { oldValue, newValue in
                 leaveNoticBadge = notifications.filter { !$0.isRead }.count
             }
-            .navigationDestination(item: $selectedNotification, destination: { _ in
-                // Leave detail view to be implemented
+            .navigationDestination(item: $selectedNotification) { notification in
+                // Leave detail view
                 EmptyView()
-            })
+            }
         }
     }
 }

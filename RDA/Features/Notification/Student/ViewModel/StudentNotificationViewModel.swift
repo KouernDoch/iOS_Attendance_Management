@@ -33,15 +33,9 @@ class StudentNotificationViewModel: ObservableObject {
         
         async let allResponse = NotificationService.shared.getAllStudentNotifications(page: 1)
         async let myRequestResponse = NotificationService.shared.getMyRequestStudentNotification(page: 1)
-        async let permissionResponse = NotificationService.shared.getPermissionStudentNotification(
-            page: 1
-        )
-        async let leaveResponse = NotificationService.shared.getLeaveStudentNotification(
-            page: 1
-        )
-        async let overtimeResponse = NotificationService.shared.getOvertimeStudentNotification(
-            page: 1
-        )
+        async let permissionResponse = NotificationService.shared.getPermissionStudentNotification(page: 1)
+        async let leaveResponse = NotificationService.shared.getLeaveStudentNotification(page: 1)
+        async let overtimeResponse = NotificationService.shared.getOvertimeStudentNotification(page: 1)
         
         do {
             let allResult = try await allResponse
@@ -195,7 +189,7 @@ class StudentNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more my request notifications: \(error.localizedDescription)")
+            print("Error loading more permission notifications: \(error.localizedDescription)")
         }
     }
     
@@ -226,7 +220,7 @@ class StudentNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more my request notifications: \(error.localizedDescription)")
+            print("Error loading more leave notifications: \(error.localizedDescription)")
         }
     }
     
@@ -257,7 +251,7 @@ class StudentNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more my request notifications: \(error.localizedDescription)")
+            print("Error loading more overtime notifications: \(error.localizedDescription)")
         }
     }
 }

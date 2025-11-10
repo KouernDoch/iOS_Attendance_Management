@@ -68,12 +68,9 @@ struct StudentLeaveTab: View {
             .onChange(of: notifications) { oldValue, newValue in
                 leaveNoticBadge = notifications.filter { !$0.isRead }.count
             }
-            .navigationDestination(
-                item: $selectedNotification,
-                destination: { _ in
+            .navigationDestination(item: $selectedNotification){ notification in
                     // LeaveDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
-                }
-            )
+            }
         }
     }
 }

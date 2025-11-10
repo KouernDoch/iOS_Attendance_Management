@@ -12,7 +12,7 @@ struct AdminLeaveTab: View {
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                VStack(){
+                VStack(spacing: 5){
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
@@ -31,6 +31,28 @@ struct AdminLeaveTab: View {
                             )
                         }
                     }
+                    // See More button
+                    if viewModel.hasMoreLeave {
+                        Button {
+                            Task {
+                                await viewModel.loadMoreLeave()
+                            }
+                        } label: {
+                            HStack {
+                                if viewModel.isLoadingMore {
+                                    ProgressView()
+                                        .progressViewStyle(CircularProgressViewStyle())
+                                        .scaleEffect(0.8)
+                                }
+                                Text(viewModel.isLoadingMore ? "Loading..." : "See More")
+                                    .font(.system(size: 16, weight: .medium))
+                                    .foregroundColor(.blue)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                        }
+                        .disabled(viewModel.isLoadingMore)
+                    }
                 }
                 .onAppear {
                     leaveNoticBadge = notifications.filter { !$0.isRead }.count
@@ -38,9 +60,9 @@ struct AdminLeaveTab: View {
                 .onChange(of: notifications) { oldValue, newValue in
                     leaveNoticBadge = notifications.filter { !$0.isRead }.count
                 }
-//                .navigationDestination(item: $selectedNotification, destination: { _ in
+                .navigationDestination(item: $selectedNotification){ notification in
 //                    LeaveDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
-//                }) Need change some argument
+                }
             }
         }
     }

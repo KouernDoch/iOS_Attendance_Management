@@ -12,7 +12,7 @@ struct StaffPermissionTab: View {
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                VStack(){
+                VStack(spacing: 5){
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
@@ -60,8 +60,8 @@ struct StaffPermissionTab: View {
             .onChange(of: notifications) {
                 permissionNoticBadge = notifications.filter { !$0.isRead }.count
             }
-            .navigationDestination(item: $selectedNotification) { _ in
-                // Permission detail view to be implemented
+            .navigationDestination(item: $selectedNotification) { notification in
+                // Permission detail
                 EmptyView()
             }
         }

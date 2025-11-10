@@ -12,7 +12,7 @@ struct AdminPermissionTab: View {
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                VStack(){
+                VStack(spacing: 5){
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
@@ -31,6 +31,28 @@ struct AdminPermissionTab: View {
                             )
                         }
                     }
+                    // See More button
+                    if viewModel.hasMorePermission {
+                        Button {
+                            Task {
+                                await viewModel.loadMorePermission()
+                            }
+                        } label: {
+                            HStack {
+                                if viewModel.isLoadingMore {
+                                    ProgressView()
+                                        .progressViewStyle(CircularProgressViewStyle())
+                                        .scaleEffect(0.8)
+                                }
+                                Text(viewModel.isLoadingMore ? "Loading..." : "See More")
+                                    .font(.system(size: 16, weight: .medium))
+                                    .foregroundColor(.blue)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                        }
+                        .disabled(viewModel.isLoadingMore)
+                    }
                 }
             }
             .onAppear {
@@ -39,9 +61,9 @@ struct AdminPermissionTab: View {
             .onChange(of: notifications) {
                 permissionNoticBadge = notifications.filter { !$0.isRead }.count
             }
-            .navigationDestination(item: $selectedNotification, destination: { _ in
+            .navigationDestination(item: $selectedNotification) { notification in
 //                OvertimeDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
-            })
+            }
         }
 
     }

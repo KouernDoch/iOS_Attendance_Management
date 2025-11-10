@@ -68,10 +68,10 @@ struct StudentAllTab: View {
                 .onAppear {
                     allNoticBadge = notifications.filter { !$0.isRead }.count
                 }
-                .navigationDestination(item: $selectedNotification, destination: { _ in
-                    // Notification detail view to be implemented
+                .navigationDestination(item: $selectedNotification) { notification in
+                    // Notification 
                     EmptyView()
-                })
+                }
             }
         }
     }

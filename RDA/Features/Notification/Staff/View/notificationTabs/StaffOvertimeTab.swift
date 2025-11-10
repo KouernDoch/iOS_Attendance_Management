@@ -12,7 +12,7 @@ struct StaffOvertimeTab: View {
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                VStack(){
+                VStack(spacing: 5){
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
@@ -60,8 +60,8 @@ struct StaffOvertimeTab: View {
             .onChange(of: notifications) { oldValue, newValue in
                 overtimeNoticBadge = notifications.filter { !$0.isRead }.count
             }
-            .navigationDestination(item: $selectedNotification) { _ in
-                // Overtime detail view to be implemented
+            .navigationDestination(item: $selectedNotification) { notification in
+                // Overtime detail
                 EmptyView()
             }
         }

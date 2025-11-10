@@ -33,26 +33,20 @@ class StaffNotificationViewModel: ObservableObject {
         
         async let allResponse = NotificationService.shared.getAllStaffNotifications(page: 1)
         async let myRequestResponse = NotificationService.shared.getMyRequestStaffNotification(page: 1)
-        async let permissionResponse = NotificationService.shared.getPermissionStaffNotification(
-            page: 1
-        )
-        async let leaveResponse = NotificationService.shared.getLeaveStaffNotification(
-            page: 1
-        )
-        async let overtimeResponse = NotificationService.shared.getOvertimeStaffNotification(
-            page: 1
-        )
+        async let permissionResponse = NotificationService.shared.getPermissionStaffNotification(page: 1)
+        async let leaveResponse = NotificationService.shared.getLeaveStaffNotification(page: 1)
+        async let overtimeResponse = NotificationService.shared.getOvertimeStaffNotification(page: 1)
         
         do {
-            let allResponseResult = try await allResponse
-            let myRequestResponseResult = try await myRequestResponse
+            let allResult = try await allResponse
+            let myRequestResult = try await myRequestResponse
             let permissionResult = try await permissionResponse
             let leaveResult = try await leaveResponse
             let overtimeResult = try await overtimeResponse
             
             await MainActor.run {
-                self.all = allResponseResult.payload.items
-                self.myRequest = myRequestResponseResult.payload.items
+                self.all = allResult.payload.items
+                self.myRequest = myRequestResult.payload.items
                 self.permission = permissionResult.payload.items
                 self.leave = leaveResult.payload.items
                 self.overtime = overtimeResult.payload.items
@@ -63,13 +57,13 @@ class StaffNotificationViewModel: ObservableObject {
                 self.currentOvertimePage = 1
                 
                 // Update pagination state
-                if let pagination = allResponseResult.payload.pagination {
+                if let pagination = allResult.payload.pagination {
                     self.hasMoreAll = pagination.hasMore
                 } else {
                     self.hasMoreAll = false
                 }
                 
-                if let pagination = myRequestResponseResult.payload.pagination {
+                if let pagination = myRequestResult.payload.pagination {
                     self.hasMoreMyRequest = pagination.hasMore
                 } else {
                     self.hasMoreMyRequest = false
@@ -195,7 +189,7 @@ class StaffNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more my request notifications: \(error.localizedDescription)")
+            print("Error loading more permission notifications: \(error.localizedDescription)")
         }
     }
     
@@ -226,7 +220,7 @@ class StaffNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more my request notifications: \(error.localizedDescription)")
+            print("Error loading more leave notifications: \(error.localizedDescription)")
         }
     }
     
@@ -257,7 +251,7 @@ class StaffNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more my request notifications: \(error.localizedDescription)")
+            print("Error loading more overtime notifications: \(error.localizedDescription)")
         }
     }
     

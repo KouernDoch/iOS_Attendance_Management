@@ -68,9 +68,9 @@ struct AdminAllTab: View {
                 .onAppear {
                     allNoticBadge = notifications.filter { !$0.isRead }.count
                 }
-                .navigationDestination(item: $selectedNotification, destination: { _ in
+                .navigationDestination(item: $selectedNotification) { notification in
                     //                PermissionDetailRequestView(role: UserRoles.admin, mockDataViewModel: mockDataViewModel)
-                })
+                }
             }
         }
     }

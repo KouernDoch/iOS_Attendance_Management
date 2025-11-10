@@ -64,7 +64,7 @@ struct StudentMyRequestTab: View {
                 myReqNoticBadge = notifications.filter { !$0.isRead }.count
             }
             .navigationDestination(item: $selectedNotification) { notification in
-                // to implement navigate to detail notic
+                // to implement 
                 EmptyView()
             }
         }

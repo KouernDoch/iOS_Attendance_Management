@@ -18,7 +18,6 @@ class AdminNotificationViewModel: ObservableObject {
     @Published var currentLeavePage = 1
     @Published var currentOvertimePage = 1
     @Published var hasMoreAll: Bool = true
-    @Published var hasMoreMyRequest: Bool = true
     @Published var hasMorePermission: Bool = true
     @Published var hasMoreLeave: Bool = true
     @Published var hasMoreOvertime: Bool = true
@@ -30,19 +29,10 @@ class AdminNotificationViewModel: ObservableObject {
             }
         }
         
-        async let allResponse = NotificationService.shared.getAllAdminNotifications(
-            page: 1
-        )
-
-        async let permissionResponse = NotificationService.shared.getPermissionAdminNotification(
-            page: 1
-        )
-        async let leaveResponse = NotificationService.shared.getLeaveAdminNotification(
-            page: 1
-        )
-        async let overtimeResponse = NotificationService.shared.getOvertimeAdminNotification(
-            page: 1
-        )
+        async let allResponse = NotificationService.shared.getAllAdminNotifications(page: 1)
+        async let permissionResponse = NotificationService.shared.getPermissionAdminNotification(page: 1)
+        async let leaveResponse = NotificationService.shared.getLeaveAdminNotification(page: 1)
+        async let overtimeResponse = NotificationService.shared.getOvertimeAdminNotification(page: 1)
         
         do {
             let allResult = try await allResponse
@@ -84,7 +74,6 @@ class AdminNotificationViewModel: ObservableObject {
                 }else{
                     self.hasMoreOvertime = false
                 }
-                
                 
                 self.errorMessage = nil
                 self.isLoading = false
@@ -158,7 +147,7 @@ class AdminNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more my request notifications: \(error.localizedDescription)")
+            print("Error loading more permission notifications: \(error.localizedDescription)")
         }
     }
     
@@ -189,7 +178,7 @@ class AdminNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more my request notifications: \(error.localizedDescription)")
+            print("Error loading more leave notifications: \(error.localizedDescription)")
         }
     }
     
@@ -220,7 +209,7 @@ class AdminNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more my request notifications: \(error.localizedDescription)")
+            print("Error loading more overtime notifications: \(error.localizedDescription)")
         }
     }
     
