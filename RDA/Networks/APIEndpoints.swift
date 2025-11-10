@@ -29,4 +29,10 @@ enum APIEndpoints {
     static var attendanceStatistics: String{
         return "\(baseURL)/auths/user-info"
     }
+    static var StandbyInstructor: String{
+        return "\(baseURL)/standby-instructor/overtime/month?month=11&year=2025&page=1&size=10&direction=ASC"
+    }
+    static var StandbyInstructorByID: String{
+        return "\(baseURL)/standby-instructor"
+    }
 }

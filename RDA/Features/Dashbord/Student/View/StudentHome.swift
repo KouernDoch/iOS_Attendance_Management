@@ -58,7 +58,7 @@ struct StudentHome: View {
                             Text(languageManager.localizedString(forKey: "extra_activity"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
-                            ExtraActivityCardView(geo: geo)
+                            ExtraActivityCardView(geo: geo, id: "")
                             
                         }
                         .padding(.horizontal)
