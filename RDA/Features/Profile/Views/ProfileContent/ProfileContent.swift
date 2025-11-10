@@ -44,16 +44,16 @@ struct ProfileContentSkeleton: View {
                     .frame(height: 65)
                 VStack{
                     HStack{
-                        SkeletonView(shape: Rectangle())
+                        SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
                             .frame(height: 30)
-                        SkeletonView(shape: Rectangle())
+                        SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
                             .frame(width: 130, height: 30)
                     }
-                    SkeletonView(shape: Rectangle())
+                    SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
                         .frame(height: 12)
                 }
             }
-            SkeletonView(shape: Rectangle())
+            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
                 .frame(height: 100)
         }
         .padding()
