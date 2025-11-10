@@ -67,7 +67,8 @@ struct OvertimeRequestView: View {
         
         return String(format: "%02d:%02d", hours, minutes)
     }
-    @ObservedObject var overViewModel : OvertimeRequestViewModel
+//    @EnvironmentObject var mockDataViewModel: MockDataViewModel
+    private var mockDataViewModel = MockDataViewModel.shared
     var body: some View {
         ScrollView(){
             VStack(spacing: 20){
@@ -169,7 +170,7 @@ struct OvertimeRequestView: View {
 
 #Preview {
     NavigationView{
-        OvertimeRequestView(overViewModel: OvertimeRequestViewModel())
+        OvertimeRequestView()
             .environmentObject(LanguageManager.shared)
             //.environmentObject(MockDataViewModel.shared)
     }

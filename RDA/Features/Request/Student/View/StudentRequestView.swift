@@ -22,16 +22,15 @@ struct StudentRequestView : View {
     @State private var showFullScreen = false
     var role: UserRoles = .student
     @State private var userRoles: UserRoles = .student
-    
     let columns = [
         GridItem(.flexible())
     ]
     @StateObject var permissionViewModel : PermissionViewModel = PermissionViewModel()
     
     @StateObject var leaveViewModel: LeaveRequestViewModel = LeaveRequestViewModel()
-    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
 //    @EnvironmentObject var mockDataViewModel: MockDataViewModel
-   
+    private var mockDataViewModel = MockDataViewModel.shared
+    
     @State private var refreshID = UUID()
     
     var body: some View {
@@ -86,9 +85,9 @@ struct StudentRequestView : View {
                                         }
                                     }
                                     if tabname == "Overtime" {
-                                        ForEach(overtimeViewModel.overtimeResponseList,id: \.overtimeID) { item in
+                                        ForEach(mockDataViewModel.overtimeList, id: \.overtimeID) { item in
                                             NavigationLink(
-                                                destination: OvertimeDetailRequestView(role: item.currentUser.userInfo.role, overtimeId: item.overtimeID, overtiemViewModel: overtimeViewModel)
+                                                destination: OvertimeDetailRequestView(role: userRoles, overtimeId: item.overtimeID, mockDataViewModel: mockDataViewModel)
                                             ) {
                                                 CustomRequestCard(
                                                     title: "Overtime",
@@ -122,8 +121,7 @@ struct StudentRequestView : View {
                                 showLeaveRequest: $showLeaveRequest,
                                 showPermissionRequest: $showPermissionRequest,
                                 role: role, permissionViewModel: permissionViewModel,
-                                leaveViewModel: leaveViewModel,
-                                overtimeViewModel: overtimeViewModel
+                                leaveViewModel: leaveViewModel
                             )
                             .offset(y: 35)
                         }
@@ -136,12 +134,10 @@ struct StudentRequestView : View {
             .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
                 //leaveViewModel.getAllLeaveRequest()
             }
+            
             .onAppear {
                 permissionViewModel.getRequestPermission()
                 leaveViewModel.getAllLeaveRequest()
-            }
-            .task{
-                await overtimeViewModel.getMyOvertime()
             }
         }
     }

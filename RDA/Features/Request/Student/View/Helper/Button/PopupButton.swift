@@ -27,7 +27,6 @@ struct PopupButton: View {
 
     @ObservedObject var permissionViewModel: PermissionViewModel
     @ObservedObject var leaveViewModel: LeaveRequestViewModel
-    @ObservedObject var overtimeViewModel: OvertimeRequestViewModel
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             
@@ -123,7 +122,7 @@ struct PopupButton: View {
         }
         .fullScreenCover(isPresented: $showOvertimeRequest) {
             NavigationStack{
-                OvertimeRequestView(overViewModel: overtimeViewModel)
+                OvertimeRequestView()
             }
         }
         .fullScreenCover(isPresented: $showLeaveRequest) {

@@ -53,7 +53,8 @@ struct PermissionRequestView: View {
             return "00:00"
         }
     }
-
+//    @EnvironmentObject var mockData: MockDataViewModel
+    var mockData = MockDataViewModel.shared
     @ObservedObject var permissionViewModel: PermissionViewModel
     var body: some View {
         GeometryReader{ geo in

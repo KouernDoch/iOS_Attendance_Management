@@ -1,38 +1,73 @@
 import SwiftUI
 
 struct StaffLeaveTab: View {
-    @State var notifications: [StaffNotificationModel]
+    @Binding var notifications: [StaffNotificationModel]
     @Binding var leaveNoticBadge: Int?
+    @ObservedObject var viewModel: StaffNotificationViewModel
     @State private var selectedNotification: StaffNotificationModel?
-    @State private var userRoles: UserRoles = .student
+    @State private var userRoles: UserRoles = .staff
+    
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
         }else{
-            ScrollView(.vertical){
-                LazyVStack(){
-                    ForEach(Array(notifications.enumerated()), id: \.element.id) { index, notification in
+            ScrollView(.vertical, showsIndicators: false){
+                VStack(spacing: 5){
+                    ForEach(
+                        Array(notifications.enumerated()),
+                        id: \.element.notificationID
+                    ) { index, notification in
                         Button {
-                            notifications[index].isRead = true
                             leaveNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
                             NotificationCard(
-                                description: notification.description,
-                                userName: notification.userName,
-                                userProfile: notification.userProfile,
-                                timeStemp: notification.timeStemp,
+                                description: notification.message,
+                                userName: notification.sender.userName,
+                                userProfile: notification.sender.imageURL ?? "",
+                                timeStemp: notification.createdAt,
                                 isRead: notification.isRead
                             )
                         }
                     }
+                    // See More button
+                    if viewModel.hasMoreLeave {
+                        Button {
+                            Task {
+                                await viewModel.loadMoreLeave()
+                            }
+                        } label: {
+                            HStack {
+                                if viewModel.isLoadingMore {
+                                    ProgressView()
+                                        .progressViewStyle(
+                                            CircularProgressViewStyle()
+                                        )
+                                        .scaleEffect(0.8)
+                                }
+                                Text(
+                                    viewModel.isLoadingMore
+                                        ? "Loading..." : "See More"
+                                )
+                                .font(.system(size: 16, weight: .medium))
+                                .foregroundColor(.blue)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                        }
+                        .disabled(viewModel.isLoadingMore)
+                    }
                 }
-                .onChange(of: notifications) { oldValue, newValue in
-                    leaveNoticBadge = notifications.count
-                }
-                .navigationDestination(item: $selectedNotification, destination: { _ in
-                    //LeaveDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
-                })
+            }
+            .onAppear {
+                leaveNoticBadge = notifications.filter { !$0.isRead }.count
+            }
+            .onChange(of: notifications) { oldValue, newValue in
+                leaveNoticBadge = notifications.filter { !$0.isRead }.count
+            }
+            .navigationDestination(item: $selectedNotification) { notification in
+                // Leave detail view
+                EmptyView()
             }
         }
     }

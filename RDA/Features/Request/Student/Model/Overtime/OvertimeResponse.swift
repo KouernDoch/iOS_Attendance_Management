@@ -1,40 +1,76 @@
+//
+//  OvertimeResponse.swift
+//  RDA
+//
+//  Created by Eang Kimlong on 10/30/25.
+//
+
 import Foundation
+
 
 struct OvertimeResponse: Codable {
     let message, status, requestedTime: String
-    let payload: OvertimeResponsePayload
+    let payload: OvertimePayload
 }
 
-struct OvertimeResponsePayload: Codable {
-    let items: [OvertimeResponseItem]
-    let pagination: OvertimeResponsePagination
+
+struct OvertimePayload: Codable {
+    let items: [PayloadItem]
+    let pagination: Pagination
 }
 
-struct OvertimeResponseItem: Codable {
-    let overtimeID, requestTime, startedTime, endedTime: String
+
+struct PayloadItem: Codable {
+    let overtimeID, requestTime: String
+    let startedTime, endedTime: EdTime
     let objective, duration: String
-    let status: Status
+    var status: Status
     let isWeekDay: Bool
-    let currentUser: OvertimeResponseCurrentUser
-    let className, createdAt, updatedAt: String
+    let rejectionReason: String
+    let currentUser: CurrentUserInfo
+    let createdAt, updatedAt: String
 
     enum CodingKeys: String, CodingKey {
         case overtimeID = "overtimeId"
-        case requestTime, startedTime, endedTime, objective, duration, status, isWeekDay, currentUser, className, createdAt, updatedAt
+        case requestTime, startedTime, endedTime, objective, duration, status, isWeekDay, rejectionReason, currentUser, createdAt, updatedAt
     }
 }
 
-struct OvertimeResponseCurrentUser: Codable {
+
+struct CurrentUserInfo: Codable {
     let userID, fullName, email: String
-    let userInfo: UserInfo
+    let userInfo: UserInfoOvertime
     let createdAt, updatedAt: String
 
     enum CodingKeys: String, CodingKey {
         case userID = "userId"
-        case fullName, email, userInfo,createdAt, updatedAt
+        case fullName, email, userInfo, createdAt, updatedAt
     }
 }
 
-struct OvertimeResponsePagination: Codable {
-    let totalElements, currentPage, pageSize, totalPages: Int
+
+struct UserInfoOvertime: Codable {
+    let role: String
+    let imageURL: String
+    let university: String
+    
+    enum CodingKeys: String, CodingKey {
+        case role
+        case imageURL = "image_url"
+        case university
+    }
 }
+
+
+//struct AdditionalProp: Codable {
+//}
+
+
+struct EdTime: Codable {
+    let hour, minute, second, nano: Int
+}
+
+
+//struct Pagination: Codable {
+//    let totalElements, currentPage, pageSize, totalPages: Int
+//}
