@@ -1,9 +1,8 @@
 import SwiftUI
 
 struct StaffPermissionTab: View {
-    @Binding var notifications: [StaffNotificationModel]
+    @State var notifications: [StaffNotificationModel]
     @Binding var permissionNoticBadge: Int?
-    @ObservedObject var viewModel: StaffNotificationViewModel
     @State private var selectedNotification: StaffNotificationModel?
     @State private var userRoles: UserRoles = .staff
 
@@ -11,46 +10,22 @@ struct StaffPermissionTab: View {
         if notifications.isEmpty{
             NoneNotification()
         }else{
-            ScrollView(.vertical, showsIndicators: false){
-                VStack(spacing: 5){
-                    ForEach(
-                        Array(notifications.enumerated()),
-                        id: \.element.notificationID
-                    ) { index, notification in
+            ScrollView(.vertical){
+                LazyVStack(){
+                    ForEach(Array(notifications.enumerated()), id: \.element.id) { index, notification in
                         Button {
+                            notifications[index].isRead = true
                             permissionNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
                             NotificationCard(
-                                description: notification.message,
-                                userName: notification.sender.userName,
-                                userProfile: notification.sender.imageURL ?? "",
-                                timeStemp: notification.createdAt,
+                                description: notification.description,
+                                userName: notification.userName,
+                                userProfile: notification.userProfile,
+                                timeStemp: notification.timeStemp,
                                 isRead: notification.isRead
                             )
                         }
-                    }
-                    // See More button
-                    if viewModel.hasMorePermission {
-                        Button {
-                            Task {
-                                await viewModel.loadMorePermission()
-                            }
-                        } label: {
-                            HStack {
-                                if viewModel.isLoadingMore {
-                                    ProgressView()
-                                        .progressViewStyle(CircularProgressViewStyle())
-                                        .scaleEffect(0.8)
-                                }
-                                Text(viewModel.isLoadingMore ? "Loading..." : "See More")
-                                    .font(.system(size: 16, weight: .medium))
-                                    .foregroundColor(.blue)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                        }
-                        .disabled(viewModel.isLoadingMore)
                     }
                 }
             }
@@ -58,7 +33,7 @@ struct StaffPermissionTab: View {
                 permissionNoticBadge = notifications.filter { !$0.isRead }.count
             }
             .onChange(of: notifications) {
-                permissionNoticBadge = notifications.filter { !$0.isRead }.count
+                permissionNoticBadge = notifications.count
             }
             .navigationDestination(item: $selectedNotification) { notification in
                 // Permission detail

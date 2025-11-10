@@ -26,8 +26,7 @@ struct StaffRequestView : View {
     @StateObject var permissionViewModel : StaffPermissionViewModel = StaffPermissionViewModel()
     
     @StateObject var leaveViewModel: StaffLeaveRequestViewModel = StaffLeaveRequestViewModel()
-//    @EnvironmentObject var mockDataViewModel: MockDataViewModel
-    private var mockDataViewModel = MockDataViewModel.shared
+
     
     @State private var refreshID = UUID()
     
@@ -87,21 +86,21 @@ struct StaffRequestView : View {
                                             }
                                         }
                                     }
-                                    if tabname == "Overtime" {
-                                        ForEach(mockDataViewModel.overtimeList, id: \.overtimeID) { item in
-                                            NavigationLink(
-                                                destination: OvertimeDetailRequestView(role: userRoles, overtimeId: item.overtimeID, mockDataViewModel: mockDataViewModel)
-                                            ) {
-                                                CustomRequestCard(
-                                                    title: "Overtime",
-                                                    desc: item.objective,
-                                                    date: item.requestTime,
-                                                    time: item.duration,
-                                                    status: .constant(item.status)
-                                                )
-                                            }
-                                        }
-                                    }
+//                                    if tabname == "Overtime" {
+//                                        ForEach(mockDataViewModel.overtimeList, id: \.overtimeID) { item in
+//                                            NavigationLink(
+//                                                destination: OvertimeDetailRequestView(role: userRoles, overtimeId: item.overtimeID, mockDataViewModel: mockDataViewModel)
+//                                            ) {
+//                                                CustomRequestCard(
+//                                                    title: "Overtime",
+//                                                    desc: item.objective,
+//                                                    date: item.requestTime,
+//                                                    time: item.duration,
+//                                                    status: .constant(item.status)
+//                                                )
+//                                            }
+//                                        }
+//                                    }
 
                                 }
                                 .padding(.vertical)
@@ -124,7 +123,7 @@ struct StaffRequestView : View {
                                 showLeaveRequest: $showLeaveRequest,
                                 showPermissionRequest: $showPermissionRequest,
                                 role: role, permissionViewModel: permissionViewModel,
-                                leaveViewModel: leaveViewModel
+                                leaveViewModel: leaveViewModel,
                             )
                             .offset(y: 35)
                         }
@@ -154,6 +153,4 @@ struct StaffRequestView : View {
     //ContentView()
     StaffRequestView()
         .environmentObject(LanguageManager.shared)
-        .environmentObject(MockDataViewModel.shared)
-    
 }
