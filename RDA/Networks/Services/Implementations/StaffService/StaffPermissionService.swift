@@ -13,8 +13,8 @@ class StaffPermissionService {
     private let baseURL = URL(string: "http://96.9.81.187:9091/api/v1/permission/own/permission?page=1&size=10")!
     private let cancellables = Set<AnyCancellable>()
     let token = Authentication.shared.getAccessToken()
-    func getAllOwnPermission() -> AnyPublisher<StaffPermissionResponse, Error> {
-        let url = URL(string: "\(APIEndpoints.baseURL)/permission/own/permission?page=1&size=10")!
+    func getAllOwnPermission(page: String, size: String) -> AnyPublisher<StaffPermissionResponse, Error> {
+        let url = URL(string: "\(APIEndpoints.baseURL)/permission/own/permission?page=\(page)&size=\(size)")!
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "accept")

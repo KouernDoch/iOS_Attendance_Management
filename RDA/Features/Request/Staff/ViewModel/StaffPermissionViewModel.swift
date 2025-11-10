@@ -23,12 +23,16 @@ class StaffPermissionViewModel : ObservableObject {
     private let service = StaffPermissionService()
     private var cancellables = Set<AnyCancellable>()
     
+   
+    private var currentPage = 1
+    private var canLoadMore = true
+    private let pageSize = 10
 
-    func getRequestPermission() {
+    func getRequestPermission(page: String, size: String) {
         isLoading = true
         errorMessage = nil
         
-        service.getAllOwnPermission()
+        service.getAllOwnPermission(page: page, size: size)
             .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
@@ -42,6 +46,8 @@ class StaffPermissionViewModel : ObservableObject {
             })
             .store(in: &cancellables)
     }
+    
+    
     func getRequestPermissionByID(perimissionID: String) {
         isLoading = true
         errorMessage = nil
@@ -95,10 +101,10 @@ class StaffPermissionViewModel : ObservableObject {
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] response in
-                // Extract the message from the response
-                print("✅ Delete response: \(response.message)")
-                print("📊 Status: \(response.status)")
-                print("🕐 Time: \(response.requestedTime)")
+                
+                print("Delete response: \(response.message)")
+                print("Status: \(response.status)")
+                print("Time: \(response.requestedTime)")
                 
                 // Store the success message
                 self?.deleteSuccessMessage = response.message
