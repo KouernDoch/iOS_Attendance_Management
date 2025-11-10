@@ -1,20 +1,13 @@
 import SwiftUI
 
-struct StudentNotificationModelMock: Identifiable, Codable, Hashable {
-    var id = UUID()
-    let description: String
-    let userName: String
-    let userProfile: String
-    let timeStemp: String
-    var isRead: Bool
-}
-
 struct StudentNotificationModel: Codable, Hashable {
     let notificationID: String
     let sender: StudentSender
-    let message, notificationType: String
+    let message: String
+    let notificationType: String
     let isRead: Bool
-    let createdAt, updatedAt: String
+    let createdAt: String
+    let updatedAt: String
 
     enum CodingKeys: String, CodingKey {
         case notificationID = "notificationId"
@@ -23,8 +16,9 @@ struct StudentNotificationModel: Codable, Hashable {
 }
 
 struct StudentSender: Codable, Equatable, Hashable {
-    let userID, userName: String
-    let imageURL: String
+    let userID: String
+    let userName: String
+    let imageURL: String?
 
     enum CodingKeys: String, CodingKey {
         case userID = "userId"
@@ -34,15 +28,18 @@ struct StudentSender: Codable, Equatable, Hashable {
 }
 
 struct StudentNotificationResponse: Codable {
+    let message: String?
+    let status: String?
+    let requestedTime: String?
     let payload: StudentNotificationPayload
 }
 
 struct StudentNotificationPayload: Codable {
     let items: [StudentNotificationModel]
-    let pagination: NotificationPagination?
+    let pagination: StudentNotificationPagination?
 }
 
-struct NotificationPagination: Codable {
+struct StudentNotificationPagination: Codable {
     let totalElements, currentPage, pageSize, totalPages: Int
     
     var hasMore: Bool {

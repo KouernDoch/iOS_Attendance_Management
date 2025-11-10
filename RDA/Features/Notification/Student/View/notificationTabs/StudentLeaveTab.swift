@@ -25,7 +25,7 @@ struct StudentLeaveTab: View {
                             NotificationCard(
                                 description: notification.message,
                                 userName: notification.sender.userName,
-                                userProfile: notification.sender.imageURL,
+                                userProfile: notification.sender.imageURL ?? "",
                                 timeStemp: notification.createdAt,
                                 isRead: notification.isRead
                             )
@@ -36,9 +36,9 @@ struct StudentLeaveTab: View {
             .onAppear {
                 leaveNoticBadge = notifications.filter { !$0.isRead }.count
             }
-//            .onChange(of: notifications) { oldValue, newValue in
-//                leaveNoticBadge = notifications.filter { !$0.isRead }.count
-//            }
+            .onChange(of: notifications) { oldValue, newValue in
+                leaveNoticBadge = notifications.filter { !$0.isRead }.count
+            }
             .navigationDestination(item: $selectedNotification, destination: { _ in
 //                LeaveDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
             })

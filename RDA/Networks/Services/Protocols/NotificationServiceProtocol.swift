@@ -2,18 +2,18 @@ import Foundation
 
 protocol NotificationServiceProtocol{
     // student notification protocol
-    func getAllStudentNotifications(page: Int) async throws -> [StudentNotificationModel]
-    func getMyRequestStudentNotification(page: Int) async throws -> [StudentNotificationModel]
-    func getPermissionStudentNotification() async throws -> [StudentNotificationModel]
-    func getLeaveStudentNotification() async throws -> [StudentNotificationModel]
-    func getOvertimeStudentNotification() async throws -> [StudentNotificationModel]
+    func getAllStudentNotifications(page: Int) async throws -> StudentNotificationResponse
+    func getMyRequestStudentNotification(page: Int) async throws -> StudentNotificationResponse
+    func getPermissionStudentNotification() async throws -> StudentNotificationResponse
+    func getLeaveStudentNotification() async throws -> StudentNotificationResponse
+    func getOvertimeStudentNotification() async throws -> StudentNotificationResponse
     
     // staff notification protocol
-    func getAllStaffNotifications(page: Int) async throws -> [StaffNotificationModel]
-    func getMyRequestStaffNotification() async throws -> [StaffNotificationModel]
-    func getPermissionStaffNotification() async throws -> [StaffNotificationModel]
-    func getLeaveStaffNotification() async throws -> [StaffNotificationModel]
-    func getOvertimeStaffNotification() async throws -> [StaffNotificationModel]
+    func getAllStaffNotifications(page: Int) async throws -> StaffNotificationResponse
+    func getMyRequestStaffNotification(page: Int) async throws -> StaffNotificationResponse
+    func getPermissionStaffNotification() async throws -> StaffNotificationResponse
+    func getLeaveStaffNotification() async throws -> StaffNotificationResponse
+    func getOvertimeStaffNotification() async throws -> StaffNotificationResponse
     
     // admin notification protocol
     func getAllAdminNotifications(page: Int) async throws -> [AdminNotificationModel]

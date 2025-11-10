@@ -5,7 +5,6 @@ struct StudentOvertimeTab: View {
     @Binding var overtimeNoticBadge: Int?
     @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
-    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
     
     var body: some View {
         if notifications.isEmpty{
@@ -26,7 +25,7 @@ struct StudentOvertimeTab: View {
                             NotificationCard(
                                 description: notification.message,
                                 userName: notification.sender.userName,
-                                userProfile: notification.sender.imageURL,
+                                userProfile: notification.sender.imageURL ?? "",
                                 timeStemp: notification.createdAt,
                                 isRead: notification.isRead
                             )
@@ -41,7 +40,8 @@ struct StudentOvertimeTab: View {
                 overtimeNoticBadge = notifications.filter { !$0.isRead }.count
             }
             .navigationDestination(item: $selectedNotification, destination: { _ in
-                OvertimeDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
+                // Overtime detail view to be implemented
+                EmptyView()
             })
         }
 

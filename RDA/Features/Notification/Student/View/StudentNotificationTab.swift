@@ -72,7 +72,7 @@ struct StudentNotificationTab: View{
                                                 .foregroundStyle(.white)
                                                 .cornerRadius(50)
                                         }else{Text("\(badgeCount(for: tab))")
-                                                .frame(width: 22, height: 22)
+                                                .frame(width: 25, height: 22)
                                                 .background(.red)
                                                 .foregroundStyle(.white)
                                                 .cornerRadius(50)

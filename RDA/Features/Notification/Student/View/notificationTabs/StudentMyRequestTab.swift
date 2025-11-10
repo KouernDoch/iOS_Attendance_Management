@@ -6,13 +6,13 @@ struct StudentMyRequestTab: View {
     @ObservedObject var viewModel: StudentNotificationViewModel
     @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
-//    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
+    
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                VStack(spacing: 0){
+                VStack(spacing: 5){
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
@@ -26,7 +26,7 @@ struct StudentMyRequestTab: View {
                             NotificationCard(
                                 description: notification.message,
                                 userName: notification.sender.userName,
-                                userProfile: notification.sender.imageURL,
+                                userProfile: notification.sender.imageURL ?? "",
                                 timeStemp: notification.createdAt,
                                 isRead: notification.isRead
                             )
@@ -63,9 +63,10 @@ struct StudentMyRequestTab: View {
             .onChange(of: notifications) { oldValue, newValue in
                 myReqNoticBadge = notifications.filter { !$0.isRead }.count
             }
-            .navigationDestination(item: $selectedNotification, destination: { _ in
-//                    PermissionDetailRequestView(role: UserRoles.admin, mockDataViewModel: mockDataViewModel)
-            })
+            .navigationDestination(item: $selectedNotification) { notification in
+                // to implement navigate to detail notic
+                EmptyView()
+            }
         }
     }
 }

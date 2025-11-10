@@ -2,72 +2,140 @@ import SwiftUI
 
 class StaffNotificationViewModel: ObservableObject {
     
-    @Published var stafftNotificationData: [StaffNotificationModel] = []
-    @Published var staffErrorMessage: String?
+    @Published var all: [StaffNotificationModel] = []
+    @Published var myRequest: [StaffNotificationModel] = []
+    @Published var permission: [StaffNotificationModel] = []
+    @Published var leave: [StaffNotificationModel] = []
+    @Published var overtime: [StaffNotificationModel] = []
+    @Published var errorMessage: String?
+    @Published var isLoading: Bool = false
+    @Published var isLoadingMore: Bool = false
     
-    func fetchStaffNotification() async {
-        do {
-            let staffNotifications = try await NotificationService.shared.getAllStaffNotifications(
-                page: 1
-            )
+    // Pagination state
+    @Published var currentAllPage = 1
+    @Published var currentMyRequestPage = 1
+    @Published var currentPermissionPage = 1
+    @Published var currentLeavePage = 1
+    @Published var currentOvertimePage = 1
+    @Published var hasMoreAll: Bool = true
+    @Published var hasMoreMyRequest: Bool = true
+    
+    func fetchAll() async {
+        
+        if !isLoading {
             await MainActor.run {
-                self.stafftNotificationData = staffNotifications
-                self.staffErrorMessage = nil
+                self.isLoading = true
             }
-            print("========= Notification for staff ==========")
-            print(staffNotifications)
-            print("========================")
-        }catch {
-            self.staffErrorMessage = "fetch staff notification error: \(error.localizedDescription)"
+        }
+        
+        async let allResponse = NotificationService.shared.getAllStaffNotifications(page: 1)
+        async let myRequestResponse = NotificationService.shared.getMyRequestStaffNotification(page: 1)
+        async let permissionResponse = NotificationService.shared.getPermissionStaffNotification()
+        async let leaveResponse = NotificationService.shared.getLeaveStaffNotification()
+        async let overtimeResponse = NotificationService.shared.getOvertimeStaffNotification()
+        
+        do {
+            let allResponseResult = try await allResponse
+            let myRequestResponseResult = try await myRequestResponse
+            let permissionResult = try await permissionResponse
+            let leaveResult = try await leaveResponse
+            let overtimeResult = try await overtimeResponse
+            
+            await MainActor.run {
+                self.all = allResponseResult.payload.items
+                self.myRequest = myRequestResponseResult.payload.items
+                self.permission = permissionResult.payload.items
+                self.leave = leaveResult.payload.items
+                self.overtime = overtimeResult.payload.items
+                self.currentAllPage = 1
+                self.currentMyRequestPage = 1
+                
+                // Update pagination state
+                if let pagination = allResponseResult.payload.pagination {
+                    self.hasMoreAll = pagination.hasMore
+                } else {
+                    self.hasMoreAll = false
+                }
+                
+                if let pagination = myRequestResponseResult.payload.pagination {
+                    self.hasMoreMyRequest = pagination.hasMore
+                } else {
+                    self.hasMoreMyRequest = false
+                }
+                
+                self.errorMessage = nil
+                self.isLoading = false
+            }
+            
+        } catch {
+            await MainActor.run {
+                self.errorMessage = error.localizedDescription
+                self.isLoading = false
+            }
+            print("Error fetching notifications: \(error.localizedDescription)")
         }
     }
     
-    // mock notification data
-    @Published var notificationsMockData: [StaffNotificationModelMock] = [
-        StaffNotificationModelMock(
-               description: "Dear teacher Sok Polen and teacher Von Tavan, my name is Alice Johnson from Class A1. I would like to ask for permission to be absent this afternoon as I have a medical appointment. Thank you for your understanding.",
-               userName: "Alice Johnson",
-               userProfile: "https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg",
-               timeStemp: "2",
-               isRead: false
-           ),
-        StaffNotificationModelMock(
-               description: "Good afternoon teacher, this is Brian Lee from BTB class. I just wanted to inform you that I will be a bit late for class today due to heavy rain in my area. I apologize for the inconvenience and appreciate your patience.",
-               userName: "Brian Lee",
-               userProfile: "https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg",
-               timeStemp: "5",
-               isRead: true
-           ),
-        StaffNotificationModelMock(
-               description: "Dear teacher, I am Sophia Kim from the morning shift. I am currently not feeling well and would like to request permission to rest today. I will make sure to catch up with all the lessons I missed. Thank you for your kind understanding.",
-               userName: "Sophia Kim",
-               userProfile: "https://images.pexels.com/photos/1704488/pexels-photo-1704488.jpeg",
-               timeStemp: "8",
-               isRead: true
-           ),
-        StaffNotificationModelMock(
-               description: "Hello teacher, this is Daniel Park from Class B. I would like to inform you that our group has completed the project early and submitted it via Google Classroom. Please kindly check it when you have time. Thank you so much.",
-               userName: "Daniel Park",
-               userProfile: "https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg",
-               timeStemp: "12",
-               isRead: true
-           ),
-        StaffNotificationModelMock(
-               description: "Dear teacher, my name is Emma Stone from Class BTB. I will not be able to attend the extra session tomorrow morning due to a family emergency. I apologize for the short notice and truly appreciate your understanding.",
-               userName: "Emma Stone",
-               userProfile: "https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg",
-               timeStemp: "20",
-               isRead: false
-           )
-       ]
-    
-    var unreadNotifications: [StaffNotificationModelMock] {
-        notificationsMockData.filter { $0.isRead }
-    }
+    // Load more notifications for "All" tab
+    func loadMoreAll() async {
+        guard hasMoreAll && !isLoadingMore else { return }
         
-    var unreadCount: Int {
-        unreadNotifications.count
+        await MainActor.run {
+            self.isLoadingMore = true
+        }
+        
+        let nextPage = currentAllPage + 1
+        
+        do {
+            let response = try await NotificationService.shared.getAllStaffNotifications(page: nextPage)
+            await MainActor.run {
+                self.all.append(contentsOf: response.payload.items)
+                self.currentAllPage = nextPage
+                if let pagination = response.payload.pagination {
+                    self.hasMoreAll = pagination.hasMore
+                } else {
+                    self.hasMoreAll = false
+                }
+                self.isLoadingMore = false
+            }
+        } catch {
+            await MainActor.run {
+                self.errorMessage = error.localizedDescription
+                self.isLoadingMore = false
+            }
+            print("Error loading more all notifications: \(error.localizedDescription)")
+        }
     }
-
     
+    // Load more notifications for "My Request" tab
+    func loadMoreMyRequest() async {
+        guard hasMoreMyRequest && !isLoadingMore else { return }
+        
+        await MainActor.run {
+            self.isLoadingMore = true
+        }
+        
+        let nextPage = currentMyRequestPage + 1
+        
+        do {
+            let response = try await NotificationService.shared.getMyRequestStaffNotification(page: nextPage)
+            await MainActor.run {
+                self.myRequest.append(contentsOf: response.payload.items)
+                self.currentMyRequestPage = nextPage
+                if let pagination = response.payload.pagination {
+                    self.hasMoreMyRequest = pagination.hasMore
+                } else {
+                    self.hasMoreMyRequest = false
+                }
+                self.isLoadingMore = false
+            }
+        } catch {
+            await MainActor.run {
+                self.errorMessage = error.localizedDescription
+                self.isLoadingMore = false
+            }
+            print("Error loading more my request notifications: \(error.localizedDescription)")
+        }
+    }
 }
+

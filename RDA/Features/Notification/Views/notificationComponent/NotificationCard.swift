@@ -10,6 +10,37 @@ struct NotificationCard: View {
     var timeStemp: String
     var isRead: Bool
     
+    func timeAgo(from dateString: String) -> String {
+        let dateFormater = DateFormatter()
+        dateFormater.dateFormat = "EEEE, dd MMMM yyyy HH:mm:ss"
+        dateFormater.locale = Locale(identifier: "en_US_POSIX")
+        
+        guard let date = dateFormater.date(from: dateString) else {
+            return "wrong format data input"
+        }
+        
+        let now = Date()
+        let second = Int(now.timeIntervalSince(date))
+        
+        if second < 60 {
+            return "\(second) seconds ago"
+        }
+        let minute = second / 60
+        if minute < 60 {
+            return "\(minute) minutes ago"
+        }
+        let hour = minute / 60
+        if hour < 24 {
+            return "\(hour) hours ago"
+        }
+        let day = hour / 24
+        if day < 7 {
+            return "\(day) days ago"
+        }
+        let week = day / 7
+        return "\(week) weeks ago"
+    }
+    
 var body: some View {
         HStack{
             HStack{
@@ -22,10 +53,10 @@ var body: some View {
                         .fontWeight(.semibold)
                         .foregroundStyle(colorScheme == .dark ? .white : .black)
                     Spacer()
-                    Text("\(timeStemp) hour ago")
+                    Text("\(timeAgo(from: timeStemp))")
                         .font(.custom(languageManager.getFont(), size: 12))
                         .foregroundStyle(.gra)
-                }
+                }  
                 Text(description)
                     .lineLimit(2)
                     .font(.custom(languageManager.getFont(), size: 12))

@@ -1,40 +1,46 @@
 import SwiftUI
 
 struct StaffPermissionTab: View {
-    @State var notifications: [StaffNotificationModelMock]
+    @Binding var notifications: [StaffNotificationModel]
     @Binding var permissionNoticBadge: Int?
-    @State private var selectedNotification: StaffNotificationModelMock?
-    @State private var userRoles: UserRoles = .student
-    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
+    @State private var selectedNotification: StaffNotificationModel?
+    @State private var userRoles: UserRoles = .staff
+
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
         }else{
-            ScrollView(.vertical){
+            ScrollView(.vertical, showsIndicators: false){
                 LazyVStack(){
-                    ForEach(Array(notifications.enumerated()), id: \.element.id) { index, notification in
+                    ForEach(
+                        Array(notifications.enumerated()),
+                        id: \.element.notificationID
+                    ) { index, notification in
                         Button {
-                            notifications[index].isRead = true
                             permissionNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
                             NotificationCard(
-                                description: notification.description,
-                                userName: notification.userName,
-                                userProfile: notification.userProfile,
-                                timeStemp: notification.timeStemp,
+                                description: notification.message,
+                                userName: notification.sender.userName,
+                                userProfile: notification.sender.imageURL ?? "",
+                                timeStemp: notification.createdAt,
                                 isRead: notification.isRead
                             )
                         }
                     }
                 }
             }
-            .onChange(of: notifications) {
-                permissionNoticBadge = notifications.count
+            .onAppear {
+                permissionNoticBadge = notifications.filter { !$0.isRead }.count
             }
-            .navigationDestination(item: $selectedNotification, destination: { _ in
-                OvertimeDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
-            })
+            .onChange(of: notifications) {
+                permissionNoticBadge = notifications.filter { !$0.isRead }.count
+            }
+            .navigationDestination(item: $selectedNotification) { _ in
+                // Permission detail view to be implemented
+                EmptyView()
+            }
         }
 
     }

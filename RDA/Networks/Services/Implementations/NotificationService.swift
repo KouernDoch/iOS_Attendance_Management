@@ -6,36 +6,17 @@ final class NotificationService: NotificationServiceProtocol{
     private init(){}
     
     // student notification impl
-    func getAllStudentNotifications(page: Int) async throws -> [StudentNotificationModel] {
+    func getAllStudentNotifications(page: Int) async throws -> StudentNotificationResponse {
         let response = try await NetworkManager.shared.fetchData(
             from: APIEndpoints.notification(page: page),
             method: HTTPMethod.GET,
             type: StudentNotificationResponse.self,
             requiresAuth: true
         )
-        return response.payload.items
+        return response
     }
     
-    func getAllStudentNotificationsWithPagination(page: Int) async throws -> StudentNotificationResponse {
-        return try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.notification(page: page),
-            method: HTTPMethod.GET,
-            type: StudentNotificationResponse.self,
-            requiresAuth: true
-        )
-    }
-    
-    func getMyRequestStudentNotification(page: Int) async throws -> [StudentNotificationModel] {
-        let response = try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.myRequestNotification(page: page),
-            method: HTTPMethod.GET,
-            type: StudentNotificationResponse.self,
-            requiresAuth: true
-        )
-        return response.payload.items
-    }
-    
-    func getMyRequestStudentNotificationWithPagination(page: Int) async throws -> StudentNotificationResponse {
+    func getMyRequestStudentNotification(page: Int) async throws -> StudentNotificationResponse {
         return try await NetworkManager.shared.fetchData(
             from: APIEndpoints.myRequestNotification(page: page),
             method: HTTPMethod.GET,
@@ -44,85 +25,77 @@ final class NotificationService: NotificationServiceProtocol{
         )
     }
     
-    func  getPermissionStudentNotification() async throws -> [StudentNotificationModel] {
-        let response = try await NetworkManager.shared.fetchData(
+    func getPermissionStudentNotification() async throws -> StudentNotificationResponse {
+        return try await NetworkManager.shared.fetchData(
             from: APIEndpoints.permissionNotification,
             method: HTTPMethod.GET,
             type: StudentNotificationResponse.self,
             requiresAuth: true
         )
-        return response.payload.items
     }
     
-    func getLeaveStudentNotification() async throws -> [StudentNotificationModel] {
-        let response = try await NetworkManager.shared.fetchData(
+    func getLeaveStudentNotification() async throws -> StudentNotificationResponse {
+        return try await NetworkManager.shared.fetchData(
             from: APIEndpoints.leaveNotification,
             method: HTTPMethod.GET,
             type: StudentNotificationResponse.self,
             requiresAuth: true
         )
-        return response.payload.items
     }
     
-    func getOvertimeStudentNotification() async throws -> [StudentNotificationModel] {
-        let response = try await NetworkManager.shared.fetchData(
+    func getOvertimeStudentNotification() async throws -> StudentNotificationResponse {
+        return try await NetworkManager.shared.fetchData(
             from: APIEndpoints.overtimeNotification,
             method: HTTPMethod.GET,
             type: StudentNotificationResponse.self,
             requiresAuth: true
         )
-        return response.payload.items
     }
     
     // staff notification impl
-    func getAllStaffNotifications(page: Int) async throws -> [StaffNotificationModel] {
-        let response = try await NetworkManager.shared.fetchData(
+    func getAllStaffNotifications(page: Int) async throws -> StaffNotificationResponse {
+        return try await NetworkManager.shared.fetchData(
             from: APIEndpoints.notification(page: page),
             method: HTTPMethod.GET,
             type: StaffNotificationResponse.self,
             requiresAuth: true
         )
-        return response.payload.items
     }
     
-    func getMyRequestStaffNotification() async throws -> [StaffNotificationModel] {
-        let response = try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.myRequestNotification(page: 1),
+    func getMyRequestStaffNotification(page: Int) async throws -> StaffNotificationResponse {
+        return try await NetworkManager.shared.fetchData(
+            from: APIEndpoints.myRequestNotification(page: page),
             method: HTTPMethod.GET,
             type: StaffNotificationResponse.self,
             requiresAuth: true
         )
-        return response.payload.items
     }
     
-    func getPermissionStaffNotification() async throws -> [StaffNotificationModel] {
-        let response = try await NetworkManager.shared.fetchData(
+    func getPermissionStaffNotification() async throws -> StaffNotificationResponse {
+        return try await NetworkManager.shared.fetchData(
             from: APIEndpoints.permissionNotification,
             method: HTTPMethod.GET,
             type: StaffNotificationResponse.self,
             requiresAuth: true
         )
-        return response.payload.items
     }
     
-    func getLeaveStaffNotification() async throws -> [StaffNotificationModel] {
-        let response = try await NetworkManager.shared.fetchData(
+    func getLeaveStaffNotification() async throws -> StaffNotificationResponse {
+        return try await NetworkManager.shared.fetchData(
             from: APIEndpoints.leaveNotification,
             method: HTTPMethod.GET,
             type: StaffNotificationResponse.self,
             requiresAuth: true
         )
-        return response.payload.items
     }
     
-    func getOvertimeStaffNotification() async throws -> [StaffNotificationModel] {
-        let response = try await NetworkManager.shared.fetchData(
+    func getOvertimeStaffNotification() async throws -> StaffNotificationResponse {
+        return try await NetworkManager.shared.fetchData(
             from: APIEndpoints.overtimeNotification,
             method: HTTPMethod.GET,
             type: StaffNotificationResponse.self,
             requiresAuth: true
         )
-        return response.payload.items
     }
     
     // admin notification impl

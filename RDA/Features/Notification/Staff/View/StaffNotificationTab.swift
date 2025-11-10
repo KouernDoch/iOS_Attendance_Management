@@ -88,12 +88,6 @@ struct StaffNotificationTab: View{
                 }
                 .padding(.vertical)
                 }
-                .onReceive(notifications.$notificationsMockData) { _ in
-                allNoticBadge = notifications.notificationsMockData.filter { !$0.isRead }.count
-                overtimeNoticBadge = notifications.notificationsMockData.filter { !$0.isRead }.count
-                leaveNoticBadge = notifications.notificationsMockData.filter { !$0.isRead }.count
-                permissionNoticBadge = notifications.notificationsMockData.filter { !$0.isRead }.count
-                }
                 .onChange(of: selectedTab) { _ ,newValue in
                 withAnimation {
                     proxy.scrollTo(newValue, anchor: .center)
@@ -110,14 +104,9 @@ struct StaffNotificationTab: View{
             
             Button{
                 // action to mark all as read
-                for index in notifications.notificationsMockData.indices {
-                    notifications.notificationsMockData[index].isRead = true
-                }
-                allNoticBadge = 0
-                myReqNoticBadge = 0
-                permissionNoticBadge = 0
-                leaveNoticBadge = 0
-                overtimeNoticBadge = 0
+//                for index in notifications.notificationsMockData.indices {
+//                    notifications.notificationsMockData[index].isRead = true
+//                }
             }label: {
                 Text("Mark All as Read")
                     .font(.custom(languageManager.getFont(), size: 14))
