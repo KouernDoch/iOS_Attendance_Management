@@ -7,20 +7,32 @@ struct ExtraActivityCardView: View {
     
     @Environment(\.colorScheme) var colorScheme
     
-    @State private var isSelectedActivity: ExtraActivity?
+    @State private var isSelectedActivity: StandbyInstructorItem?
     @State private var navigateToOvertimeRequest = false
     @State private var showButton = false
     @StateObject var viewModel = ExtraActivityCardViewModel()
+    @State var id: String
+    
+    @StateObject var standByInstructorViewModel: StandByInstructorViewModel = StandByInstructorViewModel()
     
     var body: some View {
         NavigationStack {
             VStack(spacing: 15){
-                ForEach(viewModel.extraActivitiesList) { activity in
-                    extraActivityCardView(date: activity.date, instructorName: activity.instructorName, attendee: activity.attendee, overtimeType: activity.overtimeType, geo: geo, colorScheme: colorScheme)
-                        .onTapGesture {
-                            isSelectedActivity = activity
-                            showButton = true
-                        }
+                ForEach(standByInstructorViewModel.standbyInstructorItem?.items ?? [], id: \.standbyInstructorId) { activity in
+                    extraActivityCardView(
+                        date: activity.dutyDate,
+                        instructorName: activity.instructor.fullName ?? "Unknown",
+                        attendee: activity.totalStudentOvertimes,
+                        overtimeType: activity.status,
+                        geo: geo,
+                        colorScheme: colorScheme
+                    )
+                    .onTapGesture {
+                        standByInstructorViewModel.instructorID = activity.standbyInstructorId
+                        id = activity.standbyInstructorId
+                        isSelectedActivity = activity
+                        showButton = true
+                    }
                 }
                 .sheet(item: $isSelectedActivity, onDismiss: {
                     if navigateToOvertimeRequest {
@@ -31,13 +43,15 @@ struct ExtraActivityCardView: View {
                 }) { activity in
                     NavigationStack{
                         OvertimeSheet(
+                            instructorID: $id,
                             geo: geo,
                             onJoinTap: {
                                 navigateToOvertimeRequest = true
-                                isSelectedActivity = nil // dismiss sheet
+                                isSelectedActivity = nil
                             }
                         )
                         .presentationDetents([.fraction(0.85)])
+                        .presentationDragIndicator(.visible)
                     }
                 }
                 
@@ -56,6 +70,9 @@ struct ExtraActivityCardView: View {
             }
             .navigationDestination(isPresented: $navigateToOvertimeRequest) {
                 OvertimeRequestView().navigationBarBackButtonHidden(true)
+            }
+            .task {
+                await standByInstructorViewModel.fetchStandByInstructor()
             }
         }
     }
