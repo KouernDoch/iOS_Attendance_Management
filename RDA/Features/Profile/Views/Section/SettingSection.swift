@@ -108,25 +108,6 @@ struct SettingSection: View {
             })
             .buttonStyle(CustomButtonStyle())
             
-//            NavigationLink{
-//                ColorSchemePicker()
-//            } label: {
-//                HStack{
-//                    ListItem(icon: colorScheme == .light ? "dark" : "light", name: "appearance", description: "appearance_description")
-//                    Spacer()
-//                    Image(systemName: "chevron.right")
-//                        .font(.caption)
-//                        .opacity(0.5)
-//                }
-//                .padding()
-//                .background(Color.whi)
-//                .cornerRadius(12)
-//                .overlay {
-//                    RoundedRectangle(cornerRadius: 15)
-//                        .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
-//                }
-//            }
-//            .buttonStyle(CustomButtonStyle())
             if authViewModel.getUserRole() == .admin{
                 NavigationLink{
                     RealTimeSchoolView()
@@ -218,13 +199,6 @@ struct SettingSection: View {
             Text(languageManager.localizedString(forKey: "are_you_sure_you_want_to_disable_push_notifications"))
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
             
-        }
-        .onChange(of: isPushNotification){ newValue, oldValue in
-            if isPushNotification == true {
-                LocalNotificationManager.shared.askPermission()
-            } else {
-                LocalNotificationManager.shared.cancelNotifications()
-            }
         }
     }
 }

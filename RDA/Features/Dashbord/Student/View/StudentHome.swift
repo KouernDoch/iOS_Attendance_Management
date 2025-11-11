@@ -99,12 +99,12 @@ struct StudentHome: View {
                 withAnimation {
                     if currentAction == .checkIn {
                         Task{
-                            await studentAttendanceViewModel.checkIn(fullName: "New Staff")
+//                            await studentAttendanceViewModel.checkIn(fullName: "New Staff")
                         }
                         attendanceStudentViewModel.checkInTime = Date()
                     } else {
                         Task{
-                            await studentAttendanceViewModel.checkOut(fullName: "New Staff")
+//                            await studentAttendanceViewModel.checkOut(fullName: "New Staff")
                         }
                         attendanceStudentViewModel.checkOutTime = Date()
                     }

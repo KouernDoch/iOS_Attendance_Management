@@ -12,10 +12,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         
-        // Configure navigation bar appearance
         NavigationBarManager.shared.configureNavigationBar()
-        
-        // Set up notification center delegate
         UNUserNotificationCenter.current().delegate = self
         
         return true
@@ -29,7 +26,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         return AppDelegate.orientationLock
     } 
     
-    // implement remote push notification
     func application(_ application: UIApplication, willFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert,.badge,.sound]) { success, error in
             if success {
@@ -46,17 +42,14 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         return true
     }
     
-    // assign apn token to device token
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         Messaging.messaging().apnsToken = deviceToken
-        
-        // log device token
+    
         let deviceID = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
         KeychainWrapper.standard.set(deviceID, forKey: Authentication.KeychainKey.deviceID.rawValue)
         print("device token",deviceID)
     }
     
-    // handle fcm token
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         if let fcmToken = fcmToken{
             KeychainWrapper.standard.set(fcmToken, forKey: Authentication.KeychainKey.fcmToken.rawValue)
@@ -64,7 +57,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         }
     }
 }
-
 
 
 //class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate, MessagingDelegate {
@@ -87,11 +79,11 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 //        print("💡 Running on Simulator — using mock tokens")
 //        
 //        // Simulated Device ID
-//        let simulatedDeviceId = "12345678-90ab-cdef-1234-567890abcdef"
+//        let simulatedDeviceId = "43e3714fb83d50967be27752d8c04647a606dc4f0b2f6e8bbbed729313f782db"
 //        KeychainWrapper.standard.set(simulatedDeviceId, forKey: Authentication.KeychainKey.deviceID.rawValue)
 //        
 //        // Simulated FCM Token
-//        let simulatedFcmToken = "dGVzdF9mY21fdG9rZW5fYWRtaW5femV4eXN3ZGN2YnJubXNwaXFxb2xnamhraGZkc2F6eHl3dXRjcXBvaWUycnR5dWkzb3BsYWtz"
+//        let simulatedFcmToken = "faxg2vGgcEgVssOYqOecvY:APA91bG3LIbVejHfdoXLH6uE9nt5vuvY1LgXCsB3DkbMtmfZFAoCpAOngf7071-FOaOzvqJQpPQo--4EZSn2GiXTFED1Mbd4OTyS5WZsYjBsjrDqiuHT4t4"
 //        KeychainWrapper.standard.set(simulatedFcmToken, forKey: Authentication.KeychainKey.fcmToken.rawValue)
 //        
 //        print("🆔 Simulated Device ID:", simulatedDeviceId)

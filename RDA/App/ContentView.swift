@@ -15,14 +15,11 @@ struct ContentView: View {
     @State private var biometricErrorMessage = ""
     @State private var biometricAttemptCount = 0
 
-    var notification: LocalNotificationManager = LocalNotificationManager()
     let role: UserRoles = AuthViewModel().getUserRole()
     var biometricManager = BiometricManager.shared
         
     @State var showPin: Bool = false
-    
-    @StateObject private var storage = UserDefaultsManager.shared
-    
+        
     var body: some View {
         NavigationStack {
             ZStack {
@@ -56,12 +53,11 @@ struct ContentView: View {
             }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
-                notification.askPermission()
-                notification.cancelNotifications()
-                if role != .admin {
-                    print("Will push")
-                        notification.reminder()
-                }
+//                LocalNotificationManager.shared.askPermission(completion: <#(Bool) -> Void#>)
+//                LocalNotificationManager.shared.cancelNotifications()
+//                if role != .admin {
+//                    LocalNotificationManager.shared.reminder()
+//                }
                 if biometricManager.isSupportBiometric() {
                     switch biometricManager.biometricType() {
                     case .faceID:

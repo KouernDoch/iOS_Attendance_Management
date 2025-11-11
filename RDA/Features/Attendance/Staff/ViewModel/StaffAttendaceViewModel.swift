@@ -11,97 +11,60 @@ import SwiftUI
     @MainActor
 class StaffAttendaceViewModel: ObservableObject {
     
+    @Published var data : StaffAttendanceResponse?
+    @Published var staffPayload: StaffPayload?
+    
+    @Published var errorMessage : String?
+    
     @Published var selectedFilters: Set<AttendanceStatus> = []
-    @Published var filteredAttendanceData: [StaffAttendanceModel] = []
-    
-    private var sampleAttendanceData: [StaffAttendanceModel] = [
-        StaffAttendanceModel(fullName: "Moeurn Sovanara", date: Date(), checkInTime: "07:40", checkOutTime: "17:00", status: .checkIn, isPermissionApproved: false),
-        StaffAttendanceModel(fullName: "Nhanh Kimson",date: Calendar.current.date(byAdding: .day, value: 0, to: Date()) ?? Date(), checkInTime: "09:15", checkOutTime: "17:30", status: .lateCheckIn, isPermissionApproved: false),
-        StaffAttendanceModel(fullName: "Y MengSea",date: Calendar.current.date(byAdding: .day, value: -2, to: Date()) ?? Date(), checkInTime: "00:00", checkOutTime: "00:00", status: .permission, isPermissionApproved: true),
-        StaffAttendanceModel(fullName: "Sou Phallin",date: Calendar.current.date(byAdding: .day, value: -3, to: Date()) ?? Date(), checkInTime: "08:30", checkOutTime: "17:00", status: .checkIn, isPermissionApproved: false),
-        StaffAttendanceModel(fullName: "Eang Kimlong",date: Calendar.current.date(byAdding: .day, value: -4, to: Date()) ?? Date(), checkInTime: "00:00", checkOutTime: "00:00", status: .missCheckIn, isPermissionApproved: true),
-        StaffAttendanceModel(fullName: "Norn So Chetra",date: Calendar.current.date(byAdding: .day, value: -5, to: Date()) ?? Date(), checkInTime: "07:30", checkOutTime: "16:30", status: .checkIn, isPermissionApproved: false),
-        StaffAttendanceModel(fullName: "San Simaneth",date: Calendar.current.date(byAdding: .day, value: -6, to: Date()) ?? Date(), checkInTime: "11:00", checkOutTime: "16:45", status: .lateCheckIn, isPermissionApproved: false)
-    ]
-    
-    private let attendanceKey = "staffAttendanceData"
-
-    func saveToLocalStorage() {
+    @Published var filteredAttendanceData: [StaffAttendanceResponse] = []
+        
+    func ownStaffAttendance() async {
         do {
-            let encoder = JSONEncoder()
-            let data = try encoder.encode(sampleAttendanceData)
-            UserDefaults.standard.set(data, forKey: attendanceKey)
+            let response = try await AttendanceService.shared.getOwnStaffAttendance()
+            data = response
+            staffPayload = response.payload
+            print("staff data :",staffPayload ?? "no data")
         } catch {
-            print("Failed to save attendance data:", error)
+            errorMessage = error.localizedDescription
+            print("error fetching data attendance for staff:", error.localizedDescription)
         }
     }
+    
 
-    func loadFromLocalStorage() {
-        if let data = UserDefaults.standard.data(forKey: attendanceKey) {
-            do {
-                let decoder = JSONDecoder()
-                sampleAttendanceData = try decoder.decode([StaffAttendanceModel].self, from: data)
-                updateFilteredData()
-            } catch {
-                print("Failed to load attendance data:", error)
-            }
-        }
-    }
     
     
-    func checkIn(fullName: String) async {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        let currentTime = formatter.string(from: Date())
-        
-        let newRecord = StaffAttendanceModel(
-            fullName: fullName,
-            date: Date(),
-            checkInTime: currentTime,
-            checkOutTime: "00:00",
-            status: .checkIn,
-            isPermissionApproved: false
-        )
-        
-        sampleAttendanceData.insert(newRecord, at: 0)
-        updateFilteredData()
-        saveToLocalStorage()
-    }
-    
-    
-    func checkOut(fullName: String) async {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        let currentTime = formatter.string(from: Date())
-        
-        if let index = sampleAttendanceData.firstIndex(where: {
-            Calendar.current.isDate($0.date, inSameDayAs: Date()) &&
-            $0.fullName == fullName &&
-            $0.status == .checkIn
-        }) {
-            sampleAttendanceData[index].checkOutTime = currentTime
-            sampleAttendanceData[index].status = .checkOut
-        } else {
-            let newRecord = StaffAttendanceModel(
-                fullName: fullName,
-                date: Date(),
-                checkInTime: "00:00",
-                checkOutTime: currentTime,
-                status: .checkOut,
-                isPermissionApproved: false
-            )
-            sampleAttendanceData.insert(newRecord, at: 0)
-        }
-        
-        updateFilteredData()
-        saveToLocalStorage()
-    }
+//    func checkOut(fullName: String) async {
+//        let formatter = DateFormatter()
+//        formatter.dateFormat = "HH:mm"
+//        let currentTime = formatter.string(from: Date())
+//        
+//        if let index = sampleAttendanceData.firstIndex(where: {
+//            Calendar.current.isDate($0.date, inSameDayAs: Date()) &&
+//            $0.fullName == fullName &&
+//            $0.status == .checkIn
+//        }) {
+//            sampleAttendanceData[index].checkOutTime = currentTime
+//            sampleAttendanceData[index].status = .checkOut
+//        } else {
+//            let newRecord = StaffAttendanceModel(
+//                fullName: fullName,
+//                date: Date(),
+//                checkInTime: "00:00",
+//                checkOutTime: currentTime,
+//                status: .checkOut,
+//                isPermissionApproved: false
+//            )
+//            sampleAttendanceData.insert(newRecord, at: 0)
+//        }
+//        
+////        updateFilteredData()
+//    }
     
     let filterOptions: [AttendanceStatus] = [.checkIn, .lateCheckIn, .permission, .missCheckIn]
     
     init() {
-        updateFilteredData()
-        loadFromLocalStorage()
+//        updateFilteredData()
     }
         
     func toggleFilter(_ status: AttendanceStatus) {
@@ -110,7 +73,7 @@ class StaffAttendaceViewModel: ObservableObject {
         } else {
             selectedFilters.insert(status)
         }
-        updateFilteredData()
+//        updateFilteredData()
     }
         
     func isFilterSelected(_ status: AttendanceStatus) -> Bool {
@@ -118,50 +81,34 @@ class StaffAttendaceViewModel: ObservableObject {
     }
     
         
-    private func updateFilteredData() {
-        var filteredData = sampleAttendanceData
-        
-        if !selectedFilters.isEmpty {
-            filteredData = sampleAttendanceData.filter { attendance in
-                for selectedFilter in selectedFilters {
-                    if matchesFilter(attendance, filter: selectedFilter) {
-                        return true
-                    }
-                }
-                return false
-            }
-        }
-        filteredAttendanceData = filteredData
-    }
     
-    private func matchesFilter(_ attendance: StaffAttendanceModel, filter: AttendanceStatus) -> Bool {
-        switch filter {
-        case .checkIn:
-            return attendance.checkInStatus == .checkIn && attendance.checkOutStatus == .checkOut
-        case .lateCheckIn :
-            return attendance.checkInStatus == .lateCheckIn || attendance.checkOutStatus == .earlyCheckOut
-        case .permission:
-            return attendance.checkInStatus == .permission || attendance.checkOutStatus == .permission
-        case .missCheckIn:
-            return attendance.checkInStatus == .missCheckIn || attendance.checkOutStatus == .missCheckOut
-        default:
-            return false
-        }
-    }
+//    private func matchesFilter(_ attendance: StaffAttendanceModel, filter: AttendanceStatus) -> Bool {
+//        switch filter {
+//        case .checkIn:
+//            return attendance.checkInStatus == .checkIn && attendance.checkOutStatus == .checkOut
+//        case .lateCheckIn :
+//            return attendance.checkInStatus == .lateCheckIn || attendance.checkOutStatus == .earlyCheckOut
+//        case .permission:
+//            return attendance.checkInStatus == .permission || attendance.checkOutStatus == .permission
+//        case .missCheckIn:
+//            return attendance.checkInStatus == .missCheckIn || attendance.checkOutStatus == .missCheckOut
+//        default:
+//            return false
+//        }
+//    }
     
-    func updateCheckInTime(for attendanceId: UUID, to time: String) {
-        if let index = sampleAttendanceData.firstIndex(where: { $0.id == attendanceId }) {
-            sampleAttendanceData[index].checkInTime = time
-            updateFilteredData()
-        }
-    }
+//    func updateCheckInTime(for attendanceId: UUID, to time: String) {
+//        if let index = sampleAttendanceData.firstIndex(where: { $0.id == attendanceId }) {
+//            sampleAttendanceData[index].checkInTime = time
+//        }
+//    }
     
-    func updateCheckOutTime(for attendanceId: UUID, to time: String) {
-        if let index = sampleAttendanceData.firstIndex(where: { $0.id == attendanceId }) {
-            sampleAttendanceData[index].checkOutTime = time
-            updateFilteredData()
-        }
-    }
+//    func updateCheckOutTime(for attendanceId: UUID, to time: String) {
+//        if let index = sampleAttendanceData.firstIndex(where: { $0.id == attendanceId }) {
+//            sampleAttendanceData[index].checkOutTime = time
+//            updateFilteredData()
+//        }
+//    }
 }
 
 extension StaffAttendaceViewModel {
@@ -220,3 +167,5 @@ extension StaffAttendaceViewModel {
         return timeString
     }
 }
+
+
