@@ -28,21 +28,41 @@ struct StudentNotificationView: View {
 
                 // notification container
                 TabView(selection: $selectedTab) {
-                    StudentAllTab(notifications: notifications.notificationsMockData, allNoticBadge: $allNoticBadge)
-                        .tag(NotificationTabStudent.all)
+                    StudentAllTab(
+                        notifications: $notifications.all,
+                        allNoticBadge: $allNoticBadge,
+                        isLoading: notifications.isLoading,
+                        viewModel: notifications
+                    )
+                    .tag(NotificationTabStudent.all)
 
-                    StudentMyRequestTab(notifications: notifications.notificationsMockData, myReqNoticBadge: $myReqNoticBadge)
-                        .tag(NotificationTabStudent.myRequest)
+                    StudentMyRequestTab(
+                        notifications: $notifications.myRequest,
+                        myReqNoticBadge: $myReqNoticBadge,
+                        viewModel: notifications
+                    )
+                    .tag(NotificationTabStudent.myRequest)
 
-                    StudentPermissionTab(notifications: notifications.notificationsMockData, permissionNoticBadge: $permissionNoticBadge)
-                        .tag(NotificationTabStudent.permission)
+                    StudentPermissionTab(
+                        notifications: $notifications.permission,
+                        permissionNoticBadge: $permissionNoticBadge,
+                        viewModel: notifications
+                    )
+                    .tag(NotificationTabStudent.permission)
 
-                    StudentLeaveTab(notifications: notifications.notificationsMockData, leaveNoticBadge: $leaveNoticBadge)
-                        .tag(NotificationTabStudent.leave)
+                    StudentLeaveTab(
+                        notifications: $notifications.leave,
+                        leaveNoticBadge: $leaveNoticBadge,
+                        viewModel: notifications
+                    )
+                    .tag(NotificationTabStudent.leave)
 
-                    StudentOvertimeTab(notifications: notifications.notificationsMockData,
-                    overtimeNoticBadge: $overtimeNoticBadge)
-                        .tag(NotificationTabStudent.overtime)
+                    StudentOvertimeTab(
+                        notifications: $notifications.overtime,
+                        overtimeNoticBadge: $overtimeNoticBadge,
+                        viewModel: notifications
+                    )
+                    .tag(NotificationTabStudent.overtime)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 
@@ -60,6 +80,41 @@ struct StudentNotificationView: View {
                     .bold()
             }
         }
+        .onAppear {
+            if notifications.all.isEmpty && !notifications.isLoading {
+                notifications.isLoading = true
+            }
+            Task {
+                await notifications.fetchAll()
+                // cal number of notic
+                await MainActor.run {
+                    updateAllBadgeCounts()
+                }
+            }
+        }
+        .onChange(of: notifications.all) {
+            allNoticBadge = notifications.all.filter { !$0.isRead }.count
+        }
+        .onChange(of: notifications.myRequest) {
+            myReqNoticBadge = notifications.myRequest.filter { !$0.isRead }.count
+        }
+        .onChange(of: notifications.permission) {
+            permissionNoticBadge = notifications.permission.filter { !$0.isRead }.count
+        }
+        .onChange(of: notifications.leave) {
+            leaveNoticBadge = notifications.leave.filter { !$0.isRead }.count
+        }
+        .onChange(of: notifications.overtime) {
+            overtimeNoticBadge = notifications.overtime.filter { !$0.isRead }.count
+        }
+    }
+    
+    private func updateAllBadgeCounts() {
+        allNoticBadge = notifications.all.filter { !$0.isRead }.count
+        myReqNoticBadge = notifications.myRequest.filter { !$0.isRead }.count
+        permissionNoticBadge = notifications.permission.filter { !$0.isRead }.count
+        leaveNoticBadge = notifications.leave.filter { !$0.isRead }.count
+        overtimeNoticBadge = notifications.overtime.filter { !$0.isRead }.count
     }
 }
 

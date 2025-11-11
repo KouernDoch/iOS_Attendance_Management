@@ -24,9 +24,36 @@ enum APIEndpoints {
     static var userInfo: String{
         return "\(baseURL)/auths/user-info"
     }
-    
+
+    // notification end-point
+    static func notification(page: Int)-> String{
+        return "\(baseURL)/notification?filter=ALL&page=\(page)&size=10"
+    }
+
+    static func myRequestNotification(page: Int) -> String {
+        return "\(baseURL)/notification?filter=MY_REQUEST&page=\(page)&size=10"
+    }
+
+    static func leaveNotification(page: Int)-> String{
+        return "\(baseURL)/notification?filter=LEAVE&page=\(page)&size=10"
+    }
+
+    static func permissionNotification(page: Int)-> String{
+        return "\(baseURL)/notification?filter=PERMISSION&page=\(page)&size=10"
+    }
+
+    static func overtimeNotification(page: Int)-> String{
+        return "\(baseURL)/notification?filter=OVERTIME&page=\(page)&size=10"
+    }
+
     // home screen
     static var attendanceStatistics: String{
         return "\(baseURL)/auths/user-info"
+    }
+    static var StandbyInstructor: String{
+        return "\(baseURL)/standby-instructor/overtime/month?month=11&year=2025&page=1&size=10&direction=ASC"
+    }
+    static var StandbyInstructorByID: String{
+        return "\(baseURL)/standby-instructor"
     }
 }

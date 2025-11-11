@@ -61,6 +61,10 @@ struct StaffRequestView : View {
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
                                     if tabname == "Leave" {
+                                        if(leaveViewModel.leaveRequestListResponse.isEmpty){
+                                            Text("\(leaveViewModel.errorMessage ?? "")")
+                                                .foregroundStyle(.red)
+                                        }
                                         ForEach(leaveViewModel.leaveRequestListResponse, id: \.leaveID){ item in
                                             NavigationLink(
                                                 destination: StaffLeaveDetailRequestView(role: role, status: item.statusType, leaveId: item.leaveID, leaveViewModel: leaveViewModel)
@@ -71,8 +75,8 @@ struct StaffRequestView : View {
                                     }
                                     
                                     if(tabname == "Permission"){
-                                        if(permissionViewModel.permissionResponseList.isEmpty){
-                                            Text("No data available")
+                                        if(permissionViewModel.permissionResponse?.status != "OK"){
+                                            Text("\(permissionViewModel.errorMessage ?? "")")
                                                 .foregroundStyle(.red)
                                         }
                                         ForEach(permissionViewModel.permissionResponseList, id: \.permissionID){ item in
@@ -131,14 +135,16 @@ struct StaffRequestView : View {
 //                refreshID = UUID()
 //            }
             .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
-                leaveViewModel.getAllLeaveRequest()
-                refreshID = UUID()
+//                leaveViewModel.getAllLeaveRequest()
+//                refreshID = UUID()
             }
 //            
             .onAppear {
-                permissionViewModel.getRequestPermission()
+                permissionViewModel.getRequestPermission(page: "1", size: "5")
                 leaveViewModel.getAllLeaveRequest()
             }
+            
+
         }
     }
 }

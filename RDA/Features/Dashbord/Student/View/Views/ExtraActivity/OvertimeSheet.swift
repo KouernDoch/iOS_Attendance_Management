@@ -2,20 +2,25 @@ import SwiftUI
 
 struct OvertimeSheet: View {
     @EnvironmentObject var languageManager : LanguageManager
-
+    
     @StateObject var viewModel = OvertimeViewModel()
+    @StateObject var standbyInstructorViewModel = StandByInstructorViewModel()
+    @Binding var instructorID : String
+    
+    @State var count: Int = 0
     
     var geo: GeometryProxy
+//    var standbyInstructorItem: StandbyInstructorItem
     var onJoinTap: () -> Void
     
     let grayColor: Color = Color(red: 0x9D/255, green: 0xB2/255, blue: 0xCE/255)
     
     var body: some View {
         NavigationStack{
-            RoundedRectangle(cornerRadius: geo.size.width * 0.3)
-                .fill(grayColor)
-                .frame(width: geo.size.width * 0.1, height: geo.size.width * 0.015)
-                .padding(.vertical)
+//            RoundedRectangle(cornerRadius: geo.size.width * 0.3)
+//                .fill(grayColor)
+//                .frame(width: geo.size.width * 0.1, height: geo.size.width * 0.015)
+//                .padding(.vertical)
             
             HStack{
                 VStack (alignment: .leading){
@@ -38,24 +43,36 @@ struct OvertimeSheet: View {
             }
             
             // Attendee card
-            LazyVStack(spacing: 12) {
+//            LazyVStack(spacing: 12) {
                 ScrollView{
-                    ForEach(viewModel.overtimeList) { schedule in
-                        OvertimeCard(
-                            instructorName: schedule.studentName,
-                            shift: schedule.studetClass,
-                            startTime: schedule.startTime,
-                            endTime: schedule.endTime,
-                            weekdayType: "",
-                            duration: schedule.duration,
-                            status: "String",
-                            nameTitle: languageManager.localizedString(forKey: "student_name"),
-                            shiftTitle: languageManager.localizedString(forKey: "class"),
-                            DayTypeTitle: "",
-                            durationTitle: languageManager.localizedString(forKey: "duration")
-                        )
+                    LazyVStack(spacing: 12) {
+                        if standbyInstructorViewModel.isLoading{
+                            OvertimeCardSkeleton()
+                        }else{
+                            ForEach(standbyInstructorViewModel.instructorResponse, id: \.overtimeId) { standbyInstructorItem in
+                                //                            Text("\(standbyInstructorItem.startedTime ?? "")")
+                                OvertimeCard(
+                                    instructorName:  standbyInstructorItem.currentUser?.fullName ?? "Unknown",
+                                    shift: "PVH",
+                                    startTime: standbyInstructorItem.startedTime ?? "_",
+                                    endTime: standbyInstructorItem.endedTime ?? "_",
+                                    weekdayType: "",
+                                    duration: standbyInstructorItem.duration ?? "_",
+                                    status: standbyInstructorItem.status ?? "Unknown",
+                                    nameTitle: languageManager.localizedString(forKey: "student_name"),
+                                    shiftTitle: languageManager.localizedString(forKey: "class"),
+                                    DayTypeTitle: "",
+                                    durationTitle: languageManager.localizedString(forKey: "duration")
+                                )
+                            }
+                            .frame(height: 120)
+                        }
                     }
-                }
+                    .task {
+                        await standbyInstructorViewModel.fetchInstuctorByID(instructorID: instructorID)
+//                        count = standbyInstructorViewModel.instructorResponse.count
+                    }
+//                    "aa11cdcd-e347-46fc-b142-fe658f02df7c"
                 
                 Button(action: {
                     onJoinTap()
@@ -74,6 +91,45 @@ struct OvertimeSheet: View {
 }
 
 #Preview {
-    ContentView()
-        .environmentObject(LanguageManager.shared)
+    OvertimeCardSkeleton()
+//        .environmentObject(LanguageManager.shared)
+//    ContentView()
+//        .environmentObject(LanguageManager.shared)
+}
+
+struct OvertimeCardSkeleton: View {
+    var body: some View {
+        ForEach(0..<4, id: \.self) { _ in
+            VStack(spacing: 16) {
+                HStack{
+                    SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                        .frame(width: 5 ,height: 120)
+                    HStack{
+                        VStack (spacing: 16){
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                                .frame(width: 120, height: 50)
+
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                                .frame(width: 120, height: 50)
+                        }
+                        VStack (spacing: 16){
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                                .frame(width: 120, height: 50)
+
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                                .frame(width: 120, height: 50)
+                        }
+                        VStack (spacing: 16){
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                                .frame(width: 120, height: 50)
+
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                                .frame(width: 120, height: 50)
+                        }
+                    }
+                }
+            }
+            .frame(height: 120)
+        }
+    }
 }

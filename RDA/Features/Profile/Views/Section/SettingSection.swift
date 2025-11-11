@@ -9,6 +9,7 @@ struct SettingSection: View {
     
     @State private var showConfirmAlert: Bool = false
     @State private var tempToggleValue: Bool = true
+    @State private var showSheetScheme: Bool = false
     
     
     @Environment(\.colorScheme) var colorScheme
@@ -66,8 +67,9 @@ struct SettingSection: View {
             .sheet(isPresented: $isShowChangeLanguage) {
                 ChanngeLanguageItem()
             }
-            .presentationCornerRadius(24)
-            .presentationDetents([.fraction(0.3), .medium])
+            .sheet(isPresented: $showSheetScheme) {
+                    ColorSchemePicker()
+            }
             NavigationLink{
                 ChangePassword()
             } label: {
@@ -86,9 +88,9 @@ struct SettingSection: View {
                     .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))}
             }
             .buttonStyle(CustomButtonStyle())
-            NavigationLink{
-                ColorSchemePicker()
-            } label: {
+            Button(action: {
+                showSheetScheme.toggle()
+            }, label: {
                 HStack{
                     ListItem(icon: colorScheme == .light ? "dark" : "light", name: "appearance", description: "appearance_description")
                     Spacer()
@@ -103,8 +105,9 @@ struct SettingSection: View {
                     RoundedRectangle(cornerRadius: 15)
                         .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
                 }
-            }
+            })
             .buttonStyle(CustomButtonStyle())
+            
             if authViewModel.getUserRole() == .admin{
                 NavigationLink{
                     RealTimeSchoolView()
@@ -196,13 +199,6 @@ struct SettingSection: View {
             Text(languageManager.localizedString(forKey: "are_you_sure_you_want_to_disable_push_notifications"))
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
             
-        }
-        .onChange(of: isPushNotification){ newValue, oldValue in
-            if isPushNotification == true {
-                LocalNotificationManager.shared.askPermission()
-            } else {
-                LocalNotificationManager.shared.cancelNotifications()
-            }
         }
     }
 }

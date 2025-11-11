@@ -7,33 +7,38 @@
 
 import SwiftUI
 
-
 struct TextEditField: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.dismiss) private var dismiss
+    
     let label: String
     var briefReasonPlaceholder: String
     @Binding var briefReason: String
     var isViewOnly: Bool = false
     var height: CGFloat = 150
     @FocusState var isFocused: Bool
+    
+    
+    @State private var showValidationError: Bool = false
+    
     var body: some View {
-        VStack(alignment: .leading, spacing: 10){
+        VStack(alignment: .leading, spacing: 10) {
             Text(languageManager.localizedString(forKey: label))
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                 .fontWeight(.medium)
+            
             ZStack(alignment: .topTrailing) {
-                HStack{
-                    if(isViewOnly){
-                        VStack(alignment: .leading){
-                            if(colorScheme == .dark){
+                HStack {
+                    if isViewOnly {
+                        VStack(alignment: .leading) {
+                            if colorScheme == .dark {
                                 Text(briefReasonPlaceholder)
                                     .foregroundStyle(.white)
                                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                                     .fontWeight(.medium)
                                     .frame(maxWidth: .infinity, maxHeight: 150, alignment: .topLeading)
-                            }else {
+                            } else {
                                 Text(briefReasonPlaceholder)
                                     .foregroundStyle(.gray)
                                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
@@ -46,17 +51,16 @@ struct TextEditField: View {
                         .padding()
                         .cornerRadius(10)
                         .allowsHitTesting(false)
-                    } else{
+                    } else {
                         ZStack(alignment: .topLeading) {
                             TextEditor(text: Binding(
                                 get: { briefReason },
                                 set: { newValue in
-                                    
-                                        briefReason = newValue
+                                    briefReason = newValue
                                 }
                             ))
                             .onSubmit {
-                                hideKeyboard()
+                                validateReason()
                             }
                             .focused($isFocused)
                             .foregroundStyle(colorScheme == .dark ? .white : .gray)
@@ -64,8 +68,23 @@ struct TextEditField: View {
                             .fontWeight(.medium)
                             .scrollContentBackground(.hidden)
                             .padding()
-                            .frame(height: 150)
+                            .frame(height: height)
                             .cornerRadius(10)
+                            .background(
+                                
+                                RoundedRectangle(cornerRadius: 10)
+                                    .stroke((showValidationError && !briefReason.isEmpty) ? Color.red : Color.clear, lineWidth: 2)
+                            )
+                            .overlay(
+                                
+                                Group {
+                                    if (showValidationError && !briefReason.isEmpty){
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .fill(Color.red.opacity(0.15))
+                                    }
+                                }
+                            )
+                            
                             
                             if briefReason.isEmpty {
                                 VStack {
@@ -83,10 +102,43 @@ struct TextEditField: View {
                             }
                         }
                     }
-                    
                 }
                 .background(.thinMaterial)
                 .cornerRadius(10)
+            }
+            
+            
+            if (showValidationError && !briefReason.isEmpty) {
+                HStack(spacing: 6) {
+                    Image(systemName: "exclamationmark.circle.fill")
+                        .foregroundColor(.red)
+                    Text("Reason must be at least 10 characters.")
+                        .foregroundColor(.red)
+                        .font(.footnote)
+                        .fontWeight(.medium)
+                }
+                .transition(.opacity)
+                .animation(.easeInOut, value: showValidationError)
+            }
+        }
+        .onChange(of: briefReason) { newValue in
+            if briefReason.isEmpty {
+                
+            } else{
+                validateReason()
+            }
+        }
+    }
+        
+    
+    private func validateReason() {
+        if briefReason.trimmingCharacters(in: .whitespacesAndNewlines).count < 10 {
+            withAnimation {
+                showValidationError = true
+            }
+        } else {
+            withAnimation {
+                showValidationError = false
             }
         }
     }
@@ -94,8 +146,22 @@ struct TextEditField: View {
 
 //#Preview {
 //    @State var test: String = ""
-//    NavigationView{
-//        TextEditField(label: "Brief Reason", briefReasonPlaceholder: "I kindly request to attend my thesis defense thesis defense thesis defense thesis defense.", briefReason: $test)
+//    NavigationView {
+//        VStack {
+//            TextEditField(
+//                label: "Brief Reason",
+//                briefReasonPlaceholder: "Enter your reason...",
+//                briefReason: $test
+//            )
 //            .environmentObject(LanguageManager.shared)
+//            
+//            Button("Submit") {
+//                // Simulate submission
+//                // Could trigger validation externally if needed
+//            }
+//            .buttonStyle(.borderedProminent)
+//            .padding(.top)
+//        }
+//        .padding()
 //    }
 //}

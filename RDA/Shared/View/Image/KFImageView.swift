@@ -1,4 +1,3 @@
-
 import SwiftUI
 import Kingfisher
 
@@ -11,7 +10,7 @@ struct KFImageView: View {
     var body: some View {
         KFImage(URL(string: imageUrl))
             .placeholder {
-                SkeletonView(shape: Circle())
+                SkeletonView(shape: RoundedRectangle(cornerSize: CGSize(width: cornerRadius, height: cornerRadius)))
                     .frame(width: size, height: size)
             }
             .onFailure { error in

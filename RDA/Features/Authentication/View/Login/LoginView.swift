@@ -15,9 +15,6 @@ struct LoginView: View {
                 VStack(spacing: 16) {
                     LoginHeader()
                     VStack(alignment: .leading, spacing: 12){
-                        Text(Authentication.shared.getCredentials().deviceID ?? "")
-                        Text(Authentication.shared.getCredentials().fcmToken ?? "")
-                        // Email field
                         TextFieldEmail(value: $viewModel.email)
                             .overlay{
                                 if !viewModel.isValidEmail && !viewModel.email.isEmpty {
@@ -33,7 +30,6 @@ struct LoginView: View {
                                 ErrorMessage(message: error)
                             }
                         }
-                        // Password field
                         PasswordHide(isHide: $isHide, password: $viewModel.password)
                             .overlay{
                                 if !viewModel.isValidPassword && !viewModel.password.isEmpty {
@@ -68,22 +64,6 @@ struct LoginView: View {
                     .cornerRadius(12)
                     .disabled(isDisable)
                     .opacity(isDisable ? 0.5 : 1)
-                    // Show login instructions
-                    VStack(spacing: 4) {
-                        Text("Test Login Credentials:")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                        Text("admin@gmail.com / Admin123")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                        Text("student@gmail.com / Student123")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                        Text("staff@gmail.com / Staff123")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                    }
-                    .padding(.top, 8)
                 }
                 .padding(.horizontal)
             }

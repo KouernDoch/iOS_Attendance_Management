@@ -12,13 +12,13 @@ extension String {
     
     func formattedDate() -> String {
         let possibleFormats = [
-            "yyyy-MM-dd",   // e.g. "2020-11-20"
-            "dd MMMM yyyy", // e.g. "10 November 2025"
-            "dd MMM yyyy"   // e.g. "10 Nov 2025"
+            "yyyy-MM-dd",
+            "dd MMMM yyyy",
+            "dd MMM yyyy"   
         ]
         
         let outputFormatter = DateFormatter()
-        outputFormatter.dateFormat = "dd MMM yyyy" // → "10 Nov 2025"
+        outputFormatter.dateFormat = "dd MMM yyyy"
         outputFormatter.locale = Locale(identifier: "en_US_POSIX")
         
         for format in possibleFormats {

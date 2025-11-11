@@ -73,6 +73,9 @@ struct StudentRequestView : View {
                                     }
                                     
                                     if(tabname == "Permission"){
+                                        if permissionViewModel.permissionResponseList.isEmpty {
+//                                            Image()
+                                        }
                                         ForEach(permissionViewModel.permissionResponseList, id: \.permissionID){ item in
                                             NavigationLink(
                                                 destination: PermissionDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, permissionViewModel: permissionViewModel)
@@ -126,18 +129,15 @@ struct StudentRequestView : View {
                 }
             }
             .onReceive(permissionViewModel.$permissionResponseList){ newLeaveList in
-                refreshID = UUID()
+                //permissionViewModel.getRequestPermission()
             }
             .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
-                refreshID = UUID()
+                //leaveViewModel.getAllLeaveRequest()
             }
             
             .onAppear {
                 permissionViewModel.getRequestPermission()
                 leaveViewModel.getAllLeaveRequest()
-//                mockDataViewModel
-//                mockDataViewModel.getLeaveData()
-//                mockDataViewModel.getAllOvertime()
             }
         }
     }
