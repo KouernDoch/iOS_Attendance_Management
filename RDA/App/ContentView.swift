@@ -53,11 +53,11 @@ struct ContentView: View {
             }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
-                LocalNotificationManager.shared.askPermission()
-                LocalNotificationManager.shared.cancelNotifications()
-                if role != .admin {
-                    LocalNotificationManager.shared.reminder()
-                }
+//                LocalNotificationManager.shared.askPermission(completion: <#(Bool) -> Void#>)
+//                LocalNotificationManager.shared.cancelNotifications()
+//                if role != .admin {
+//                    LocalNotificationManager.shared.reminder()
+//                }
                 if biometricManager.isSupportBiometric() {
                     switch biometricManager.biometricType() {
                     case .faceID:
