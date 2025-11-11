@@ -102,7 +102,6 @@ struct ContentView: View {
             if isSuccess {
                 print("Biometric authentication successful!")
                 biometricAttemptCount = 0
-                
                 if tracker.isInSchool && checkBio {
                     isUnlockBio = true
                 } else {
