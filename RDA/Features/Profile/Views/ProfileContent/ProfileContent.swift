@@ -13,9 +13,9 @@ struct ProfileContent: View {
                 VStack{
                     ProfileInformation(
                         role: role,
-                        imageUrl: user?.userInfo.imageURL ?? "",
+                        imageUrl: user?.userInfo?.imageURL ?? "",
                         name: user?.fullName ?? "",
-                        email: user!.email
+                        email: user!.email ?? ""
                     )
                 }
                 .padding()

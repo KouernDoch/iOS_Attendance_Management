@@ -64,6 +64,14 @@ struct LoginView: View {
                     .cornerRadius(12)
                     .disabled(isDisable)
                     .opacity(isDisable ? 0.5 : 1)
+                    NavigationLink(destination: {
+                        LoginWithTestModel()
+                    }, label: {
+                        Text("Use test mode")
+                            .padding()
+                            .background(Color.warning)
+                    })
+                    .buttonStyle(CustomButtonStyle())
                 }
                 .padding(.horizontal)
             }
@@ -92,19 +100,3 @@ struct LoginView: View {
     LoginView()
         .environmentObject(LanguageManager.shared)
 }
-struct LoadingView: View{
-    @EnvironmentObject var languageManager: LanguageManager
-    var doing: String?
-    var title: String?
-    @Binding var whileLoading: Bool
-    var body: some View{
-        HStack {
-            if whileLoading {
-                ProgressView()
-                    .scaleEffect(0.8)
-            }
-            Text(whileLoading ? languageManager.localizedString(forKey: "loading...") : languageManager.localizedString(forKey: "login"))
-        }
-    }
-}
-

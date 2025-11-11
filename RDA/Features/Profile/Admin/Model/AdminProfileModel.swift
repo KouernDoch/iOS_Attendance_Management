@@ -1,11 +1,11 @@
 import Foundation
 struct AdminProfileModel: Codable {
-    let message, status, requestedTime: String
-    let payload: AdminProfilepayload
+    let message, status, requestedTime: String?
+    let payload: AdminProfilepayload?
 }
 struct AdminProfilepayload: Codable {
-    let userID, fullName, email: String
-    let userInfo: UserInfo
+    let userID, fullName, email: String?
+    let userInfo: UserInfo?
 
     enum CodingKeys: String, CodingKey {
         case userID = "userId"
@@ -13,7 +13,7 @@ struct AdminProfilepayload: Codable {
     }
 }
 struct UserInfo: Codable {
-    let role, imageURL, university: String
+    let role, imageURL, university: String?
 
     enum CodingKeys: String, CodingKey {
         case role
