@@ -3,6 +3,7 @@ import SwiftUI
 struct ColorSchemePicker: View {
     @AppStorage("appearance") private var selectedAppearance: Appearance = .system
     @Namespace private var animation
+    @State private var isTransitioning = false
     
     var colorScheme: ColorScheme? {
         switch selectedAppearance {
@@ -16,12 +17,16 @@ struct ColorSchemePicker: View {
         VStack(spacing: 12) {
             headerView
             optionsView
+            Spacer()
         }
         .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
         .preferredColorScheme(colorScheme)
         .presentationDetents([.fraction(0.4)])
         .presentationDragIndicator(.visible)
         .padding(.top)
+        .opacity(isTransitioning ? 0.8 : 1.0)
+        .scaleEffect(isTransitioning ? 0.98 : 1.0)
+        .animation(.easeInOut(duration: 0.2), value: isTransitioning)
     }
     
     private var headerView: some View {
@@ -60,8 +65,8 @@ struct ColorSchemePicker: View {
     
     private func optionRow(for appearance: Appearance) -> some View {
         Button {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                selectedAppearance = appearance
+            Task {
+                await smoothAppearanceChange(to: appearance)
             }
         } label: {
             HStack(spacing: 12) {
@@ -75,6 +80,25 @@ struct ColorSchemePicker: View {
             .background(selectedAppearance == appearance ? Color.blue.opacity(0.1) : Color.clear)
         }
         .buttonStyle(ScaleButtonStyle())
+        .disabled(isTransitioning)
+    }
+    
+    @MainActor
+    private func smoothAppearanceChange(to newAppearance: Appearance) async {
+        guard selectedAppearance != newAppearance && !isTransitioning else { return }
+        isTransitioning = true
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+            selectedAppearance = newAppearance
+        }
+        do {
+            try await Task.sleep(nanoseconds: 300_000_000)
+        } catch {
+            print("Sleep interrupted: \(error)")
+        }
+        
+        withAnimation(.easeInOut(duration: 0.2)) {
+            isTransitioning = false
+        }
     }
     
     private func iconView(for appearance: Appearance) -> some View {
@@ -87,6 +111,8 @@ struct ColorSchemePicker: View {
                 .font(.system(size: 16, weight: .medium))
                 .foregroundColor(iconColor(for: appearance))
         }
+        .opacity(isTransitioning ? 0.7 : 1.0)
+        .animation(.easeInOut(duration: 0.2), value: isTransitioning)
     }
     
     private func textView(for appearance: Appearance) -> some View {
@@ -99,6 +125,8 @@ struct ColorSchemePicker: View {
                 .font(.caption)
                 .foregroundColor(.secondary)
         }
+        .opacity(isTransitioning ? 0.8 : 1.0)
+        .animation(.easeInOut(duration: 0.2), value: isTransitioning)
     }
     
     private func selectionIndicator(for appearance: Appearance) -> some View {
@@ -118,9 +146,10 @@ struct ColorSchemePicker: View {
                     .frame(width: 18, height: 18)
             }
         }
+        .scaleEffect(isTransitioning ? 0.9 : 1.0)
+        .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isTransitioning)
     }
     
-    // Helper functions
     private func iconName(for appearance: Appearance) -> String {
         switch appearance {
         case .light: return "sun.max.fill"
