@@ -66,8 +66,9 @@ struct LoginWithTestModel: View {
                         LoginView()
                     }, label: {
                         Text("Back to login")
-                            .padding()
+                            .padding(12)
                             .background(Color.success)
+                            .cornerRadius(12)
                             
                     })
                     .buttonStyle(CustomButtonStyle())

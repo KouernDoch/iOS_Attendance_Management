@@ -68,8 +68,9 @@ struct LoginView: View {
                         LoginWithTestModel()
                     }, label: {
                         Text("Use test mode")
-                            .padding()
+                            .padding(12)
                             .background(Color.warning)
+                            .cornerRadius(12)
                     })
                     .buttonStyle(CustomButtonStyle())
                 }
