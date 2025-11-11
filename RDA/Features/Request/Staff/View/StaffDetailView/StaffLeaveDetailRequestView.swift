@@ -64,7 +64,7 @@ struct StaffLeaveDetailRequestView: View {
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(geometry: geometry, fullname: adminProfileViewModel.user?.fullName ?? "", studentClass: adminProfileViewModel.user?.userInfo.university ?? "", status: leaveViewModel.leaveRequestDetailResponse?.statusType ?? .pending, imageUrl: adminProfileViewModel.user?.userInfo.imageURL ?? "")
+                        CustomToolBarProfile(geometry: geometry, fullname: adminProfileViewModel.user?.fullName ?? "", studentClass: adminProfileViewModel.user?.userInfo?.university ?? "", status: leaveViewModel.leaveRequestDetailResponse?.statusType ?? .pending, imageUrl: adminProfileViewModel.user?.userInfo?.imageURL ?? "")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Request Information"))

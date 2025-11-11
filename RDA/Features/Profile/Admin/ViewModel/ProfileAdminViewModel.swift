@@ -13,7 +13,7 @@ class ProfileAdminViewModel: ObservableObject{
             let response = try await UserService.shared.loadAdminProfile()
             if response.status == "OK"{
                 user = response.payload
-                print(user?.userInfo.imageURL as Any)
+                print(user?.userInfo?.imageURL ?? "")
                 isLoading = false
             }
         }catch{

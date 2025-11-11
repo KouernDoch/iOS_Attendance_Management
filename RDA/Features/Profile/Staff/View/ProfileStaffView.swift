@@ -19,7 +19,7 @@ struct ProfileStaffView: View{
             ScrollView{
                 VStack(alignment: .leading){
                     ProfileContent(role: .staff)
-                    SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
+                    SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
                     PolicySection(policies: policyViewModel.mockPolicies)
                     PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
                         Task{
