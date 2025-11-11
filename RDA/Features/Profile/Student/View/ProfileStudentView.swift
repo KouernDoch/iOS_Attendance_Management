@@ -15,17 +15,13 @@ struct ProfileStudentView: View{
     @State var hint: String = "Select"
     var role: UserRoles = .student
     
-    
-    @StateObject private var storage = UserDefaultsManager.shared
-    @State var isPush =  UserDefaultsManager.shared.isPushNotificationEnabled
-
-    
+    @StateObject private var userDefaultsManager = UserDefaultsManager.shared
     var body: some View {
         NavigationStack{
             ScrollView{
                 VStack(alignment: .leading){
                     ProfileContent(role: .student)
-                    SettingSection(isPushNotification: $isPush, isShowChangeLanguage: $isShowChangeLanguage)
+                    SettingSection(isPushNotification: $userDefaultsManager.isPushNotificationEnabled, isShowChangeLanguage: $isShowChangeLanguage)
                     PolicySection(policies: policyViewModel.mockPolicies)
                     PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
                         Task{
@@ -50,22 +46,22 @@ import Combine
 
 class UserDefaultsManager: ObservableObject {
     static let shared = UserDefaultsManager()
-    @Published var isPushNotificationEnabled: Bool {
-        didSet {
-            UserDefaults.standard.set(isPushNotificationEnabled, forKey: "isPushNotificationEnabled")
-        }
-    }
+    
+    @Published var isPushNotificationEnabled: Bool
+    
     private init() {
         let defaults = UserDefaults.standard
+        
         if defaults.object(forKey: "isPushNotificationEnabled") == nil {
-            defaults.set(true, forKey: "isPushNotificationEnabled")
-            self.isPushNotificationEnabled = true
-        } else {
-            self.isPushNotificationEnabled = defaults.bool(forKey: "isPushNotificationEnabled")
+            defaults.set(false, forKey: "isPushNotificationEnabled")
         }
+        
+        // Safe to assign AFTER setting defaults
+        self.isPushNotificationEnabled = defaults.bool(forKey: "isPushNotificationEnabled")
     }
     
     func togglePushNotification() {
         isPushNotificationEnabled.toggle()
+        UserDefaults.standard.set(isPushNotificationEnabled, forKey: "isPushNotificationEnabled")
     }
 }
