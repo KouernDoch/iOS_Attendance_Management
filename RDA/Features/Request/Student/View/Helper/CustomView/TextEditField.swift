@@ -121,7 +121,7 @@ struct TextEditField: View {
                 .animation(.easeInOut, value: showValidationError)
             }
         }
-        .onChange(of: briefReason) { newValue in
+        .onChange(of: briefReason) { newValue, _ in
             if briefReason.isEmpty {
                 
             } else{
