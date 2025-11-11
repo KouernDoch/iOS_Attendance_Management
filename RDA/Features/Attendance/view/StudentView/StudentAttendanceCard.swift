@@ -34,9 +34,31 @@ struct StudentAttendanceCard: View {
     let checkOutTime: String
     let checkOutStatus: String
     let color: Color
+    let checkInStatusColor: Color?
+    let checkOutStatusColor: Color?
     
     @EnvironmentObject var languageManager : LanguageManager
     @Environment(\.colorScheme) var colorScheme : ColorScheme
+    
+    init(
+        date: String,
+        checkInTime: String,
+        checkInStatus: String,
+        checkOutTime: String,
+        checkOutStatus: String,
+        color: Color,
+        checkInStatusColor: Color? = nil,
+        checkOutStatusColor: Color? = nil
+    ) {
+        self.date = date
+        self.checkInTime = checkInTime
+        self.checkInStatus = checkInStatus
+        self.checkOutTime = checkOutTime
+        self.checkOutStatus = checkOutStatus
+        self.color = color
+        self.checkInStatusColor = checkInStatusColor
+        self.checkOutStatusColor = checkOutStatusColor
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -71,7 +93,7 @@ struct StudentAttendanceCard: View {
                                 Text(checkInStatus)
                                     .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                     .fontWeight(.semibold)
-                                    .foregroundColor(statusColor(for: checkInStatus))
+                                    .foregroundColor(checkInStatusColor ?? statusColor(for: checkInStatus))
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -93,7 +115,7 @@ struct StudentAttendanceCard: View {
                                 Text(checkOutStatus)
                                     .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                     .fontWeight(.semibold)
-                                    .foregroundColor(statusColor(for: checkOutStatus))
+                                    .foregroundColor(checkOutStatusColor ?? statusColor(for: checkOutStatus))
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -114,14 +136,17 @@ struct StudentAttendanceCard: View {
     }
 
     private func statusColor(for status: String) -> Color {
-        switch status.lowercased() {
-        case "check-in", "check-out":
+        // Handle exact status text strings
+        switch status {
+        case "Check-In", "Check-Out":
             return .prime
-        case "late check-in", "early check-out":
+        case "Late Check-In", "Early Check-Out":
             return .warning
-        case "miss check-in", "miss check-out":
+        case "Miss Check-In", "Miss Check-Out":
             return .error
-        case "permission":
+        case "Permission":
+            return .gray
+        case "--":
             return .gray
         default:
             return .gray

@@ -53,22 +53,42 @@ struct StaffAttendenceView: View {
                                 .padding(.horizontal)
                                 
                                 
+                                
                                 LazyVStack(spacing: 12) {
-                                    ForEach(staffViewModel.filteredAttendanceData, id: \.id) { attendance in
-                                        StudentAttendanceCard(
-                                            date: staffViewModel.formatDate(attendance.date),
-                                            checkInTime: staffViewModel.formatCheckInTime(attendance.checkInTime),
-                                            checkInStatus: attendance.checkInStatus.text,
-                                            checkOutTime: attendance.checkOutTime != nil && attendance.checkOutTime != "00:00"
-                                            ? staffViewModel.formatCheckOutTime(attendance.checkOutTime!)
-                                            : "00:00 PM",
-                                            checkOutStatus: attendance.checkOutStatus.text,
-                                            color: attendance.checkInStatus.color
-                                        )
+                                    if let data = staffViewModel.staffPayload?.items {
+                                        ForEach(data, id: \.attendanceID) { da in
+
+                                            
+                                            let checkInStatusEnum = AttendanceStatus(fromBackend: da.checkInStatus ?? "")
+                                            let checkOutStatusEnum = AttendanceStatus(fromBackend: da.checkOutStatus ?? "")
+                                            
+                                            let color = (da.checkOutStatus?.isEmpty == false)
+                                                ? checkOutStatusEnum.color
+                                                : checkInStatusEnum.color
+                                            
+                                            let checkInStatusText = checkInStatusEnum.text
+                                            let checkOutStatusText = (da.checkOutStatus?.isEmpty == false)
+                                                ? checkOutStatusEnum.text
+                                                : "--"
+                                            
+                                            let checkOutStatusColorValue = (da.checkOutStatus?.isEmpty == false)
+                                                ? checkOutStatusEnum.color
+                                                : nil
+                                            
+                                                                                    
+                                            StudentAttendanceCard(
+                                                date: da.createAt ?? "-- -- --",
+                                                checkInTime: staffViewModel.formatCheckInTime(da.checkIn ?? "00:00"),
+                                                checkInStatus: checkInStatusText,
+                                                checkOutTime: staffViewModel.formatCheckOutTime(da.checkOut ?? "00:00"),
+                                                checkOutStatus: checkOutStatusText,
+                                                color: color,
+                                                checkInStatusColor: checkInStatusEnum.color,
+                                                checkOutStatusColor: checkOutStatusColorValue
+                                            )
+                                        }
                                     }
                                 }
-                                .padding(.bottom)
-                                .padding(.horizontal)
                             }
                             .frame(maxHeight: geometry.size.height * 1)
                             .scrollIndicators(.hidden)
@@ -76,6 +96,9 @@ struct StaffAttendenceView: View {
                     }
                 }
             }
+        }
+        .task {
+            await staffViewModel.ownStaffAttendance()
         }
     }
 }
