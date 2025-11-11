@@ -5,7 +5,7 @@ struct StudentHome: View {
     
     @StateObject var attendanceStudentViewModel: AttenanceStudentViewModel
     = AttenanceStudentViewModel()
-    @StateObject var studentAttendanceViewModel = StudentAttendanceViewModel()    
+    @StateObject var studentAttendanceViewModel = StudentAttendanceViewModel()
     
     @State private var isVerified = false
     @State private var showSuccessMessage = false

@@ -85,6 +85,7 @@ struct StuGaugeChartView: View {
 
 struct StuMultiGaugeView: View {
     @EnvironmentObject var languageManager : LanguageManager
+    @StateObject var studentStatisticViewModel = StudentStatisticViewModel()
     
     var attendanceStatisticsViewModel: AttendanceStatisticsViewModel = AttendanceStatisticsViewModel()
     
@@ -107,25 +108,29 @@ struct StuMultiGaugeView: View {
             let currentDay = Double(calendar.component(.day, from: today))
             let totalDays = Double(calendar.daysInMonth(for: today))
             
-            let lateCount: Double = 1
-            let absentCount: Double = 0
-            
-            let presentCount = max(0, currentDay - (lateCount + absentCount))
+//            let lateCount: Double = 1
+//            let absentCount: Double = 0
+//            let presentCount = max(0, currentDay - (late + absent))
+
+            let late = Double(studentStatisticViewModel.studentStatistic?.payload.studentStats.late ?? 0)
+            let absent = Double(studentStatisticViewModel.studentStatistic?.payload.studentStats.absent ?? 0)
+            let present = Double(studentStatisticViewModel.studentStatistic?.payload.studentStats.present ?? 0)
             
             VStack(alignment: .center){
                 Group {
                     HStack(spacing: 16) {
-                        if attendanceStatisticsViewModel.isLoading {
+                        if studentStatisticViewModel.isLoding {
                             ProgressView(languageManager.localizedString(forKey: "Loading..."))
                         }else{
-                            if let errorMessage = attendanceStatisticsViewModel.errorMessage{
-                                Text("Status Debug: \(errorMessage)")
-                            }
-                            if let status = attendanceStatisticsViewModel.data{
-                                Text("Status Debug: \(status.status)")
-                            }
+//                            if let errorMessage = studentStatisticViewModel.errorMessage{
+//                                Text("Status Debug: \(errorMessage)")
+//                            }
+                            
+//                            if let status = studentStatisticViewModel.studentStatistic?.status{
+//                                Text("Status Debug: \(status)")
+//                            }
                             StuGaugeChartView(
-                                value: presentCount,
+                                value: present,
                                 maxValue: totalDays,
                                 backgroundColor: presentBGColor,
                                 foregroundColor: presentColor,
@@ -134,7 +139,7 @@ struct StuMultiGaugeView: View {
                             )
                             
                             StuGaugeChartView(
-                                value: lateCount,
+                                value: late,
                                 maxValue: totalDays,
                                 backgroundColor: lateBGColor,
                                 foregroundColor: lateColor,
@@ -143,7 +148,7 @@ struct StuMultiGaugeView: View {
                             )
                             
                             StuGaugeChartView(
-                                value: absentCount,
+                                value: absent,
                                 maxValue: totalDays,
                                 backgroundColor: absentBGColor,
                                 foregroundColor: absentColor,
@@ -166,7 +171,7 @@ struct StuMultiGaugeView: View {
                 )
             }
             .task {
-                await attendanceStatisticsViewModel.statistics()
+                await studentStatisticViewModel.fetchStudentStatistic()
             }
         }
     }

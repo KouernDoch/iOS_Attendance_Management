@@ -15,4 +15,8 @@ class DashboardService: DashboardProtocol {
         let response = try await NetworkManager.shared.fetchData(from: "\(APIEndpoints.StandbyInstructorByID)/\(instructorID)", method: .GET, type: InstructorResponse.self, requiresAuth: true)
         return response
     }
+    func getStudentStatistic() async throws -> StudentStatisticModel{
+        let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.studentStatistic, method: .GET, type: StudentStatisticModel.self, requiresAuth: true)
+        return response
+    }
 }
