@@ -108,7 +108,7 @@ final class NetworkManager {
         requiresAuth: Bool? = false,
         type: U.Type
     ) async throws -> U {
-        try await fetchData(from: urlString, method: .DELETE, type: type, requiresAuth: false, body: body)
+        try await fetchData(from: urlString, method: .DELETE, type: type, requiresAuth: requiresAuth ?? false, body: body)
     }
     func putData<U: Decodable>(
         to urlString: String,
@@ -116,7 +116,7 @@ final class NetworkManager {
         requiresAuth: Bool? = false,
         type: U.Type
     ) async throws -> U {
-        try await fetchData(from: urlString, method: .PUT, type: type, requiresAuth: false, body: body)
+        try await fetchData(from: urlString, method: .PUT, type: type, requiresAuth: requiresAuth ?? false, body: body)
     }
     func patchData<U: Decodable>(
         to urlString: String,
@@ -124,7 +124,7 @@ final class NetworkManager {
         requiresAuth: Bool? = false,
         type: U.Type,
     ) async throws -> U {
-        try await fetchData(from: urlString, method: .PATCH, type: type, requiresAuth: false, body: body)
+        try await fetchData(from: urlString, method: .PATCH, type: type, requiresAuth: requiresAuth ?? false, body: body)
     }
     func uploadFile<T: Decodable>(
         to urlString: String,
