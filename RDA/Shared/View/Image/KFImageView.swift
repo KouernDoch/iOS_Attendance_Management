@@ -6,12 +6,18 @@ struct KFImageView: View {
     var size: CGFloat = 65
     var cornerRadius: CGFloat = .infinity
     var showShadow: Bool = false
+    
+    private var validCornerRadius: CGFloat {
+        cornerRadius == .infinity ? size / 2 : cornerRadius
+    }
 
     var body: some View {
         KFImage(URL(string: imageUrl))
             .placeholder {
-                SkeletonView(shape: RoundedRectangle(cornerSize: CGSize(width: cornerRadius, height: cornerRadius)))
-                    .frame(width: size, height: size)
+                SkeletonView(
+                    shape: RoundedRectangle(cornerRadius: validCornerRadius)
+                )
+                .frame(width: size, height: size)
             }
             .onFailure { error in
                 print("Error loading image: \(error)")
@@ -19,8 +25,7 @@ struct KFImageView: View {
             .resizable()
             .scaledToFill()
             .frame(width: size, height: size)
-            .cornerRadius(cornerRadius)
-            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: validCornerRadius))
             .shadow(radius: showShadow ? 4 : 0)
     }
 }
