@@ -19,9 +19,7 @@ struct ContentView: View {
     var biometricManager = BiometricManager.shared
         
     @State var showPin: Bool = false
-    
-    @StateObject private var userDefaultsManager = UserDefaultsManager.shared
-    
+        
     var body: some View {
         NavigationStack {
             ZStack {
@@ -55,11 +53,10 @@ struct ContentView: View {
             }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
-                LocalNotificationManager.shared.askPermissionIfFirstTime()
-//                notification.askPermission()
-//                notification.cancelNotifications()
+                LocalNotificationManager.shared.askPermission()
+                LocalNotificationManager.shared.cancelNotifications()
                 if role != .admin {
-                    LocalNotificationManager.shared.askPermissionIfFirstTime()
+                    LocalNotificationManager.shared.reminder()
                 }
                 if biometricManager.isSupportBiometric() {
                     switch biometricManager.biometricType() {

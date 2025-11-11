@@ -1,67 +1,61 @@
-
 import SwiftUI
 import UIKit
-struct ProfileStudentView: View{
+
+struct ProfileStudentView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     
-    @StateObject var  policyViewModel = PolicyViewModel()
+    @StateObject var policyViewModel = PolicyViewModel()
     @StateObject private var auth = Authentication.shared
     @StateObject var authViewModel = AuthViewModel()
-         
+    
     @State var isShowChangeLanguage: Bool = false
-    @State var isPushNotification: Bool = true
     @State var expandedPolicyId: UUID? = nil
     @State var hint: String = "Select"
     var role: UserRoles = .student
     
-    @StateObject private var userDefaultsManager = UserDefaultsManager.shared
+    @ObservedObject private var userDefaultsManager = UserDefaultsManager.shared
+    private let localNotificationManager = LocalNotificationManager.shared
+    
     var body: some View {
-        NavigationStack{
-            ScrollView{
-                VStack(alignment: .leading){
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading) {
                     ProfileContent(role: .student)
-                    SettingSection(isPushNotification: $userDefaultsManager.isPushNotificationEnabled, isShowChangeLanguage: $isShowChangeLanguage)
+                    
+                    SettingSection(
+                        isPushNotification: $userDefaultsManager.isPushNotificationEnabled,
+                        isShowChangeLanguage: $isShowChangeLanguage
+                    )
                     PolicySection(policies: policyViewModel.mockPolicies)
-                    PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
-                        Task{
+                    PrimaryButton(
+                        title: "logout",
+                        icon: "iphone.and.arrow.right.outward",
+                        backgroundColor: .error
+                    ) {
+                        Task {
                             await authViewModel.logout()
                         }
-                    })
-                    .padding(.bottom)
-                    .padding(.top, 8)
+                    }
+                    .padding(.vertical, 8)
                 }
                 .padding(.horizontal)
             }
             .scrollIndicators(.hidden)
         }
-        .navigationTitle(languageManager.localizedString(forKey:  "profile"))
-    }
-}
-#Preview {
-    ContentView()
-        .environmentObject(LanguageManager.shared)
-}
-import Combine
-
-class UserDefaultsManager: ObservableObject {
-    static let shared = UserDefaultsManager()
-    
-    @Published var isPushNotificationEnabled: Bool
-    
-    private init() {
-        let defaults = UserDefaults.standard
-        
-        if defaults.object(forKey: "isPushNotificationEnabled") == nil {
-            defaults.set(false, forKey: "isPushNotificationEnabled")
+        .navigationTitle(languageManager.localizedString(forKey: "profile"))
+        .onAppear {
+            // Ensure UI reflects actual permission state
+            localNotificationManager.getPermissionStatus { granted in
+                DispatchQueue.main.async {
+                    userDefaultsManager.isPushNotificationEnabled = granted
+                }
+            }
         }
-        
-        // Safe to assign AFTER setting defaults
-        self.isPushNotificationEnabled = defaults.bool(forKey: "isPushNotificationEnabled")
     }
-    
-    func togglePushNotification() {
-        isPushNotificationEnabled.toggle()
-        UserDefaults.standard.set(isPushNotificationEnabled, forKey: "isPushNotificationEnabled")
-    }
+}
+
+#Preview {
+    ProfileStudentView()
+        .environmentObject(LanguageManager.shared)
 }

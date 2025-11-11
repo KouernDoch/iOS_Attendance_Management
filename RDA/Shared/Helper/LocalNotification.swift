@@ -1,71 +1,44 @@
 import Foundation
 import UserNotifications
-import Combine
-
-class LocalNotificationManager {
-    static let shared = LocalNotificationManager()
-    private init() {}
+class LocalNotificationManager{
+    let weekdays = [2,3,4,5,6]
+    static var shared = LocalNotificationManager()
     
-    let weekdays = [2, 3, 4, 5, 6]
-
-    func askPermissionIfFirstTime() {
-        let defaults = UserDefaults.standard
-        let hasAskedKey = "hasAskedForNotificationPermission"
-        
-        if !defaults.bool(forKey: hasAskedKey) {
-            defaults.set(true, forKey: hasAskedKey)
-            
-            askPermission { granted in
+    
+    func askPermission(){
+        UNUserNotificationCenter.current()
+            .requestAuthorization(options: [.alert, .sound, .badge]){ success, error in
                 DispatchQueue.main.async {
-                    UserDefaultsManager.shared.isPushNotificationEnabled = granted
-                    if granted {
-                        print("Notifications enabled")
-                        self.reminder()
+                    if success {
+                        print("Success!")
+                        UserDefaultsManager.shared.isPushNotificationEnabled = true
                     } else {
-                        print("Notifications denied")
+                        print("Error: \(error?.localizedDescription ?? "Unknown error")")
+                        UserDefaultsManager.shared.isPushNotificationEnabled = false
                     }
                 }
             }
-        } else {
-            // Already asked — just check current status
-            getPermissionStatus { granted in
-                DispatchQueue.main.async {
-                    UserDefaultsManager.shared.isPushNotificationEnabled = granted
-                }
-            }
-        }
     }
     
-    func askPermission(completion: @escaping (Bool) -> Void) {
-        UNUserNotificationCenter.current()
-            .requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
-                if let error = error {
-                    print("Error requesting permission: \(error.localizedDescription)")
-                    completion(false)
-                    return
-                }
-                completion(granted)
-            }
-    }
-
     func getPermissionStatus(completion: @escaping (Bool) -> Void) {
-        UNUserNotificationCenter.current().getNotificationSettings { settings in
-            switch settings.authorizationStatus {
-            case .authorized, .provisional, .ephemeral:
-                print("Notifications are allowed.")
-                completion(true)
-            case .denied:
-                print("Notifications are denied.")
-                completion(false)
-            case .notDetermined:
-                print("❔ Permission not determined yet.")
-                completion(false)
-            @unknown default:
-                print("Unknown notification status.")
-                completion(false)
+            UNUserNotificationCenter.current().getNotificationSettings { settings in
+                switch settings.authorizationStatus {
+                case .authorized, .provisional, .ephemeral:
+                    print("📱 Notifications are allowed.")
+                    completion(true)
+                case .denied:
+                    print("🚫 Notifications are denied.")
+                    completion(false)
+                case .notDetermined:
+                    print("❔ Permission not determined yet.")
+                    completion(false)
+                @unknown default:
+                    print("⚠️ Unknown notification status.")
+                    completion(false)
+                }
             }
         }
-    }
+    
     func cancelNotifications(){
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         print("Cancel notification!")
@@ -115,3 +88,54 @@ class LocalNotificationManager {
     }
 }
 
+import Combine
+
+class UserDefaultsManager: ObservableObject {
+    static let shared = UserDefaultsManager()
+    
+    @Published var isPushNotificationEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(isPushNotificationEnabled, forKey: "isPushNotificationEnabled")
+        }
+    }
+    
+    private init() {
+        let defaults = UserDefaults.standard
+        
+        // Check if key exists
+        if defaults.object(forKey: "isPushNotificationEnabled") == nil {
+            // Set default value (first launch)
+            
+            defaults.set(true, forKey: "isPushNotificationEnabled")
+            self.isPushNotificationEnabled = true
+        } else {
+            // Load existing value
+            self.isPushNotificationEnabled = defaults.bool(forKey: "isPushNotificationEnabled")
+        }
+        
+        syncNotificationPermissionToToggle()
+    }
+    
+    func togglePushNotification() {
+        isPushNotificationEnabled.toggle()
+    }
+}
+
+
+extension UserDefaultsManager {
+    /// Sync local toggles with the real system permission.
+    /// - If not granted: force toggle OFF.
+    /// - If granted: keep the stored toggle (do nothing).
+    func syncNotificationPermissionToToggle() {
+        LocalNotificationManager.shared.getPermissionStatus { status in
+                    
+            // If the system doesn't allow notifications, force the UI toggle OFF
+            if !status {
+                DispatchQueue.main.async{
+                    self.isPushNotificationEnabled = false
+                }
+            }
+            // If granted, leave isNotificationEnabled as-is (use stored value)
+        }
+    }
+}
