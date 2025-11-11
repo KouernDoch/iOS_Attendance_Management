@@ -96,16 +96,15 @@ class LocalNotificationManager {
     let weekdays = [2, 3, 4, 5, 6]
     static var shared = LocalNotificationManager()
     
-    // FIXED: Added completion handler to return permission result
     func askPermission(completion: @escaping (Bool) -> Void) {
         UNUserNotificationCenter.current()
             .requestAuthorization(options: [.alert, .sound, .badge]) { success, error in
                 DispatchQueue.main.async {
                     if success {
-                        print("✅ Notification permission granted!")
+                        print("Notification permission granted!")
                         completion(true)
                     } else {
-                        print("❌ Notification permission denied: \(error?.localizedDescription ?? "Unknown error")")
+                        print("Notification permission denied: \(error?.localizedDescription ?? "Unknown error")")
                         completion(false)
                     }
                 }
@@ -117,16 +116,16 @@ class LocalNotificationManager {
             DispatchQueue.main.async {
                 switch settings.authorizationStatus {
                 case .authorized, .provisional, .ephemeral:
-                    print("📱 Notifications are allowed.")
+                    print("Notifications are allowed.")
                     completion(true)
                 case .denied:
-                    print("🚫 Notifications are denied.")
+                    print("Notifications are denied.")
                     completion(false)
                 case .notDetermined:
-                    print("❔ Permission not determined yet.")
+                    print("Permission not determined yet.")
                     completion(false)
                 @unknown default:
-                    print("⚠️ Unknown notification status.")
+                    print("Unknown notification status.")
                     completion(false)
                 }
             }
@@ -139,7 +138,6 @@ class LocalNotificationManager {
     }
     
     func scheduleReminders() {
-        // Cancel existing notifications first to avoid duplicates
         cancelNotifications()
         
         sentReminderCheckinNotification()
@@ -169,7 +167,7 @@ class LocalNotificationManager {
             
             UNUserNotificationCenter.current().add(request) { error in
                 if let error = error {
-                    print("❌ Error scheduling check-in notification: \(error)")
+                    print("Error scheduling check-in notification: \(error)")
                 }
             }
         }
@@ -197,7 +195,7 @@ class LocalNotificationManager {
             
             UNUserNotificationCenter.current().add(request) { error in
                 if let error = error {
-                    print("❌ Error scheduling check-out notification: \(error)")
+                    print("Error scheduling check-out notification: \(error)")
                 }
             }
         }
@@ -214,67 +212,56 @@ class UserDefaultsManager: ObservableObject {
     
     @Published var isPushNotificationEnabled: Bool {
         didSet {
-            // Save to UserDefaults whenever the value changes
             UserDefaults.standard.set(isPushNotificationEnabled, forKey: notificationKey)
-            print("💾 Saved notification preference: \(isPushNotificationEnabled)")
+            print("Saved notification preference: \(isPushNotificationEnabled)")
         }
     }
     
     private init() {
-        // Load saved value or use default (true)
         self.isPushNotificationEnabled = UserDefaults.standard.object(forKey: notificationKey) != nil
             ? UserDefaults.standard.bool(forKey: notificationKey)
             : true
         
-        print("📂 Loaded notification preference: \(isPushNotificationEnabled)")
+        print("Loaded notification preference: \(isPushNotificationEnabled)")
         
-        // Sync with actual system permission
         syncNotificationPermissionToToggle()
     }
     
-    /// Sync local toggle with the real system permission.
-    /// - If not granted: force toggle OFF
-    /// - If granted: keep the stored toggle value
     func syncNotificationPermissionToToggle() {
         LocalNotificationManager.shared.getPermissionStatus { [weak self] status in
             guard let self = self else { return }
             
             DispatchQueue.main.async {
-                // If system denies permission, force toggle OFF
                 if !status && self.isPushNotificationEnabled {
-                    print("⚠️ System permission denied - forcing toggle OFF")
+                    print("System permission denied - forcing toggle OFF")
                     self.isPushNotificationEnabled = false
                 }
                 
-                // If permission is granted and toggle is ON, ensure notifications are scheduled
                 if status && self.isPushNotificationEnabled {
-                    print("✅ Synced: Permission granted and toggle ON - scheduling reminders")
+                    print("Synced: Permission granted and toggle ON - scheduling reminders")
                     LocalNotificationManager.shared.scheduleReminders()
                 }
             }
         }
     }
     
-    /// Handle toggle changes with proper permission flow
     func handleNotificationToggle(newValue: Bool, completion: @escaping (Bool) -> Void) {
         if newValue {
             // User wants to enable notifications
             LocalNotificationManager.shared.getPermissionStatus { [weak self] currentStatus in
                 if currentStatus {
-                    // Already authorized - just schedule
-                    print("✅ Already authorized - scheduling reminders")
+                    print("Already authorized - scheduling reminders")
                     LocalNotificationManager.shared.scheduleReminders()
                     completion(true)
                 } else {
-                    // Need to request permission
-                    print("❔ Requesting notification permission...")
+                    print("Requesting notification permission...")
                     LocalNotificationManager.shared.askPermission { [weak self] granted in
                         if granted {
-                            print("✅ Permission granted - scheduling reminders")
+                            print("Permission granted - scheduling reminders")
                             LocalNotificationManager.shared.scheduleReminders()
                             completion(true)
                         } else {
-                            print("❌ Permission denied")
+                            print("Permission denied")
                             completion(false)
                         }
                     }

@@ -55,9 +55,9 @@ struct ContentView: View {
             .onAppear {
 //                LocalNotificationManager.shared.askPermission(completion: <#(Bool) -> Void#>)
 //                LocalNotificationManager.shared.cancelNotifications()
-//                if role != .admin {
-//                    LocalNotificationManager.shared.reminder()
-//                }
+                if role != .admin {
+                    LocalNotificationManager.shared.scheduleReminders()
+                }
                 if biometricManager.isSupportBiometric() {
                     switch biometricManager.biometricType() {
                     case .faceID:
