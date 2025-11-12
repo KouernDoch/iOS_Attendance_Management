@@ -1,7 +1,7 @@
 
 
 import SwiftUI
-
+@MainActor
 final class StudentStatisticViewModel: ObservableObject {
     @Published var isLoding: Bool = false
     @Published var errorMessage: String?
