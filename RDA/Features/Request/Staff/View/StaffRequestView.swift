@@ -62,8 +62,8 @@ struct StaffRequestView : View {
                                     
                                     if tabname == "Leave" {
                                         if(leaveViewModel.leaveRequestListResponse.isEmpty){
-                                            Text("\(leaveViewModel.errorMessage ?? "")")
-                                                .foregroundStyle(.red)
+                                            Text("You don't have any leave request")
+                                                .foregroundStyle(.primary)
                                         }
                                         ForEach(leaveViewModel.leaveRequestListResponse, id: \.leaveID){ item in
                                             NavigationLink(
@@ -76,17 +76,53 @@ struct StaffRequestView : View {
                                     
                                     if(tabname == "Permission"){
                                         if(permissionViewModel.permissionResponse?.status != "OK"){
-                                            Text("\(permissionViewModel.errorMessage ?? "")")
-                                                .foregroundStyle(.red)
+                                            Text("You don't have any permission request")
+                                                .foregroundStyle(.primary)
                                         }
-                                        ForEach(permissionViewModel.permissionResponseList, id: \.permissionID){ item in
+                                        
+                                        ForEach(permissionViewModel.permissionResponseList, id: \.permissionID) { item in
                                             NavigationLink(
-                                                destination: StaffPermissionDetailRequestView(role: role, status: item.status, permissionId: item.permissionID, permissionViewModel: permissionViewModel)
-                                            ){
-                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.requestTime ?? "2-hour", status: .constant(item.status))
+                                                destination: StaffPermissionDetailRequestView(
+                                                    role: role,
+                                                    status: item.status,
+                                                    permissionId: item.permissionID,
+                                                    permissionViewModel: permissionViewModel
+                                                )
+                                            ) {
+                                                CustomRequestCard(
+                                                    title: item.categoryType,
+                                                    desc: item.reason,
+                                                    date: item.requestDate,
+                                                    time: item.requestTime ?? "2-hour",
+                                                    status: .constant(item.status)
+                                                )
+                                            }
+                                            .onAppear {
+                                                permissionViewModel.loadMoreIfNeeded(currentItem: item)
                                             }
                                         }
+                                        
+                                        if permissionViewModel.isLoadingMore {
+                                            VStack(spacing: 12) {
+//                                                ProgressView()
+//                                                    .scaleEffect(1.2)
+//                                                    .tint(.blue)
+                                            
+                                                Image("kru")
+                                                    .resizable()
+                                                    .frame(width: 40, height: 40)
+                                                    .foregroundColor(.gray)
+                                                    .clipShape(Circle())
+                                                Text("Loading more permissions...")
+                                                    .font(.subheadline)
+                                                    .foregroundStyle(.secondary)
+                                            }
+                                            .frame(maxWidth: .infinity)
+                                            .frame(height: 100)
+                                            .background(Color(.systemBackground))
+                                        }
                                     }
+                                    
                                     if tabname == "Overtime" {
                                         ForEach(mockDataViewModel.overtimeList, id: \.overtimeID) { item in
                                             NavigationLink(
@@ -102,11 +138,41 @@ struct StaffRequestView : View {
                                             }
                                         }
                                     }
-
+                                    
                                 }
                                 .padding(.vertical)
                                 .id(tabname)
                                 .id(refreshID)
+                                .overlay {
+                                    
+                                    if permissionViewModel.isLoading {
+                                        ZStack {
+                                            Color.black.opacity(0.2)
+                                                .ignoresSafeArea()
+                                            
+                                            VStack(spacing: 12) {
+                                                ProgressView()
+                                                    .scaleEffect(1.5)
+                                                Text("Loading permissions...")
+                                                    .font(.headline)
+                                            }
+                                            .padding(24)
+                                            .background(Color(.systemBackground))
+                                            .cornerRadius(12)
+                                            .shadow(radius: 10)
+                                        }
+                                    }
+                                }
+                                .refreshable {
+                                    permissionViewModel.refresh()
+                                }
+                                .onAppear {
+                                    if permissionViewModel.permissionResponseList.isEmpty {
+                                        permissionViewModel.getRequestPermission()
+                                    }
+                                }
+                                
+                                
                             }
                             .padding(.top, -8)
                         }
@@ -131,20 +197,14 @@ struct StaffRequestView : View {
                     }
                 }
             }
-//            .onReceive(permissionViewModel.$permissionResponseList){ newLeaveList in
-//                refreshID = UUID()
-//            }
             .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
-//                leaveViewModel.getAllLeaveRequest()
-//                refreshID = UUID()
+                //                leaveViewModel.getAllLeaveRequest()
+                //                refreshID = UUID()
             }
-//            
             .onAppear {
-                permissionViewModel.getRequestPermission(page: "1", size: "5")
+                //permissionViewModel.getRequestPermission(page: "1", size: "5")
                 leaveViewModel.getAllLeaveRequest()
             }
-            
-
         }
     }
 }

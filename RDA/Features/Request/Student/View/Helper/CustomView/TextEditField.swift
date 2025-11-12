@@ -47,7 +47,7 @@ struct TextEditField: View {
                             }
                             Spacer()
                         }
-                        .frame(width: .infinity, height: height)
+                        .frame(height: height)
                         .padding()
                         .cornerRadius(10)
                         .allowsHitTesting(false)
@@ -121,13 +121,14 @@ struct TextEditField: View {
                 .animation(.easeInOut, value: showValidationError)
             }
         }
-        .onChange(of: briefReason) { newValue in
+        .onChange(of: briefReason) {
             if briefReason.isEmpty {
-                
-            } else{
+                // handle empty case
+            } else {
                 validateReason()
             }
         }
+
     }
         
     
