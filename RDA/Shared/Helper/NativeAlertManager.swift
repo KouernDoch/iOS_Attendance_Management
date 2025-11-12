@@ -1,14 +1,6 @@
-//
-//  NativeAlertManager.swift
-//  RDA
-//
-//  Created by Apple on 11/12/25.
-//
-
 
 import SwiftUI
 
-// MARK: - Native Alert Manager
 class NativeAlertManager: ObservableObject {
     @Published var alert: NativeAlertConfig?
     
@@ -16,7 +8,6 @@ class NativeAlertManager: ObservableObject {
     
     private init() {}
     
-    // MARK: - Show Methods
     func show(_ alert: NativeAlertConfig) {
         self.alert = alert
     }
