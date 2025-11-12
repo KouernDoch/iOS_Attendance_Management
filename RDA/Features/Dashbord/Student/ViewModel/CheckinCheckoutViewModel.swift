@@ -18,6 +18,10 @@ class CheckinCheckoutViewModel: ObservableObject{
             }
         }catch{
             errorMessage = error.localizedDescription
+            NativeAlertManager.shared.showSuccess(
+                title: "Error!",
+                message: error.localizedDescription
+            )
         }
         isLoading = false
     }

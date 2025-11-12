@@ -19,6 +19,8 @@ struct StudentHome: View {
     
     @State var showingCustomAlert: Bool = false
     
+    @StateObject private var alertManager = NativeAlertManager.shared
+    
     var body: some View {
         GeometryReader { geo in
             ZStack{
@@ -55,12 +57,10 @@ struct StudentHome: View {
                                 .fontWeight(.semibold)
                             StuMultiGaugeView()
                                 .frame(height: geo.size.width * 0.31)
-                            //                            AttendanceStatisticsView()
                             Text(languageManager.localizedString(forKey: "extra_activity"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
                             ExtraActivityCardView(geo: geo, id: "")
-                            
                         }
                         .padding(.horizontal)
                         .padding(.bottom)
@@ -75,9 +75,7 @@ struct StudentHome: View {
                         }
                     }
                     .background(.clear)
-                    if let error = checkinCheckoutViewModel.errorMessage {
-                        Text("Error: \(error)")
-                    }
+                    
                 }
                 .scrollIndicators(.hidden)
                 if showSuccessMessage {
@@ -97,6 +95,7 @@ struct StudentHome: View {
                 showSuccessMessage = false
             }
         }
+        .nativeAlert(alert: $alertManager.alert)
     }
     private func performAction() {
         withAnimation(.spring()) {
