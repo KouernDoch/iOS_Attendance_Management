@@ -59,4 +59,10 @@ enum APIEndpoints {
     static var studentStatistic: String{
         return "\(baseURL)/attendance/statistics"
     }
+    static var checkin: String{
+        return "\(baseURL)/attendanceV2/checkin"
+    }
+    static var checkout: String{
+        return "\(baseURL)/attendanceV2/checkout"
+    }
 }
