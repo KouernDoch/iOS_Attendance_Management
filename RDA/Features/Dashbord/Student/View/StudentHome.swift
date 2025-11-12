@@ -86,9 +86,15 @@ struct StudentHome: View {
             }
             .onChange(of: isUnlocked) { oldValue, newValue in
                 if newValue == true {
-                    print("cascac__________\(newValue)")
                     isUnlock = true
                 }
+            }
+        }
+        .onChange(of: checkinCheckoutViewModel.isSuccess){
+            if checkinCheckoutViewModel.isSuccess {
+                showSuccessMessage = true
+            }else{
+                showSuccessMessage = false
             }
         }
     }
@@ -112,7 +118,6 @@ struct StudentHome: View {
                     }
                     attendanceStudentViewModel.checkOutTime = Date()
                 }
-                showSuccessMessage = true
             }
         }
     }
