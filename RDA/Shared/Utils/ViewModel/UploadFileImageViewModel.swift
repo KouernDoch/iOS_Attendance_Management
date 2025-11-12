@@ -29,7 +29,7 @@ final class UploadFileImageViewModel: ObservableObject {
             
             let response = try await NetworkManager.shared.patchData(
                 to: updateURL,
-                type: AdminProfileModel.self
+                requiresAuth: true, type: AdminProfileModel.self
             )
             
             self.user = response

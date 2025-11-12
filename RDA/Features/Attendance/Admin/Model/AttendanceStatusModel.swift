@@ -90,5 +90,27 @@ enum AttendanceStatus: String, CaseIterable, Codable, Hashable {
         case .missCheckOut: return "miss_check_out"
         }
     }
+    
+    init(fromBackend status: String) {
+        switch status.uppercased() {
+        case "ON_TIME", "CHECK_IN":
+            self = .checkIn
+        case "LATE", "LATE_CHECK_IN":
+            self = .lateCheckIn
+        case "CHECK_OUT":
+            self = .checkOut
+        case "EARLY_LEAVE", "EARLY_CHECK_OUT":
+            self = .earlyCheckOut
+        case "PERMISSION":
+            self = .permission
+        case "MISS_CHECK_IN":
+            self = .missCheckIn
+        case "MISS_CHECK_OUT":
+            self = .missCheckOut
+        default:
+            self = .permission // or a default case if needed
+        }
+    }
+
 }
 

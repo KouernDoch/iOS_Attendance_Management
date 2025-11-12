@@ -20,7 +20,7 @@ struct ProfileAdminView: View{
             ScrollView{
                 VStack(alignment: .leading){
                     ProfileContent(role: .admin)
-                    SettingSection(isPushNotification: $isPushNotification, isShowChangeLanguage: $isShowChangeLanguage)
+                    SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
                     FormDownloadExcell()
                         .padding(.bottom)
                         .padding(.top, 8)

@@ -56,4 +56,7 @@ enum APIEndpoints {
     static var StandbyInstructorByID: String{
         return "\(baseURL)/standby-instructor"
     }
+    static var studentStatistic: String{
+        return "\(baseURL)/attendance/statistics"
+    }
 }

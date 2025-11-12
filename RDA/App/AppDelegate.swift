@@ -59,7 +59,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 }
 
 
-
 //class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate, MessagingDelegate {
 //    static var orientationLock = UIInterfaceOrientationMask.portrait
 //    
@@ -80,11 +79,11 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 //        print("💡 Running on Simulator — using mock tokens")
 //        
 //        // Simulated Device ID
-//        let simulatedDeviceId = "12345678-90ab-cdef-1234-567890abcdef"
+//        let simulatedDeviceId = "43e3714fb83d50967be27752d8c04647a606dc4f0b2f6e8bbbed729313f782db"
 //        KeychainWrapper.standard.set(simulatedDeviceId, forKey: Authentication.KeychainKey.deviceID.rawValue)
 //        
 //        // Simulated FCM Token
-//        let simulatedFcmToken = "dGVzdF9mY21fdG9rZW5fYWRtaW5femV4eXN3ZGN2YnJubXNwaXFxb2xnamhraGZkc2F6eHl3dXRjcXBvaWUycnR5dWkzb3BsYWtz"
+//        let simulatedFcmToken = "faxg2vGgcEgVssOYqOecvY:APA91bG3LIbVejHfdoXLH6uE9nt5vuvY1LgXCsB3DkbMtmfZFAoCpAOngf7071-FOaOzvqJQpPQo--4EZSn2GiXTFED1Mbd4OTyS5WZsYjBsjrDqiuHT4t4"
 //        KeychainWrapper.standard.set(simulatedFcmToken, forKey: Authentication.KeychainKey.fcmToken.rawValue)
 //        
 //        print("🆔 Simulated Device ID:", simulatedDeviceId)
