@@ -19,7 +19,7 @@ struct ProfileAdminView: View{
         NavigationStack{
             ScrollView{
                 VStack(alignment: .leading){
-                    ProfileContent(role: .admin)
+                    ProfileContent(adminProfileViewModel: adminProfileViewModel, role: .admin)
                     SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
                     FormDownloadExcell()
                         .padding(.bottom)
@@ -28,6 +28,12 @@ struct ProfileAdminView: View{
                 .padding(.horizontal)
             }
             .scrollIndicators(.hidden)
+            .task {
+                await adminProfileViewModel.loadAdminProfile()
+            }
+            .refreshable {
+                await adminProfileViewModel.loadAdminProfile()
+            }
         }
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {

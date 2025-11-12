@@ -19,6 +19,10 @@ struct StudentHome: View {
     
     @State var showingCustomAlert: Bool = false
     
+    @StateObject private var alertManager = NativeAlertManager.shared
+    
+    @State var isClose: Bool = false
+    
     var body: some View {
         GeometryReader { geo in
             ZStack{
@@ -55,29 +59,28 @@ struct StudentHome: View {
                                 .fontWeight(.semibold)
                             StuMultiGaugeView()
                                 .frame(height: geo.size.width * 0.31)
-                            //                            AttendanceStatisticsView()
                             Text(languageManager.localizedString(forKey: "extra_activity"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
                             ExtraActivityCardView(geo: geo, id: "")
-                            
                         }
                         .padding(.horizontal)
                         .padding(.bottom)
                     }
+
                     VStack{
                         if (isUnlock && !showSuccessMessage) {
-                            SwipeButtonView(
-                                currentAction: currentAction,
-                                swipeOffset: $swipeOffset,
-                                onComplete: performAction
-                            )
+                            if !isClose{
+                                SwipeButtonView(
+                                    currentAction: currentAction,
+                                    swipeOffset: $swipeOffset,
+                                    onComplete: performAction
+                                )
+                            }
                         }
                     }
                     .background(.clear)
-                    if let error = checkinCheckoutViewModel.errorMessage {
-                        Text("Error: \(error)")
-                    }
+                    
                 }
                 .scrollIndicators(.hidden)
                 if showSuccessMessage {
@@ -86,17 +89,19 @@ struct StudentHome: View {
             }
             .onChange(of: isUnlocked) { oldValue, newValue in
                 if newValue == true {
-                    print("cascac__________\(newValue)")
                     isUnlock = true
+                    isClose = false
                 }
             }
         }
+        .nativeAlert(alert: $alertManager.alert)
     }
     private func performAction() {
         withAnimation(.spring()) {
             swipeOffset = 250
             if showSuccessMessage == false {
                 swipeOffset = 0
+                isClose = true
             }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
@@ -105,14 +110,17 @@ struct StudentHome: View {
                     Task{
                         await checkinCheckoutViewModel.checkin()
                     }
-                    attendanceStudentViewModel.checkInTime = Date()
+                    if checkinCheckoutViewModel.isSuccess{
+                        attendanceStudentViewModel.checkInTime = Date()
+                    }
                 } else {
                     Task{
                         await checkinCheckoutViewModel.checkout()
                     }
-                    attendanceStudentViewModel.checkOutTime = Date()
+                    if checkinCheckoutViewModel.isSuccess{
+                        attendanceStudentViewModel.checkOutTime = Date()
+                    }
                 }
-                showSuccessMessage = true
             }
         }
     }

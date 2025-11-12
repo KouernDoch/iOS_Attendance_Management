@@ -8,6 +8,7 @@ struct ProfileStudentView: View{
     @StateObject var  policyViewModel = PolicyViewModel()
     @StateObject private var auth = Authentication.shared
     @StateObject var authViewModel = AuthViewModel()
+    @StateObject private var adminProfileViewModel = ProfileAdminViewModel()
          
     @State var isShowChangeLanguage: Bool = false
     @State var isPushNotification: Bool = true
@@ -19,7 +20,7 @@ struct ProfileStudentView: View{
         NavigationStack{
             ScrollView{
                 VStack(alignment: .leading){
-                    ProfileContent(role: .student)
+                    ProfileContent(adminProfileViewModel: adminProfileViewModel, role: .student)
                     SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
                     PolicySection(policies: policyViewModel.mockPolicies)
                     PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
@@ -34,6 +35,12 @@ struct ProfileStudentView: View{
                 .padding(.horizontal)
             }
             .scrollIndicators(.hidden)
+            .task {
+                await adminProfileViewModel.loadAdminProfile()
+            }
+            .refreshable {
+                await adminProfileViewModel.loadAdminProfile()
+            }
         }
         .navigationTitle(languageManager.localizedString(forKey:  "profile"))
     }

@@ -6,14 +6,23 @@ class CheckinCheckoutViewModel: ObservableObject{
     
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
+    @Published var isSuccess: Bool = false
     
     func checkin() async{
         do{
             isLoading = true
             let response = try await DashboardService.shared.checkin()
             checkinCheckoutResponse = response
+            if response.status == "CREATED"{
+                isSuccess = true
+            }
         }catch{
+            isSuccess = false
             errorMessage = error.localizedDescription
+            NativeAlertManager.shared.showError(
+                title: "Error!",
+                message: error.localizedDescription
+            )
         }
         isLoading = false
     }
