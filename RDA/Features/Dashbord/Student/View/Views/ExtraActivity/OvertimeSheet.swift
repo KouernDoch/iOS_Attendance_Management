@@ -41,11 +41,12 @@ struct OvertimeSheet: View {
                     .background(.warning.opacity(0.15))
                     .cornerRadius(geo.size.width * 0.025)
             }
+            .padding(.top, 20)
             
             // Attendee card
 //            LazyVStack(spacing: 12) {
                 ScrollView{
-                    LazyVStack(spacing: 12) {
+                    LazyVStack(spacing: 16) {
                         if standbyInstructorViewModel.isLoading{
                             OvertimeCardSkeleton()
                         }else{
@@ -65,7 +66,7 @@ struct OvertimeSheet: View {
                                     durationTitle: languageManager.localizedString(forKey: "duration")
                                 )
                             }
-                            .frame(height: 120)
+                            .frame(height: 110)
                         }
                     }
                     .task {
@@ -73,17 +74,19 @@ struct OvertimeSheet: View {
 //                        count = standbyInstructorViewModel.instructorResponse.count
                     }
 //                    "aa11cdcd-e347-46fc-b142-fe658f02df7c"
-                
-                Button(action: {
-                    onJoinTap()
-                }) {
-                    Text(languageManager.localizedString(forKey: "join_overtime"))
-                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
-                        .background(.secon)
-                        .cornerRadius(geo.size.width * 0.03)
-                }
+                    
+//                    .safeAreaInset(edge: .bottom) {
+                        Button(action: {
+                            onJoinTap()
+                        }) {
+                            Text(languageManager.localizedString(forKey: "join_overtime"))
+                                .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+                                .background(.secon)
+                                .cornerRadius(geo.size.width * 0.03)
+                        }
+//                    }
             }
         }
         .padding(.horizontal)

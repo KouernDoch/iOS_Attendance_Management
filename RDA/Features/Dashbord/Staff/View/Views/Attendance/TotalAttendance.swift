@@ -65,19 +65,23 @@ struct SegmentedRingGaugeStaff: View {
 struct TotalAttendanceCard: View {
     
     @EnvironmentObject var languageManager: LanguageManager
-    
-    let presentCount: Double
-    let lateCount: Double
-    
-    var totalAttendance: Double{
-        presentCount + lateCount
-    }
-    
     @Environment(\.colorScheme) var colorScheme
+
+//    let presentCount: Double
+//    let lateCount: Double
+//    var totalAttendance: Double{
+//        presentCount + lateCount
+//    }
+    
+    @StateObject var staffStatisticViewModel = StaffStatisticViewModel()
+    
     
     var geo: GeometryProxy
     var body: some View {
         VStack (alignment: .leading){
+            
+            let totalAttendance = Double(staffStatisticViewModel.staffStatisticModelStaffStats?.totalAttendance ?? 0)
+
             VStack(alignment: .leading) {
                 Text(languageManager.localizedString(forKey: "statistic"))
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))

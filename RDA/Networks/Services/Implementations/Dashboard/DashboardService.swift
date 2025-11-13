@@ -15,4 +15,16 @@ class DashboardService: DashboardProtocol {
         let response = try await NetworkManager.shared.fetchData(from: "\(APIEndpoints.StandbyInstructorByID)/\(instructorID)", method: .GET, type: InstructorResponse.self, requiresAuth: true)
         return response
     }
+    func getStudentStatistic() async throws -> StudentStatisticModel{
+        let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.statistic, method: .GET, type: StudentStatisticModel.self, requiresAuth: true)
+        return response
+    }
+    func checkin() async throws -> CheckinCheckoutModel{
+        let response = try await NetworkManager.shared.postData(to: APIEndpoints.checkin, requiresAuth: true, type: CheckinCheckoutModel.self)
+        return response
+    }
+    func checkout() async throws -> CheckinCheckoutModel{
+        let response = try await NetworkManager.shared.postData(to: APIEndpoints.checkout, requiresAuth: true, type: CheckinCheckoutModel.self)
+        return response
+    }
 }

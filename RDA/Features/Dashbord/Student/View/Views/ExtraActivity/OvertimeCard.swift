@@ -124,7 +124,7 @@ struct OvertimeCard: View {
             HStack(spacing: 0) {
                 Rectangle()
                     .fill(Color.random())
-                    .frame(width: 5)
+                    .frame(width: 5, height: geometry.size.width * 0.23)
                     .cornerRadius(3)
                     .padding(.vertical)
                     .padding(.leading)

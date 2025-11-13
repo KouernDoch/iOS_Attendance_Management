@@ -107,7 +107,9 @@ struct CustomTabBar: View {
         } else {
             return AnyView(
                 Button(action: {
-                    selectedTab = tab.id
+                    withAnimation(.spring){
+                        selectedTab = tab.id
+                    }
                 }) {
                     VStack(spacing: responsiveSpacing(geometry)) {
                         Image(systemName: tab.icon == "faceid" && role == .admin ? "calendar.badge.clock" : tab.icon)
