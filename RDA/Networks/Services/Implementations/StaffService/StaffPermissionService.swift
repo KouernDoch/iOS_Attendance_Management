@@ -10,18 +10,59 @@ import Combine
 
 
 class StaffPermissionService {
-    private let baseURL = URL(string: "http://96.9.81.187:9091/api/v1/permission/own/permission?page=1&size=10")!
+    //private let baseURL = URL(string: "http://96.9.81.187:9091/api/v1/permission/own/permission?page=1&size=10")!
     private let cancellables = Set<AnyCancellable>()
     let token = Authentication.shared.getAccessToken()
-    func getAllOwnPermission(page: String, size: String) -> AnyPublisher<StaffPermissionResponse, Error> {
+    var page: Int = 1
+    var lastVisiblePage: Int = -1
+    
+    
+//    func getAllOwnPermission(page: String, size: String) -> AnyPublisher<StaffPermissionResponse, Error> {
+//        let url = URL(string: "\(APIEndpoints.baseURL)/permission/own/permission?page=\(page)&size=\(size)")!
+//        var request = URLRequest(url: url)
+//        request.httpMethod = "GET"
+//        request.setValue("application/json", forHTTPHeaderField: "accept")
+//        request.setValue(
+//            "Bearer \(token ?? "")",
+//            forHTTPHeaderField: "Authorization"
+//        )
+//        
+//        let decoder = JSONDecoder()
+//        
+//        return URLSession.shared.dataTaskPublisher(for: request)
+//            .tryMap { result -> Data in
+//                guard let response = result.response as? HTTPURLResponse else {
+//                    throw URLError(.badServerResponse)
+//                }
+//                
+//                print("📡 Response status code: \(response.statusCode)")
+//                
+//                guard (200...299).contains(response.statusCode) else {
+//                    // Print response for debugging
+//                    if let jsonString = String(data: result.data, encoding: .utf8) {
+//                        print("❌ Error response: \(jsonString)")
+//                    }
+//                    throw URLError(.badServerResponse)
+//                }
+//                
+//                
+////                if let jsonString = String(data: result.data, encoding: .utf8) {
+////                    print("✅ Response data: \(jsonString)")
+////                }
+//                
+//                return result.data
+//            }
+//            .decode(type: StaffPermissionResponse.self, decoder: decoder)
+//            .receive(on: DispatchQueue.main)
+//            .eraseToAnyPublisher()
+//    }
+    
+    func getAllOwnPermission(page: Int, size: Int) -> AnyPublisher<StaffPermissionResponse, Error> {
         let url = URL(string: "\(APIEndpoints.baseURL)/permission/own/permission?page=\(page)&size=\(size)")!
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "accept")
-        request.setValue(
-            "Bearer \(token ?? "")",
-            forHTTPHeaderField: "Authorization"
-        )
+        request.setValue("Bearer \(token ?? "")", forHTTPHeaderField: "Authorization")
         
         let decoder = JSONDecoder()
         
@@ -34,17 +75,11 @@ class StaffPermissionService {
                 print("📡 Response status code: \(response.statusCode)")
                 
                 guard (200...299).contains(response.statusCode) else {
-                    // Print response for debugging
                     if let jsonString = String(data: result.data, encoding: .utf8) {
                         print("❌ Error response: \(jsonString)")
                     }
                     throw URLError(.badServerResponse)
                 }
-                
-                
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
                 
                 return result.data
             }

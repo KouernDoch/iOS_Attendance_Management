@@ -33,6 +33,8 @@ struct StaffHome: View {
     
     @State var showingAlertCustom: Bool = false
     
+    @StateObject var staffStatisticViewModel = StaffStatisticViewModel()
+    
     
     var body: some View {
         GeometryReader { geo in
@@ -43,10 +45,14 @@ struct StaffHome: View {
             let currentDay = Double(calendar.component(.day, from: today))
             let totalDays = Double(calendar.daysInMonth(for: today))
             
-            let lateCount: Double = 1
-            let absentCount: Double = 0
+//            let lateCount: Double = 1
+//            let absentCount: Double = 0
+//            
+//            let presentCount = max(0, currentDay - (lateCount + absentCount))
             
-            let presentCount = max(0, currentDay - (lateCount + absentCount))
+            let late = Double(staffStatisticViewModel.staffStatisticModelStaffStats?.late ?? 0)
+            let absent = Double(staffStatisticViewModel.staffStatisticModelStaffStats?.absent ?? 0)
+            let present = Double(staffStatisticViewModel.staffStatisticModelStaffStats?.present ?? 0)
             
             ZStack{
                 VStack(alignment: .center){
@@ -60,7 +66,7 @@ struct StaffHome: View {
                                 .fontWeight(.semibold)
                             Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
                                 GridRow {
-                                    TotalAttendanceCard(presentCount: presentCount, lateCount: lateCount, geo: geo)
+                                    TotalAttendanceCard(geo: geo)
                                     Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
                                         GridRow {
                                             CheckInInfoView(
@@ -84,7 +90,7 @@ struct StaffHome: View {
                             //                                .frame(height: geo.size.width * 0.31)
                             HStack (spacing: 20){
                                 StaffGaugeChartView(
-                                    value: presentCount,
+                                    value: present,
                                     maxValue: totalDays,
                                     backgroundColor: presentBGColor,
                                     foregroundColor: presentColor,
@@ -93,7 +99,7 @@ struct StaffHome: View {
                                 )
                                 
                                 StaffGaugeChartView(
-                                    value: lateCount,
+                                    value: late,
                                     maxValue: totalDays,
                                     backgroundColor: lateBGColor,
                                     foregroundColor: lateColor,
@@ -102,7 +108,7 @@ struct StaffHome: View {
                                 )
                                 
                                 StaffGaugeChartView(
-                                    value: absentCount,
+                                    value: absent,
                                     maxValue: totalDays,
                                     backgroundColor: absentBGColor,
                                     foregroundColor: absentColor,

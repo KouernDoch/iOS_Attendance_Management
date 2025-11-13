@@ -108,8 +108,10 @@ final class BiometricManager: ObservableObject {
                 localizedReason: "Unlock using FaceID/Finger Print"
             ) { success, authError in
                 DispatchQueue.main.async {
+//                    playSound(success: success)
+                    playCustomSound(named: "succes", withExtension: "wav")
                     if success {
-                        print("✅ Auth success")
+                        print("Auth success")
                         completionHandler(true, nil)
                     } else {
                         // Check if user cancelled - don't show popup for cancel
@@ -162,4 +164,24 @@ final class BiometricManager: ObservableObject {
             return "Authentication failed. Please try again."
         }
     }
+}
+import AudioToolbox
+import UIKit
+func playSound(success: Bool){
+    let generatetor = UINotificationFeedbackGenerator()
+    generatetor.prepare()
+    generatetor.notificationOccurred(success ? .success : .error)
+    let soundID: SystemSoundID = success ? 1057 : 1000
+    AudioServicesPlaySystemSound(soundID)
+}
+
+func playCustomSound(named name: String, withExtension ext: String) {
+    guard let url = Bundle.main.url(forResource: name, withExtension: ext) else {
+        print("Sound file not found")
+        return
+    }
+    
+    var soundID: SystemSoundID = 0
+    AudioServicesCreateSystemSoundID(url as CFURL, &soundID)
+    AudioServicesPlaySystemSound(soundID)
 }
