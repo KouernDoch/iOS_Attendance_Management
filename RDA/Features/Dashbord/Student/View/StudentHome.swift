@@ -3,25 +3,21 @@ import SwiftUI
 struct StudentHome: View {
     @EnvironmentObject var languageManager: LanguageManager
     
-    @StateObject var attendanceStudentViewModel = AttenanceStudentViewModel()
     @StateObject var studentAttendanceViewModel = StudentAttendanceViewModel()
-    
+    @StateObject var attendanceStudentViewModel = AttenanceStudentViewModel()
     @StateObject var checkinCheckoutViewModel = CheckinCheckoutViewModel()
-    
-    @State private var isVerified = false
-    @State private var showSuccessMessage = false
-    @AppStorage("check_student") private var currentAction: ActionType = .checkIn
-    @State private var swipeOffset: CGFloat = 0
-    @State var role: UserRoles = .student
-    
-    @Binding var isUnlocked: Bool
-    @State var isUnlock: Bool = false
-    
-    @State var showingCustomAlert: Bool = false
-    
     @StateObject private var alertManager = NativeAlertManager.shared
     
+    @AppStorage("check_student") private var currentAction: ActionType = .checkIn
+    @State private var showSuccessMessage = false
+    @State var showingCustomAlert: Bool = false
+    @State private var swipeOffset: CGFloat = 0
+    @State private var isVerified = false
+    @State var role: UserRoles = .student
+    @State var isUnlock: Bool = false
+        
     @State var isClose: Bool = false
+    @Binding var isUnlocked: Bool
     
     var body: some View {
         GeometryReader { geo in
