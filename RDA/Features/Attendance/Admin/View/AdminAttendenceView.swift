@@ -103,7 +103,7 @@ struct AdminAttendenceView: View {
                                 AdminAttendanceCard(
                                     fullName: da.attendanceUserDTO?.userName ?? "Unknown",
                                     image: (da.attendanceUserDTO?.imageURL)!,
-                                    info: (da.attendanceUserDTO?.info)!,
+                                    info: da.attendanceUserDTO?.info ?? "",
                                     date: da.createAt ?? "--",
                                     checkInTime: adminViewModel.formatCheckInTime(da.checkIn ?? ""),
                                     checkInStatus: checkInStatusText,
@@ -150,7 +150,7 @@ struct AdminAttendenceView: View {
                         }
                         else {
                             EmptyCard()
-                                .frame(height: geometry.frame(in: .local).height)
+                                .frame(height: geometry.size.height)
                                 .listRowSeparator(.hidden)
                         }
                     }

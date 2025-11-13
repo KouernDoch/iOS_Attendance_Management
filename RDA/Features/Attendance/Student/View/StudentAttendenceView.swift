@@ -66,7 +66,9 @@ struct StudentAttendenceView: View {
                                         )
                                     }
                                 } else {
-                                    EmptyCard(languageManager: _languageManager)
+                                    EmptyCard()
+                                    .frame(height: geometry.size.height)
+                                    .listRowSeparator(.hidden)
                                 }
                             }
                             .padding(.horizontal)

@@ -108,8 +108,13 @@ class AttendanceService: AttendanceServiceProtocol {
         )
     }
     
-    
-    
-    
+    func getRoleFilterAttendance(role: String) async throws -> AdminAttendanceResponse {
+        return try await NetworkManager.shared.fetchData(
+            from: AttendanceEndPoints.filterByRole(role: role),
+            method: .GET,
+            type: AdminAttendanceResponse.self,
+            requiresAuth: true
+        )
+    }
 }
 

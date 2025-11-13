@@ -41,6 +41,12 @@ enum AttendanceEndPoints {
         return "\(baseURL)/attendanceV2/admin/all"
     }
     
+    // admin for filter
+    
+    static func filterByRole(role : String) -> String {
+        return "\(baseURL)/attendanceV2/admin/all?page=1&size=10&role=\(role)"
+    }
+        
     
     
 

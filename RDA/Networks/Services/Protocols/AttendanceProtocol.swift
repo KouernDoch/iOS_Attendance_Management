@@ -22,6 +22,12 @@ protocol AttendanceServiceProtocol {
     // staff
     func getOwnStaffAttendance() async throws -> StaffAttendanceResponse
     
+    
+    // admin
     func getAllAttendance() async throws -> AdminAttendanceResponse
+    
+    // admin filter role
+    
+    func getRoleFilterAttendance(role: String) async throws -> AdminAttendanceResponse
     
 }

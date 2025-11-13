@@ -48,6 +48,7 @@ struct ProfileAdminView: View{
                     
                     Button(role: .destructive, action: {
                         Task {
+                            Authentication.shared.logout()
                             await authViewModel.logout()
                         }
                     }) {

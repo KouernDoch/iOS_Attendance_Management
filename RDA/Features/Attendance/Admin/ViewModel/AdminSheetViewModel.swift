@@ -24,6 +24,13 @@ class AdminSheetViewModel : ObservableObject {
     @Published var dateLeftValidationState : ValidationState = .valid
     @Published var dateRightValidationState : ValidationState = .valid
     
+    @Published var data : AdminAttendanceResponse?
+    @Published var adminPayload: AdminPayload?
+
+    
+    
+    @Published var errorMessage : String?
+    
     private var cancelables = Set<AnyCancellable>()
     init() {
         $selectFilterDateLeft
@@ -41,6 +48,21 @@ class AdminSheetViewModel : ObservableObject {
                     }
                     .assign(to: &$dateLeftValidationState)
     }
+    
+    
+    
+    func filterByRole(role : String) async {
+        do {
+            let response = try await AttendanceService.shared.getRoleFilterAttendance(role: role)
+            print("Data Nov Nis :", response)
+            data = response
+            adminPayload = response.payload
+        } catch {
+            errorMessage = error.localizedDescription
+            print("Fetch min ban te :", error.localizedDescription)
+        }
+    }
+
     
     
     func minEndDate() -> Date {

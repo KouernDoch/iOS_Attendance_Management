@@ -74,23 +74,19 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 //        FirebaseApp.configure()
 //        Messaging.messaging().delegate = self
 //        
-//        // ✅ Request permission for notifications (only on real device)
-//        #if targetEnvironment(simulator)
 //        print("💡 Running on Simulator — using mock tokens")
 //        
 //        // Simulated Device ID
-//        let simulatedDeviceId = "123asd"
+//        let simulatedDeviceId = "43e3714fb83d50967be27752d8c04647a606dc4f0b2f6e8bbbed729313f782db"
 //        KeychainWrapper.standard.set(simulatedDeviceId, forKey: Authentication.KeychainKey.deviceID.rawValue)
 //        
 //        // Simulated FCM Token
-//        let simulatedFcmToken = "123asd"
+//        let simulatedFcmToken = "faxg2vGgcEgVssOYqOecvY:APA91bG3LIbVejHfdoXLH6uE9nt5vuvY1LgXCsB3DkbMtmfZFAoCpAOngf7071-FOaOzvqJQpPQo--4EZSn2GiXTFED1Mbd4OTyS5WZsYjBsjrDqiuHT4t4"
 //        KeychainWrapper.standard.set(simulatedFcmToken, forKey: Authentication.KeychainKey.fcmToken.rawValue)
 //        
 //        print("🆔 Simulated Device ID:", simulatedDeviceId)
 //        print("📱 Simulated FCM Token:", simulatedFcmToken)
 //        
-//        #else
-//        // 🔔 Real device — request push permission
 //        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { success, error in
 //            if success {
 //                DispatchQueue.main.async {
@@ -100,8 +96,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 //                print("❌ Notification permission error:", error)
 //            }
 //        }
-//        #endif
-//        
 //        return true
 //    }
 //    
