@@ -8,15 +8,22 @@
 import Foundation
 import Combine
 class LeaveRequestViewModel: ObservableObject {
+    
+    //Get All Leave Respone
     @Published var leaveRequestResponse: StudentLeaveResponse?
     @Published var leaveRequestListResponse: [LeavePayload] = []
+    
+    //Get Leave By Id Response
     @Published var leaveRequestDetailResponse: LeavePayload? = nil
     
+    //Message
     @Published var errorMessage: String?
     @Published var isLoading: Bool = false
+    @Published var isPostSuccess: Bool = false
         
     @Published var deleteSuccessMessage: DeleteResponse?
     @Published var isDeleteSuccess = false
+    
     
     
     private let service = LeaveRequestService()
@@ -32,7 +39,7 @@ class LeaveRequestViewModel: ObservableObject {
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] leaveRequestResponse in
-                print("✅ Successfully fetched \(leaveRequestResponse.payload.count) items")
+                print("✅ Successfully leave request")
                 self?.leaveRequestResponse = leaveRequestResponse
                 self?.leaveRequestListResponse = leaveRequestResponse.payload
             })
@@ -49,7 +56,7 @@ class LeaveRequestViewModel: ObservableObject {
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] leaveRequestResponse in
-                print("✅ Successfully fetched \(leaveRequestResponse.payload) items")
+                print("✅ Successfully fetched leave by Id")
                 self?.leaveRequestDetailResponse = leaveRequestResponse.payload
             })
             .store(in: &cancellables)
@@ -60,8 +67,7 @@ class LeaveRequestViewModel: ObservableObject {
         errorMessage = nil
         
         service.editLeaveRequest(leaveId: leaveId, shiftType: shiftType, leaveRequest: leaveRequest)
-            .sink(receiveCompletion: {
-                [weak self] completion in
+            .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
                     print("Error updating permission: \(error)")
@@ -71,6 +77,7 @@ class LeaveRequestViewModel: ObservableObject {
                 print("\(leaveDetailResponse.message)")
                 self?.leaveRequestDetailResponse = leaveDetailResponse.payload
 //                self?.permissionDetail = permissionDetailResponse.payload
+                self?.isPostSuccess = true
             })
             .store(in: &cancellables)
     }
@@ -90,7 +97,7 @@ class LeaveRequestViewModel: ObservableObject {
             }, receiveValue: { [weak self] leaveDetailResponse in
                 print("\(leaveDetailResponse.message)")
                 self?.leaveRequestDetailResponse = leaveDetailResponse.payload
-//                self?.permissionDetail = permissionDetailResponse.payload
+                self?.isPostSuccess = true
             })
             .store(in: &cancellables)
     }
@@ -110,5 +117,8 @@ class LeaveRequestViewModel: ObservableObject {
             })
             .store(in: &cancellables)
     }
+    
+    
+    //func isValidText
 }
 

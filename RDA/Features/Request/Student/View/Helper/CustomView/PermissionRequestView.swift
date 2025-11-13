@@ -26,21 +26,18 @@ struct PermissionRequestView: View {
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.dismiss) private var dismiss
     
-    @State private var category : String = ""
     @State private var isRotated = false
     @State private var showPopup = false
     @State private var showDatePicker = false
-    @State private var selectedDate = Date()
+   
     @State private var showTimePicker = false
-    @State private var selectedCheckInTime = Date()
+    
     @State private var isTicked = false
-    @State private var shiftType: ShiftType = .defaultValue
-    @State private var briefReason : String = ""
     @State private var isSelectedTime: Bool = false
-    //@FocusState private var isFocused: Bool = false
+    
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     var timeLabel: String {
-        switch category {
+        switch permissionViewModel.category {
         case "":
             return "Time"
         case "Late Check-In":
@@ -53,8 +50,7 @@ struct PermissionRequestView: View {
             return "00:00"
         }
     }
-//    @EnvironmentObject var mockData: MockDataViewModel
-    var mockData = MockDataViewModel.shared
+
     @ObservedObject var permissionViewModel: PermissionViewModel
     var body: some View {
         GeometryReader{ geo in
@@ -64,29 +60,29 @@ struct PermissionRequestView: View {
                     VStack(alignment: .leading){
                         Text(languageManager.localizedString(forKey: "Category"))
                             .foregroundStyle(.blac)
-                        CategorySelectionPopup(selectedCategory: $category, geometry: geo, typeRequest: "Permission")
+                        CategorySelectionPopup(selectedCategory: $permissionViewModel.category, geometry: geo, typeRequest: "Permission")
                     }
                     VStack(alignment: .leading){
-                        CalendaLabel(label: "Date", selectedDate: $selectedDate, showDatePicker: $showDatePicker)
+                        CalendaLabel(label: "Date", selectedDate: $permissionViewModel.selectedDate, showDatePicker: $showDatePicker)
                     }
                     .popover(isPresented: $showDatePicker, attachmentAnchor: .point(.bottom)) {
                         VStack{
                             DatePickerPopup(
                                 isPresented: $showDatePicker,
-                                selectedDate: $selectedDate
+                                selectedDate: $permissionViewModel.selectedDate
                             )
                         }
                         .frame(minWidth: 300)
                         .presentationCompactAdaptation(.popover)
                     }
                     VStack{
-                        TimePickerLabel(labelName: timeLabel, selectedCheckInTime: $selectedCheckInTime, isSelectedTime: $isSelectedTime, showTimePicker: $showTimePicker)
+                        TimePickerLabel(labelName: timeLabel, selectedCheckInTime: $permissionViewModel.selectedCheckInTime, isSelectedTime: $isSelectedTime, showTimePicker: $showTimePicker)
                     }
                     .popover(isPresented: $showTimePicker, attachmentAnchor: .point(.top)) {
                         VStack{
                             TimePickerPopup(
                                 isPresented: $showTimePicker,
-                                selectedTime: $selectedCheckInTime,
+                                selectedTime: $permissionViewModel.selectedCheckInTime,
                                 isSelectedTime: $isSelectedTime
                             )
                         }
@@ -96,8 +92,8 @@ struct PermissionRequestView: View {
                     VStack(alignment: .leading){
                         Text(languageManager.localizedString(forKey: "Shift"))
                         HStack(spacing: 70) {
-                            TickLabelView(shiftType: $shiftType, label: ShiftType.morning)
-                            TickLabelView(shiftType: $shiftType, label: ShiftType.afternoon)
+                            TickLabelView(shiftType: $permissionViewModel.shiftType, label: ShiftType.morning)
+                            TickLabelView(shiftType: $permissionViewModel.shiftType, label: ShiftType.afternoon)
                             VStack{
                                 
                             }
@@ -107,17 +103,17 @@ struct PermissionRequestView: View {
                     VStack{
                         
                     }
-                    TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $briefReason)
+                    TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $permissionViewModel.briefReason)
                     Spacer()
                     
-                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: isFormatValid()){
+                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: permissionViewModel.isFormValid()){
                         let permissionRequest = PermissionRequest(
-                            requestDate: selectedDate.toRequestDateString(),
-                            requestTime: selectedCheckInTime.toRequestTimeString(),
-                                reason: briefReason
+                            requestDate: permissionViewModel.selectedDate.toRequestDateString(),
+                            requestTime: permissionViewModel.selectedCheckInTime.toRequestTimeString(),
+                            reason: permissionViewModel.briefReason
                         )
 //
-                        permissionViewModel.postRequestPermission(categoryType: category, shiftType: shiftType, permissionRequest: permissionRequest
+                        permissionViewModel.postRequestPermission(categoryType: permissionViewModel.category, shiftType: permissionViewModel.shiftType, permissionRequest: permissionRequest
                         )
                         dismiss()
                     }
@@ -144,22 +140,6 @@ struct PermissionRequestView: View {
                 hideKeyboard()
             }
         }
-    }
-    private var formattedDate: String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.string(from: selectedDate)
-    }
-    private var timeFormatter: DateFormatter {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        return formatter
-    }
-    private func isFormatValid() -> Bool {
-        return !category.isEmpty &&
-               !briefReason.isEmpty //&&
-//               selectedDate >= Date() &&
-//               selectedCheckInTime >= Date()
     }
 
 

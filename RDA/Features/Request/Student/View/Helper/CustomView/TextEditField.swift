@@ -47,7 +47,7 @@ struct TextEditField: View {
                             }
                             Spacer()
                         }
-                        .frame(width: .infinity, height: height)
+                        .frame(height: height)
                         .padding()
                         .cornerRadius(10)
                         .allowsHitTesting(false)
@@ -132,7 +132,7 @@ struct TextEditField: View {
         
     
     private func validateReason() {
-        if briefReason.trimmingCharacters(in: .whitespacesAndNewlines).count < 10 {
+        if briefReason.count < 10 || briefReason.count >= 250 {
             withAnimation {
                 showValidationError = true
             }

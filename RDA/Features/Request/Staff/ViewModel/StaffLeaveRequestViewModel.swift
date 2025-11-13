@@ -17,10 +17,11 @@ class StaffLeaveRequestViewModel: ObservableObject {
         
     @Published var deleteSuccessMessage: DeleteResponse?
     @Published var isDeleteSuccess = false
-    
+    @Published var isPostSuccess: Bool = false
     
     private let service = StaffLeaveRequestService()
     private var cancellables = Set<AnyCancellable>()
+    
     
     func getAllLeaveRequest() {
         isLoading = true
@@ -49,7 +50,7 @@ class StaffLeaveRequestViewModel: ObservableObject {
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] leaveRequestResponse in
-                print("✅ Successfully fetched \(leaveRequestResponse.payload) items")
+                print("✅ Successfully get leave request detail")
                 self?.leaveRequestDetailResponse = leaveRequestResponse.payload
             })
             .store(in: &cancellables)
@@ -70,7 +71,7 @@ class StaffLeaveRequestViewModel: ObservableObject {
             }, receiveValue: { [weak self] leaveDetailResponse in
                 print("\(leaveDetailResponse.message)")
                 self?.leaveRequestDetailResponse = leaveDetailResponse.payload
-//                self?.permissionDetail = permissionDetailResponse.payload
+                self?.isPostSuccess = true
             })
             .store(in: &cancellables)
     }
@@ -90,7 +91,7 @@ class StaffLeaveRequestViewModel: ObservableObject {
             }, receiveValue: { [weak self] leaveDetailResponse in
                 print("\(leaveDetailResponse.message)")
                 self?.leaveRequestDetailResponse = leaveDetailResponse.payload
-//                self?.permissionDetail = permissionDetailResponse.payload
+                self?.isPostSuccess = true
             })
             .store(in: &cancellables)
     }
@@ -110,4 +111,5 @@ class StaffLeaveRequestViewModel: ObservableObject {
             })
             .store(in: &cancellables)
     }
+    
 }
