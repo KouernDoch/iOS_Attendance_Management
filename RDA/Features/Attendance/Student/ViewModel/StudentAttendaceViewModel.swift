@@ -10,45 +10,113 @@ class StudentAttendanceViewModel: ObservableObject {
     @Published var selectedFilters: Set<AttendanceStatus> = []
     @Published var filteredAttendanceData: [StudentItem] = []
     @Published var errorMessage: String?
+    @Published var isLoading = false
     
-    private var allAttendanceData: [StudentItem] = []
     @Published var selectedMonth: Int?
     @Published var selectedYear: Int?
     
     let filterOptions: [AttendanceStatus] = [.checkIn, .lateCheckIn, .permission, .missCheckIn]
     
+    private let pageSize = 31
+    private var currentPage = 1
+    private var allFetchedData: [StudentItem] = []
+    
     init() { }
     
-    func ownAttendance() async {
+    func fetchAttendance() async {
+        isLoading = true
+        errorMessage = nil
+        defer { isLoading = false }
+        
         do {
-            let response = try await AttendanceService.shared.getOwnAttendance()
-            data = response
-            studentPayload = response.payload
-            allAttendanceData = response.payload?.items ?? []
-            applyFilters()
+            let monthParam = buildMonthParameter()
+            
+            if selectedFilters.isEmpty {
+                let response = try await AttendanceService.shared.getOwnAttendance(
+                    page: currentPage,
+                    size: pageSize,
+                    month: monthParam,
+                    attendanceFilter: nil
+                )
+                
+                data = response
+                studentPayload = response.payload
+                allFetchedData = response.payload?.items ?? []
+                filteredAttendanceData = allFetchedData
+                
+                print("Fetched all attendance: \(filteredAttendanceData.count) items")
+            } else {
+                // Fetch data for each selected filter and combine
+                var combinedItems: [StudentItem] = []
+                var seenIDs = Set<String>()
+                
+                for filter in selectedFilters {
+                    let filterParam = mapFilterToAPI(filter)
+                    let response = try await AttendanceService.shared.getOwnAttendance(
+                        page: 1,
+                        size: pageSize,
+                        month: monthParam,
+                        attendanceFilter: filterParam
+                    )
+                    
+                    if let items = response.payload?.items {
+                        for item in items {
+                            if let id = item.attendanceID, !seenIDs.contains(id) {
+                                combinedItems.append(item)
+                                seenIDs.insert(id)
+                            }
+                        }
+                    }
+                }
+                
+                // Sort
+                combinedItems.sort { item1, item2 in
+                    guard let date1 = item1.createAt, let date2 = item2.createAt else { return false }
+                    return date1 > date2
+                }
+                
+                allFetchedData = combinedItems
+                filteredAttendanceData = combinedItems
+                
+                print("Fetched filtered attendance: \(filteredAttendanceData.count) items for filters: \(selectedFilters.map { $0.text })")
+            }
+            
         } catch {
             errorMessage = error.localizedDescription
+            filteredAttendanceData = [] // Clear data on error
+            print("Error fetching attendance: \(error)")
         }
     }
     
+    
+    // filter
     func filterByMonth(_ month: Int) {
         selectedMonth = month
         if selectedYear == nil {
             selectedYear = Calendar.current.component(.year, from: Date())
         }
-        applyFilters()
+        currentPage = 1
+        Task {
+            await fetchAttendance()
+        }
     }
     
     func filterByMonthAndYear(_ month: Int, year: Int) {
         selectedMonth = month
         selectedYear = year
-        applyFilters()
+        currentPage = 1
+        Task {
+            await fetchAttendance()
+        }
     }
     
     func clearMonthFilter() {
         selectedMonth = nil
         selectedYear = nil
-        applyFilters()
+        currentPage = 1
+        Task {
+            await fetchAttendance()
+        }
     }
     
     func toggleFilter(_ status: AttendanceStatus) {
@@ -57,53 +125,9 @@ class StudentAttendanceViewModel: ObservableObject {
         } else {
             selectedFilters.insert(status)
         }
+        currentPage = 1
         Task {
-            print("laod filter attendence")
-            await loadFilteredAttendance()
-        }
-    }
-    
-    private func loadFilteredAttendance() async {
-        if selectedFilters.isEmpty {
-            await ownAttendance()
-            return
-        }
-    
-    guard let firstFilter = selectedFilters.first else {
-            await ownAttendance()
-            
-            return
-        }
-        
-        do {
-            let response: StudentAttendanceResponse
-            
-            switch firstFilter {
-            case .checkIn:
-                response = try await AttendanceService.shared.onTimeFilterAttendance()
-            case .lateCheckIn:
-                response = try await AttendanceService.shared.lateFilterAttendance()
-            case .permission:
-                response = try await AttendanceService.shared.permissionAttendance()
-            case .missCheckIn:
-                response = try await AttendanceService.shared.missCheckFilterAttendance()
-            case .earlyCheckOut:
-                response = try await AttendanceService.shared.earlyLeaveFilterAttendance()
-            default:
-                response = try await AttendanceService.shared.getOwnAttendance()
-            }
-            
-            data = response
-            studentPayload = response.payload
-            allAttendanceData = response.payload?.items ?? []
-            
-            // Apply local filters if multiple filters are selected
-            applyFilters()
-            
-            print("==========>>", allAttendanceData)
-        } catch {
-            errorMessage = error.localizedDescription
-            print("Error hai Fetch dol na tt")
+            await fetchAttendance()
         }
     }
     
@@ -111,64 +135,25 @@ class StudentAttendanceViewModel: ObservableObject {
         return selectedFilters.contains(status)
     }
     
-    func applyFilters() {
-        var items = allAttendanceData
+    private func buildMonthParameter() -> String? {
+        guard let month = selectedMonth else { return nil }
+        let year = selectedYear ?? Calendar.current.component(.year, from: Date())
         
-        if let selectedMonth = selectedMonth {
-            let year = selectedYear ?? Calendar.current.component(.year, from: Date())
-            items = items.filter { item in
-                guard let dateString = item.createAt else { return false }
-                return isInMonthAndYear(dateString: dateString, month: selectedMonth, year: year)
-            }
-        }
-        
-        if !selectedFilters.isEmpty {
-            items = items.filter { item in
-                selectedFilters.contains { filter in
-                    matchesFilter(item: item, filter: filter)
-                }
-            }
-        }
-        
-        filteredAttendanceData = items
-        print("mer ey kmean data re")
+        return String(format: "%d-%02d-01", year, month)
     }
     
-    private func isInMonthAndYear(dateString: String, month: Int, year: Int) -> Bool {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        
-        guard let itemDate = formatter.date(from: dateString) else {
-            return false
-        }
-        
-        let calendar = Calendar.current
-        let itemMonth = calendar.component(.month, from: itemDate)
-        let itemYear = calendar.component(.year, from: itemDate)
-        
-        return itemMonth == month && itemYear == year
-    }
-    
-    private func matchesFilter(item: StudentItem, filter: AttendanceStatus) -> Bool {
-        let checkInStatus = AttendanceStatus(fromBackend: item.checkInStatus ?? "")
-        let checkOutStatus = AttendanceStatus(fromBackend: item.checkOutStatus ?? "")
-        
-        switch filter {
+    private func mapFilterToAPI(_ status: AttendanceStatus) -> String {
+        switch status {
         case .checkIn:
-            return checkInStatus == .checkIn
-            
+            return "ON_TIME"
         case .lateCheckIn:
-            return checkInStatus == .lateCheckIn || checkOutStatus == .earlyCheckOut
-            
+            return "LATE"
         case .permission:
-            return checkInStatus == .permission || checkOutStatus == .permission
-            
+            return "PERMISSION"
         case .missCheckIn:
-            return checkInStatus == .missCheckIn || checkOutStatus == .missCheckOut
-            
+            return "MISS_CHECK"
         default:
-            return false
+            return "ON_TIME"
         }
     }
     
@@ -182,8 +167,18 @@ class StudentAttendanceViewModel: ObservableObject {
         let checkInStatus = AttendanceStatus(fromBackend: attendance.checkInStatus ?? "")
         let checkOutStatus = AttendanceStatus(fromBackend: attendance.checkOutStatus ?? "")
         
-        let hasCheckOut = attendance.checkOutStatus?.isEmpty == false
-        let color = hasCheckOut ? determineOverallColor(checkIn: checkInStatus, checkOut: checkOutStatus) : checkInStatus.color
+        let hasCheckOut = !(attendance.checkOutStatus?.isEmpty ?? true)
+        
+        let color: Color
+        if checkInStatus == .missCheckIn || checkOutStatus == .missCheckOut {
+            color = .error
+        } else if checkInStatus == .lateCheckIn || checkOutStatus == .earlyCheckOut {
+            color = .warning
+        } else if checkInStatus == .permission || checkOutStatus == .permission {
+            color = .gray
+        } else {
+            color = .prime
+        }
         
         let checkInText = checkInStatus.text
         let checkOutText = hasCheckOut ? checkOutStatus.text : "--"
@@ -191,28 +186,22 @@ class StudentAttendanceViewModel: ObservableObject {
         
         return (checkInText, checkOutText, color, checkInStatus.color, checkOutColor)
     }
-    
-    private func determineOverallColor(checkIn: AttendanceStatus, checkOut: AttendanceStatus) -> Color {
-        let statuses = [checkIn, checkOut]
-        
-        if statuses.contains(where: { $0 == .missCheckIn || $0 == .missCheckOut }) {
-            return .error
-        } else if statuses.contains(where: { $0 == .lateCheckIn || $0 == .earlyCheckOut }) {
-            return .warning
-        } else if statuses.contains(.permission) {
-            return .gray
-        } else {
-            return .prime
-        }
-    }
 }
 
 extension StudentAttendanceViewModel {
     
-    func formatDate(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "dd MMM yyyy"
-        return formatter.string(from: date)
+    func formatDate(_ dateString: String) -> String {
+        let inputFormatter = DateFormatter()
+        inputFormatter.dateFormat = "yyyy-MM-dd"
+        inputFormatter.locale = Locale(identifier: "en_US_POSIX")
+        
+        guard let date = inputFormatter.date(from: dateString) else {
+            return dateString
+        }
+        
+        let outputFormatter = DateFormatter()
+        outputFormatter.dateFormat = "dd MMM yyyy"
+        return outputFormatter.string(from: date)
     }
     
     func formatCheckInTime(_ timeString: String) -> String {

@@ -9,25 +9,20 @@ import Foundation
 import Combine
 
 protocol AttendanceServiceProtocol {
-    // Student
-    func getOwnAttendance() async throws -> StudentAttendanceResponse
+    // Student - Single method with optional parameters
+    func getOwnAttendance(
+        page: Int,
+        size: Int,
+        month: String?,
+        attendanceFilter: String?
+    ) async throws -> StudentAttendanceResponse
     
-    // only student and staff
-    func onTimeFilterAttendance() async throws -> StudentAttendanceResponse
-    func lateFilterAttendance() async throws -> StudentAttendanceResponse
-    func earlyLeaveFilterAttendance() async throws -> StudentAttendanceResponse
-    func permissionAttendance() async throws -> StudentAttendanceResponse
-    func missCheckFilterAttendance() async throws -> StudentAttendanceResponse
-    
-    // staff
+    // Staff
     func getOwnStaffAttendance() async throws -> StaffAttendanceResponse
     
-    
-    // admin
+    // Admin
     func getAllAttendance() async throws -> AdminAttendanceResponse
     
-    // admin filter role
-    
+    // Admin filter role
     func getRoleFilterAttendance(role: String) async throws -> AdminAttendanceResponse
-    
 }

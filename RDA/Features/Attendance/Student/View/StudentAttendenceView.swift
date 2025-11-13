@@ -27,9 +27,9 @@ struct StudentAttendenceView: View {
                                 Spacer()
                                 
                                 Menu {
+                                    // Filter options - multiple selection
                                     ForEach(studentViewModel.filterOptions, id: \.self) { status in
                                         Button {
-                                            print("status: ", status)
                                             studentViewModel.toggleFilter(status)
                                         } label: {
                                             HStack {
@@ -41,46 +41,62 @@ struct StudentAttendenceView: View {
                                         }
                                     }
                                 } label: {
-                                    Image(colorScheme == .dark ? "WhiteFilter" : "Filter")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: geometry.size.width * 0.05)
+                                    ZStack {
+                                        Image(colorScheme == .dark ? "WhiteFilter" : "Filter")
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(width: geometry.size.width * 0.05)
+                                        
+                                    }
                                 }
                             }
                             .padding(.horizontal)
                             
-                            LazyVStack(spacing: 12) {
-                                if !studentViewModel.filteredAttendanceData.isEmpty {
-                                    ForEach(studentViewModel.filteredAttendanceData, id: \.attendanceID) { item in
-                                        let info = studentViewModel.cardInfo(for: item)
-                                        
-                                        StudentAttendanceCard(
-                                            date: item.createAt ?? "-- -- --",
-                                            checkInTime: studentViewModel.formatCheckInTime(item.checkIn ?? "00:00"),
-                                            checkInStatus: info.checkInText,
-                                            checkOutTime: studentViewModel.formatCheckOutTime(item.checkOut ?? "00:00"),
-                                            checkOutStatus: info.checkOutText,
-                                            color: info.color,
-                                            checkInStatusColor: info.checkInColor,
-                                            checkOutStatusColor: info.checkOutColor
-                                        )
+                            if studentViewModel.isLoading {
+                                ProgressView()
+                                    .frame(maxWidth: .infinity, maxHeight: geometry.size.height * 0.5)
+                            } else {
+                                LazyVStack(spacing: 12) {
+                                    if !studentViewModel.filteredAttendanceData.isEmpty {
+                                        ForEach(studentViewModel.filteredAttendanceData, id: \.attendanceID) { item in
+                                            let info = studentViewModel.cardInfo(for: item)
+                                            
+                                            StudentAttendanceCard(
+                                                date: studentViewModel.formatDate(item.createAt ?? "-- -- --"),
+                                                checkInTime: studentViewModel.formatCheckInTime(item.checkIn ?? "00:00"),
+                                                checkInStatus: info.checkInText,
+                                                checkOutTime: studentViewModel.formatCheckOutTime(item.checkOut ?? "00:00"),
+                                                checkOutStatus: info.checkOutText,
+                                                color: info.color,
+                                                checkInStatusColor: info.checkInColor,
+                                                checkOutStatusColor: info.checkOutColor
+                                            )
+                                        }
+                                    } else {
+                                        EmptyCard()
+                                            .frame(height: geometry.size.height)
+                                            .listRowSeparator(.hidden)
                                     }
-                                } else {
-                                    EmptyCard()
-                                    .frame(height: geometry.size.height)
-                                    .listRowSeparator(.hidden)
                                 }
+                                .padding(.horizontal)
                             }
-                            .padding(.horizontal)
+//                            if let errorMessage = studentViewModel.errorMessage {
+//                                Text(errorMessage)
+//                                    .foregroundColor(.red)
+//                                    .padding()
+//                            }
                         }
                         .frame(maxHeight: geometry.size.height)
                         .scrollIndicators(.hidden)
+                        .refreshable {
+                            await studentViewModel.fetchAttendance()
+                        }
                     }
                 }
             }
         }
         .task {
-            await studentViewModel.ownAttendance()
+            await studentViewModel.fetchAttendance()
         }
     }
 }

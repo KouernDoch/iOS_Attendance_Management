@@ -8,18 +8,17 @@
 import Foundation
 import SwiftUI
 
-
 struct AttendanceStatusModel {
     var status: String
     var checkIn: Date?
     var checkOut: Date?
     var date: Date
+    
     init(
         status: String,
         checkIn: Date? = nil,
         checkOut: Date? = nil,
-        date: Date,
-      
+        date: Date
     ) {
         self.status = status
         self.checkIn = checkIn
@@ -27,7 +26,6 @@ struct AttendanceStatusModel {
         self.date = date
     }
 }
-
 
 enum AttendanceStatus: String, CaseIterable, Codable, Hashable {
     case checkIn = "checkIn"
@@ -86,25 +84,27 @@ enum AttendanceStatus: String, CaseIterable, Codable, Hashable {
     }
     
     init(fromBackend status: String) {
-        switch status.uppercased() {
-        case "ON_TIME", "CHECK_IN":
+        let normalizedStatus = status.uppercased().trimmingCharacters(in: .whitespaces)
+        
+        switch normalizedStatus {
+        case "ON_TIME", "CHECK_IN", "CHECKIN", "ON TIME":
             self = .checkIn
-        case "LATE", "LATE_CHECK_IN":
+        case "LATE", "LATE_CHECK_IN", "LATECHECKIN", "LATE CHECK IN":
             self = .lateCheckIn
-        case "CHECK_OUT":
+        case "CHECK_OUT", "CHECKOUT", "CHECK OUT":
             self = .checkOut
-        case "EARLY_LEAVE", "EARLY_CHECK_OUT":
+        case "EARLY_LEAVE", "EARLY_CHECK_OUT", "EARLYCHECKOUT", "EARLY LEAVE", "EARLY CHECK OUT":
             self = .earlyCheckOut
         case "PERMISSION":
             self = .permission
-        case "MISS_CHECK_IN":
+        case "MISS_CHECK_IN", "MISSCHECKIN", "MISS CHECK IN", "MISS_CHECK", "MISSCHECK":
             self = .missCheckIn
-        case "MISS_CHECK_OUT":
+        case "MISS_CHECK_OUT", "MISSCHECKOUT", "MISS CHECK OUT":
             self = .missCheckOut
         default:
-            self = .permission // or a default case if needed
+            // Default to checkIn if unknown status
+            print("⚠️ Unknown attendance status: '\(status)' - defaulting to checkIn")
+            self = .checkIn
         }
     }
-
 }
-
