@@ -95,6 +95,9 @@ struct StudentHome: View {
             }
         }
         .nativeAlert(alert: $alertManager.alert)
+        .onChange(of: currentAction){
+            currentAction = currentAction == .checkIn ? .checkOut : .checkOut
+        }
     }
     private func performAction() {
         withAnimation(.spring()) {
@@ -111,6 +114,7 @@ struct StudentHome: View {
                         await checkinCheckoutViewModel.checkin()
                     }
                     if checkinCheckoutViewModel.isSuccess{
+                        showSuccessMessage = true
                         attendanceStudentViewModel.checkInTime = Date()
                     }
                 } else {
@@ -118,6 +122,7 @@ struct StudentHome: View {
                         await checkinCheckoutViewModel.checkout()
                     }
                     if checkinCheckoutViewModel.isSuccess{
+                        showSuccessMessage = true
                         attendanceStudentViewModel.checkOutTime = Date()
                     }
                 }
