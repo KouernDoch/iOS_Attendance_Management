@@ -24,31 +24,48 @@ struct HeaderComponentView: View {
     @State var studentPosition = "class_pvh"
     @State var staffPosition = "it_instructor"
     
+    @StateObject var profile = ProfileAdminViewModel()
+    
     var body: some View {
         HStack {
             HStack {
-                Image(userRoles == .student ? "StudentProfile" :
-                      userRoles == .staff ? "StaffProfile" : "HRDLogo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: geometry.size.width * 0.13,
-                           height: geometry.size.width * 0.13)
-                    .clipShape(RoundedRectangle(cornerRadius: userRoles == .admin ? 8 : geometry.size.width))
-                
-                VStack(alignment: .leading, spacing: 5) {
-                    // Name
-                    Text(userRoles == .student ? studentName :
-                            userRoles == .staff ? instructorName : languageManager.localizedString(forKey: adminTitle))
+                if profile.isLoading{
+                    HStack{
+                        SkeletonView(shape: Circle())
+                            .frame(width: geometry.size.width * 0.13)
+                        VStack{
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                                .frame(height: 15)
+                                .padding(.trailing, 50)
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                                .frame(height: 12)
+                                .padding(.trailing, 120)
+                        }
+                    }
+                }else if let profile = profile.user{
+                    KFImageView(imageUrl: profile.userInfo?.imageURL ?? "", size: geometry.size.width * 0.13)
+                    VStack(alignment: .leading, spacing: 5) {
+                        // Name
+                        Text(userRoles == .student ? (profile.fullName ?? "") :
+                                userRoles == .staff ? (profile.fullName ?? "") : languageManager.localizedString(forKey: adminTitle))
                         .font(.custom(languageManager.getFont(),
                                       size: geometry.size.width * 0.04))
                         .fontWeight(.semibold)
-                    
-                    // Position
-                    Text(userRoles == .student ? languageManager.localizedString(forKey: studentPosition) :
-                            userRoles == .staff ? languageManager.localizedString(forKey: staffPosition) : languageManager.localizedString(forKey: adminSubtitle))
+                        
+                        // Position
+                        Text(userRoles == .student ? languageManager.localizedString(forKey: studentPosition) :
+                                userRoles == .staff ? languageManager.localizedString(forKey: staffPosition) : languageManager.localizedString(forKey: adminSubtitle))
                         .font(.custom(languageManager.getFont(),
                                       size: geometry.size.width * 0.035))
+                    }
+                }else{
+                    if let error = profile.errorMessage{
+                        Text("\(error)")
+                    }
                 }
+            }
+            .task {
+                await profile.loadAdminProfile()
             }
             
             Spacer()
