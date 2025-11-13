@@ -23,6 +23,7 @@ struct ProfileStaffView: View{
                     PolicySection(policies: policyViewModel.mockPolicies)
                     PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
                         Task{
+//                            Authentication.shared.logout()
                             await authViewModel.logout()
                         }
                     })

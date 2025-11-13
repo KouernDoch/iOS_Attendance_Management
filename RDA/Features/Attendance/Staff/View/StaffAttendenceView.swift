@@ -89,6 +89,7 @@ struct StaffAttendenceView: View {
                                         }
                                     }
                                 }
+                                .padding(.horizontal)
                             }
                             .frame(maxHeight: geometry.size.height * 1)
                             .scrollIndicators(.hidden)

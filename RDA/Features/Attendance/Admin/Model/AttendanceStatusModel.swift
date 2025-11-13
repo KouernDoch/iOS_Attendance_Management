@@ -14,23 +14,17 @@ struct AttendanceStatusModel {
     var checkIn: Date?
     var checkOut: Date?
     var date: Date
-    var isCheckInApproved: Bool?
-    var isCheckOutApproved: Bool?
-    
     init(
         status: String,
         checkIn: Date? = nil,
         checkOut: Date? = nil,
         date: Date,
-        isCheckInApproved: Bool? = nil,
-        isCheckOutApproved: Bool? = nil
+      
     ) {
         self.status = status
         self.checkIn = checkIn
         self.checkOut = checkOut
         self.date = date
-        self.isCheckInApproved = isCheckInApproved
-        self.isCheckOutApproved = isCheckOutApproved
     }
 }
 
