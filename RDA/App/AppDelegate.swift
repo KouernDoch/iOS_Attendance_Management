@@ -74,8 +74,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 //        FirebaseApp.configure()
 //        Messaging.messaging().delegate = self
 //        
-//        // ✅ Request permission for notifications (only on real device)
-//        #if targetEnvironment(simulator)
 //        print("💡 Running on Simulator — using mock tokens")
 //        
 //        // Simulated Device ID
@@ -89,8 +87,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 //        print("🆔 Simulated Device ID:", simulatedDeviceId)
 //        print("📱 Simulated FCM Token:", simulatedFcmToken)
 //        
-//        #else
-//        // 🔔 Real device — request push permission
 //        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { success, error in
 //            if success {
 //                DispatchQueue.main.async {
@@ -100,8 +96,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 //                print("❌ Notification permission error:", error)
 //            }
 //        }
-//        #endif
-//        
 //        return true
 //    }
 //    

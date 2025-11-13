@@ -1,6 +1,6 @@
 import SwiftUI
 struct ProfileContent: View {
-    @StateObject var adminProfileViewModel = ProfileAdminViewModel()
+    @ObservedObject var adminProfileViewModel: ProfileAdminViewModel
     var role: UserRoles
     var body: some View {
         VStack(alignment: .leading) {
@@ -26,9 +26,6 @@ struct ProfileContent: View {
                         .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
                 }
             }
-        }
-        .task {
-            await adminProfileViewModel.loadAdminProfile()
         }
     }
 }

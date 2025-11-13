@@ -76,6 +76,10 @@
 "select_month" = "ជ្រើសរើសខែ";
 "clear" = "សម្អាត";
 "search_anything" = "ស្វែងរក...";
+"no_attendance_found" = "មិនមានវត្តមាន";
+"data_will_show_if_exists" = "ទិន្នន័យនឹងបង្ហាញប្រសិនបើវាមាន";
+
+
 
 
 // admin sheet

@@ -12,10 +12,14 @@ struct StaffHome: View {
     @State private var swipeOffset: CGFloat = 0
     
     @StateObject var attendanceStaffViewModel = StaffAttendaceViewModel()
+    @StateObject var checkinCheckoutViewModel = CheckinCheckoutViewModel()
 
     @State private var checkInTime: Date? = nil
     @State private var checkOutTime: Date? = nil
     @State var role: UserRoles = .student
+    
+    @StateObject private var alertManager = NativeAlertManager.shared
+    @State var isClose: Bool = false
     
     // progress color
     let presentColor: Color = Color(red: 123/255, green: 221/255, blue: 123/255)
@@ -33,6 +37,8 @@ struct StaffHome: View {
     
     @State var showingAlertCustom: Bool = false
     
+    @StateObject var staffStatisticViewModel = StaffStatisticViewModel()
+    
     
     var body: some View {
         GeometryReader { geo in
@@ -43,10 +49,14 @@ struct StaffHome: View {
             let currentDay = Double(calendar.component(.day, from: today))
             let totalDays = Double(calendar.daysInMonth(for: today))
             
-            let lateCount: Double = 1
-            let absentCount: Double = 0
+//            let lateCount: Double = 1
+//            let absentCount: Double = 0
+//            
+//            let presentCount = max(0, currentDay - (lateCount + absentCount))
             
-            let presentCount = max(0, currentDay - (lateCount + absentCount))
+            let late = Double(staffStatisticViewModel.staffStatisticModelStaffStats?.late ?? 0)
+            let absent = Double(staffStatisticViewModel.staffStatisticModelStaffStats?.absent ?? 0)
+            let present = Double(staffStatisticViewModel.staffStatisticModelStaffStats?.present ?? 0)
             
             ZStack{
                 VStack(alignment: .center){
@@ -60,7 +70,7 @@ struct StaffHome: View {
                                 .fontWeight(.semibold)
                             Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
                                 GridRow {
-                                    TotalAttendanceCard(presentCount: presentCount, lateCount: lateCount, geo: geo)
+                                    TotalAttendanceCard(geo: geo)
                                     Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
                                         GridRow {
                                             CheckInInfoView(
@@ -84,7 +94,7 @@ struct StaffHome: View {
                             //                                .frame(height: geo.size.width * 0.31)
                             HStack (spacing: 20){
                                 StaffGaugeChartView(
-                                    value: presentCount,
+                                    value: present,
                                     maxValue: totalDays,
                                     backgroundColor: presentBGColor,
                                     foregroundColor: presentColor,
@@ -93,7 +103,7 @@ struct StaffHome: View {
                                 )
                                 
                                 StaffGaugeChartView(
-                                    value: lateCount,
+                                    value: late,
                                     maxValue: totalDays,
                                     backgroundColor: lateBGColor,
                                     foregroundColor: lateColor,
@@ -102,7 +112,7 @@ struct StaffHome: View {
                                 )
                                 
                                 StaffGaugeChartView(
-                                    value: absentCount,
+                                    value: absent,
                                     maxValue: totalDays,
                                     backgroundColor: absentBGColor,
                                     foregroundColor: absentColor,
@@ -132,11 +142,13 @@ struct StaffHome: View {
                     }
                     VStack{
                         if (isUnlock && !showSuccessMessage) {
-                            SwipeButtonView(
-                                currentAction: currentAction,
-                                swipeOffset: $swipeOffset,
-                                onComplete: performAction
-                            )
+                            if !isClose{
+                                SwipeButtonView(
+                                    currentAction: currentAction,
+                                    swipeOffset: $swipeOffset,
+                                    onComplete: performAction
+                                )
+                            }
                         }
                     }
                     .background(.clear)
@@ -144,14 +156,18 @@ struct StaffHome: View {
                 .scrollIndicators(.hidden)
                 .onChange(of: isUnlocked) { oldValue, newValue in
                     if newValue == true {
-                        print("cascac__________\(newValue)")
                         isUnlock = true
+                        isClose = false
                     }
                 }
                 
                 if showSuccessMessage {
                     SuccessView(currentAction: currentAction, onDone: handleDone)
                 }
+            }
+            .nativeAlert(alert: $alertManager.alert)
+            .onChange(of: currentAction){
+                currentAction = currentAction == .checkIn ? .checkOut : .checkOut
             }
         }
     }
@@ -167,16 +183,21 @@ struct StaffHome: View {
                 withAnimation {
                     if currentAction == .checkIn {
                         Task{
-//                            await attendanceStaffViewModel.checkIn(fullName: "New Staff")
+                            await checkinCheckoutViewModel.checkin()
                         }
-                        checkInTime = Date()
+                        if checkinCheckoutViewModel.isSuccess{
+                            showSuccessMessage = true
+//                            attendanceStaffViewModel.checkOutTime = Date()
+                        }
                     } else {
                         Task{
-//                            await attendanceStaffViewModel.checkOut(fullName: "New Staff")
+                            await checkinCheckoutViewModel.checkout()
                         }
-                        checkOutTime = Date()
+                        if checkinCheckoutViewModel.isSuccess{
+                            showSuccessMessage = true
+//                            attendanceStaffViewModel.checkOutTime = Date()
+                        }
                     }
-                    showSuccessMessage = true
                 }
             }
         }

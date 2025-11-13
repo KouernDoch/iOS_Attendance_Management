@@ -46,7 +46,7 @@ enum APIEndpoints {
         return "\(baseURL)/notification?filter=OVERTIME&page=\(page)&size=10"
     }
 
-    // home screen
+    // home screen student
     static var attendanceStatistics: String{
         return "\(baseURL)/auths/user-info"
     }
@@ -56,7 +56,13 @@ enum APIEndpoints {
     static var StandbyInstructorByID: String{
         return "\(baseURL)/standby-instructor"
     }
-    static var studentStatistic: String{
+    static var statistic: String{
         return "\(baseURL)/attendance/statistics"
+    }
+    static var checkin: String{
+        return "\(baseURL)/attendanceV2/checkin"
+    }
+    static var checkout: String{
+        return "\(baseURL)/attendanceV2/checkout"
     }
 }
