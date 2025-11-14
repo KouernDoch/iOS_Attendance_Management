@@ -48,7 +48,7 @@ class StudentAttendanceViewModel: ObservableObject {
                     
                     print("Fetched all attendance: \(filteredAttendanceData.count) items")
                 } else {
-                    // Fetch data for each selected filter and combine
+                    // Fetch data for filter and combine
                     var combinedItems: [StudentItem] = []
                     var seenIDs = Set<String>()
                     
@@ -210,7 +210,7 @@ extension StudentAttendanceViewModel {
     
     func formatCheckInTime(_ timeString: String) -> String {
         if timeString == "00:00" {
-            return "00:00 AM"
+            return "--:-- AM"
         }
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
@@ -226,7 +226,7 @@ extension StudentAttendanceViewModel {
     
     func formatCheckOutTime(_ timeString: String) -> String {
         if timeString == "00:00" {
-            return "00:00 PM"
+            return "--:-- PM"
         }
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"

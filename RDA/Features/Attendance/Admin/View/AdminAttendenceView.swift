@@ -102,9 +102,9 @@ struct AdminAttendenceView: View {
                                 
                                 AdminAttendanceCard(
                                     fullName: da.attendanceUserDTO?.userName ?? "Unknown",
-                                    image: (da.attendanceUserDTO?.imageURL)!,
-                                    info: da.attendanceUserDTO?.info ?? "",
-                                    date: da.createAt ?? "--",
+                                    image: (da.attendanceUserDTO?.imageURL) ?? "AdminProfile",
+                                    info: da.attendanceUserDTO?.info ?? "No Class",
+                                    date: da.createAt ?? "--/--/--",
                                     checkInTime: adminViewModel.formatCheckInTime(da.checkIn ?? ""),
                                     checkInStatus: checkInStatusText,
                                     checkOutTime: {

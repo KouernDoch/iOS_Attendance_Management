@@ -102,8 +102,7 @@ enum AttendanceStatus: String, CaseIterable, Codable, Hashable {
         case "MISS_CHECK_OUT", "MISSCHECKOUT", "MISS CHECK OUT":
             self = .missCheckOut
         default:
-            // Default to checkIn if unknown status
-            print("⚠️ Unknown attendance status: '\(status)' - defaulting to checkIn")
+            print("Unknown attendance status: '\(status)' - defaulting to checkIn")
             self = .checkIn
         }
     }

@@ -35,9 +35,21 @@ class AttendanceService: AttendanceServiceProtocol {
     
     
 //    for staff
-    func getOwnStaffAttendance() async throws -> StaffAttendanceResponse {
+    func getOwnStaffAttendance(
+        page : Int = 1,
+        size : Int = 10,
+        month: String? = nil,
+        attendanceFilter: String? = nil
+    ) async throws -> StaffAttendanceResponse {
+        let endpoint = AttendanceEndPoints.getAttendance(
+            page: page,
+            size: size,
+            month: month,
+            attendanceFilter: attendanceFilter
+        )
+        
         return try await networkManager.fetchData(
-            from:  AttendanceEndPoints.getAttendance(page: 1, size: 10),
+            from: endpoint,
             method: .GET,
             type: StaffAttendanceResponse.self,
             requiresAuth: true

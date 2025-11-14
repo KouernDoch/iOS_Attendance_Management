@@ -18,7 +18,12 @@ protocol AttendanceServiceProtocol {
     ) async throws -> StudentAttendanceResponse
     
     // Staff
-    func getOwnStaffAttendance() async throws -> StaffAttendanceResponse
+    func getOwnStaffAttendance(
+        page: Int,
+        size: Int,
+        month: String?,
+        attendanceFilter: String?
+    ) async throws -> StaffAttendanceResponse
     
     // Admin
     func getAllAttendance() async throws -> AdminAttendanceResponse
