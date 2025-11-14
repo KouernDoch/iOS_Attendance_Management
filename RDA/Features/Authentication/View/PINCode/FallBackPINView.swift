@@ -1,10 +1,3 @@
-//
-//  FallBackPINView.swift
-//  RDA
-//
-//  Created by sovanara  on 1/11/25.
-//
-
 import SwiftUI
 import Foundation
 
@@ -15,7 +8,8 @@ struct FallBackPINView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var pinCodeViewModel = PinCodeViewModel()
     @StateObject private var authViewModel = AuthViewModel()
-    @State private var isUnlocked: Bool = false
+    
+    @StateObject var alertManager = NativeAlertManager.shared
     
     var role: UserRoles {
         authViewModel.getUserRole()
@@ -66,7 +60,7 @@ struct FallBackPINView: View {
                     let saved = pinCodeViewModel.getPinCode() ?? ""
                     if newValue == saved {
                         pinCodeViewModel.isMatchPin = true
-                        isUnlocked = true
+                        pinCodeViewModel.isUnlocked = true
                         dismiss()
                     } else {
                         pinCodeViewModel.isMatchPin = false
@@ -80,6 +74,7 @@ struct FallBackPINView: View {
                     }
                 }
             }
+            .nativeAlert(alert: $alertManager.alert)
         }
     }
 }
