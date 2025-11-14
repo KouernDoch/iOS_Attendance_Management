@@ -19,6 +19,7 @@ class PinCodeViewModel : ObservableObject {
     @Published var isFaceId: Bool = false
     @Published var isMatchPin : Bool = false
     @Published var isSetPinCode : Bool = false
+    @Published var isUnlocked: Bool = false
     
     private var cancellables = Set<AnyCancellable>()
     
@@ -37,13 +38,28 @@ class PinCodeViewModel : ObservableObject {
     }
     
     func verifyPIN() async {
-        if pinCode.count == 6 {
-            isVerified = true
-            savePinCode()
-            isSetPinCode = true
-        } else {
+        isLoading = true
+        do {
+            let response = try await UserService.shared.createPIN()
+            if response.status == "OK"{
+                isVerified = true
+                savePinCode()
+                isSetPinCode = true
+            }
+        }catch{
+            errorMessage = error.localizedDescription
+            NativeAlertManager.shared.showError(title: "Can't create or reset PIN.", message: error.localizedDescription)
             isVerified = false
         }
+        isLoading = false
+        
+//        if pinCode.count == 6 {
+//            isVerified = true
+//            savePinCode()
+//            isSetPinCode = true
+//        } else {
+//            isVerified = false
+//        }
     }
     
     func addValue(_value: Int) {

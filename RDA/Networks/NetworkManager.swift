@@ -121,7 +121,7 @@ final class NetworkManager {
     func patchData<U: Decodable>(
         to urlString: String,
         body: Encodable? = nil,
-        requiresAuth: Bool? = false,
+        requiresAuth: Bool?,
         type: U.Type,
     ) async throws -> U {
         try await fetchData(from: urlString, method: .PATCH, type: type, requiresAuth: requiresAuth ?? false, body: body)

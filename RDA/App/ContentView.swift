@@ -17,7 +17,6 @@ struct ContentView: View {
 
     let role: UserRoles = AuthViewModel().getUserRole()
     var biometricManager = BiometricManager.shared
-        
     @State var showPin: Bool = false
         
     var body: some View {

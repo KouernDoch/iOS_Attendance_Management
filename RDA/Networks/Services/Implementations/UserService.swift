@@ -102,6 +102,11 @@ final class UserService: UserServiceProtocol {
         let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.userInfo, method: .GET, type: AdminProfileModel.self, requiresAuth: true)
         return response
     }
+    func createPIN() async throws -> PINCodeResponse{
+        let request = PINCodeRequest(pin: "123456", confirmPin: "123456")
+        let response = try await NetworkManager.shared.patchData(to: APIEndpoints.CreatePINCode, body: request, requiresAuth: true, type: PINCodeResponse.self)
+        return response
+    }
     func refreshFCMToken(){
         Messaging.messaging().deleteToken() { error in
             if let error = error{
