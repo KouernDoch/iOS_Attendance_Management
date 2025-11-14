@@ -103,8 +103,8 @@ final class UserService: UserServiceProtocol {
         return response
     }
     func createPIN() async throws -> PINCodeResponse{
-        let request = PINCodeRequest(pin: "123456", confirmPin: "123456")
-        let response = try await NetworkManager.shared.patchData(to: APIEndpoints.CreatePINCode, body: request, requiresAuth: true, type: PINCodeResponse.self)
+        let request = VerifyPINCodeRequest(pin: "123456")
+        let response = try await NetworkManager.shared.postData(to: APIEndpoints.verifyPINCode, body: request, requiresAuth: true, type: PINCodeResponse.self)
         return response
     }
     func refreshFCMToken(){

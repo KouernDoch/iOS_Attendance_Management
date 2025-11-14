@@ -13,6 +13,9 @@ import Foundation
 //    var pinCode: String?
 //}
 //
+struct VerifyPINCodeRequest: Codable {
+    let pin: String?
+}
 struct PINCodeRequest: Codable {
     let pin, confirmPin: String?
 }

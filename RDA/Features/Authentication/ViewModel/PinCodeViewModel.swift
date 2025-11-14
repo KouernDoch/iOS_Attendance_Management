@@ -1,10 +1,3 @@
-//
-//  PinCodeViewModel.swift
-//  RDA
-//
-//  Created by sovanara  on 3/11/25.
-//
-
 import SwiftUI
 import Foundation
 import Combine
@@ -43,7 +36,6 @@ class PinCodeViewModel : ObservableObject {
             let response = try await UserService.shared.createPIN()
             if response.status == "OK"{
                 isVerified = true
-                savePinCode()
                 isSetPinCode = true
             }
         }catch{
@@ -53,13 +45,6 @@ class PinCodeViewModel : ObservableObject {
         }
         isLoading = false
         
-//        if pinCode.count == 6 {
-//            isVerified = true
-//            savePinCode()
-//            isSetPinCode = true
-//        } else {
-//            isVerified = false
-//        }
     }
     
     func addValue(_value: Int) {

@@ -1,10 +1,3 @@
-//
-//  Profile.swift
-//  RDA
-//
-//  Created by sovanara  on 14/10/25.
-//
-
 import Foundation
 import SwiftUI
 
@@ -15,14 +8,13 @@ struct HeaderComponentView: View {
     @Binding var userRoles: UserRoles
     var geometry: GeometryProxy
     
-    
     @State var adminTitle = "welcom_back_admin"
-    @State var studentName = "Moeurn Sovanara"
-    @State var instructorName = "Penh Seyha"
+//    @State var studentName = "Moeurn Sovanara"
+//    @State var instructorName = "Penh Seyha"
     
     @State var adminSubtitle = "attendance_management_dashboard"
-    @State var studentPosition = "class_pvh"
-    @State var staffPosition = "it_instructor"
+//    @State var studentPosition = "class_pvh"
+//    @State var staffPosition = "it_instructor"
     
     @StateObject var profile = ProfileAdminViewModel()
     
@@ -51,10 +43,7 @@ struct HeaderComponentView: View {
                         .font(.custom(languageManager.getFont(),
                                       size: geometry.size.width * 0.04))
                         .fontWeight(.semibold)
-                        
-                        // Position
-                        Text(userRoles == .student ? languageManager.localizedString(forKey: studentPosition) :
-                                userRoles == .staff ? languageManager.localizedString(forKey: staffPosition) : languageManager.localizedString(forKey: adminSubtitle))
+                        Text(profile.userInfo?.role?.capitalized ?? "Unkown")
                         .font(.custom(languageManager.getFont(),
                                       size: geometry.size.width * 0.035))
                     }
