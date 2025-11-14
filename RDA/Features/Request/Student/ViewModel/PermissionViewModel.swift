@@ -19,10 +19,16 @@ class PermissionViewModel : ObservableObject {
         
     @Published var deleteSuccessMessage: String?
     @Published var isDeleteSuccess = false
+    @Published var isPostSuccess: Bool = false
     
     private let service = StudentService()
     private var cancellables = Set<AnyCancellable>()
     
+    @Published var category: String = ""
+    @Published var selectedDate: Date = Date()
+    @Published var selectedCheckInTime: Date = Date()
+    @Published var shiftType: ShiftType = .defaultValue
+    @Published var briefReason: String = ""
 
     func getRequestPermission() {
         isLoading = true
@@ -73,9 +79,10 @@ class PermissionViewModel : ObservableObject {
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] permissionDetailResponse in
-                print("✅ Successfully fetched \(permissionDetailResponse) items")
+                print("✅ Successfully get Permission data")
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
+                self?.isPostSuccess = true
             })
             .store(in: &cancellables)
     }
@@ -124,8 +131,53 @@ class PermissionViewModel : ObservableObject {
                 print("✅ Successfully fetched \(permissionDetailResponse) items")
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
+                self?.isPostSuccess = true
             })
             .store(in: &cancellables)
+    }
+    
+    //Validation
+    
+    func isValidDate(_ date: Date) -> Bool {
+        let calendar = Calendar.current
+        let isToday = calendar.isDateInToday(date)
+        let weekday = calendar.component(.weekday, from: date)
+        let isWeekend = (weekday == 1 || weekday == 7)
+        return isToday && !isWeekend
+    }
+        
+    func isValidTime(_ date: Date) -> Bool {
+        date > Date()
+    }
+        
+    func isValidTimeMorning(_ date: Date) -> Bool {
+        let calendar = Calendar.current
+        let now = Date()
+        guard date > now else { return false }
+        let hour = calendar.component(.hour, from: date)
+        // Must be at least 2 hours before 12 PM → 10 AM or earlier
+        return hour <= 10
+    }
+
+    func isValidTimeAfterNoon(_ date: Date) -> Bool {
+        let calendar = Calendar.current
+        let now = Date()
+        guard date > now else { return false }
+        let hour = calendar.component(.hour, from: date)
+        // Must be at least 2 hours before 5 PM → 3 PM or earlier
+        return hour <= 15
+    }
+        
+    func isReasonValid(_ reason: String) -> Bool {
+        !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && reason.count <= 250
+    }
+        
+    func isFormValid() -> Bool {
+        return !category.isEmpty &&
+        isValidDate(selectedDate) &&
+        isValidTime(selectedCheckInTime) &&
+        (isValidTimeMorning(selectedCheckInTime) || isValidTimeAfterNoon(selectedCheckInTime)) &&
+        isReasonValid(briefReason)
     }
 
 }

@@ -16,21 +16,19 @@ struct StaffPermissionRequestView: View {
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.dismiss) private var dismiss
     
-    @State private var category : String = ""
+   
     @State private var isRotated = false
     @State private var showPopup = false
     @State private var showDatePicker = false
-    @State private var selectedDate = Date()
     @State private var showTimePicker = false
-    @State private var selectedCheckInTime = Date()
     @State private var isTicked = false
-    @State private var shiftType: ShiftType = .defaultValue
-    @State private var briefReason : String = ""
     @State private var isSelectedTime: Bool = false
-    //@FocusState private var isFocused: Bool = false
+    
+    @ObservedObject var permissionViewModel: StaffPermissionViewModel
+    
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     var timeLabel: String {
-        switch category {
+        switch permissionViewModel.category {
         case "":
             return "Time"
         case "Late":
@@ -44,7 +42,6 @@ struct StaffPermissionRequestView: View {
         }
     }
 
-    @ObservedObject var permissionViewModel: StaffPermissionViewModel
     
     
     var body: some View {
@@ -55,55 +52,50 @@ struct StaffPermissionRequestView: View {
                     VStack(alignment: .leading){
                         Text(languageManager.localizedString(forKey: "Category"))
                             .foregroundStyle(.blac)
-                        CategorySelectionPopup(selectedCategory: $category, geometry: geo, typeRequest: "Permission")
+                        CategorySelectionPopup(selectedCategory: $permissionViewModel.category, geometry: geo, typeRequest: "Permission")
                     }
                     VStack(alignment: .leading){
-                        CalendaLabel(label: "Date", selectedDate: $selectedDate, showDatePicker: $showDatePicker)
-                        if(!isValidDate(selectedDate)){
-                            Text(languageManager.localizedString(forKey: "Must Be Today"))
+                        CalendaLabel(label: "Date", selectedDate: $permissionViewModel.selectedDate, showDatePicker: $showDatePicker)
+
+                        if !permissionViewModel.isValidDate(permissionViewModel.selectedDate) {
+                            Text(languageManager.localizedString(forKey: "Request date must be today"))
                                 .foregroundStyle(.red)
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
+                                .font(.caption)
                         }
                     }
                     .popover(isPresented: $showDatePicker, attachmentAnchor: .point(.bottom)) {
                         VStack{
                             DatePickerPopup(
                                 isPresented: $showDatePicker,
-                                selectedDate: $selectedDate
+                                selectedDate: $permissionViewModel.selectedDate
                             )
                         }
                         .frame(minWidth: 300)
                         .presentationCompactAdaptation(.popover)
                     }
                     VStack{
-                        TimePickerLabel(labelName: timeLabel, selectedCheckInTime: $selectedCheckInTime, isSelectedTime: $isSelectedTime, showTimePicker: $showTimePicker)
-                        if (shiftType == .morning){
-                            if(!isValidTimeMorning(selectedCheckInTime)){
-                                Text(languageManager.localizedString(forKey: "Permission in Morning Must Be  2 hours Before 12 PM"))
-                                    .foregroundStyle(.red)
-                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                            }
+                        TimePickerLabel(labelName: timeLabel, selectedCheckInTime: $permissionViewModel.selectedCheckInTime, isSelectedTime: $isSelectedTime, showTimePicker: $showTimePicker)
+                        if permissionViewModel.shiftType == .morning &&
+                            !permissionViewModel.isValidTimeMorning(permissionViewModel.selectedCheckInTime) {
+                            Text("Permission in Morning Must Be 2 hours Before 12 PM")
+                                .foregroundColor(.red)
+                                .font(.caption)
                         }
-                        if(shiftType == .afternoon) {
-                            if(!isValidTimeAfterNoon(selectedCheckInTime)){
-                                Text(languageManager.localizedString(forKey: "Permission in AfterNoon Must Be  2 hours Before 5 AM"))
-                                    .foregroundStyle(.red)
-                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                            }
+                                        
+                        if permissionViewModel.shiftType == .afternoon &&
+                            !permissionViewModel.isValidTimeAfterNoon(permissionViewModel.selectedCheckInTime) {
+                            Text("Permission in Afternoon Must Be 2 hours Before 5 PM")
+                                .foregroundColor(.red)
+                                .font(.caption)
                         }
-                        if(shiftType == .defaultValue){
-                            if(!isValidTime(selectedCheckInTime)){
-                                Text(languageManager.localizedString(forKey: "Permission in Morning Must Be Before 12 PM 2 hours and in AfterNoon Must Be 2 hours Before 5 AM"))
-                                    .foregroundStyle(.red)
-                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                            }
-                        }
+                      
+
                     }
                     .popover(isPresented: $showTimePicker, attachmentAnchor: .point(.top)) {
                         VStack{
                             TimePickerPopup(
                                 isPresented: $showTimePicker,
-                                selectedTime: $selectedCheckInTime,
+                                selectedTime: $permissionViewModel.selectedCheckInTime,
                                 isSelectedTime: $isSelectedTime
                             )
                         }
@@ -113,8 +105,8 @@ struct StaffPermissionRequestView: View {
                     VStack(alignment: .leading){
                         Text(languageManager.localizedString(forKey: "Shift"))
                         HStack(spacing: 70) {
-                            TickLabelView(shiftType: $shiftType, label: ShiftType.morning)
-                            TickLabelView(shiftType: $shiftType, label: ShiftType.afternoon)
+                            TickLabelView(shiftType: $permissionViewModel.shiftType, label: ShiftType.morning)
+                            TickLabelView(shiftType: $permissionViewModel.shiftType, label: ShiftType.afternoon)
                             VStack{
                                 
                             }
@@ -124,17 +116,24 @@ struct StaffPermissionRequestView: View {
                     VStack{
                         
                     }
-                    TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $briefReason)
+                    TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $permissionViewModel.briefReason)
                     Spacer()
                     
-                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: isFormatValid()){
+                    CustomSubmitRequestButton(
+                        iconUrl: "paperplane.fill",
+                        title: "Submit Request",
+                        isFormValid: permissionViewModel.isFormValid()
+                    ) {
                         let permissionRequest = StaffPermissionRequest(
-                            requestDate: selectedDate.toRequestDateString(),
-                            requestTime: selectedCheckInTime.toRequestTimeString(),
-                                reason: briefReason
+                            requestDate: permissionViewModel.selectedDate.toRequestDateString(),
+                            requestTime: permissionViewModel.selectedCheckInTime.toRequestTimeString(),
+                            reason: permissionViewModel.briefReason
                         )
-
-                        permissionViewModel.postRequestPermission(categoryType: category, shiftType: shiftType, permissionRequest: permissionRequest
+                        
+                        permissionViewModel.postRequestPermission(
+                            categoryType: permissionViewModel.category,
+                            shiftType: permissionViewModel.shiftType,
+                            permissionRequest: permissionRequest
                         )
                         dismiss()
                     }
@@ -162,95 +161,7 @@ struct StaffPermissionRequestView: View {
             }
         }
     }
-    private var formattedDate: String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.string(from: selectedDate)
-    }
-    private var timeFormatter: DateFormatter {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        return formatter
-    }
-    private func isValidDate(_ date: Date) -> Bool {
-        let calendar = Calendar.current
-        
-        let isToday = calendar.isDateInToday(date)
-        let weekday = calendar.component(.weekday, from: date)
-        let isWeekend = (weekday == 1 || weekday == 7) // 1 = Sunday, 7 = Saturday
-        
-        return isToday && !isWeekend
-    }
-    
-    private func isValidTime(_ date: Date) -> Bool {
-        let calendar = Calendar.current
-        let now = Date()
-        
-        guard date > now else {
-            return false
-        }
-        
-        let components = calendar.dateComponents([.hour, .minute], from: date)
-        guard let hour = components.hour else {
-            return false
-        }
-        
-        
-        let isMorningValid = (hour > 10 )
-        let isAfternoonValid = (hour > 15 )
-        
-        return isMorningValid || isAfternoonValid
-    }
-    
-    private func isValidTimeMorning(_ date: Date) -> Bool {
-        let calendar = Calendar.current
-        let now = Date()
-        
-        // Must be greater than current time
-        guard date > now else {
-            return false
-        }
-        
-        let components = calendar.dateComponents([.hour, .minute], from: date)
-        guard let hour = components.hour else {
-            return false
-        }
-        
-        
-        let isMorningValid = (hour > 10 )
-        //let isAfternoonValid = (hour >= 15 && hour < 17)
-        
-        return isMorningValid
-    }
-    
-    private func isValidTimeAfterNoon(_ date: Date) -> Bool {
-        let calendar = Calendar.current
-        let now = Date()
-        
-        // Must be greater than current time
-        guard date > now else {
-            return false
-        }
-        
-        let components = calendar.dateComponents([.hour, .minute], from: date)
-        guard let hour = components.hour else {
-            return false
-        }
-        
-        
-        //let isMorningValid = (hour >= 10 && hour < 12)
-        let isAfternoonValid = (hour > 15 )
-        
-        return isAfternoonValid
-    }
 
-
-    private func isFormatValid() -> Bool {
-        return !category.isEmpty &&
-               !briefReason.isEmpty //&&
-//               selectedDate >= Date() &&
-//               selectedCheckInTime >= Date()
-    }
 
 
 }

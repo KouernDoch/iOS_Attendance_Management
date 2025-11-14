@@ -8,7 +8,12 @@
 import SwiftUI
 import Kingfisher
 
-struct CustomAdminRequestCard: View {
+protocol AllowedAdminViewModel: ObservableObject {
+    func updateStatus(permissionId: String, statusType: Status, responseDialog: AdminPermissionRequest)
+}
+
+
+struct CustomAdminRequestCard<T: AllowedAdminViewModel>: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     var name: String = "N Chetra"
@@ -40,9 +45,31 @@ struct CustomAdminRequestCard: View {
             return [.approved, .rejected]
         }
     }
+    var durationText: String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "dd MMMM yyyy"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        
+        guard let start = formatter.date(from: date),
+              let end = formatter.date(from: time) else {
+            return "Invalid"
+        }
+        
+        let calendar = Calendar.current
+        let diff = calendar.dateComponents([.day, .hour], from: start, to: end)
+        
+        if let days = diff.day, days > 0 {
+            return "\(days) day\(days == 1 ? "" : "s")"
+        } else if let hours = diff.hour, hours > 0 {
+            return "\(hours) hour\(hours == 1 ? "" : "s")"
+        } else {
+            return "2 Hours"
+        }
+    }
+    
     var leaveID : String = ""
     var permissionID : String = ""
-    @ObservedObject var adminPermissionViewModel: AdminPermissionViewModel
+    @ObservedObject var adminPermissionViewModel: T
     @Binding var isChangeStatus: Bool
     var body: some View {
         HStack(spacing: 15){
@@ -57,7 +84,7 @@ struct CustomAdminRequestCard: View {
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
                     .foregroundStyle(.blac)
             }
-            .frame(width: 80)
+            .frame(width: 70)
             Rectangle()
                 .frame(width: 4, height: 110)
                 .foregroundStyle(color)
@@ -102,7 +129,7 @@ struct CustomAdminRequestCard: View {
                     HStack{
                         Image(systemName: "gauge.with.needle")
                             .foregroundStyle(.secon)
-                        Text(languageManager.localizedString(forKey: time.formattedTime()))
+                        Text(languageManager.localizedString(forKey: durationText))
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                             .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     }

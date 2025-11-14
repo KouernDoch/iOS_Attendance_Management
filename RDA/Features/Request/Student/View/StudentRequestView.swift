@@ -63,7 +63,13 @@ struct StudentRequestView : View {
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
                                     if tabname == "Leave" {
+                                        if leaveViewModel.leaveRequestListResponse.isEmpty {
+//                                            Image()
+                                            Text("You don't have any leave request")
+                                                .foregroundStyle(.primary)
+                                        }
                                         ForEach(leaveViewModel.leaveRequestListResponse, id: \.leaveID){ item in
+                                
                                             NavigationLink(
                                                 destination: LeaveDetailRequestView(role: userRoles, status: item.statusType, leaveId: item.leaveID, leaveViewModel: leaveViewModel)
                                             ){
@@ -75,6 +81,8 @@ struct StudentRequestView : View {
                                     if(tabname == "Permission"){
                                         if permissionViewModel.permissionResponseList.isEmpty {
 //                                            Image()
+                                            Text("You don't have any permission request")
+                                                .foregroundStyle(.primary)
                                         }
                                         ForEach(permissionViewModel.permissionResponseList, id: \.permissionID){ item in
                                             NavigationLink(
@@ -133,6 +141,12 @@ struct StudentRequestView : View {
             }
             .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
                 //leaveViewModel.getAllLeaveRequest()
+            }
+            .onChange(of: leaveViewModel.isPostSuccess) {
+                if leaveViewModel.isPostSuccess {
+                    leaveViewModel.getAllLeaveRequest()
+                    leaveViewModel.isPostSuccess = false
+                }
             }
             
             .onAppear {

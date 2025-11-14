@@ -1,10 +1,3 @@
-//
-//  RequestView.swift
-//  
-//
-//  Created by Eang Kimlong on 10/21/25.
-//
-
 import SwiftUI
 import Foundation
 

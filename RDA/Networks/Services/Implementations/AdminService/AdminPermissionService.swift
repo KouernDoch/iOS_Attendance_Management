@@ -12,10 +12,21 @@ class AdminPermissionService {
     private let cancellables = Set<AnyCancellable>()
     let token = Authentication.shared.getAccessToken()
     
-    func getAllPermissionRequest() -> AnyPublisher<AdminPermissionResponse, Error> {
+    func getAllPermissionRequest(roleType: String?, requestDate: String?, statusType: String?, categoryType: String? ) -> AnyPublisher<AdminPermissionResponse, Error> {
        
-        let urlString = "\(baseURL)/admin/filter?requestType=PERMISSION&page=1&size=10"
-        guard let url = URL(string: urlString) else {
+        guard var components = URLComponents(string: "\(baseURL)/admin/filter/permission") else {
+                return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
+            }
+            
+            
+        components.queryItems = [
+            roleType.map { URLQueryItem(name: "roleType", value: $0) },
+            requestDate.map { URLQueryItem(name: "request-date", value: $0) },
+            statusType.map { URLQueryItem(name: "statusType", value: $0) },
+            categoryType.map { URLQueryItem(name: "categoryType", value: $0) },
+        ].compactMap { $0 }.filter { !($0.value?.isEmpty ?? true) }
+       
+        guard let url = components.url else {
             return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
         }
 
@@ -44,7 +55,7 @@ class AdminPermissionService {
                     throw URLError(.badServerResponse)
                 }
 
-                // Debug successful response
+                
                 if let jsonString = String(data: result.data, encoding: .utf8) {
                     print("✅ Response data: \(jsonString)")
                 }
@@ -101,10 +112,12 @@ class AdminPermissionService {
         statusType: Status,
         responseDialog: AdminPermissionRequest
     ) -> AnyPublisher<AdminPermissionDetailResponse, Error> {
-        // ✅ Build URL with query param
+        
         guard let url = URL(string: "\(baseURL)/admin/permission/\(permissionId)/status?statusType=\(statusType.rawValue)") else {
             return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
         }
+        
+        
         
         var request = URLRequest(url: url)
         request.httpMethod = "PATCH"
@@ -153,9 +166,4 @@ class AdminPermissionService {
             .eraseToAnyPublisher()
     }
 
-    
-    
-    
-    
-    
 }
