@@ -15,77 +15,81 @@ class StudentAttendanceViewModel: ObservableObject {
     @Published var selectedMonth: Int?
     @Published var selectedYear: Int?
     
+    private var loadTask: Task<Void, Never>?
+    
     let filterOptions: [AttendanceStatus] = [.checkIn, .lateCheckIn, .permission, .missCheckIn]
     
-    private let pageSize = 31
+    private let pageSize = 10
     private var currentPage = 1
     private var allFetchedData: [StudentItem] = []
     
     init() { }
     
     func fetchAttendance() async {
-        isLoading = true
-        errorMessage = nil
-        defer { isLoading = false }
-        
-        do {
-            let monthParam = buildMonthParameter()
-            
-            if selectedFilters.isEmpty {
-                let response = try await AttendanceService.shared.getOwnAttendance(
-                    page: currentPage,
-                    size: pageSize,
-                    month: monthParam,
-                    attendanceFilter: nil
-                )
+        loadTask?.cancel()
+        loadTask = Task {
+            isLoading = true
+            errorMessage = nil
+            do {
+                let monthParam = buildMonthParameter()
                 
-                data = response
-                studentPayload = response.payload
-                allFetchedData = response.payload?.items ?? []
-                filteredAttendanceData = allFetchedData
-                
-                print("Fetched all attendance: \(filteredAttendanceData.count) items")
-            } else {
-                // Fetch data for each selected filter and combine
-                var combinedItems: [StudentItem] = []
-                var seenIDs = Set<String>()
-                
-                for filter in selectedFilters {
-                    let filterParam = mapFilterToAPI(filter)
+                if selectedFilters.isEmpty {
                     let response = try await AttendanceService.shared.getOwnAttendance(
-                        page: 1,
+                        page: currentPage,
                         size: pageSize,
                         month: monthParam,
-                        attendanceFilter: filterParam
+                        attendanceFilter: nil
                     )
                     
-                    if let items = response.payload?.items {
-                        for item in items {
-                            if let id = item.attendanceID, !seenIDs.contains(id) {
-                                combinedItems.append(item)
-                                seenIDs.insert(id)
+                    data = response
+                    studentPayload = response.payload
+                    allFetchedData = response.payload?.items ?? []
+                    filteredAttendanceData = allFetchedData
+                    
+                    print("Fetched all attendance: \(filteredAttendanceData.count) items")
+                } else {
+                    // Fetch data for each selected filter and combine
+                    var combinedItems: [StudentItem] = []
+                    var seenIDs = Set<String>()
+                    
+                    for filter in selectedFilters {
+                        let filterParam = mapFilterToAPI(filter)
+                        let response = try await AttendanceService.shared.getOwnAttendance(
+                            page: 1,
+                            size: pageSize,
+                            month: monthParam,
+                            attendanceFilter: filterParam
+                        )
+                        
+                        if let items = response.payload?.items {
+                            for item in items {
+                                if let id = item.attendanceID, !seenIDs.contains(id) {
+                                    combinedItems.append(item)
+                                    seenIDs.insert(id)
+                                }
                             }
                         }
                     }
+                    
+                    // Sort
+                    combinedItems.sort { item1, item2 in
+                        guard let date1 = item1.createAt, let date2 = item2.createAt else { return false }
+                        return date1 > date2
+                    }
+                    
+                    allFetchedData = combinedItems
+                    filteredAttendanceData = combinedItems
+                    
+                    print("Fetched filtered attendance: \(filteredAttendanceData.count) items for filters: \(selectedFilters.map { $0.text })")
                 }
                 
-                // Sort
-                combinedItems.sort { item1, item2 in
-                    guard let date1 = item1.createAt, let date2 = item2.createAt else { return false }
-                    return date1 > date2
-                }
-                
-                allFetchedData = combinedItems
-                filteredAttendanceData = combinedItems
-                
-                print("Fetched filtered attendance: \(filteredAttendanceData.count) items for filters: \(selectedFilters.map { $0.text })")
+            } catch {
+                guard !Task.isCancelled else { return }
+                errorMessage = error.localizedDescription
             }
-            
-        } catch {
-            errorMessage = error.localizedDescription
-            filteredAttendanceData = [] // Clear data on error
-            print("Error fetching attendance: \(error)")
+            isLoading = false
         }
+        await loadTask?.value
     }
     
     
