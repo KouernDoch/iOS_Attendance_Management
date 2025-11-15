@@ -136,7 +136,7 @@ struct PermissionButtonSheet : View {
                     showPickerRight = false
                 }) {
                     HStack {
-                        Text(selectedStartDate?.formattedWithDash ?? languageManager.localizedString(forKey: "please_select_date"))
+                        Text(selectedStartDate?.toDateString() ?? languageManager.localizedString(forKey: "please_select_date"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.042))
                             .fontWeight(.medium)
                             .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))

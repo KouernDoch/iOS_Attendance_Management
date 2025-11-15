@@ -25,9 +25,16 @@ protocol AttendanceServiceProtocol {
         attendanceFilter: String?
     ) async throws -> StaffAttendanceResponse
     
-    // Admin
-    func getAllAttendance() async throws -> AdminAttendanceResponse
+    // Admin 
+    func getAllAttendance(
+        page: Int,
+        size: Int,
+        role: String?,
+        classId: String?,
+        attendanceStatus: String?,
+        fromDate: String?,
+        toDate: String?
+    ) async throws -> AdminAttendanceResponse
     
-    // Admin filter role
     func getRoleFilterAttendance(role: String) async throws -> AdminAttendanceResponse
 }
