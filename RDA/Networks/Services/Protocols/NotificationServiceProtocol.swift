@@ -21,5 +21,15 @@ protocol NotificationServiceProtocol{
     func getLeaveAdminNotification(page: Int) async throws -> AdminNotificationResponse
     func getOvertimeAdminNotification(page: Int) async throws -> AdminNotificationResponse
     
+    // update notification status
+    func updateNotificationStatus(notificationID: String) async throws -> NotificationStatusResponse
+    func updateNotificationStatusAll() async throws -> NotificationStatusResponse
+    
+}
+
+struct NotificationStatusResponse: Codable {
+    let message: String
+    let status: String
+    let requestedTime: String
 }
 

@@ -19,6 +19,8 @@ struct StudentNotificationTab: View{
     @Binding var leaveNoticBadge: Int?
     @Binding var overtimeNoticBadge: Int?
     
+    @ObservedObject var viewModel = StudentNotificationViewModel()
+    
     func badgeCount(for studentTab: NotificationTabStudent) -> Int {
 
         switch studentTab {
@@ -107,10 +109,9 @@ struct StudentNotificationTab: View{
             Spacer()
             
             Button{
-                // action to mark all as read
-//                for index in notifications.notificationsMockData.indices {
-//                    notifications.notificationsMockData[index].isRead = true
-//                }
+                Task {
+                    await viewModel.updateNotificationStatusAll()
+                }
             }label: {
                 Text("Mark All as Read")
                     .font(.custom(languageManager.getFont(), size: 14))

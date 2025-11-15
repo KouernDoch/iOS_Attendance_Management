@@ -5,13 +5,14 @@ struct StaffNotificationModel: Codable, Hashable {
     let sender: StaffSender
     let message: String
     let notificationType: String
+    let relatedEntityId: String
     let isRead: Bool
     let createdAt: String
     let updatedAt: String
 
     enum CodingKeys: String, CodingKey {
         case notificationID = "notificationId"
-        case sender, message, notificationType, isRead, createdAt, updatedAt
+        case sender, message, notificationType, relatedEntityId, isRead, createdAt, updatedAt
     }
 }
 

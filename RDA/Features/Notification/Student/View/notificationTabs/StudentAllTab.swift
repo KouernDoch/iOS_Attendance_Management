@@ -7,7 +7,11 @@ struct StudentAllTab: View {
     @ObservedObject var viewModel: StudentNotificationViewModel
     @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
-
+    
+    @StateObject var leaveViewModel = LeaveRequestViewModel()
+    @StateObject var permissionViewModel = PermissionViewModel()
+    
+    
     var body: some View {
         if isLoading {
             VStack {
@@ -25,9 +29,11 @@ struct StudentAllTab: View {
                         ForEach(
                             Array(notifications.enumerated()),
                             id: \.element.notificationID
-                        ) { index, notification in
+                        ) { index,notification in
                             Button {
-                                // notifications[index].isRead = true
+                                Task {
+                                    await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
+                                }
                                 allNoticBadge = notifications.filter { !$0.isRead }.count
                                 selectedNotification = notification
                             } label: {
@@ -69,8 +75,27 @@ struct StudentAllTab: View {
                     allNoticBadge = notifications.filter { !$0.isRead }.count
                 }
                 .navigationDestination(item: $selectedNotification) { notification in
-                    // Notification 
-                    EmptyView()
+                    // Notification
+                    switch notification.notificationType {
+                    case "LEAVE":
+                        LeaveDetailRequestView(
+                            role: UserRoles.student,
+                            leaveId: notification.notificationID,
+                            leaveViewModel: leaveViewModel
+                        )
+                    case "PERMISSION":
+                        PermissionDetailRequestView(
+                            role: UserRoles.student,
+                            permissionId: notification.relatedEntityId,
+                            permissionViewModel:    permissionViewModel
+                        )
+                    case "OVERTIME":
+                        EmptyView()
+
+                    default:
+                        EmptyView()
+                    }
+                    
                 }
             }
         }

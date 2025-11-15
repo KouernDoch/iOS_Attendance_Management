@@ -6,7 +6,8 @@ struct StudentLeaveTab: View {
     @ObservedObject var viewModel: StudentNotificationViewModel
     @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
-
+    @StateObject var leaveViewModel = LeaveRequestViewModel()
+    
     var body: some View {
         if notifications.isEmpty {
             NoneNotification()
@@ -69,7 +70,11 @@ struct StudentLeaveTab: View {
                 leaveNoticBadge = notifications.filter { !$0.isRead }.count
             }
             .navigationDestination(item: $selectedNotification){ notification in
-                    // LeaveDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
+                LeaveDetailRequestView(
+                    role: UserRoles.student,
+                    leaveId: notification.relatedEntityId,
+                    leaveViewModel: leaveViewModel
+                )
             }
         }
     }

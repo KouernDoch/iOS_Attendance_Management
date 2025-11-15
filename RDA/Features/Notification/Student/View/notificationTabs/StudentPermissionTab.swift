@@ -6,6 +6,7 @@ struct StudentPermissionTab: View {
     @ObservedObject var viewModel: StudentNotificationViewModel
     @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
+    @StateObject var permissionViewModel = PermissionViewModel()
     
     var body: some View {
         if notifications.isEmpty{
@@ -64,7 +65,11 @@ struct StudentPermissionTab: View {
             }
             .navigationDestination(item: $selectedNotification) { notification in
                 // Permission
-                EmptyView()
+                PermissionDetailRequestView(
+                    role: UserRoles.student,
+                    permissionId: notification.relatedEntityId,
+                    permissionViewModel: permissionViewModel
+                )
             }
         }
 
