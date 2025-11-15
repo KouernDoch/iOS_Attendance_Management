@@ -26,7 +26,7 @@ struct ContentView: View {
                 VStack(spacing: 0){
                     ZStack {
                         Color(colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
-                        CheckScreenWithRole(selectedTab: $selectedTab, isUnlockBio: $isUnlockBio, role: role)
+                        CheckScreenWithRole(selectedTab: $selectedTab, isUnlockBio: $isUnlockBio, overViewModel: OvertimeRequestViewModel.shared, role: role)
                             .onChange(of: language.currentLocale) { oldValue, newValue in
                                 NavigationBarManager.shared.configureNavigationBar()
                                 NavigationBarManager.shared.refreshNavigationAppearance()

@@ -14,6 +14,7 @@ struct ExtraActivityCardView: View {
     @State var id: String
     
     @StateObject var standByInstructorViewModel: StandByInstructorViewModel = StandByInstructorViewModel()
+    @StateObject var overViewModel : OvertimeRequestViewModel
     
     var body: some View {
         NavigationStack {
@@ -69,7 +70,7 @@ struct ExtraActivityCardView: View {
                 }
             }
             .navigationDestination(isPresented: $navigateToOvertimeRequest) {
-                OvertimeRequestView().navigationBarBackButtonHidden(true)
+                OvertimeRequestView(overViewModel: overViewModel).navigationBarBackButtonHidden(true)
             }
             .task {
                 await standByInstructorViewModel.fetchStandByInstructor()

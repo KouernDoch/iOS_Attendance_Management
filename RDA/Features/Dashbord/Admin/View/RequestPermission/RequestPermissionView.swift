@@ -5,7 +5,7 @@ struct RequestPermissionCardView: View {
     
     @Environment(\.colorScheme) var colorScheme
     
-    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
+//    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
     @StateObject var viewModel = RequestPermissionViewModel()
     @StateObject var adminPermissionViewModel: AdminPermissionViewModel = AdminPermissionViewModel()
     var geo: GeometryProxy

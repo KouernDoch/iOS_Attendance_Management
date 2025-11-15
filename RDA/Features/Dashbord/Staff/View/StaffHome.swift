@@ -38,6 +38,8 @@ struct StaffHome: View {
     @State var showingAlertCustom: Bool = false
     
     @StateObject var staffStatisticViewModel = StaffStatisticViewModel()
+    @StateObject var overViewModel : OvertimeRequestViewModel
+    
     
     
     var body: some View {
@@ -134,7 +136,7 @@ struct StaffHome: View {
                             Text(languageManager.localizedString(forKey: "extra_activity"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
-                            ExtraActivityCardView(geo: geo, id: "")
+                            ExtraActivityCardView(geo: geo, id: "", overViewModel: overViewModel)
                             
                         }
                         .padding(.horizontal)

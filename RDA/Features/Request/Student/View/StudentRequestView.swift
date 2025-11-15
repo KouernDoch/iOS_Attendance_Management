@@ -22,15 +22,16 @@ struct StudentRequestView : View {
     @State private var showFullScreen = false
     var role: UserRoles = .student
     @State private var userRoles: UserRoles = .student
+    
     let columns = [
         GridItem(.flexible())
     ]
     @StateObject var permissionViewModel : PermissionViewModel = PermissionViewModel()
     
     @StateObject var leaveViewModel: LeaveRequestViewModel = LeaveRequestViewModel()
+    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
 //    @EnvironmentObject var mockDataViewModel: MockDataViewModel
-    private var mockDataViewModel = MockDataViewModel.shared
-    
+   
     @State private var refreshID = UUID()
     
     var body: some View {
@@ -63,13 +64,7 @@ struct StudentRequestView : View {
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
                                     if tabname == "Leave" {
-                                        if leaveViewModel.leaveRequestListResponse.isEmpty {
-//                                            Image()
-                                            Text("You don't have any leave request")
-                                                .foregroundStyle(.primary)
-                                        }
                                         ForEach(leaveViewModel.leaveRequestListResponse, id: \.leaveID){ item in
-                                
                                             NavigationLink(
                                                 destination: LeaveDetailRequestView(role: userRoles, status: item.statusType, leaveId: item.leaveID, leaveViewModel: leaveViewModel)
                                             ){
@@ -79,11 +74,6 @@ struct StudentRequestView : View {
                                     }
                                     
                                     if(tabname == "Permission"){
-                                        if permissionViewModel.permissionResponseList.isEmpty {
-//                                            Image()
-                                            Text("You don't have any permission request")
-                                                .foregroundStyle(.primary)
-                                        }
                                         ForEach(permissionViewModel.permissionResponseList, id: \.permissionID){ item in
                                             NavigationLink(
                                                 destination: PermissionDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, permissionViewModel: permissionViewModel)
@@ -93,15 +83,15 @@ struct StudentRequestView : View {
                                         }
                                     }
                                     if tabname == "Overtime" {
-                                        ForEach(mockDataViewModel.overtimeList, id: \.overtimeID) { item in
+                                        ForEach(overtimeViewModel.overtimeResponseList,id: \.overtimeID) { item in
                                             NavigationLink(
-                                                destination: OvertimeDetailRequestView(role: userRoles, overtimeId: item.overtimeID, mockDataViewModel: mockDataViewModel)
+                                                destination: OvertimeDetailRequestView(role: item.currentUser.userInfo.role ?? "Unknown user role", overtimeId: item.overtimeID, overtimeViewModel: overtimeViewModel)
                                             ) {
                                                 CustomRequestCard(
                                                     title: "Overtime",
                                                     desc: item.objective,
                                                     date: item.requestTime,
-                                                    time: item.duration, 
+                                                    time: item.duration.formattedDuration(),
                                                     status: .constant(item.status)
                                                 )
                                             }
@@ -129,29 +119,26 @@ struct StudentRequestView : View {
                                 showLeaveRequest: $showLeaveRequest,
                                 showPermissionRequest: $showPermissionRequest,
                                 role: role, permissionViewModel: permissionViewModel,
-                                leaveViewModel: leaveViewModel
+                                leaveViewModel: leaveViewModel,
+                                overtimeViewModel: overtimeViewModel
                             )
                             .offset(y: 35)
                         }
                     }
                 }
             }
-            .onReceive(permissionViewModel.$permissionResponseList){ newLeaveList in
-                //permissionViewModel.getRequestPermission()
-            }
-            .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
-                //leaveViewModel.getAllLeaveRequest()
-            }
-            .onChange(of: leaveViewModel.isPostSuccess) {
-                if leaveViewModel.isPostSuccess {
-                    leaveViewModel.getAllLeaveRequest()
-                    leaveViewModel.isPostSuccess = false
-                }
-            }
-            
+//            .onReceive(permissionViewModel.$permissionResponseList){ newLeaveList in
+//                refreshID = UUID()
+//            }
+//            .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
+//                refreshID = UUID()
+//            }
             .onAppear {
                 permissionViewModel.getRequestPermission()
                 leaveViewModel.getAllLeaveRequest()
+            }
+            .task{
+                await overtimeViewModel.getMyOvertime()
             }
         }
     }

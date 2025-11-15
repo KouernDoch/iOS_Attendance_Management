@@ -26,7 +26,7 @@ struct AdminRequestView : View {
         GridItem(.flexible())
     ]
     
-    private var mockDataViewModel = MockDataViewModel.shared
+//    private var mockDataViewModel = MockDataViewModel.shared
 
     private var adminMockViewModel = AdminMockDataViewModel.shared
   
