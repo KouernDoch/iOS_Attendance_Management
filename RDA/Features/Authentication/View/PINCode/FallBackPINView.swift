@@ -2,15 +2,17 @@ import SwiftUI
 import Foundation
 
 struct FallBackPINView: View {
-    
+
     @EnvironmentObject var languageManager: LanguageManager
+    
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     @Environment(\.dismiss) private var dismiss
-    @ObservedObject var pinCodeViewModel: PinCodeViewModel
-    @StateObject private var authViewModel = AuthViewModel()
-    @Binding var showPin: Bool
     
+    @StateObject private var authViewModel = AuthViewModel()
     @StateObject var alertManager = NativeAlertManager.shared
+    
+    @ObservedObject var pinCodeViewModel: PinCodeViewModel
+    @Binding var showPin: Bool
     
     var role: UserRoles {
         authViewModel.getUserRole()
@@ -23,7 +25,8 @@ struct FallBackPINView: View {
                     Spacer()
                     Image(systemName: "lock.circle.dotted")
                         .padding(19)
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
+                        .font(.custom(languageManager.getFont(),
+                            size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
                         .foregroundColor(.yellow)
                         .overlay {
                             Circle()
@@ -31,25 +34,20 @@ struct FallBackPINView: View {
                         }
                         .background(
                             LinearGradient(
-                                gradient: Gradient(colors: [.prime.opacity(0.5), .prime.opacity(0.2),.whi]),
+                                gradient: Gradient(colors: [.prime.opacity(0.5),
+                                          .prime.opacity(0.2),.whi]),
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
                         )
                         .cornerRadius(34)
-                    
-                    Text("enter_your_pin_to_swipe")
-
+                    Text(LanguageManager.shared.localizedString(forKey: "enter_your_pin_to_swipe"))
+                        .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     PINIndecatorView(pinCodeViewModel: pinCodeViewModel)
                         .padding(.top)
-                    
-                    
                     if let errorMessage = pinCodeViewModel.errorMessage {
-                        Text(languageManager.localizedString(forKey: errorMessage))
-                            .foregroundColor(.red)
-                            .font(.footnote)
+                        ErrorMessage(message: errorMessage)
                     }
-                    
                     NumberPaid(pinCodeViewModel: pinCodeViewModel)
                 }
             }

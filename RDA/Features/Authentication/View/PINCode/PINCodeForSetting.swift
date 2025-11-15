@@ -1,10 +1,3 @@
-//
-//  PINCodeFor.swift
-//  RDA
-//
-//  Created by sovanara  on 8/11/25.
-//
-
 import SwiftUI
 import Foundation
 
