@@ -22,13 +22,13 @@ struct LeavePayload: Codable {
     let shiftType: ShiftType
     let reason: String
     let statusType: Status
-    let createdAt: String?
-    let updatedAt: String
+    let appUser: AppUser
+    let createdAt, updatedAt: String
 
-    enum CodingKeys: String, CodingKey {
-        case leaveID = "leaveId"
-        case startedDate, endedDate, shiftType, reason, statusType, createdAt, updatedAt
-    }
+        enum CodingKeys: String, CodingKey {
+            case leaveID = "leaveId"
+            case startedDate, endedDate, shiftType, reason, statusType, appUser, createdAt, updatedAt
+        }
 }
 
 struct DeleteResponse: Codable {

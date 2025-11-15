@@ -17,9 +17,11 @@ struct StudentPayload: Codable {
     let pagination: StudentAttendancePagination?
 }
 
-struct StudentItem: Codable {
+struct StudentItem: Codable, Identifiable, Equatable {
     let attendanceID, checkIn, checkInStatus, checkOut: String?
     let checkOutStatus, dateStatus, createAt, updateAt: String?
+
+    var id: String { attendanceID ?? UUID().uuidString }
 
     enum CodingKeys: String, CodingKey {
         case attendanceID = "attendanceId"

@@ -8,156 +8,189 @@
 import Foundation
 import SwiftUI
 
-    @MainActor
+@MainActor
 class AdminAttendanceViewModel: ObservableObject {
     
-    @Published var selectedFilters: Set<AttendanceStatus> = []
-    @Published var filteredAttendanceData: [AdminAttendanceModel] = []
+    @Published var data: AdminAttendanceResponse?
+    @Published var adminPayload: AdminPayload?
+    @Published var errorMessage: String?
     @Published var searchText: String = ""
+    @Published var selectedMonth: String?
     
-    private var sampleAttendanceData: [AdminAttendanceModel] = [
-        AdminAttendanceModel(fullName: "Moeurn Sovanara", date: Date(), checkInTime: "07:40", checkOutTime: "17:00", status: .checkIn, isPermissionApproved: false),
-        AdminAttendanceModel(fullName: "Nhanh Kimson",date: Calendar.current.date(byAdding: .day, value: 0, to: Date()) ?? Date(), checkInTime: "09:15", checkOutTime: "17:30", status: .lateCheckIn, isPermissionApproved: false),
-        AdminAttendanceModel(fullName: "Y MengSea",date: Calendar.current.date(byAdding: .day, value: -2, to: Date()) ?? Date(), checkInTime: "00:00", checkOutTime: "00:00", status: .permission, isPermissionApproved: true),
-        AdminAttendanceModel(fullName: "Sou Phallin",date: Calendar.current.date(byAdding: .day, value: -3, to: Date()) ?? Date(), checkInTime: "08:30", checkOutTime: "17:00", status: .checkIn, isPermissionApproved: false),
-        AdminAttendanceModel(fullName: "Eang Kimlong",date: Calendar.current.date(byAdding: .day, value: -4, to: Date()) ?? Date(), checkInTime: "00:00", checkOutTime: "00:00", status: .missCheckIn, isPermissionApproved: false),
-        AdminAttendanceModel(fullName: "Norn So Chetra",date: Calendar.current.date(byAdding: .day, value: -5, to: Date()) ?? Date(), checkInTime: "07:30", checkOutTime: "16:30", status: .checkIn, isPermissionApproved: false),
-        AdminAttendanceModel(fullName: "San Simaneth",date: Calendar.current.date(byAdding: .day, value: -6, to: Date()) ?? Date(), checkInTime: "11:00", checkOutTime: "16:45", status: .lateCheckIn, isPermissionApproved: false),
-        AdminAttendanceModel(fullName: "Tun SengNgoun",date: Calendar.current.date(byAdding: .day, value: -6, to: Date()) ?? Date(), checkInTime: "00:00", checkOutTime: "00:00", status: .missCheckOut, isPermissionApproved: false)
-
-    ]
+    // Filtering state
+    @Published var selectedFilters: Set<AttendanceStatus> = []
+    @Published var filteredAttendanceData: [AdminAttendanceItem] = []
     
-    let filterOptions: [AttendanceStatus] = [.checkIn, .lateCheckIn, .permission, .missCheckIn]
+    init() {}
     
-    init() {
-        updateFilteredData()
-    }
-        
-    func toggleFilter(_ status: AttendanceStatus) {
-        if selectedFilters.contains(status) {
-            selectedFilters.remove(status)
-        } else {
-            selectedFilters.insert(status)
+    func allAttendance() async {
+        do {
+            let response = try await AttendanceService.shared.getAllAttendance()
+            data = response
+            adminPayload = response.payload
+            applyLocalFilters()
+            print("All attendance loaded successfully")
+        } catch {
+            errorMessage = error.localizedDescription
+            print("Fetch error:", error.localizedDescription)
         }
-        updateFilteredData()
-    }
-        
-    func isFilterSelected(_ status: AttendanceStatus) -> Bool {
-        return selectedFilters.contains(status)
     }
     
+    func filterByMonth(_ month: Int) async {
+        let calendar = Calendar.current
+        let currentYear = calendar.component(.year, from: Date())
+        
+        var startComponents = DateComponents()
+        startComponents.year = currentYear
+        startComponents.month = month
+        startComponents.day = 1
+        
+        guard let firstDay = calendar.date(from: startComponents) else { return }
+        
+        let range = calendar.range(of: .day, in: .month, for: firstDay)
+        let lastDay = calendar.date(byAdding: DateComponents(day: (range?.count ?? 1) - 1), to: firstDay)!
+        
+        selectedMonth = String(format: "%04d-%02d", currentYear, month)
+        
+        do {
+            let response = try await AttendanceService.shared.getAllAttendance(
+                fromDate: firstDay.toDateString(),
+                toDate: lastDay.toDateString()
+            )
+            data = response
+            adminPayload = response.payload
+            applyLocalFilters()
+            print("Filtered by month: \(month) (\(selectedMonth ?? ""))")
+        } catch {
+            errorMessage = error.localizedDescription
+            print("Month filter error:", error.localizedDescription)
+        }
+    }
+    
+    func applyFilters(
+        role: String?,
+        classId: String?,
+        attendanceStatus: String?,
+        fromDate: String?,
+        toDate: String?
+    ) async {
+        do {
+            let response = try await AttendanceService.shared.getAllAttendance(
+                role: role,
+                classId: classId,
+                attendanceStatus: attendanceStatus,
+                fromDate: fromDate,
+                toDate: toDate
+            )
+            data = response
+            adminPayload = response.payload
+            applyLocalFilters()
+        } catch {
+            errorMessage = error.localizedDescription
+            print("Apply filters error:", error.localizedDescription)
+        }
+    }
     
     func updateSearchText(_ text: String) {
         searchText = text
-        updateFilteredData()
+        applyLocalFilters()
     }
-        
-    private func updateFilteredData() {
-        var filteredData = sampleAttendanceData
-        
-        if !selectedFilters.isEmpty {
-            filteredData = sampleAttendanceData.filter { attendance in
-                for selectedFilter in selectedFilters {
-                    if matchesFilter(attendance, filter: selectedFilter) {
-                        return true
-                    }
-                }
-                return false
-            }
+    
+    private func applyLocalFilters() {
+        guard let items = adminPayload?.items else {
+            filteredAttendanceData = []
+            return
         }
+        
+        var filtered = items
         
         if !searchText.isEmpty {
-            let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-            filteredData = filteredData.filter { attendance in
-                attendance.fullName.lowercased().contains(query)
+            let query = searchText.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+            filtered = filtered.filter { item in
+                (item.attendanceUserDTO?.userName?.lowercased().contains(query) ?? false) ||
+                (item.attendanceUserDTO?.info?.lowercased().contains(query) ?? false)
             }
         }
-        filteredAttendanceData = filteredData
+        
+        filteredAttendanceData = filtered
     }
     
-    private func matchesFilter(_ attendance: AdminAttendanceModel, filter: AttendanceStatus) -> Bool {
-        switch filter {
-        case .checkIn:
-            return attendance.checkInStatus == .checkIn && attendance.checkOutStatus == .checkOut
-        case .lateCheckIn :
-            return attendance.checkInStatus == .lateCheckIn || attendance.checkOutStatus == .earlyCheckOut
-        case .permission:
-            return attendance.checkInStatus == .permission || attendance.checkOutStatus == .permission
-        case .missCheckIn:
-            return attendance.checkInStatus == .missCheckIn || attendance.checkOutStatus == .missCheckOut
-        default:
-            return false
+    func isStaffUser(_ item: AdminAttendanceItem) -> Bool {
+        guard let info = item.attendanceUserDTO?.info else { return false }
+        let staffKeywords = ["Instructor", "Department", "Admin", "HR", "IT", "Manager", "Director"]
+        return staffKeywords.contains(where: { info.contains($0) })
+    }
+    
+    func isStudentUser(_ item: AdminAttendanceItem) -> Bool {
+        guard let info = item.attendanceUserDTO?.info else { return false }
+        // Students typically have class info
+        let studentKeywords = ["Class", "Student"]
+        return studentKeywords.contains(where: { info.contains($0) })
+    }
+    
+    func updateCheckInTime(for attendanceId: String, to time: String) {
+        guard var response = data,
+              var payload = response.payload,
+              var items = payload.items else {
+            return
+        }
+        
+        if let index = items.firstIndex(where: { $0.attendanceID == attendanceId }) {
+            var updatedItem = items[index]
+            updatedItem.checkIn = time
+            items[index] = updatedItem
+            
+            payload.items = items
+            response.payload = payload
+            data = response
+            adminPayload = payload
+            applyLocalFilters()
         }
     }
-    
-    func updateCheckInTime(for attendanceId: UUID, to time: String) {
-        if let index = sampleAttendanceData.firstIndex(where: { $0.id == attendanceId }) {
-            sampleAttendanceData[index].checkInTime = time
-            updateFilteredData()
+
+    func updateCheckOutTime(for attendanceId: String, to time: String) {
+        guard var response = data,
+              var payload = response.payload,
+              var items = payload.items else {
+            return
         }
-    }
-    
-    func updateCheckOutTime(for attendanceId: UUID, to time: String) {
-        if let index = sampleAttendanceData.firstIndex(where: { $0.id == attendanceId }) {
-            sampleAttendanceData[index].checkOutTime = time
-            updateFilteredData()
+        
+        if let index = items.firstIndex(where: { $0.attendanceID == attendanceId }) {
+            var updatedItem = items[index]
+            updatedItem.checkOut = time
+            items[index] = updatedItem
+
+            payload.items = items
+            response.payload = payload
+            data = response
+            adminPayload = payload
+            applyLocalFilters()
         }
     }
 }
 
 extension AdminAttendanceViewModel {
     
+
+    func formatDateSlash(_ dateString: String) -> String {
+        let inputFormatter = DateFormatter()
+        inputFormatter.locale = Locale(identifier: "en_US_POSIX")
+        inputFormatter.dateFormat = "dd MMMM yyyy"   // 👈 Change this to match your API format
+        
+        let outputFormatter = DateFormatter()
+        outputFormatter.dateFormat = "dd/MM/yyyy"  // 👈 Result format
+        
+        if let date = inputFormatter.date(from: dateString) {
+            return outputFormatter.string(from: date)
+        } else {
+            return dateString // fallback if API date is already clean
+        }
+    }
+
+    
     func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "dd MMM yyyy"
         return formatter.string(from: date)
-    }
-    
-    func formatCheckInTime(_ timeString: String) -> String {
-        if timeString == "00:00" {
-            return "00:00 AM"
-        }
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        
-        if let date = formatter.date(from: timeString) {
-            let displayFormatter = DateFormatter()
-            displayFormatter.dateFormat = "hh:mm a"
-            return displayFormatter.string(from: date)
-        }
-        return timeString
-    }
-    
-    func formatCheckOutTime(_ timeString: String) -> String {
-        if timeString == "00:00" {
-            return "00:00 PM"
-        }
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        
-        if let date = formatter.date(from: timeString) {
-            let displayFormatter = DateFormatter()
-            displayFormatter.dateFormat = "hh:mm a"
-            return displayFormatter.string(from: date)
-        }
-        return timeString
-    }
-    
-    func formatTimeString(_ timeString: String) -> String {
-        if timeString == "00:00" {
-            return "00:00"
-        }
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        
-        if let date = formatter.date(from: timeString) {
-            let displayFormatter = DateFormatter()
-            displayFormatter.dateFormat = "hh:mm a"
-            return displayFormatter.string(from: date)
-        }
-        return timeString
     }
 }

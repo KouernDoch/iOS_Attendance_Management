@@ -79,7 +79,7 @@ struct OvertimeButtonSheet : View {
                     showPickerRight = false
                 }){
                     HStack{
-                        Text(selectFilterDateLeft?.formattedWithDash ?? languageManager.localizedString(forKey: "please_select_date"))
+                        Text(selectFilterDateLeft?.toDateString() ?? languageManager.localizedString(forKey: "please_select_date"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width*0.042))
                             .fontWeight(.medium)
                             .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56) )

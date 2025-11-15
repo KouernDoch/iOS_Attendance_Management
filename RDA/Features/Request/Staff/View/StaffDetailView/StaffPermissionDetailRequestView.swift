@@ -19,28 +19,21 @@ struct StaffPermissionDetailRequestView : View {
     @State private var isEdit = false
     @State private var isDelete = false
     
-    @State private var category : String = ""
+    
     @State private var isRotated = false
     @State private var showPopup = false
     @State private var showTimePicker = false
     @State private var showDatePicker = false
-    @State private var selectedDate = Date()
     @State private var showStartTimePicker = false
     @State private var showEndTimePicker = false
-    @State private var selectedStartTime = Date()
-    @State private var selectedEndTime = Date()
     @State private var isTicked = false
-    @State private var shiftType: ShiftType = .defaultValue
-    @State private var briefReason : String = ""
     @State private var isStartTimeSelected: Bool = false
     @State private var isEndTimeSelected: Bool = false
     @State private var showStartDatePicker = false
     @State private var showEndDatePicker = false
-    @State private var selectedStartDate = Date()
-    @State private var selectedEndDate = Date()
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     var timeLabel: String {
-        switch category {
+        switch permissionViewModel.category {
         case "":
             return "Time"
         case "Late Check-In":
@@ -55,51 +48,51 @@ struct StaffPermissionDetailRequestView : View {
     }
     
     
-    var dateDuration: String {
-        let calendar = Calendar.current
-        let daysBetween = calendar.dateComponents([.day], from: selectedStartDate, to: selectedEndDate).day ?? 0
-        
-        if daysBetween == 0 {
-            return "0 day"
-        } else if daysBetween == 1 {
-            return "\(daysBetween) day"
-        } else if daysBetween > 1 {
-            return "\(daysBetween) days"
-        } else {
-            return ""
-        }
-    }
+//    var dateDuration: String {
+//        let calendar = Calendar.current
+//        let daysBetween = calendar.dateComponents([.day], from: selectedStartDate, to: selectedEndDate).day ?? 0
+//        
+//        if daysBetween == 0 {
+//            return "0 day"
+//        } else if daysBetween == 1 {
+//            return "\(daysBetween) day"
+//        } else if daysBetween > 1 {
+//            return "\(daysBetween) days"
+//        } else {
+//            return ""
+//        }
+//    }
     
-    var duration: String {
-        guard isStartTimeSelected && isEndTimeSelected else {
-            return "--:--"
-        }
-        
-        let calendar = Calendar.current
-        let startComponents = calendar.dateComponents([.hour, .minute], from: selectedStartTime)
-        let endComponents = calendar.dateComponents([.hour, .minute], from: selectedEndTime)
-        
-        guard let startHour = startComponents.hour,
-              let startMinute = startComponents.minute,
-              let endHour = endComponents.hour,
-              let endMinute = endComponents.minute else {
-            return "--:--"
-        }
-        
-        let startTotalMinutes = startHour * 60 + startMinute
-        let endTotalMinutes = endHour * 60 + endMinute
-        
-        var durationMinutes = endTotalMinutes - startTotalMinutes
-        
-        if durationMinutes < 0 {
-            durationMinutes += 24 * 60
-        }
-        
-        let hours = durationMinutes / 60
-        let minutes = durationMinutes % 60
-        
-        return String(format: "%02d:%02d", hours, minutes)
-    }
+//    var duration: String {
+//        guard isStartTimeSelected && isEndTimeSelected else {
+//            return "--:--"
+//        }
+//        
+//        let calendar = Calendar.current
+//        let startComponents = calendar.dateComponents([.hour, .minute], from: selectedStartTime)
+//        let endComponents = calendar.dateComponents([.hour, .minute], from: selectedEndTime)
+//        
+//        guard let startHour = startComponents.hour,
+//              let startMinute = startComponents.minute,
+//              let endHour = endComponents.hour,
+//              let endMinute = endComponents.minute else {
+//            return "--:--"
+//        }
+//        
+//        let startTotalMinutes = startHour * 60 + startMinute
+//        let endTotalMinutes = endHour * 60 + endMinute
+//        
+//        var durationMinutes = endTotalMinutes - startTotalMinutes
+//        
+//        if durationMinutes < 0 {
+//            durationMinutes += 24 * 60
+//        }
+//        
+//        let hours = durationMinutes / 60
+//        let minutes = durationMinutes % 60
+//        
+//        return String(format: "%02d:%02d", hours, minutes)
+//    }
     
     var status : Status = .pending
     var permissionId: String = ""
@@ -124,26 +117,26 @@ struct StaffPermissionDetailRequestView : View {
                             HStack{
                                 if isEdit {
                                     VStack{
-                                        CalendaLabel( label: "Date", selectedDate: $selectedEndDate, showDatePicker: $showEndDatePicker)
+                                        CalendaLabel( label: "Date", selectedDate: $permissionViewModel.selectedDate, showDatePicker: $showEndDatePicker)
                                     }
                                     .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomLeading)) {
                                         VStack{
                                             DatePickerPopup(
                                                 isPresented: $showEndDatePicker,
-                                                selectedDate: $selectedEndDate
+                                                selectedDate: $permissionViewModel.selectedDate
                                             )
                                         }
                                         .frame(minWidth: 300)
                                         .presentationCompactAdaptation(.popover)
                                     }
                                     VStack{
-                                        TimePickerLabel(labelName: "Time", selectedCheckInTime: $selectedStartTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
+                                        TimePickerLabel(labelName: "Time", selectedCheckInTime: $permissionViewModel.selectedCheckInTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
                                     }
                                     .popover(isPresented: $showStartTimePicker, attachmentAnchor: .point(.bottomTrailing)) {
                                         VStack{
                                             TimePickerPopup(
                                                 isPresented: $showStartTimePicker,
-                                                selectedTime: $selectedStartTime,
+                                                selectedTime: $permissionViewModel.selectedCheckInTime,
                                                 isSelectedTime: $isStartTimeSelected
                                             )
                                         }
@@ -163,8 +156,8 @@ struct StaffPermissionDetailRequestView : View {
                                         Text(languageManager.localizedString(forKey: "Shift"))
                                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                                         HStack(spacing: 70) {
-                                            TickLabelView(shiftType: $shiftType, label: ShiftType.morning)
-                                            TickLabelView(shiftType: $shiftType, label: ShiftType.afternoon)
+                                            TickLabelView(shiftType: $permissionViewModel.shiftType, label: ShiftType.morning)
+                                            TickLabelView(shiftType: $permissionViewModel.shiftType, label: ShiftType.afternoon)
                                             VStack{
                                                 
                                             }
@@ -183,28 +176,28 @@ struct StaffPermissionDetailRequestView : View {
                                     VStack(alignment: .leading){
                                         Text(languageManager.localizedString(forKey: "request_type"))
                                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                                        CategorySelectionPopup(selectedCategory: $category, geometry: geometry, typeRequest: "Permission Request")
+                                        CategorySelectionPopup(selectedCategory: $permissionViewModel.category, geometry: geometry, typeRequest: "Permission Request")
                                     }
                                 } else {
 //                                    DurationLabel(duration: permissionViewModel.permissionDetail?.categoryType ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
                                 }
                             }
                             if isEdit {
-                                TextEditField(label: reasonType, briefReasonPlaceholder: permissionViewModel.permissionDetail?.reason ?? " ", briefReason: $briefReason, isViewOnly: false)
+                                TextEditField(label: reasonType, briefReasonPlaceholder: permissionViewModel.permissionDetail?.reason ?? " ", briefReason: $permissionViewModel.briefReason, isViewOnly: false)
                             } else{
                                 TextEditField(label: reasonType, briefReasonPlaceholder: permissionViewModel.permissionDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true)
                             }
                             
                             if isEdit{
                                 HStack{
-                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/){
+                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: permissionViewModel.isFormValid()){
                                         let permissionRequest = StaffPermissionRequest(
-                                            requestDate: selectedEndDate.toRequestDateString(),
-                                            requestTime: selectedStartTime.toRequestTimeString(),
-                                                reason: briefReason
+                                            requestDate: permissionViewModel.selectedDate.toRequestDateString(),
+                                            requestTime: permissionViewModel.selectedCheckInTime.toRequestTimeString(),
+                                            reason: permissionViewModel.briefReason
                                         )
 //
-                                        permissionViewModel.updateRequestPermission(permissionId: permissionId, categoryType: category, shiftType: shiftType, permissionRequest: permissionRequest
+                                        permissionViewModel.updateRequestPermission(permissionId: permissionId, categoryType: permissionViewModel.category, shiftType: permissionViewModel.shiftType, permissionRequest: permissionRequest
                                         )
                                         dismiss()
                                     }

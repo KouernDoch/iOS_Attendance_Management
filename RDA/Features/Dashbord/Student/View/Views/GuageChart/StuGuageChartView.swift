@@ -105,7 +105,7 @@ struct StuMultiGaugeView: View {
             let today = Date()
             let calendar = Calendar.current
 
-            let currentDay = Double(calendar.component(.day, from: today))
+            let _ = Double(calendar.component(.day, from: today))
             let totalDays = Double(calendar.daysInMonth(for: today))
             
 //            let lateCount: Double = 1

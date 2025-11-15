@@ -1,10 +1,3 @@
-//
-//  PinCodeViewModel.swift
-//  RDA
-//
-//  Created by sovanara  on 3/11/25.
-//
-
 import SwiftUI
 import Foundation
 import Combine
@@ -12,13 +5,18 @@ import Combine
 @MainActor
 class PinCodeViewModel : ObservableObject {
     @Published var pinCode: String = ""
+    
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
+    
     @Published var isVerified: Bool = false
     @Published var fallbackpin: String = ""
+    
     @Published var isFaceId: Bool = false
     @Published var isMatchPin : Bool = false
+    
     @Published var isSetPinCode : Bool = false
+    @Published var isUnlocked: Bool = false
     
     private var cancellables = Set<AnyCancellable>()
     
@@ -37,13 +35,40 @@ class PinCodeViewModel : ObservableObject {
     }
     
     func verifyPIN() async {
-        if pinCode.count == 6 {
-            isVerified = true
-            savePinCode()
-            isSetPinCode = true
-        } else {
-            isVerified = false
+        isLoading = true
+        do {
+            let response = try await UserService.shared.varifyPIN(pin: pinCode)
+            if response.status == "OK"{
+                print("Your verify PIN success")
+                isMatchPin = true
+                isUnlocked = true
+            }
+        }catch{
+            errorMessage = error.localizedDescription
+            NativeAlertManager.shared.showError(title: "Can't verify PIN.", message: error.localizedDescription)
+            isMatchPin = false
+            isUnlocked = false
         }
+        isLoading = false
+        
+    }
+    func createPIN() async {
+        isLoading = true
+        do {
+            let response = try await UserService.shared.createPIN(pin: pinCode, confirmPIN: pinCode)
+            if response.status == "OK"{
+                print("Your create or update PIN success")
+                isVerified = true
+                isSetPinCode = true
+            }
+        }catch{
+            errorMessage = error.localizedDescription
+            NativeAlertManager.shared.showError(title: "Can't create or reset PIN.", message: error.localizedDescription)
+            isVerified = false
+            isSetPinCode = false
+        }
+        isLoading = false
+        
     }
     
     func addValue(_value: Int) {

@@ -58,7 +58,7 @@ class StaffPermissionService {
 //    }
     
     func getAllOwnPermission(page: Int, size: Int) -> AnyPublisher<StaffPermissionResponse, Error> {
-        let url = URL(string: "\(APIEndpoints.baseURL)/permission/own/permission?page=\(page)&size=\(size)")!
+        let url = URL(string: "\(APIEndpoints.baseURL)/permission/my-permission?page=\(page)&size=\(size)")!
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "accept")
@@ -181,9 +181,6 @@ class StaffPermissionService {
                     throw URLError(.badServerResponse)
                 }
                 
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
                 
                 return result.data
             }

@@ -8,27 +8,23 @@
 
 import SwiftUI
 
-
-struct AdminAttendanceCard : View {
+struct AdminAttendanceCard: View {
     let fullName: String
-    let date: Date
+    let image : String
+    let info : String
+    let date: String
     let checkInTime: String
     let checkInStatus: String
     let checkOutTime: String
     let checkOutStatus: String
     let color: Color
+    @StateObject var adminAttendanceViewModel = AdminAttendanceViewModel()
     
-    var checkRoles : SelectFilterRole = .student
- 
-    @State var instructorName = "Koeurn Doch"
-
-    @State var studentPosition = "class_pvh"
-    @State var staffPosition = "it_instructor"
+    var checkRoles: SelectFilterRole = .student
     
-    @Environment(\.colorScheme) var colorScheme: ColorScheme
+    @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var languageManager: LanguageManager
     
-    @EnvironmentObject var languageManager : LanguageManager
-
     var body: some View {
         GeometryReader { geometry in
             HStack(spacing: 0) {
@@ -36,40 +32,34 @@ struct AdminAttendanceCard : View {
                     .fill(color)
                     .frame(width: 10)
                     .cornerRadius(3, corners: [.topLeft, .bottomLeft])
-
+                
                 VStack(alignment: .leading, spacing: 12) {
-                    HStack{
+                    HStack {
                         HStack {
-                            Image(checkRoles == .student ? "StudentProfile":"StaffProfile")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: geometry.size.width * 0.13,
-                                       height: geometry.size.width * 0.13)
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                            KFImageView(imageUrl: image, size: geometry.size.width * 0.13, cornerRadius: 25)
                             
                             VStack(alignment: .leading, spacing: 5) {
                                 // Name
-                                Text(checkRoles == .student ? fullName : instructorName)
+                                Text(fullName)
                                     .font(.custom(languageManager.getFont(),
                                                   size: geometry.size.width * 0.04))
                                     .fontWeight(.semibold)
-                                    .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
+                                    .foregroundColor(colorScheme == .dark ? .white : .black)
                                 
-                                // Position
-                                Text(checkRoles == .student ? languageManager.localizedString(forKey: studentPosition) :languageManager.localizedString(forKey: staffPosition))
-                                    .font(.custom(languageManager.getFont(),
-                                                  size: geometry.size.width * 0.035))
-                                    .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
+                                Text(info)
+                                .font(.custom(languageManager.getFont(),
+                                              size: geometry.size.width * 0.035))
+                                .foregroundColor(colorScheme == .dark ? .white : .black)
                             }
                         }
                         
                         Spacer()
                         
-                        Text(date.shortFormattedDate())
+                        Text(adminAttendanceViewModel.formatDateSlash(date))
                             .font(.custom(languageManager.getFont(),
                                           size: geometry.size.width * 0.04))
                             .fontWeight(.medium)
-                            .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
+                            .foregroundColor(colorScheme == .dark ? .white : .black)
                     }
                     .padding(.bottom, 10)
                     
@@ -78,42 +68,54 @@ struct AdminAttendanceCard : View {
                         HStack {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(colorScheme == .dark ? Color.blue.opacity(0.2) : Color.blue.opacity(0.1))
-                                    .frame(width: geometry.size.width * 0.1, height: geometry.size.width * 0.1)
+                                    .fill(colorScheme == .dark
+                                          ? Color.blue.opacity(0.2)
+                                          : Color.blue.opacity(0.1))
+                                    .frame(width: geometry.size.width * 0.1,
+                                           height: geometry.size.width * 0.1)
                                 Image("Check-In")
                                     .resizable()
                                     .scaledToFit()
-                                    .frame(width: geometry.size.width * 0.06, height: geometry.size.width * 0.06)
+                                    .frame(width: geometry.size.width * 0.06,
+                                           height: geometry.size.width * 0.06)
                             }
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(checkInTime)
-                                    .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
-                                    .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
+                                    .font(.custom(languageManager.getFont(),
+                                                  size: geometry.size.width * 0.038))
+                                    .foregroundColor(colorScheme == .dark ? .white : .black)
                                 Text(checkInStatus)
-                                    .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
+                                    .font(.custom(languageManager.getFont(),
+                                                  size: geometry.size.width * 0.038))
                                     .fontWeight(.semibold)
                                     .foregroundColor(statusColor(for: checkInStatus))
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-
+                        
                         // Check Out
                         HStack {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(colorScheme == .dark ? Color.blue.opacity(0.2) : Color.blue.opacity(0.1))
-                                    .frame(width: geometry.size.width * 0.1, height: geometry.size.width * 0.1)
+                                    .fill(colorScheme == .dark
+                                          ? Color.blue.opacity(0.2)
+                                          : Color.blue.opacity(0.1))
+                                    .frame(width: geometry.size.width * 0.1,
+                                           height: geometry.size.width * 0.1)
                                 Image("Check-out")
                                     .resizable()
                                     .scaledToFit()
-                                    .frame(width: geometry.size.width * 0.06, height: geometry.size.width * 0.06)
+                                    .frame(width: geometry.size.width * 0.06,
+                                           height: geometry.size.width * 0.06)
                             }
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(checkOutTime)
-                                    .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
-                                    .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
+                                    .font(.custom(languageManager.getFont(),
+                                                  size: geometry.size.width * 0.038))
+                                    .foregroundColor(colorScheme == .dark ? .white : .black)
                                 Text(checkOutStatus)
-                                    .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
+                                    .font(.custom(languageManager.getFont(),
+                                                  size: geometry.size.width * 0.038))
                                     .fontWeight(.semibold)
                                     .foregroundColor(statusColor(for: checkOutStatus))
                             }
@@ -127,14 +129,17 @@ struct AdminAttendanceCard : View {
             .background(colorScheme == .dark ? Color.clear : Color.white)
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .stroke(colorScheme == .dark ? Color.gray.opacity(0.3) : Color.clear, lineWidth: 2)
+                    .stroke(colorScheme == .dark
+                            ? Color.gray.opacity(0.3)
+                            : Color.clear,
+                            lineWidth: 2)
             )
             .cornerRadius(12)
-            .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
+            .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
         }
         .frame(height: 155)
     }
-
+    
     private func statusColor(for status: String) -> Color {
         switch status.lowercased() {
         case "check-in", "check-out":
@@ -149,22 +154,25 @@ struct AdminAttendanceCard : View {
             return .gray
         }
     }
-}
-
-extension Date {
-    func shortFormattedDate() -> String {
-            let dateFormatter = DateFormatter()
-            dateFormatter.dateFormat = "dd/MM/yyyy"
-            return dateFormatter.string(from: self)
+    
+    private func formatDateString(_ input: String) -> String {
+        let isoFormatter = DateFormatter()
+        if let date = isoFormatter.date(from: input) {
+            let output = DateFormatter()
+            output.dateFormat = "dd/MM/yyyy"
+            return output.string(from: date)
         }
-
+        return input
+    }
 }
 
 #Preview {
     VStack(spacing: 12) {
         AdminAttendanceCard(
             fullName: "Moeurn Sovanara",
-            date: Date(),
+            image: "pic",
+            info: "Class PVH",
+            date: "2025-10-13T00:00:00Z",
             checkInTime: "07:20 AM",
             checkInStatus: "Check-In",
             checkOutTime: "05:10 PM",
@@ -173,44 +181,16 @@ extension Date {
         )
         AdminAttendanceCard(
             fullName: "Sou Phallin",
-            date: Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date(),
+            image: "pic",
+            info: "Class SR",
+            date: "2025-10-12T00:00:00Z",
             checkInTime: "07:20 AM",
             checkInStatus: "Check-In",
             checkOutTime: "04:30 PM",
             checkOutStatus: "Early Check-Out",
             color: .warning
         )
-
-        AdminAttendanceCard(
-            fullName: "Nhanh Kimson",
-            date: Calendar.current.date(byAdding: .day, value: -2, to: Date()) ?? Date(),
-            checkInTime: "08:20 AM",
-            checkInStatus: "Late Check-In",
-            checkOutTime: "05:10 PM",
-            checkOutStatus: "Check-Out",
-            color: .orange
-        )
-
-        AdminAttendanceCard(
-            fullName: "Y MengSea",
-            date: Calendar.current.date(byAdding: .day, value: -3, to: Date()) ?? Date(),
-            checkInTime: "00:00 AM",
-            checkInStatus: "Miss Check-In",
-            checkOutTime: "00:00 PM",
-            checkOutStatus: "Miss Check-Out",
-            color: .red
-        )
-        
-        AdminAttendanceCard(
-            fullName: "Tun Seng Ngoun",
-            date: Date(),
-            checkInTime: "00:00 AM",
-            checkInStatus: "Miss Check-In",
-            checkOutTime: "00:00 PM",
-            checkOutStatus: "Miss Check-Out",
-            color: .prime
-        )
-        
     }
     .environmentObject(LanguageManager.shared)
 }
+

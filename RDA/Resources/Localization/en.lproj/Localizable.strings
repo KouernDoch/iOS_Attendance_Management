@@ -78,6 +78,9 @@
 "clear" = "Clear";
 "search_anything" = "Search anything...";
 
+"no_attendance_found" = "No Attendance Found";
+"data_will_show_if_exists" = "Data will show if it exists";
+
 // Admin sheet
 "filter_by" = "Filter by :";
 "reset" = "Reset";
@@ -312,6 +315,17 @@
 "pin_not_match" = "PIN does not match";
 "set_new_pin" = "Set New PIN";
 "you_can_set_new_pin" = "You can set a new PIN";
+
+// export Excel
+"set_rule" = "Set rule";
+"sign_out" = "Sign out";
+"open_settings" = "Open Settings";
+"notifications_disabled" = "Notifications Disabled";
+"notifications_disabled_message" = "Notifications are disabled for this app. Please enable them in Settings to receive reminders.";
+"set_location" = "Set Location";
+"change_location" = "Change location";
+"export_as_excel" = "Export as Excel";
+"leave" = "Leave";
 
 
 

@@ -76,6 +76,8 @@
 "select_month" = "월 선택";
 "clear" = "지우기";
 "search_anything" = "아무거나...";
+"no_attendance_found" = "출석이 없습니다";
+"data_will_show_if_exists" = "데이터가 존재하면 표시됩니다";
 
 // admin sheet
 "filter_by" = "필터 기준 :";
@@ -295,6 +297,17 @@
 "pin_not_match" = "PIN이 일치하지 않습니다";
 "set_new_pin" = "새 PIN 설정";
 "you_can_set_new_pin" = "새 PIN을 설정할 수 있습니다";
+
+// Missing translations
+"set_rule" = "규칙 설정";
+"sign_out" = "로그아웃";
+"open_settings" = "설정 열기";
+"notifications_disabled" = "알림 비활성화됨";
+"notifications_disabled_message" = "이 앱의 알림이 비활성화되어 있습니다. 알림을 받으려면 설정에서 활성화하세요.";
+"set_location" = "위치 설정";
+"change_location" = "위치 변경";
+"export_as_excel" = "Excel로 내보내기";
+"leave" = "휴가";
 
 
 
