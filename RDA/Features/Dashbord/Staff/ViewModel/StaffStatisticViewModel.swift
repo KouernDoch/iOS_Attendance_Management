@@ -2,6 +2,7 @@
 
 import SwiftUI
 
+@MainActor
 class StaffStatisticViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var errorMessage: String? = nil

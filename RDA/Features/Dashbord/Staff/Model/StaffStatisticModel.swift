@@ -15,5 +15,6 @@ struct StaffStatisticModelPayload: Codable {
 // MARK: - StaffStats
 struct StaffStatisticModelStaffStats: Codable {
     let present, late, absent, specialLeave: Int
-    let annualLeave, sickLeave, totalAttendance: Int
+    let annualLeave, sickLeave: Int
+    let totalAttendance: Double
 }

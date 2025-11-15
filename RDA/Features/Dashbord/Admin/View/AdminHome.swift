@@ -9,6 +9,8 @@ struct HomeView: View {
     
     @State var isSelected: Bool = false
     
+    @StateObject var adminStatisticViewModel = AdminStatisticViewModel()
+    
     let filterOptions: [String] = ["PVH", "KPS", "BTB", "PP", "SR"]
     @State var selectedFilters: Set<String> = []
     
@@ -66,7 +68,14 @@ struct HomeView: View {
                                         
                                         Grid (alignment: .topLeading, verticalSpacing: 16){
                                             GridRow{
-                                                StaffLateView(geo: geo)
+//                                                StaffLateView(geo: geo)
+                                                
+                                                StaffProgressBarView(
+                                                    title: languageManager.localizedString(forKey: "late"),
+                                                    maxCount: adminStatisticViewModel.adminStatisticModelAdminStats?.totalStaff ?? 0,
+                                                    progressColor: Color(red: 1.0, green: 0.66, blue: 0.38),
+                                                    count: adminStatisticViewModel.adminStatisticModelAdminStats?.staffLate ?? 0,
+                                                    geo: geo)
                                                     .overlay(
                                                         RoundedRectangle(cornerRadius: 10)
                                                             .stroke(Color.gray.opacity(0.3), lineWidth: 1)
@@ -74,12 +83,25 @@ struct HomeView: View {
                                             }
                                             
                                             GridRow{
-                                                StaffAbsentView(geo: geo)
+//                                                StaffAbsentView(geo: geo)
+//                                                    .overlay(
+//                                                        RoundedRectangle(cornerRadius: 10)
+//                                                            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+//                                                    )
+                                                StaffProgressBarView(
+                                                    title: languageManager.localizedString(forKey: "absent"),
+                                                    maxCount: adminStatisticViewModel.adminStatisticModelAdminStats?.totalStaff ?? 0,
+                                                    progressColor: Color(red: 249/255, green: 99/255, blue: 99/255),
+                                                    count: adminStatisticViewModel.adminStatisticModelAdminStats?.staffAbsent ?? 0,
+                                                    geo: geo)
                                                     .overlay(
                                                         RoundedRectangle(cornerRadius: 10)
                                                             .stroke(Color.gray.opacity(0.3), lineWidth: 1)
                                                     )
                                             }
+                                        }
+                                        .task {
+                                            await adminStatisticViewModel.fetchAdminStatistic()
                                         }
                                     }
                                 }
