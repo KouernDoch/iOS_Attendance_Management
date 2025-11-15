@@ -78,6 +78,9 @@
 "clear" = "Clear";
 "search_anything" = "Search anything...";
 
+"no_attendance_found" = "No Attendance Found";
+"data_will_show_if_exists" = "Data will show if it exists";
+
 // Admin sheet
 "filter_by" = "Filter by :";
 "reset" = "Reset";

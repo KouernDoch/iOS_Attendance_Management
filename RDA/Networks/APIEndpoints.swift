@@ -24,6 +24,9 @@ enum APIEndpoints {
     static var userInfo: String{
         return "\(baseURL)/auths/user-info"
     }
+    static var verifyPINCode: String{
+        return "\(baseURL)/auths/verify-pin"
+    }
 
     // notification end-point
     static func notification(page: Int)-> String{
@@ -51,8 +54,8 @@ enum APIEndpoints {
     static func updateNotificationStatusAll() -> String {
         return "\(baseURL)/notification/read-all"
     }
-    
-    // home screen
+
+    // home screen student
     static var attendanceStatistics: String{
         return "\(baseURL)/auths/user-info"
     }
@@ -62,7 +65,13 @@ enum APIEndpoints {
     static var StandbyInstructorByID: String{
         return "\(baseURL)/standby-instructor"
     }
-    static var studentStatistic: String{
+    static var statistic: String{
         return "\(baseURL)/attendance/statistics"
+    }
+    static var checkin: String{
+        return "\(baseURL)/attendanceV2/checkin"
+    }
+    static var checkout: String{
+        return "\(baseURL)/attendanceV2/checkout"
     }
 }

@@ -10,16 +10,36 @@ import Foundation
 enum AttendanceEndPoints {
     static let baseURL = APIEndpoints.baseURL
     
-    static var getAttendance: String {
-        return "\(baseURL)/attendance?page=1&size=10"
+    static func getAttendance(
+        page: Int = 1,
+        size: Int = 10,
+        month: String? = nil,
+        attendanceFilter: String? = nil
+    ) -> String {
+        var components = URLComponents(string: "\(baseURL)/attendance")!
+        var queryItems: [URLQueryItem] = [
+            URLQueryItem(name: "page", value: "\(page)"),
+            URLQueryItem(name: "size", value: "\(size)")
+        ]
+        
+        if let month = month {
+            queryItems.append(URLQueryItem(name: "month", value: month))
+        }
+        
+        if let filter = attendanceFilter {
+            queryItems.append(URLQueryItem(name: "attendanceFilter", value: filter))
+        }
+        
+        components.queryItems = queryItems
+        return components.url?.absoluteString ?? "\(baseURL)/attendance?page=\(page)&size=\(size)"
     }
     
-//    static var checkin: String {
-//        return "\(baseURL)/attendanceV2/checkin"
-//    }
-//    
-//    static var checkout: String {
-//        return "\(baseURL)/attendanceV2/checkout"
-//    }
+    // Admin endpoints
+    static var getAllAttendance: String {
+        return "\(baseURL)/attendanceV2/admin/all"
+    }
+    
+    static func filterByRole(role: String) -> String {
+        return "\(baseURL)/attendanceV2/admin/all?page=1&size=10&role=\(role)"
+    }
 }
-

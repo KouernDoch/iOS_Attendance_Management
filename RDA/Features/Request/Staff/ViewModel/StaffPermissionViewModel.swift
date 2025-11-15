@@ -1,9 +1,4 @@
-//
-//  PermissionViewModel.swift
-//  RDA
-//
-//  Created by Eang Kimlong on 11/8/25.
-//
+
 
 import Foundation
 import Combine
@@ -16,6 +11,8 @@ class StaffPermissionViewModel : ObservableObject {
     @Published var permissionDetail : StaffPermissionDetail?
     @Published var errorMessage: String?
     @Published var isLoading: Bool = false
+    
+    @Published var isPostSuccess: Bool = false
         
     @Published var deleteSuccessMessage: String?
     @Published var isDeleteSuccess = false
@@ -31,6 +28,13 @@ class StaffPermissionViewModel : ObservableObject {
     private var canLoadMore: Bool = true
     private var isCurrentlyLoadingMore: Bool = false
         
+    
+    @Published var category: String = ""
+    @Published var selectedDate: Date = Date()
+    @Published var selectedCheckInTime: Date = Date()
+    @Published var shiftType: ShiftType = .defaultValue
+    @Published var briefReason: String = ""
+    
     func getRequestPermission() {
         currentPage = 1
         permissionResponseList = []
@@ -95,7 +99,7 @@ class StaffPermissionViewModel : ObservableObject {
         print("📥 Loading page \(currentPage)...")
         
         service.getAllOwnPermission(page: currentPage, size: pageSize)
-            .delay(for: .milliseconds(500), scheduler: DispatchQueue.main) // Delay to show loading
+            .delay(for: .milliseconds(1000), scheduler: DispatchQueue.main)
             .sink(receiveCompletion: { [weak self] completion in
                 
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
@@ -111,7 +115,6 @@ class StaffPermissionViewModel : ObservableObject {
                 guard let self = self else { return }
                 print("✅ Loaded \(permissionResponse.payload.items.count) more items")
                 
-                
                 self.permissionResponseList.append(contentsOf: permissionResponse.payload.items)
                 
                 
@@ -126,7 +129,7 @@ class StaffPermissionViewModel : ObservableObject {
     func refresh() {
         getRequestPermission()
     }
-    
+
     
     func getRequestPermissionByID(perimissionID: String) {
         isLoading = true
@@ -159,7 +162,8 @@ class StaffPermissionViewModel : ObservableObject {
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] permissionDetailResponse in
-                print("✅ Successfully fetched \(permissionDetailResponse) items")
+                print("✅ Successfully update permission")
+                self?.isPostSuccess = true
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
             })
@@ -186,7 +190,7 @@ class StaffPermissionViewModel : ObservableObject {
                 print("Status: \(response.status)")
                 print("Time: \(response.requestedTime)")
                 
-                // Store the success message
+                
                 self?.deleteSuccessMessage = response.message
                 self?.isDeleteSuccess = response.status == "OK"
             })
@@ -207,12 +211,57 @@ class StaffPermissionViewModel : ObservableObject {
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] permissionDetailResponse in
-                print("✅ Successfully fetched \(permissionDetailResponse) items")
+                print("✅ Successfully post permission request")
+                self?.isPostSuccess = true
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
             })
             .store(in: &cancellables)
     }
 
+    
+    //Validation
+    
+    func isValidDate(_ date: Date) -> Bool {
+        let calendar = Calendar.current
+        let isToday = calendar.isDateInToday(date)
+        let weekday = calendar.component(.weekday, from: date)
+        let isWeekend = (weekday == 1 || weekday == 7)
+        return isToday && !isWeekend
+    }
+        
+    func isValidTime(_ date: Date) -> Bool {
+        date > Date()
+    }
+        
+    func isValidTimeMorning(_ date: Date) -> Bool {
+        let calendar = Calendar.current
+        let now = Date()
+        guard date > now else { return false }
+        let hour = calendar.component(.hour, from: date)
+        // Must be at least 2 hours before 12 PM → 10 AM or earlier
+        return hour <= 10
+    }
+
+    func isValidTimeAfterNoon(_ date: Date) -> Bool {
+        let calendar = Calendar.current
+        let now = Date()
+        guard date > now else { return false }
+        let hour = calendar.component(.hour, from: date)
+        // Must be at least 2 hours before 5 PM → 3 PM or earlier
+        return hour <= 15
+    }
+        
+    func isReasonValid(_ reason: String) -> Bool {
+        !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && reason.count <= 250
+    }
+        
+    func isFormValid() -> Bool {
+        return !category.isEmpty &&
+        isValidDate(selectedDate) &&
+        isValidTime(selectedCheckInTime) &&
+        (isValidTimeMorning(selectedCheckInTime) || isValidTimeAfterNoon(selectedCheckInTime)) &&
+        isReasonValid(briefReason)
+    }
     
 }

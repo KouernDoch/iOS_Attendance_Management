@@ -76,6 +76,8 @@
 "select_month" = "월 선택";
 "clear" = "지우기";
 "search_anything" = "아무거나...";
+"no_attendance_found" = "출석이 없습니다";
+"data_will_show_if_exists" = "데이터가 존재하면 표시됩니다";
 
 // admin sheet
 "filter_by" = "필터 기준 :";

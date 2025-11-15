@@ -24,7 +24,11 @@ struct AdminSheetView : View {
     @State var selectFilterRole : SelectFilterRole? = .student
     @Environment(\.dismiss) var dismiss
     
+
+    
     var geometry : GeometryProxy
+    
+    
     
     private func resetRole() {
         selectFilterRole = .student
@@ -82,10 +86,13 @@ struct AdminSheetView : View {
             HStack{
                 
                 Button(action: {
-                    selectFilterRole = .student
-                    adminSheetViewModel.selectMenu = ""
-                    adminSheetViewModel.selectedClass = ""
-                    adminSheetViewModel.selectedInstructor = ""
+//                    selectFilterRole = .student
+                    Task {
+                        await adminSheetViewModel.filterByRole(role : "STUDENT")
+                    }
+//                    adminSheetViewModel.selectMenu = ""
+//                    adminSheetViewModel.selectedClass = ""
+//                    adminSheetViewModel.selectedInstructor = ""
                 }) {
                     HStack(spacing: 8) {
                         if selectFilterRole == .student {
@@ -109,6 +116,10 @@ struct AdminSheetView : View {
                 
                 Button(action: {
                     selectFilterRole = .staff
+                    Task {
+                        await adminSheetViewModel.filterByRole(role : "STAFF")
+                    }
+                    
                     adminSheetViewModel.selectMenu = ""
                     adminSheetViewModel.selectedClass = ""
                     adminSheetViewModel.selectedInstructor = ""

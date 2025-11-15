@@ -25,19 +25,19 @@ struct AdminRequestView : View {
     let columns = [
         GridItem(.flexible())
     ]
-    //@StateObject var mockDataViewModel : MockDataViewModel  = MockDataViewModel()
+    
     private var mockDataViewModel = MockDataViewModel.shared
-//    @EnvironmentObject var mockDataViewModel : MockDataViewModel
+
     private var adminMockViewModel = AdminMockDataViewModel.shared
+  
     
-    @State private var selectedDate : Date?
-    @State private var selectedStatus1 : String = ""
-    @State private var filterRole : FilterRole = .student
-    @State private var selectedStatus : Status = .approved
-    @State private var selectedDateType : String = ""
-    @State private var isApplyFilter : Bool = false
     @StateObject var adminPermissionViewModel: AdminPermissionViewModel = AdminPermissionViewModel()
+    @StateObject var adminLeaveViewModel = AdminLeaveRequestViewModel()
     
+    @State private var selectedRole : String? = ""
+    @State private var selectedStartDate : Date?
+    @State private var selectedEndDate : Date?
+    @State private var selectedShiftType : ShiftType?
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -74,28 +74,30 @@ struct AdminRequestView : View {
                             }
                             ScrollView(.vertical, showsIndicators: false){
                                 LazyVGrid(columns: columns, spacing: 16){
-//                                    if(tabname == "Leave"){
-//                                        ForEach(mockDataViewModel.leaveList, id:\.permissionID){ item in
-//                                            NavigationLink(
-//                                                destination: LeaveDetailView(requestDetailType: "Leave Request" ,role: UserRoles.admin, permissionId: item.permissionID, mockLeaveDetailData: mockDataViewModel)
-//                                            ){
-//                                                CustomAdminRequestCard(
-//                                                    name: item.appUser.fullName,
-//                                                    title: item.categoryType,
-//                                                    decs: item.reason, imageProfile: "student1",
-//                                                    time: item.requestTime ?? "",
-//                                                    date: item.requestDate,
-//                                                    status: Binding(
-//                                                    get: { item.status },
-//                                                    set: { newStatus in
-//                                                        if let index = mockDataViewModel.leaveList.firstIndex(where: { $0.permissionID == item.permissionID }) {
-//                                                            mockDataViewModel.leaveList[index].status = newStatus
-//                                                        }
-//                                                    }),
-//                                                    leaveID: item.permissionID , mockDataViewModel: mockDataViewModel, isChangeStatus: $isChangeStatus)
-//                                            }
-//                                        }
-//                                    }
+                                    if(tabname == "Leave"){
+                                       
+                                        ForEach(adminLeaveViewModel.adminLeaveRequestListResponse, id:\.leaveID){ item in
+                                            
+                                            NavigationLink(
+                                                destination: LeaveDetailView(requestDetailType: "Leave Request" ,role: UserRoles.admin, permissionId: item.leaveID, adminLeaveViewModel: adminLeaveViewModel)
+                                            ){
+                                                CustomAdminRequestCard(
+                                                    name: item.appUser.fullName,
+                                                    title: item.leaveType?.rawValue ?? "Leave Request",
+                                                    decs: item.reason,
+                                                    imageProfile: item.appUser.userInfo.imageURL ?? "",
+                                                    time: item.endedDate ,
+                                                    date: item.startedDate,
+                                                    role: item.appUser.userInfo.role,
+                                                    status: .constant(item.statusType),
+                                                    permissionID: item.leaveID,
+                                                    adminPermissionViewModel: adminLeaveViewModel,
+                                                    isChangeStatus: $isChangeStatus
+                                                )
+                                            }
+                                        }
+                                    }
+                                    
                                     if(tabname == "Permission"){
                                         ForEach(adminPermissionViewModel.adminPermissionListResponse, id: \.permissionID){ item in
                                             NavigationLink(
@@ -131,26 +133,30 @@ struct AdminRequestView : View {
                         .sheet(isPresented: $isPresented){
                             ZStack{
                                 Color.whi.ignoresSafeArea()
-                                if(tabname == "Permission" || tabname == "Leave"){
-                                    
-                                    PermissionButtonSheet(selectFilterDateLeft: $selectedDate, selectedStatus: $selectedStatus, selectFilterRole: $filterRole, geometry: geo, isApplyFilter : $isApplyFilter)
+                                if(tabname == "Permission"){
+                                    PermissionButtonSheet(permissionViewModel: adminPermissionViewModel, geometry: geo)
                                         .presentationDetents([.height(500)])
                                         .presentationDragIndicator(.visible)
                                 }
-                                if(tabname == "Overtime"){
-                                    OvertimeButtonSheet(selectFilterDateLeft: $selectedDate, selectedStatus: $selectedStatus1, selectedDateType: $selectedDateType, geometry: geo, )
-                                        .presentationDetents([.medium, .large])
+                                if(tabname == "Leave"){
+                                    LeaveRequestButtonSheet(adminLeaveViewModel: adminLeaveViewModel, geometry: geo)
+                                        .presentationDetents([.height(500)])
                                         .presentationDragIndicator(.visible)
                                 }
+//                                if(tabname == "Overtime"){
+//                                    OvertimeButtonSheet(selectFilterDateLeft: $selectedDate, selectedStatus: $selectedStatus1, selectedDateType: $selectedDateType, geometry: geo, )
+//                                        .presentationDetents([.medium, .large])
+//                                        .presentationDragIndicator(.visible)
+//                                }
                             }
                         }
                     }
                 }
             }
-            .onReceive(adminPermissionViewModel.$adminPermissionListResponse) { newLeaveList in
-                adminPermissionViewModel.getRequestPermission()
-                //refreshID = UUID()
-            }
+//            .onReceive(adminPermissionViewModel.$adminPermissionListResponse) { newLeaveList in
+//                adminPermissionViewModel.getRequestPermission()
+//                //refreshID = UUID()
+//            }
 //            .onChange(of: isApplyFilter) { newValue in
 //                if newValue {
 //                    adminPermissionViewModel.temporaryFilter(
@@ -168,7 +174,8 @@ struct AdminRequestView : View {
 //                refreshID = UUID()
 //            }
             .onAppear{
-                adminPermissionViewModel.getRequestPermission()
+                adminPermissionViewModel.getRequestPermission(roleType: "", requestDate: "", statusType: "", categoryType: "")
+                adminLeaveViewModel.getAllRequestLeave(roleType: selectedRole ?? "".uppercased(), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
             }
         }
     }

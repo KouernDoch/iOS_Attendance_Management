@@ -9,11 +9,12 @@ import Foundation
 import Combine
 
 class StudentService {
-    private let baseURL = URL(string: "http://96.9.81.187:9091/api/v1/permission/own/permission?page=1&size=10")!
+//    private let baseURL = URL(string: "http://96.9.81.187:9091/api/v1/permission/own/permission?page=1&size=10")!
+    let baseURL = APIEndpoints.baseURL
     private let cancellables = Set<AnyCancellable>()
     let token = Authentication.shared.getAccessToken()
     func getAllOwnPermission() -> AnyPublisher<PermissionResponse, Error> {
-        let url = URL(string: "\(APIEndpoints.baseURL)/permission/own/permission?page=1&size=10")!
+        let url = URL(string: "\(baseURL)/permission/my-permission?page=1&size=10")!
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "accept")
@@ -39,12 +40,7 @@ class StudentService {
                     }
                     throw URLError(.badServerResponse)
                 }
-                
-                
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
-                
+                                
                 return result.data
             }
             .decode(type: PermissionResponse.self, decoder: decoder)

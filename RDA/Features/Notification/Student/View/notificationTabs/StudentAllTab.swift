@@ -10,7 +10,7 @@ struct StudentAllTab: View {
     
     @StateObject var leaveViewModel = LeaveRequestViewModel()
     @StateObject var permissionViewModel = PermissionViewModel()
-    
+    @StateObject var overtimeViewModel = OvertimeViewModel()
     
     var body: some View {
         if isLoading {
@@ -90,7 +90,7 @@ struct StudentAllTab: View {
                             permissionViewModel:    permissionViewModel
                         )
                     case "OVERTIME":
-                        EmptyView()
+                        
 
                     default:
                         EmptyView()

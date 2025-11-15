@@ -18,7 +18,7 @@ struct PINCodeForSetting: View {
     var body: some View {
         ZStack {
             VStack(spacing: 30) {
-                Image("KeyPinCode")
+                Image("KeyPinCodeYellow")
                     .resizable()
                     .frame(width: 70, height: 70)
                 

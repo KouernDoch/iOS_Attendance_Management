@@ -7,4 +7,5 @@ protocol UserServiceProtocol {
     func resetPassword(email: String, newPassword: String, confirmPassword: String) async throws -> ResetPasswordModel
     func changePassword(oldPassword: String, newPassword: String, confirmPassword: String) async throws -> ChangePasswordModel
     func loadAdminProfile() async throws -> AdminProfileModel
+    func createPIN() async throws -> PINCodeResponse
 }
