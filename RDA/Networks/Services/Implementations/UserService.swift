@@ -4,26 +4,22 @@ import FirebaseMessaging
 import SwiftKeychainWrapper
 
 struct EmptyResponse: Decodable {}
-
-final class UserService: UserServiceProtocol {
+final class UserService: UserServiceProtocol {    
     static let shared = UserService()
     private init() {}
     
     func loginWithTestMode(email: String, password: String, deviceID: String, fcmToken: String) async throws -> AuthModel {
-        
         let loginRequest = LoginRequest(
             email: email,
             password: password,
             deviceID: deviceID,
             fcmToken: fcmToken
         )
-        
         let response = try await NetworkManager.shared.postData(
             to: APIEndpoints.login,
             body: loginRequest,
             type: AuthModel.self
         )
-    
         Authentication.shared.setCredentials(
             accessToken: response.payload.accessToken,
             refreshToken: response.payload.refreshToken,
@@ -33,8 +29,6 @@ final class UserService: UserServiceProtocol {
         )
         return response
     }
-
-    
     
     func login(email: String, password: String) async throws -> AuthModel {
         let creds = Authentication.shared.getCredentials()
@@ -87,11 +81,13 @@ final class UserService: UserServiceProtocol {
         let respone = try await NetworkManager.shared.postData(to: APIEndpoints.verifyOTP, body: request, type: VerifyOTPModel.self)
         return respone
     }
+    
     func resetPassword(email: String, newPassword: String, confirmPassword: String) async throws -> ResetPasswordModel {
         let request = ResetPasswordRequest(email: email, newPassword: newPassword, confirmPassword: confirmPassword)
         let response = try await NetworkManager.shared.postData(to: APIEndpoints.resetPassword, body: request, type: ResetPasswordModel.self)
         return response
     }
+    
     func changePassword(oldPassword: String, newPassword: String, confirmPassword: String) async throws -> ChangePasswordModel {
         let request = ChangePasswordRequest(oldPassword: oldPassword, newPassword: newPassword, confirmPassword: confirmPassword)
         let response = try await NetworkManager.shared.postData(to: APIEndpoints.changePassword, body: request, requiresAuth: true, type: ChangePasswordModel.self)
@@ -102,6 +98,18 @@ final class UserService: UserServiceProtocol {
         let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.userInfo, method: .GET, type: AdminProfileModel.self, requiresAuth: true)
         return response
     }
+    
+    func varifyPIN(pin: String) async throws -> PINCodeResponse{
+        let request = VerifyPINCodeRequest(pin: pin)
+        let response = try await NetworkManager.shared.postData(to: APIEndpoints.verifyPINCode, body: request, requiresAuth: true, type: PINCodeResponse.self)
+        return response
+    }
+    func createPIN(pin: String, confirmPIN: String) async throws -> PINCodeResponse {
+        let request = PINCodeRequest(pin: pin, confirmPin: confirmPIN)
+        let response = try await NetworkManager.shared.patchData(to: APIEndpoints.createPINCode, body: request, requiresAuth: true, type: PINCodeResponse.self)
+        return response
+    }
+    
     func refreshFCMToken(){
         Messaging.messaging().deleteToken() { error in
             if let error = error{

@@ -5,6 +5,7 @@ struct ProfileInformation: View {
     var imageUrl: String
     var name: String
     var email: String
+    var user: UserInfo?
     @State var choosingPhoto: Bool = false
     var body: some View {
         VStack(alignment: .center, spacing: 16){
@@ -34,9 +35,9 @@ struct ProfileInformation: View {
             if role != .admin {
                 RulesDescription(role: role)
             }else{
-                ForEach(AdminProfileList.adminProfileList) { item in
-                    AdminProfileListView(item: item)
-                }
+//                ForEach(AdminProfileList.adminProfileList) { item in
+                    AdminProfileListView(user: user)
+//                }
             }
         }
     }
@@ -49,23 +50,35 @@ struct ProfileInformation: View {
 struct AdminProfileListView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) private var colorScheme
-    var item: AdminProfileList
+    var user: UserInfo?
     var body: some View {
         VStack{
             Divider()
-            HStack(spacing: 12){
-                Image(item.iconForColorScheme(colorScheme))
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 24, height: 24)
-                VStack(alignment: .leading){
-                    Text(item.title)
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                    Text(item.description)
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                        .opacity(0.5)
-                }
-                Spacer()
+            AdminProfileListRow(user: user)
+            Spacer()
+            AdminProfileListRow(user: user)
+            Divider()
+            AdminProfileListRow(user: user)
+        }
+        
+    }
+}
+struct AdminProfileListRow: View {
+    @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.colorScheme) private var colorScheme
+    var user: UserInfo?
+    var body: some View {
+        HStack(spacing: 12){
+            Image("bell")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 24, height: 24)
+            VStack(alignment: .leading){
+                Text(user?.phoneNumber ?? "Unknown")
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                Text(user?.joined ?? "Unknown")
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                    .opacity(0.5)
             }
         }
     }

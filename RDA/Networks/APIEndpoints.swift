@@ -24,6 +24,12 @@ enum APIEndpoints {
     static var userInfo: String{
         return "\(baseURL)/auths/user-info"
     }
+    static var verifyPINCode: String{
+        return "\(baseURL)/auths/verify-pin"
+    }
+    static var createPINCode: String{
+        return "\(baseURL)/auths/create-pin"
+    }
 
     // notification end-point
     static func notification(page: Int)-> String{

@@ -71,7 +71,6 @@ struct LeaveRequestButtonSheet: View {
                     .fontWeight(.medium)
                     .padding(.bottom,4)
                 Spacer()
-                //ResetButtonView(geometry: geometry, resetType: .role, onReset: resetRole)
             }
             
             HStack{
@@ -138,7 +137,7 @@ struct LeaveRequestButtonSheet: View {
                     showPickerRight = false
                 }) {
                     HStack {
-                        Text(selectedStartDate?.formattedWithDash ?? languageManager.localizedString(forKey: "please_select_date"))
+                        Text(selectedStartDate?.toDateString() ?? languageManager.localizedString(forKey: "please_select_date"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.042))
                             .fontWeight(.medium)
                             .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
@@ -193,7 +192,7 @@ struct LeaveRequestButtonSheet: View {
                     showPickerLeft = false
                 }) {
                     HStack {
-                        Text(selectedEndDate?.formattedWithDash ?? languageManager.localizedString(forKey: "please_select_date"))
+                        Text(selectedEndDate?.toDateString() ?? languageManager.localizedString(forKey: "please_select_date"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.042))
                             .fontWeight(.medium)
                             .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
@@ -258,7 +257,7 @@ struct LeaveRequestButtonSheet: View {
                     Button("Morning") {
                         selectedShiftType = .morning
                     }
-                    Button("Afternoon") {  // Fixed typo: "Atfernoon" -> "Afternoon"
+                    Button("Afternoon") {
                         selectedShiftType = .afternoon
                     }
                     Button("Full Day") {
@@ -296,7 +295,6 @@ struct LeaveRequestButtonSheet: View {
                 )
             }
             
-            // Action Buttons
             HStack {
                 Button(action: {
                     resetAll()

@@ -13,11 +13,15 @@ struct AdminProfilepayload: Codable {
     }
 }
 struct UserInfo: Codable {
-    let role, imageURL, university: String?
-
+    let role: String?
+    let imageURL: String?
+    let phoneNumber, location, joined: String?
+    
     enum CodingKeys: String, CodingKey {
         case role
         case imageURL = "image_url"
-        case university
+        case phoneNumber = "phone_number"
+        case location
+        case joined = "Joined"
     }
 }
