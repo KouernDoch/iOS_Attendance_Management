@@ -39,7 +39,7 @@ struct SettingSection: View {
             confirmAlertMessage
         }
         .alert(
-            "Notifications Disabled",
+            languageManager.localizedString(forKey: "notifications_disabled"),
             isPresented: $showPermissionAlert
         ) {
             permissionAlertButtons
@@ -160,8 +160,8 @@ struct SettingSection: View {
         } label: {
             settingRow(
                 icon: "location.app",
-                name: "Set Location",
-                description: "Change location"
+                name: "set_location",
+                description: "change_location"
             )
         }
         .buttonStyle(CustomButtonStyle())
@@ -238,7 +238,7 @@ struct SettingSection: View {
         Button {
             NotificationHelper.shared.openAppSettings()
         } label: {
-            Text("Open Settings")
+            Text(languageManager.localizedString(forKey: "open_settings"))
                 .font(.custom(
                     languageManager.getFont(),
                     size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize
@@ -247,7 +247,7 @@ struct SettingSection: View {
     }
     
     private var permissionAlertMessage: some View {
-        Text("Notifications are disabled for this app. Please enable them in Settings to receive reminders.")
+        Text(languageManager.localizedString(forKey: "notifications_disabled_message"))
             .font(.custom(
                 languageManager.getFont(),
                 size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize
@@ -330,14 +330,14 @@ struct NotificationPermissionAlert: ViewModifier {
     
     func body(content: Content) -> some View {
         content
-            .alert("Notifications Disabled", isPresented: $isPresented) {
-                Button("Cancel", role: .cancel) { }
-                Button("Open Settings") {
+            .alert(LanguageManager.shared.localizedString(forKey: "notifications_disabled"), isPresented: $isPresented) {
+                Button(LanguageManager.shared.localizedString(forKey: "cancel"), role: .cancel) { }
+                Button(LanguageManager.shared.localizedString(forKey: "open_settings")) {
                     NotificationHelper.shared.openAppSettings()
                     onOpenSettings?()
                 }
             } message: {
-                Text("Notifications are disabled for this app. Please enable them in Settings to receive reminders.")
+                Text(LanguageManager.shared.localizedString(forKey: "notifications_disabled_message"))
             }
     }
 }

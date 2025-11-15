@@ -1,56 +1,39 @@
-//
-//  PINCodeFor.swift
-//  RDA
-//
-//  Created by sovanara  on 8/11/25.
-//
-
 import SwiftUI
 import Foundation
 
-struct PINCodeForSetting: View {
+struct PINCodeView: View {
     @EnvironmentObject var languageManager: LanguageManager
-    @Environment(\.colorScheme) var colorScheme
-    @Environment(\.dismiss) private var dismiss
     
-    @StateObject private var pinCodeViewModel = PinCodeViewModel()
+    @Environment(\.colorScheme) var colorScheme
+    @Environment(\.dismiss) var dismiss
+    
+    @ObservedObject var pinCodeViewModel: PinCodeViewModel
+    
+    @Binding var showPin: Bool
     
     var body: some View {
         ZStack {
             VStack(spacing: 30) {
-                Image("KeyPinCodeYellow")
-                    .resizable()
-                    .frame(width: 70, height: 70)
-                
-                VStack(spacing: 10) {
-                    Text("set_pin")
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .largeTitle).pointSize))
-                        .fontWeight(.semibold)
-                        .foregroundColor(Color.prime)
-                    
-                    Text(languageManager.localizedString(forKey: "please_set_up_a_pin_to_proceed"))
-                }
-                
+                PINCodeHeader()
                 PINIndecatorView(pinCodeViewModel: pinCodeViewModel)
-                
                 if let errorMessage = pinCodeViewModel.errorMessage {
                     Text(errorMessage)
                         .foregroundColor(.red)
                         .font(.footnote)
                 }
-                
                 if pinCodeViewModel.isLoading {
                     ProgressView()
                         .progressViewStyle(CircularProgressViewStyle())
                         .tint(.blue)
                 }
-
                 Spacer()
-                
                 NumberPaid(pinCodeViewModel: pinCodeViewModel)
             }
             .padding()
-            
+        }
+        .navigationDestination(isPresented: $pinCodeViewModel.isSetPinCode) {
+            FallBackPINView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
+                .environmentObject(languageManager)
         }
         .onChange(of: pinCodeViewModel.pinCode) { _, newValue in
             if newValue.count >= 6 {
@@ -59,15 +42,10 @@ struct PINCodeForSetting: View {
                 }
             }
         }
-        .onChange(of: pinCodeViewModel.isSetPinCode) { _, newValue in
+        .onChange(of: pinCodeViewModel.isUnlocked) { oldValue, newValue in
             if newValue {
                 dismiss()
             }
         }
     }
-}
-
-#Preview {
-    PINCodeForSetting()
-    .environmentObject(LanguageManager.shared)
 }

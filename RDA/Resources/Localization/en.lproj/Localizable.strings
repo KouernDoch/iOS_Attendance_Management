@@ -316,6 +316,17 @@
 "set_new_pin" = "Set New PIN";
 "you_can_set_new_pin" = "You can set a new PIN";
 
+// export Excel
+"set_rule" = "Set rule";
+"sign_out" = "Sign out";
+"open_settings" = "Open Settings";
+"notifications_disabled" = "Notifications Disabled";
+"notifications_disabled_message" = "Notifications are disabled for this app. Please enable them in Settings to receive reminders.";
+"set_location" = "Set Location";
+"change_location" = "Change location";
+"export_as_excel" = "Export as Excel";
+"leave" = "Leave";
+
 
 
 
