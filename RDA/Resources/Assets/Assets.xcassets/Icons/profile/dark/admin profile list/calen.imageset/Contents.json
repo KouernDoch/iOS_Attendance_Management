@@ -1,17 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "Vector.svg",
+      "filename" : "calendar.svg",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "Vector 1.svg",
+      "filename" : "calendar 1.svg",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "Vector 2.svg",
+      "filename" : "calendar 2.svg",
       "idiom" : "universal",
       "scale" : "3x"
     }

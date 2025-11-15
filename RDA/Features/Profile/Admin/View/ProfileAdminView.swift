@@ -42,9 +42,10 @@ struct ProfileAdminView: View{
                         isShowSetRule = true
                     }) {
                         Label {
-                            Text("Set rule")
+                            Text(LanguageManager.shared.localizedString(forKey: "set_rule"))
+                                .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                         } icon: {
-                            Image("set_role_icon")
+                            Image(colorScheme == .dark ? "set_role_icon_light": "set_role_icon")
                                 .renderingMode(.original)
                                 .resizable()
                                 .scaledToFit()
@@ -58,7 +59,8 @@ struct ProfileAdminView: View{
                         }
                     }) {
                         Label {
-                            Text("Sign out")
+                            Text(LanguageManager.shared.localizedString(forKey: "sign_out"))
+                                .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                         } icon: {
                             Image("logout_icon")
                                 .renderingMode(.original)
