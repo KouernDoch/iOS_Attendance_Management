@@ -10,7 +10,7 @@ struct PinView: View {
     var body: some View {
         let saved = pinCodeViewModel.getPinCode() ?? ""
         if !saved.isEmpty {
-            PINCodeView(showPin: $showPin, pinCodeViewModel: pinCodeViewModel)
+            PINCodeView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
         } else {
             FallBackPINView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
         }
