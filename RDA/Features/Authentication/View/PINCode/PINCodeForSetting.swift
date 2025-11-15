@@ -55,7 +55,7 @@ struct PINCodeForSetting: View {
         .onChange(of: pinCodeViewModel.pinCode) { _, newValue in
             if newValue.count >= 6 {
                 Task {
-                    await pinCodeViewModel.verifyPIN()
+                    await pinCodeViewModel.createPIN()
                 }
             }
         }

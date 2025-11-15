@@ -16,10 +16,21 @@ struct PinView: View {
     
     var body: some View {
         let saved = pinCodeViewModel.getPinCode() ?? ""
-        if saved.isEmpty {
+        if !saved.isEmpty {
             PINCodeView()
         } else {
             FallBackPINView()
         }
+//        VStack{
+//            TextField("PINCode: ", text: $pinCodeViewModel.pinCode)
+//            Button("Submit"){
+//                Task{
+//                    await pinCodeViewModel.verifyPIN()
+//                }
+//            }
+//            if let error = pinCodeViewModel.errorMessage{
+//                Text("Erorr: \(error)")
+//            }
+//        }
     }
 }

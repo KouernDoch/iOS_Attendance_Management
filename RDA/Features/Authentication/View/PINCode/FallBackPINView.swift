@@ -19,9 +19,7 @@ struct FallBackPINView: View {
         NavigationStack {
             VStack {
                 VStack(spacing: 30) {
-                    
                     Spacer()
-                    
                     Image(systemName: "lock.circle.dotted")
                         .padding(19)
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
@@ -58,24 +56,27 @@ struct FallBackPINView: View {
             .onChange(of: pinCodeViewModel.pinCode) { _, newValue in
                 if newValue.count == 6 {
                     let saved = pinCodeViewModel.getPinCode() ?? ""
-                    if newValue == saved {
-                        pinCodeViewModel.isMatchPin = true
-                        pinCodeViewModel.isUnlocked = true
-                        dismiss()
-                    } else {
-                        pinCodeViewModel.isMatchPin = false
-                        pinCodeViewModel.errorMessage = "pin_not_match"
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                            withAnimation(.easeInOut) {
-                                pinCodeViewModel.pinCode = ""
-                                pinCodeViewModel.fallbackpin = ""
-                            }
-                        }
+                    //                    if !saved.isEmpty{
+                    Task{
+                        await pinCodeViewModel.verifyPIN()
                     }
+                    //                        pinCodeViewModel.isMatchPin = true
+                    //                        pinCodeViewModel.isUnlocked = true
+                    //                        dismiss()
+                    //                    } else {
+                    
+                    //                        pinCodeViewModel.isMatchPin = false
+                    //                        pinCodeViewModel.errorMessage = "pin_not_match"
+                    //                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    //                            withAnimation(.easeInOut) {
+                    //                                pinCodeViewModel.pinCode = ""
+                    //                                pinCodeViewModel.fallbackpin = ""
+                    //                            }
+                    //                        }
                 }
             }
-            .nativeAlert(alert: $alertManager.alert)
         }
+        .nativeAlert(alert: $alertManager.alert)
     }
 }
 
