@@ -37,8 +37,6 @@ struct FormDownloadExcell : View {
         .shadow(radius: 0.4)
     }
     
-    // MARK: - Subviews
-    
     private var roleSelectionSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(LanguageManager.shared.localizedString(forKey: "role_of_user"))
@@ -186,9 +184,7 @@ struct FormDownloadExcell : View {
         }
         .padding(.top, 10)
     }
-    
-    // MARK: - Helper Functions
-    
+        
     private func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateStyle = .medium

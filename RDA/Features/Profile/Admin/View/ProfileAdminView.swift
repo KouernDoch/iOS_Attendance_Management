@@ -8,7 +8,6 @@ struct ProfileAdminView: View{
     @StateObject private var auth = Authentication.shared
     @StateObject var authViewModel = AuthViewModel()
     
-    @AppStorage("push_notification") var isPushNotification: Bool = true
     @State var isShowChangeLanguage: Bool = false
     @State var expandedPolicyId: UUID? = nil
     @State var isShowSetRule: Bool = false
