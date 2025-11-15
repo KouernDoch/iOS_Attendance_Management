@@ -6,8 +6,9 @@ struct FallBackPINView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     @Environment(\.dismiss) private var dismiss
-    @StateObject private var pinCodeViewModel = PinCodeViewModel()
+    @ObservedObject var pinCodeViewModel: PinCodeViewModel
     @StateObject private var authViewModel = AuthViewModel()
+    @Binding var showPin: Bool
     
     @StateObject var alertManager = NativeAlertManager.shared
     
@@ -38,8 +39,7 @@ struct FallBackPINView: View {
                         .cornerRadius(34)
                     
                     Text("enter_your_pin_to_swipe")
-                    
-                    
+
                     PINIndecatorView(pinCodeViewModel: pinCodeViewModel)
                         .padding(.top)
                     
@@ -55,32 +55,15 @@ struct FallBackPINView: View {
             }
             .onChange(of: pinCodeViewModel.pinCode) { _, newValue in
                 if newValue.count == 6 {
-                    let saved = pinCodeViewModel.getPinCode() ?? ""
-                    //                    if !saved.isEmpty{
                     Task{
                         await pinCodeViewModel.verifyPIN()
                     }
-                    //                        pinCodeViewModel.isMatchPin = true
-                    //                        pinCodeViewModel.isUnlocked = true
-                    //                        dismiss()
-                    //                    } else {
-                    
-                    //                        pinCodeViewModel.isMatchPin = false
-                    //                        pinCodeViewModel.errorMessage = "pin_not_match"
-                    //                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    //                            withAnimation(.easeInOut) {
-                    //                                pinCodeViewModel.pinCode = ""
-                    //                                pinCodeViewModel.fallbackpin = ""
-                    //                            }
-                    //                        }
                 }
+            }
+            .onChange(of: pinCodeViewModel.isUnlocked){
+                showPin = false
             }
         }
         .nativeAlert(alert: $alertManager.alert)
     }
-}
-
-#Preview {
-    FallBackPINView()
-        .environmentObject(LanguageManager.shared)
 }

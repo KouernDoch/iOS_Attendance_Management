@@ -5,8 +5,9 @@ struct PINCodeView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.dismiss) var dismiss
     @Environment(\.colorScheme) var colorScheme
+    @Binding var showPin: Bool
     
-    @ObservedObject private var pinCodeViewModel = PinCodeViewModel()
+    @ObservedObject var pinCodeViewModel: PinCodeViewModel
     
     var body: some View {
         ZStack {
@@ -36,7 +37,6 @@ struct PINCodeView: View {
                         .progressViewStyle(CircularProgressViewStyle())
                         .tint(.blue)
                 }
-
                 Spacer()
                 
                 NumberPaid(pinCodeViewModel: pinCodeViewModel)
@@ -44,13 +44,13 @@ struct PINCodeView: View {
             .padding()
         }
         .navigationDestination(isPresented: $pinCodeViewModel.isSetPinCode) {
-            FallBackPINView()
+            FallBackPINView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
                 .environmentObject(languageManager)
         }
         .onChange(of: pinCodeViewModel.pinCode) { _, newValue in
             if newValue.count >= 6 {
                 Task {
-                    await pinCodeViewModel.verifyPIN()
+                    await pinCodeViewModel.createPIN()
                 }
             }
         }
@@ -60,9 +60,4 @@ struct PINCodeView: View {
             }
         }
     }
-}
-
-#Preview {
-    PINCodeView()
-    .environmentObject(LanguageManager.shared)
 }

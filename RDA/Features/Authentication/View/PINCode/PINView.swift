@@ -11,15 +11,16 @@ import Foundation
 
 struct PinView: View {
     
-    @StateObject var pinCodeViewModel = PinCodeViewModel()
+    @ObservedObject var pinCodeViewModel: PinCodeViewModel
     @EnvironmentObject var languageManager: LanguageManager
+    @Binding var showPin: Bool
     
     var body: some View {
         let saved = pinCodeViewModel.getPinCode() ?? ""
         if !saved.isEmpty {
-            PINCodeView()
+            PINCodeView(showPin: $showPin, pinCodeViewModel: pinCodeViewModel)
         } else {
-            FallBackPINView()
+            FallBackPINView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
         }
 //        VStack{
 //            TextField("PINCode: ", text: $pinCodeViewModel.pinCode)
