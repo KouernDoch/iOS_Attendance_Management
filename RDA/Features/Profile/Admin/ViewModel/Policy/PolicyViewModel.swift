@@ -17,6 +17,7 @@ final class PolicyViewModel: ObservableObject {
         isLoading = true
         do{
             let response = try await RuleService.shared.getAllRule()
+            print("Status: \(response.status)")
             if response.status == "OK"{
                 ruleModel = response
                 ruleModelPayload = response.payload
