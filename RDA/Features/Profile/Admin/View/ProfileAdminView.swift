@@ -6,12 +6,15 @@ struct ProfileAdminView: View{
     @StateObject var adminProfileViewModel = ProfileAdminViewModel()
     @StateObject var  policyViewModel = PolicyViewModel()
     @StateObject private var auth = Authentication.shared
+    @StateObject var alert = NativeAlertManager.shared
     @StateObject var authViewModel = AuthViewModel()
     
     @State var isShowChangeLanguage: Bool = false
     @State var expandedPolicyId: UUID? = nil
     @State var isShowSetRule: Bool = false
+    @State var isLogout: Bool = false
     @State var hint: String = "Select"
+    
     var role: UserRoles = .admin
     
         var body: some View {
@@ -53,9 +56,12 @@ struct ProfileAdminView: View{
                     }
                     
                     Button(role: .destructive, action: {
-                        Task {
-                            await authViewModel.logout()
-                        }
+//                        isLogout = true
+                        alert.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_logout"), message: LanguageManager.shared.localizedString(forKey: "this_will_remove_all_your_cache_data"), confirmAction: {
+                            Task {
+                                await authViewModel.logout()
+                            }
+                        })
                     }) {
                         Label {
                             Text(LanguageManager.shared.localizedString(forKey: "sign_out"))
@@ -79,6 +85,7 @@ struct ProfileAdminView: View{
                 }
             }
         }
+        .nativeAlert(alert: $alert.alert)
         .navigationDestination(isPresented: $isShowSetRule) {
             SetRule()
         }

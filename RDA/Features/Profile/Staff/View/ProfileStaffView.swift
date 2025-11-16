@@ -8,6 +8,7 @@ struct ProfileStaffView: View{
     @StateObject var authViewModel = AuthViewModel()
     @StateObject var  policyViewModel = PolicyViewModel()
     @StateObject private var auth = Authentication.shared
+    @StateObject var alert = NativeAlertManager.shared
     @StateObject private var adminProfileViewModel = ProfileAdminViewModel()
         
     @AppStorage("push_notification") var isPushNotification: Bool = true
@@ -23,9 +24,11 @@ struct ProfileStaffView: View{
                     SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
                     PolicySection(policies: policyViewModel.mockPolicies)
                     PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
-                        Task{
-                            await authViewModel.logout()
-                        }
+                        alert.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_logout"), message: LanguageManager.shared.localizedString(forKey: "this_will_remove_all_your_cache_data"), confirmAction: {
+                            Task {
+                                await authViewModel.logout()
+                            }
+                        })
                     })
                     .padding(.bottom)
                     .padding(.top, 8)
@@ -40,6 +43,7 @@ struct ProfileStaffView: View{
                 await adminProfileViewModel.loadAdminProfile()
             }
         }
+        .nativeAlert(alert: $alert.alert)
         .navigationTitle(languageManager.localizedString(forKey: "profile"))
     }
 }
