@@ -19,28 +19,41 @@ struct ProfileStaffView: View{
     var body: some View {
         NavigationStack{
             ScrollView{
-                VStack(alignment: .leading){
-                    ProfileContent(adminProfileViewModel: adminProfileViewModel, role: .staff)
-                    SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
-                    PolicySection(policies: policyViewModel.mockPolicies)
-                    PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
-                        alert.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_logout"), message: LanguageManager.shared.localizedString(forKey: "this_will_remove_all_your_cache_data"), confirmAction: {
-                            Task {
-                                await authViewModel.logout()
-                            }
+                ZStack{
+                    VStack(alignment: .leading){
+                        ProfileContent(adminProfileViewModel: adminProfileViewModel, role: .staff)
+                        SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
+                        PolicySection(policies: policyViewModel.mockPolicies)
+                        PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
+                            alert.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_logout"), message: LanguageManager.shared.localizedString(forKey: "this_will_remove_all_your_cache_data"), confirmAction: {
+                                Task {
+                                    await authViewModel.logout()
+                                }
+                            })
                         })
-                    })
-                    .padding(.bottom)
-                    .padding(.top, 8)
+                        .padding(.bottom)
+                        .padding(.top, 8)
+                    }
+                    .padding(.horizontal)
                 }
-                .padding(.horizontal)
-            }
-            .scrollIndicators(.hidden)
-            .task {
-                await adminProfileViewModel.loadAdminProfile()
-            }
-            .refreshable {
-                await adminProfileViewModel.loadAdminProfile()
+                .scrollIndicators(.hidden)
+                .task {
+                    await adminProfileViewModel.loadAdminProfile()
+                }
+                .refreshable {
+                    await adminProfileViewModel.loadAdminProfile()
+                }
+                if authViewModel.isLoading{
+                    ProgressView {
+                        HStack{
+                            Image(systemName: "figure.run")
+                            Text("Please wait..")
+                        }
+                        .foregroundStyle(Color.prime)
+                    }
+                    .controlSize(.regular)
+                    .tint(Color.prime)
+                }
             }
         }
         .nativeAlert(alert: $alert.alert)

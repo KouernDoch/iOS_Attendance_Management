@@ -17,7 +17,6 @@ final class PolicyViewModel: ObservableObject {
         isLoading = true
         do{
             let response = try await RuleService.shared.getAllRule()
-            print("Status: \(response.status)")
             if response.status == "OK"{
                 ruleModel = response
                 ruleModelPayload = response.payload
@@ -94,19 +93,16 @@ final class PolicyViewModel: ObservableObject {
 }
 import Foundation
 
-// MARK: - Welcome
 struct RuleModel: Codable {
     let message, status, requestedTime: String?
     let payload: RuleModelPayload?
 }
 
-// MARK: - Payload
 struct RuleModelPayload: Codable {
     let items: [RuleModelItem]?
     let pagination: Pagination?
 }
 
-// MARK: - Item
 struct RuleModelItem: Codable {
     let ruleID, ruleFor: String?
     let ruleInfo: RuleModelRuleInfo?
@@ -119,7 +115,6 @@ struct RuleModelItem: Codable {
     }
 }
 
-// MARK: - Generation
 struct Generation: Codable {
     let generationID, generationName, startAt, endAt: String?
     let active: Bool?
@@ -130,18 +125,15 @@ struct Generation: Codable {
     }
 }
 
-// MARK: - RuleInfo
 struct RuleModelRuleInfo: Codable {
     let policyItems: [RuleModelPolicyItem]?
     let icon, policyTitle, policyDescription: String?
 }
 
-// MARK: - PolicyItem
 struct RuleModelPolicyItem: Codable {
     let icon, content: String?
 }
 
-// MARK: - Pagination
 struct RuleModelPagination: Codable {
     let totalElements, currentPage, pageSize, totalPages: Int?
 }

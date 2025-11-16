@@ -19,22 +19,35 @@ struct ProfileAdminView: View{
     
         var body: some View {
         NavigationStack{
-            ScrollView{
-                VStack(alignment: .leading){
-                    ProfileContent(adminProfileViewModel: adminProfileViewModel, role: .admin)
-                    SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
-                    FormDownloadExcell()
-                        .padding(.bottom)
-                        .padding(.top, 8)
+            ZStack{
+                ScrollView{
+                    VStack(alignment: .leading){
+                        ProfileContent(adminProfileViewModel: adminProfileViewModel, role: .admin)
+                        SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
+                        FormDownloadExcell()
+                            .padding(.bottom)
+                            .padding(.top, 8)
+                    }
+                    .padding(.horizontal)
                 }
-                .padding(.horizontal)
-            }
-            .scrollIndicators(.hidden)
-            .task {
-                await adminProfileViewModel.loadAdminProfile()
-            }
-            .refreshable {
-                await adminProfileViewModel.loadAdminProfile()
+                .scrollIndicators(.hidden)
+                .task {
+                    await adminProfileViewModel.loadAdminProfile()
+                }
+                .refreshable {
+                    await adminProfileViewModel.loadAdminProfile()
+                }
+                if authViewModel.isLoading{
+                    ProgressView {
+                                HStack{
+                                    Image(systemName: "figure.run")
+                                    Text("Please wait..")
+                                }
+                                .foregroundStyle(Color.prime)
+                            }
+                    .controlSize(.regular)
+                    .tint(Color.prime)
+                }
             }
         }
         .toolbar {
@@ -54,7 +67,7 @@ struct ProfileAdminView: View{
                                 .frame(width: 38, height: 38)
                         }
                     }
-                    
+                   
                     Button(role: .destructive, action: {
 //                        isLogout = true
                         alert.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_logout"), message: LanguageManager.shared.localizedString(forKey: "this_will_remove_all_your_cache_data"), confirmAction: {
@@ -93,6 +106,6 @@ struct ProfileAdminView: View{
     }
 }
 #Preview {
-    ContentView()
+    ProfileAdminView()
         .environmentObject(LanguageManager.shared)
 }
