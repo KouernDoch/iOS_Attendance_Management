@@ -1,11 +1,11 @@
 import SwiftUI
 
 enum NotificationTabStudent: String, CaseIterable{
-    case all = "All"
-    case myRequest = "My Request"
-    case permission = "Permission"
-    case leave = "Leave"
-    case overtime = "Overtime"
+    case all = "all"
+    case myRequest = "my_request"
+    case permission = "permission"
+    case leave = "leave"
+    case overtime = "overtime"
 }
 
 struct StudentNotificationTab: View{
@@ -52,7 +52,10 @@ struct StudentNotificationTab: View{
                         }label: {
                             VStack(spacing: 4){
                                 HStack{
-                                    Text(tab.rawValue)
+                                    Text(
+                                        languageManager
+                                            .localizedString(forKey: tab.rawValue)
+                                    )
                                         .font(
                                             .custom(
                                                 languageManager.getFont(),
@@ -103,7 +106,7 @@ struct StudentNotificationTab: View{
         
         // notification header (mark all as read)
         HStack{
-            Text("Recently")
+            Text(languageManager.localizedString(forKey: "recently"))
                 .font(.custom(languageManager.getFont(), size: 16))
                 .fontWeight(.semibold)
             Spacer()
@@ -113,7 +116,7 @@ struct StudentNotificationTab: View{
                     await viewModel.updateNotificationStatusAll()
                 }
             }label: {
-                Text("Mark All as Read")
+                Text(languageManager.localizedString(forKey:  "mark_all_as_read"))
                     .font(.custom(languageManager.getFont(), size: 14))
                     .foregroundStyle(.secon)
             }

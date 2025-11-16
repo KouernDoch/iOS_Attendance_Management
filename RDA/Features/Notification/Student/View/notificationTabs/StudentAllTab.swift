@@ -22,7 +22,7 @@ struct StudentAllTab: View {
                 NoneNotification()
             } else {
                 ScrollView(.vertical, showsIndicators:  false){
-                    VStack(spacing: 5){
+                    VStack{
                         ForEach(
                             Array(notifications.enumerated()),
                             id: \.element.notificationID
@@ -68,6 +68,9 @@ struct StudentAllTab: View {
                             .disabled(viewModel.isLoadingMore)
                         }
                     }
+                }
+                .refreshable {
+                    await viewModel.fetchAll()
                 }
                 .onAppear {
                     allNoticBadge = notifications.filter { !$0.isRead }.count

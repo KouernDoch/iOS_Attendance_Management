@@ -19,7 +19,9 @@ struct StudentLeaveTab: View {
                         id: \.element.notificationID
                     ) { index, notification in
                         Button {
-                            // notifications[index].isRead = true
+                            Task {
+                                await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
+                            }
                             leaveNoticBadge =
                                 notifications
                                 .filter { !$0.isRead }.count
@@ -62,6 +64,9 @@ struct StudentLeaveTab: View {
                         .disabled(viewModel.isLoadingMore)
                     }
                 }
+            }
+            .refreshable {
+                await viewModel.fetchAll()
             }
             .onAppear {
                 leaveNoticBadge = notifications.filter { !$0.isRead }.count

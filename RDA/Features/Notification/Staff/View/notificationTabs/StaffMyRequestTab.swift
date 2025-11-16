@@ -16,13 +16,15 @@ struct StaffMyRequestTab: View {
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                VStack(spacing: 5){
+                VStack{
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
                     ) { index, notification in
                         Button {
-//                            notifications[index].isRead = true
+                            Task {
+                                await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
+                            }
                             myReqNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
@@ -59,6 +61,9 @@ struct StaffMyRequestTab: View {
                         }
                         .disabled(viewModel.isLoadingMore)
                     }
+                }
+                .refreshable {
+                    await viewModel.fetchAll()
                 }
                 .onAppear(perform: {
                     myReqNoticBadge = notifications.filter{!$0.isRead}.count

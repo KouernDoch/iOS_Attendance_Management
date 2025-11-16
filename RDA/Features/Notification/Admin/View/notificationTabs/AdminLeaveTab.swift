@@ -14,13 +14,15 @@ struct AdminLeaveTab: View {
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                VStack(spacing: 5){
+                VStack{
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
                     ) { index, notification in
                         Button {
-//                            notifications[index].isRead = true
+                            Task {
+                                await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
+                            }
                             leaveNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
@@ -55,6 +57,9 @@ struct AdminLeaveTab: View {
                         }
                         .disabled(viewModel.isLoadingMore)
                     }
+                }
+                .refreshable {
+                    await viewModel.fetchAll()
                 }
                 .onAppear {
                     leaveNoticBadge = notifications.filter { !$0.isRead }.count

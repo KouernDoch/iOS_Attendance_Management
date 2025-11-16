@@ -1,10 +1,10 @@
 import SwiftUI
 
 enum NotificationTabAdmin: String, CaseIterable{
-    case all = "All"
-    case permission = "Permission"
-    case leave = "Leave"
-    case overtime = "Overtime"
+    case all = "all"
+    case permission = "permission"
+    case leave = "leave"
+    case overtime = "overtime"
 }
 
 struct AdminNotificationTab: View{
@@ -18,6 +18,8 @@ struct AdminNotificationTab: View{
     @Binding var permissionNoticBadge: Int?
     @Binding var leaveNoticBadge: Int?
     @Binding var overtimeNoticBadge: Int?
+    
+    @ObservedObject var viewModel = AdminNotificationViewModel()
     
     @StateObject private var notifications = AdminNotificationViewModel()
     
@@ -50,7 +52,8 @@ struct AdminNotificationTab: View{
                         }label: {
                             VStack(spacing: 4){
                                 HStack{
-                                    Text(tab.rawValue)
+                                    Text(languageManager
+                                        .localizedString(forKey: tab.rawValue))
                                         .font(
                                             .custom(
                                                 languageManager.getFont(),
@@ -94,18 +97,17 @@ struct AdminNotificationTab: View{
         
         // notification header (mark all as read)
         HStack{
-            Text("Recently")
+            Text(languageManager.localizedString(forKey: "recently"))
                 .font(.custom(languageManager.getFont(), size: 16))
                 .fontWeight(.semibold)
             Spacer()
             
             Button{
-                // action to mark all as read
-//                for index in notifications.notificationsMockData.indices {
-//                    notifications.notificationsMockData[index].isRead = true
-//                }
+                Task {
+                    await viewModel.updateNotificationStatusAll()
+                }
             }label: {
-                Text("Mark All as Read")
+                Text(languageManager.localizedString(forKey:  "mark_all_as_read"))
                     .font(.custom(languageManager.getFont(), size: 14))
                     .foregroundStyle(.secon)
             }

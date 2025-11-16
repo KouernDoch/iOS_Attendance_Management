@@ -14,13 +14,15 @@ struct AdminOvertimeTab: View {
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                VStack(spacing: 5){
+                VStack{
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
                     ) { index, notification in
                         Button {
-//                            notifications[index].isRead = true
+                            Task {
+                                await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
+                            }
                             overtimeNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
@@ -55,6 +57,9 @@ struct AdminOvertimeTab: View {
                         }
                         .disabled(viewModel.isLoadingMore)
                     }
+                }
+                .refreshable {
+                    await viewModel.fetchAll()
                 }
                 .onAppear {
                     overtimeNoticBadge = notifications.filter { !$0.isRead }.count

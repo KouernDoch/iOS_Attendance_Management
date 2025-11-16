@@ -23,22 +23,22 @@ struct NotificationCard: View {
         let second = Int(now.timeIntervalSince(date))
         
         if second < 60 {
-            return "\(second) seconds ago"
+            return "\(second) \(languageManager.localizedString(forKey: "seconds_ago"))"
         }
         let minute = second / 60
         if minute < 60 {
-            return "\(minute) minutes ago"
+            return "\(minute) \(languageManager.localizedString(forKey: "minutes_ago"))"
         }
         let hour = minute / 60
         if hour < 24 {
-            return "\(hour) hours ago"
+            return "\(hour) \(languageManager.localizedString(forKey: "hours_ago"))"
         }
         let day = hour / 24
         if day < 7 {
-            return "\(day) days ago"
+            return "\(day) \(languageManager.localizedString(forKey: "days_ago"))"
         }
         let week = day / 7
-        return "\(week) weeks ago"
+        return "\(week) \(languageManager.localizedString(forKey: "weeks_ago"))"
     }
     
 var body: some View {

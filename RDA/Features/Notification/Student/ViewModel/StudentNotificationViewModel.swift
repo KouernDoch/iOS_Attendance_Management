@@ -250,7 +250,6 @@ class StudentNotificationViewModel: ObservableObject {
     }
     
     // update notification status
-    
     func updateNotificationStatus(notificationID: String ) async {
         do {
             let reponse = try await NotificationService.shared.updateNotificationStatus(
