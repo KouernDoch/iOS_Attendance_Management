@@ -128,7 +128,7 @@ struct requestPermissionCard: View {
 }
 
 
-#Preview {
-    ContentView()
-        .environmentObject(LanguageManager.shared)
-}
+//#Preview {
+//    ContentView()
+//        .environmentObject(LanguageManager.shared)
+//}
