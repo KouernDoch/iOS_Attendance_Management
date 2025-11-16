@@ -95,7 +95,7 @@ struct requestPermissionCard: View {
                             }
                         }
                         .frame(width: geo.size.width * 0.27)
-                        .offset(x: -14)
+                        .offset(x: -(geo.size.width * 0.19))
                         
                         GridRow {
                             VStack(alignment: .leading) {

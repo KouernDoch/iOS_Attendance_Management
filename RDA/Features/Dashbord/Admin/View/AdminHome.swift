@@ -11,7 +11,7 @@ struct HomeView: View {
     
     @StateObject var adminStatisticViewModel = AdminStatisticViewModel()
     
-    let filterOptions: [String] = ["PVH", "KPS", "BTB", "PP", "SR"]
+//    let filterOptions: [String] = ["PVH", "KPS", "BTB", "PP", "SR"]
     @State var selectedFilters: Set<String> = []
     
     var body: some View {
@@ -30,17 +30,30 @@ struct HomeView: View {
                                 Spacer()
                                 
                                 Menu(content: {
-                                    ForEach(filterOptions, id: \.self) { item in
+                                    ForEach(adminStatisticViewModel.classes, id: \.self) { classs in
+//                                        Button(action: {
+//                                            if selectedFilters.contains(classs) {
+//                                                selectedFilters.remove(classs)
+//                                            } else {
+//                                                selectedFilters.insert(classs)
+//                                            }
+//                                        }, label: {
+//                                            Image(systemName: selectedFilters.contains(item) ? "checkmark.square.fill" : "square")
+//                                            Text(item)
+//                                        })
                                         Button(action: {
-                                            if selectedFilters.contains(item) {
-                                                selectedFilters.remove(item)
-                                            } else {
-                                                selectedFilters.insert(item)
+                                            if selectedFilters.contains(classs) {
+                                                selectedFilters.remove(classs)
+                                            }else{
+                                                selectedFilters.insert(classs)
                                             }
                                         }, label: {
-                                            Image(systemName: selectedFilters.contains(item) ? "checkmark.square.fill" : "square")
-                                            Text(item)
+                                            Image(systemName: selectedFilters.contains(classs) ? "checkmark.square.fill" : "square")
+                                            Text(classs)
                                         })
+//                                        Button(classs) {
+//                                            adminStatisticViewModel.selectedClass = classs
+//                                        }
                                     }
                                 }, label: {
                                     Image(systemName: "slider.horizontal.3")

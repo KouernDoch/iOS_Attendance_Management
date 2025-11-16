@@ -71,4 +71,9 @@ enum APIEndpoints {
     static var checkout: String{
         return "\(baseURL)/attendanceV2/checkout"
     }
+    
+//     homescreen admin
+    static func totayRequestPermission(page: Int, size: Int)-> String {
+        return "\(baseURL)/admin/permission/today-permission?page=\(page)&size=\(size)"
+    }
 }

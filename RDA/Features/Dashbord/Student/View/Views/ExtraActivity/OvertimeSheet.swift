@@ -27,8 +27,12 @@ struct OvertimeSheet: View {
                     Text(languageManager.localizedString(forKey: "date"))
                         .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
 
-                    Text("Apr 23, 2026")
+//                    Text(standbyInstructorViewModel.standbyInstructorItem?.items.first?.dutyDate ?? "")
+                    Text("11-11-2025")
                         .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                }
+                .task {
+                    await standbyInstructorViewModel.fetchInstuctorByID(instructorID: instructorID)
                 }
                 
                 Spacer()

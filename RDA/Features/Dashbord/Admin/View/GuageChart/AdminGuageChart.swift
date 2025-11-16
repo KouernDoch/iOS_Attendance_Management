@@ -100,8 +100,11 @@ struct AdminMultiGaugeView: View {
                 Group {
                     HStack(alignment: .center, spacing: 16) {
                         AdminGaugeChartView(
-                            value: adminStatisticViewModel.adminStatisticModelPayload?.adminStats.studentPresent ?? 0,
-                            maxValue: adminStatisticViewModel.adminStatisticModelAdminStats?.totalStudent ?? 0,
+//                            value: adminStatisticViewModel.adminStatisticModelPayload?.adminStats.studentPresent ?? 0,
+//                            maxValue: adminStatisticViewModel.adminStatisticModelAdminStats?.totalStudent ?? 0,
+                            
+                            value: adminStatisticViewModel.filteredStats?.studentPresent ?? 0,
+                            maxValue: adminStatisticViewModel.filteredStats?.totalStudent ?? 0,
                             backgroundColor: presentBGColor,
                             foregroundColor: presentColor,
                             valueColor: presentColor,
@@ -109,8 +112,8 @@ struct AdminMultiGaugeView: View {
                         )
                         
                         AdminGaugeChartView(
-                            value: adminStatisticViewModel.adminStatisticModelAdminStats?.studentLate ?? 0,
-                            maxValue: adminStatisticViewModel.adminStatisticModelAdminStats?.totalStudent ?? 0,
+                            value: adminStatisticViewModel.filteredStats?.studentLate ?? 0,
+                            maxValue: adminStatisticViewModel.filteredStats?.totalStudent ?? 0,
                             backgroundColor: lateBGColor,
                             foregroundColor: lateColor,
                             valueColor: lateColor,
@@ -118,8 +121,8 @@ struct AdminMultiGaugeView: View {
                         )
 
                         AdminGaugeChartView(
-                            value: adminStatisticViewModel.adminStatisticModelAdminStats?.studentAbsent ?? 0,
-                            maxValue: adminStatisticViewModel.adminStatistic?.payload.adminStats.totalStudent ?? 0,
+                            value: adminStatisticViewModel.filteredStats?.studentAbsent ?? 0,
+                            maxValue: adminStatisticViewModel.filteredStats?.totalStudent ?? 0,
                             backgroundColor: absentBGColor,
                             foregroundColor: absentColor,
                             valueColor: absentColor,
