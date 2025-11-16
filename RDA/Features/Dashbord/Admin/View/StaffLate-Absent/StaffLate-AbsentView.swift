@@ -5,13 +5,13 @@ import SwiftUI
 
 struct StaffProgressBarView: View {
     @EnvironmentObject var languageManager: LanguageManager
-
-    @Binding var count: Int
+//    @Binding var count: Int
     @Environment(\.colorScheme) var colorScheme
 
     var title: String
     var maxCount: Int
     var progressColor: Color
+    var count: Int
     
     var geo: GeometryProxy
         
@@ -21,7 +21,6 @@ struct StaffProgressBarView: View {
     
     var body: some View {
         VStack(spacing: 20) {
-            
             HStack {
                 Text(languageManager.localizedString(forKey: title))
                     .font(.system(size: geo.size.width * 0.042))
@@ -37,7 +36,7 @@ struct StaffProgressBarView: View {
                     .opacity(progress > 0 ? 1 : 0)
                     .animation(.spring(response: 0.5, dampingFraction: 0.7), value: count)
             }
-            
+
             ZStack(alignment: .leading) {
                 Capsule()
                     .fill(Color.gray.opacity(0.15))
@@ -55,27 +54,6 @@ struct StaffProgressBarView: View {
                 .fill(Color.whi)
                 .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 6)
         )
-    }
-}
-
-struct StaffLateView: View {
-    @EnvironmentObject var languageManager: LanguageManager
-
-    @State private var lateCount: Int = 8
-    var totalStaff: Int = 34
-    
-    var geo: GeometryProxy
-    
-    var body: some View {
-        VStack {
-            StaffProgressBarView(
-                count: $lateCount,
-                title: languageManager.localizedString(forKey: "late"),
-                maxCount: totalStaff,
-                progressColor: Color(red: 1.0, green: 0.66, blue: 0.38),
-                geo: geo
-            )
-        }
     }
 }
 

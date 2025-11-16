@@ -12,13 +12,14 @@ extension String {
     
     func formattedDate() -> String {
         let possibleFormats = [
-            "yyyy-MM-dd",
-            "dd MMMM yyyy",
-            "dd MMM yyyy"   
+            "yyyy-MM-dd",   // e.g. "2020-11-20"
+            "dd MMMM yyyy", // e.g. "10 November 2025"
+            "dd MMM yyyy",  // e.g. "10 Nov 2025"
+            "EEEE, dd MMMM yyyy" // eg Friday, 31 October 2025
         ]
         
         let outputFormatter = DateFormatter()
-        outputFormatter.dateFormat = "dd MMM yyyy"
+        outputFormatter.dateFormat = "dd MMM yyyy" // → "10 Nov 2025"
         outputFormatter.locale = Locale(identifier: "en_US_POSIX")
         
         for format in possibleFormats {
@@ -50,6 +51,49 @@ extension String {
         
         return outputFormatter.string(from: date)
     }
+    
+    func formattedDuration() -> String {
+        // Extract numbers for hours and minutes
+        let hourRegex = try! NSRegularExpression(pattern: "(\\d+)\\s*hour")
+        let minuteRegex = try! NSRegularExpression(pattern: "(\\d+)\\s*minute")
+        
+        var hours = ""
+        var minutes = ""
+        
+        if let match = hourRegex.firstMatch(in: self, range: NSRange(location: 0, length: self.count)),
+           let range = Range(match.range(at: 1), in: self) {
+            hours = String(self[range])
+        }
+        
+        if let match = minuteRegex.firstMatch(in: self, range: NSRange(location: 0, length: self.count)),
+           let range = Range(match.range(at: 1), in: self) {
+            minutes = String(self[range])
+        }
+        
+        if !hours.isEmpty && !minutes.isEmpty {
+            return "\(hours)h \(minutes)mn"
+        } else if !hours.isEmpty {
+            return "\(hours)h"
+        } else if !minutes.isEmpty {
+            return "\(minutes)mn"
+        } else {
+            return self // fallback
+        }
+    }
+    
+    func toTimeDate() -> Date? {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter.date(from: self)
+    }
+
+    func toRequestDate() -> Date? {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEEE, dd MMMM yyyy" // matches backend format
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter.date(from: self)
+    }
 
 }
 
@@ -79,7 +123,14 @@ extension Date {
     
     func toRequestDateString() -> String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "dd-MM-yyyy"
+        formatter.dateFormat = "dd MMM yyyy" // your desired UI format
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter.string(from: self)
+    }
+    
+    func toRequestDateStringFormat() -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "dd-MM-yyyy" // your desired UI format
         formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter.string(from: self)
     }
@@ -90,7 +141,6 @@ extension Date {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter.string(from: self)
     }
-
 }
 
 extension Data {
@@ -100,3 +150,4 @@ extension Data {
         }
     }
 }
+

@@ -12,119 +12,184 @@ struct FormDownloadExcell : View {
     
     var body: some View {
         VStack(spacing: 20) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Role Of User")
-                    .font(.headline)
-                    .fontWeight(.medium)
-                    .padding(.bottom,10)
-                    .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
-                
-                HStack(spacing: 10) {
-                    RoleButton(title: "Student", isSelected: selectedRole == "Student") {
-                        selectedRole = "Student"
-                    }
-                    RoleButton(title: "Staff", isSelected: selectedRole == "Staff") {
-                        selectedRole = "Staff"
-                    }
-                }
-            }
+            roleSelectionSection
+            
             HStack(spacing: 16) {
-                VStack(alignment: .leading) {
-                    Text("Class")
-                        .font(.headline)
-                        .fontWeight(.medium)
-                    Menu {
-                        Button("PVH") { selectedClass = "PVH" }
-                        Button("BTB") { selectedClass = "BTB" }
-                        Button("SR") { selectedClass = "SR" }
-                        Button("KPS") { selectedClass = "KPS" }
-                        Button("PP") { selectedClass = "PP" }
-                    } label: {
-                        DropdownLabel(title: selectedClass)
-                    }
-                }
-                VStack(alignment: .leading) {
-                    Text("Type")
-                        .font(.headline)
-                        .fontWeight(.medium)
-                    Menu {
-                        Button("Attendance") { selectedType = "Attendance" }
-                        Button("Leave") { selectedType = "Leave" }
-                        Button("Permission") { selectedType = "Permission" }
-                    } label: {
-                        DropdownLabel(title: selectedType)
-                    }
-                }
+                classDropdown
+                typeDropdown
             }
+            
             HStack(spacing: 16) {
-                VStack(alignment: .leading) {
-                    Text("Date")
-                            .font(.subheadline)
-                            .fontWeight(.medium)
-                    Button(action: {
-                        showPicker = true
-                    }){
-                        Text("Select Date")
-                            .foregroundStyle(.gra)
-                        Spacer()
-                            Image(systemName: "calendar")
-                                .foregroundColor(.gray)
-                                .frame(width: 20,height: 20)
-                        }
-                        .padding()
-                        .background(Color.gray.opacity(0.1))
-                        .cornerRadius(8)
-                }
-                .popover(isPresented: $showPicker, attachmentAnchor: .point(.topLeading)) {
-                    VStack{
-                        DatePicker(
-                            "Select Date",
-                            selection: $selectedDate,
-                            displayedComponents: .date
-                        )
-                        .labelsHidden()
-                        .datePickerStyle(.graphical)
-                    }
-                    .frame(width: 350)
-                    .presentationCompactAdaptation(.popover)
-                }
-                VStack(alignment: .leading) {
-                    Text("Status")
-                        .font(.headline)
-                        .fontWeight(.medium)
-                    Menu {
-                        Button("Present") { selectedStatus = "Present" }
-                        Button("Absent") { selectedStatus = "Absent" }
-                        Button("Late") { selectedStatus = "Late" }
-                    } label: {
-                        DropdownLabel(title: selectedStatus)
-                    }
-                }
+                datePickerSection
+                statusDropdown
             }
-            // export button
-            Button(action: {
-                
-            }) {
-                Label("Export as excel", systemImage: "chart.bar.doc.horizontal")
-                    .fontWeight(.semibold)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.success)
-                    .foregroundColor(.white)
-                    .cornerRadius(15)
-            }
-            .padding(.top, 10)
+            
+            exportButton
         }
         .padding(20)
         .frame(maxWidth: .infinity)
         .background(colorScheme == .dark ? Color.clear : Color.white)
-        
         .overlay {
             RoundedRectangle(cornerRadius: 20)
-                .stroke(Color.gray.opacity(0.5), lineWidth: 2)
+                .stroke(Color.gray.opacity(0.5), lineWidth: 1)
         }
         .cornerRadius(20)
-        .shadow(radius: 5)
+        .shadow(radius: 0.4)
+    }
+    
+    private var roleSelectionSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(LanguageManager.shared.localizedString(forKey: "role_of_user"))
+                .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                .fontWeight(.medium)
+                .padding(.bottom, 10)
+                .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
+            
+            HStack(spacing: 10) {
+                RoleButton(
+                    title: LanguageManager.shared.localizedString(forKey: "student"),
+                    isSelected: selectedRole == "Student"
+                ) {
+                    selectedRole = "Student"
+                }
+                RoleButton(
+                    title: LanguageManager.shared.localizedString(forKey: "staff"),
+                    isSelected: selectedRole == "Staff"
+                ) {
+                    selectedRole = "Staff"
+                }
+            }
+        }
+    }
+    
+    private var classDropdown: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(LanguageManager.shared.localizedString(forKey: "class"))
+                .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                .fontWeight(.medium)
+                .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
+            
+            Menu {
+                Button("PVH") { selectedClass = "PVH" }
+                Button("BTB") { selectedClass = "BTB" }
+                Button("SR") { selectedClass = "SR" }
+                Button("KPS") { selectedClass = "KPS" }
+                Button("PP") { selectedClass = "PP" }
+            } label: {
+                DropdownLabel(title: selectedClass)
+            }
+        }
+    }
+    
+    private var typeDropdown: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(LanguageManager.shared.localizedString(forKey: "type"))
+                .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                .fontWeight(.medium)
+                .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
+            
+            Menu {
+                Button(LanguageManager.shared.localizedString(forKey: "attendance")) {
+                    selectedType = "Attendance"
+                }
+                Button(LanguageManager.shared.localizedString(forKey: "leave")) {
+                    selectedType = "Leave"
+                }
+                Button(LanguageManager.shared.localizedString(forKey: "permission")) {
+                    selectedType = "Permission"
+                }
+            } label: {
+                DropdownLabel(title: selectedType)
+            }
+        }
+    }
+    
+    private var datePickerSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(LanguageManager.shared.localizedString(forKey: "date"))
+                .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                .fontWeight(.medium)
+                .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
+            
+            Button(action: {
+                showPicker = true
+            }) {
+                HStack {
+                    Text(formatDate(selectedDate))
+                        .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        .foregroundColor(.gray)
+                    Spacer()
+                    Image(systemName: "calendar")
+                        .foregroundColor(.gray)
+                        .frame(width: 20, height: 20)
+                }
+                .padding()
+                .background(Color.gray.opacity(0.1))
+                .cornerRadius(8)
+            }
+            .popover(isPresented: $showPicker, attachmentAnchor: .point(.topLeading)) {
+                VStack {
+                    DatePicker(
+                        LanguageManager.shared.localizedString(forKey: "select_date"),
+                        selection: $selectedDate,
+                        displayedComponents: .date
+                    )
+                    .labelsHidden()
+                    .datePickerStyle(.graphical)
+                }
+                .frame(width: 350)
+                .presentationCompactAdaptation(.popover)
+            }
+        }
+    }
+    
+    private var statusDropdown: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(LanguageManager.shared.localizedString(forKey: "status"))
+                .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                .fontWeight(.medium)
+                .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
+            
+            Menu {
+                Button(LanguageManager.shared.localizedString(forKey: "present")) {
+                    selectedStatus = "Present"
+                }
+                Button(LanguageManager.shared.localizedString(forKey: "absent")) {
+                    selectedStatus = "Absent"
+                }
+                Button(LanguageManager.shared.localizedString(forKey: "late")) {
+                    selectedStatus = "Late"
+                }
+            } label: {
+                DropdownLabel(title: selectedStatus)
+            }
+        }
+    }
+    
+    private var exportButton: some View {
+        Button(action: {
+            // Export action
+        }) {
+            Label(
+                LanguageManager.shared.localizedString(forKey: "export_as_excel"),
+                systemImage: "chart.bar.doc.horizontal"
+            )
+            .font(.custom(LanguageManager.shared.getFont(), size: 16))
+            .fontWeight(.semibold)
+            .frame(maxWidth: .infinity)
+            .padding()
+            .background(Color.green)
+            .foregroundColor(.white)
+            .cornerRadius(15)
+        }
+        .padding(.top, 10)
+    }
+        
+    private func formatDate(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter.string(from: date)
     }
 }
 
@@ -132,40 +197,45 @@ struct RoleButton: View {
     var title: String
     var isSelected: Bool
     var action: () -> Void
+    @Environment(\.colorScheme) var colorScheme : ColorScheme
     
     var body: some View {
         Button(action: action) {
             HStack {
                 if isSelected {
                     Image(systemName: "checkmark")
+                        .font(.system(size: 14))
                 }
                 Text(title)
-                    .font(.headline)
+                    .font(.custom(LanguageManager.shared.getFont(), size: 16))
                     .fontWeight(.medium)
             }
             .frame(maxWidth: .infinity)
             .padding()
-            .background(isSelected ? Color.blue.opacity(0.1) : Color.white)
+            .background(isSelected ? Color.blue.opacity(0.1) : (colorScheme == .dark ? Color.gray.opacity(0.2) : Color.white))
             .overlay(
                 RoundedRectangle(cornerRadius: 10)
                     .stroke(isSelected ? Color.blue : Color.gray.opacity(0.3), lineWidth: 1)
             )
             .cornerRadius(10)
         }
-        .foregroundColor(isSelected ? .blue : .black)
+        .foregroundColor(isSelected ? .blue : (colorScheme == .dark ? .white : .black))
     }
 }
 
 struct DropdownLabel: View {
     var title: String
+    @Environment(\.colorScheme) var colorScheme : ColorScheme
+    
     var body: some View {
         HStack {
             Text(title)
-                .foregroundColor(.gra)
+                .font(.custom(LanguageManager.shared.getFont(), size: 15))
+                .foregroundColor(colorScheme == .dark ? .white : .gray)
                 .fontWeight(.medium)
-                .font(.subheadline)
             Spacer()
             Image(systemName: "chevron.down")
+                .font(.system(size: 12))
                 .foregroundColor(.gray)
         }
         .padding()

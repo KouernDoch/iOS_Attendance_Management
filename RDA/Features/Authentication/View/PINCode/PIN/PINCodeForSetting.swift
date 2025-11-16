@@ -1,12 +1,12 @@
 import SwiftUI
 import Foundation
 
-struct PINCodeView: View {
+struct PINCodeForSetting: View {
     @EnvironmentObject var languageManager: LanguageManager
-    @Environment(\.dismiss) var dismiss
     @Environment(\.colorScheme) var colorScheme
+    @Environment(\.dismiss) private var dismiss
     
-    @ObservedObject private var pinCodeViewModel = PinCodeViewModel()
+    @StateObject private var pinCodeViewModel = PinCodeViewModel()
     
     var body: some View {
         ZStack {
@@ -31,6 +31,7 @@ struct PINCodeView: View {
                         .foregroundColor(.red)
                         .font(.footnote)
                 }
+                
                 if pinCodeViewModel.isLoading {
                     ProgressView()
                         .progressViewStyle(CircularProgressViewStyle())
@@ -42,19 +43,16 @@ struct PINCodeView: View {
                 NumberPaid(pinCodeViewModel: pinCodeViewModel)
             }
             .padding()
-        }
-        .navigationDestination(isPresented: $pinCodeViewModel.isSetPinCode) {
-            FallBackPINView()
-                .environmentObject(languageManager)
+            
         }
         .onChange(of: pinCodeViewModel.pinCode) { _, newValue in
             if newValue.count >= 6 {
                 Task {
-                    await pinCodeViewModel.verifyPIN()
+                    await pinCodeViewModel.createPIN()
                 }
             }
         }
-        .onChange(of: pinCodeViewModel.isUnlocked) { oldValue, newValue in
+        .onChange(of: pinCodeViewModel.isSetPinCode) { _, newValue in
             if newValue {
                 dismiss()
             }
@@ -63,6 +61,6 @@ struct PINCodeView: View {
 }
 
 #Preview {
-    PINCodeView()
+    PINCodeForSetting()
     .environmentObject(LanguageManager.shared)
 }

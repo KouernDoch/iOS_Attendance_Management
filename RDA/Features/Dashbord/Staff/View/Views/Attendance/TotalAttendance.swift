@@ -66,12 +66,12 @@ struct TotalAttendanceCard: View {
     
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
-
-//    let presentCount: Double
-//    let lateCount: Double
-//    var totalAttendance: Double{
-//        presentCount + lateCount
-//    }
+    
+    //    let presentCount: Double
+    //    let lateCount: Double
+    //    var totalAttendance: Double{
+    //        presentCount + lateCount
+    //    }
     
     @StateObject var staffStatisticViewModel = StaffStatisticViewModel()
     
@@ -81,7 +81,7 @@ struct TotalAttendanceCard: View {
         VStack (alignment: .leading){
             
             let totalAttendance = Double(staffStatisticViewModel.staffStatisticModelStaffStats?.totalAttendance ?? 0)
-
+            
             VStack(alignment: .leading) {
                 Text(languageManager.localizedString(forKey: "statistic"))
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
@@ -109,22 +109,22 @@ struct TotalAttendanceCard: View {
                         geo: gaugeGeo
                     )
                     .frame(width: geo.size.width * 0.33)
-
+                    
                     
                     VStack(spacing: 4) {
                         Text(languageManager.localizedString(forKey: "your_attendance"))
                             .font(.system(size: geo.size.width * 0.035))
                             .fontWeight(.semibold)
-
+                        
                         Text("\(languageManager.localizedString(forKey: "updated")) \(formatDateInCard(Date()))")
                             .font(.system(size: geo.size.width * 0.028))
                             .foregroundColor(.gray)
                     }
                     .offset(y: 35)
                 }
-
+                
             }
-
+            
         }
         .padding()
         .background(
@@ -137,4 +137,8 @@ struct TotalAttendanceCard: View {
             RoundedRectangle(cornerRadius: 10)
                 .stroke(Color.gray.opacity(0.3), lineWidth: 1)
         )
-    }}
+        .task {
+            await staffStatisticViewModel.fetchStaffStatistic()
+        }
+    }
+}

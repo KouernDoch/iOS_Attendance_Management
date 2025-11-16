@@ -9,7 +9,6 @@ class ProfileAdminViewModel: ObservableObject {
     private var loadTask: Task<Void, Never>?
     
     func loadAdminProfile() async {
-        // Cancel any existing load
         loadTask?.cancel()
         
         loadTask = Task {
@@ -19,7 +18,6 @@ class ProfileAdminViewModel: ObservableObject {
             do {
                 let response = try await UserService.shared.loadAdminProfile()
                 
-                // Check if task was cancelled
                 guard !Task.isCancelled else { return }
                 
                 if response.status == "OK" {
