@@ -4,6 +4,7 @@ import Foundation
 struct AdminAttendenceView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @StateObject private var adminViewModel = AdminAttendanceViewModel()
+    @StateObject private var adminSheetViewModel = AdminSheetViewModel() // Move here
     @State private var userRoles: UserRoles = .admin
     @State private var isPresented: Bool = false
     @State private var showAlert = false
@@ -73,7 +74,10 @@ struct AdminAttendenceView: View {
                                     }
                             }
                             .sheet(isPresented: $isPresented) {
-                                AdminSheetView(geometry: geometry) { role, classId, attendanceStatus, fromDate, toDate in
+                                AdminSheetView(
+                                    viewModel: adminSheetViewModel, // Pass existing instance
+                                    geometry: geometry
+                                ) { role, classId, attendanceStatus, fromDate, toDate in
                                     Task {
                                         await adminViewModel.applyFilters(
                                             role: role,
@@ -107,7 +111,7 @@ struct AdminAttendenceView: View {
                         let displayData = adminViewModel.searchText.isEmpty ?
                                           (adminViewModel.adminPayload?.items ?? []) :
                                           adminViewModel.filteredAttendanceData
-                                                
+                        
                         if !displayData.isEmpty {
                             ForEach(displayData, id: \.attendanceID) { da in
                                 let shouldDisplay = shouldDisplayUser(da)
@@ -162,20 +166,15 @@ struct AdminAttendenceView: View {
                                     .listRowBackground(Color.clear)
                                 }
                             }
-                        }
-                        
-                        if displayData.isEmpty{
-                           EmptyCard()
-                               .frame(height: geometry.size.height)
-                               .listRowSeparator(.hidden)
-                               .listRowBackground(Color.clear)
+                        } else {
+                            EmptyCard()
+                                .frame(height: geometry.size.height)
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
                         }
                     }
                     .scrollIndicators(.hidden)
                     .listStyle(.plain)
-                    .refreshable {
-                        await adminViewModel.allAttendance()
-                    }
                 }
             }
             .onChange(of: adminViewModel.searchText) { _, newValue in
