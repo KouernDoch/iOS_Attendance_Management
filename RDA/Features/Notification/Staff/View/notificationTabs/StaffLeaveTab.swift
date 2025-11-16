@@ -7,6 +7,8 @@ struct StaffLeaveTab: View {
     @State private var selectedNotification: StaffNotificationModel?
     @State private var userRoles: UserRoles = .staff
     
+    @StateObject var leaveViewModel = LeaveRequestViewModel()
+    
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
@@ -67,7 +69,11 @@ struct StaffLeaveTab: View {
             }
             .navigationDestination(item: $selectedNotification) { notification in
                 // Leave detail view
-                EmptyView()
+                LeaveDetailRequestView(
+                    role: UserRoles.staff,
+                    leaveId: notification.relatedEntityId,
+                    leaveViewModel: leaveViewModel
+                )
             }
         }
     }

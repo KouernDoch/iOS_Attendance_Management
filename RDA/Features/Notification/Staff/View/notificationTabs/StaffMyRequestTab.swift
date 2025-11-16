@@ -6,6 +6,10 @@ struct StaffMyRequestTab: View {
     @ObservedObject var viewModel: StaffNotificationViewModel
     @State private var selectedNotification: StaffNotificationModel?
     @State private var userRoles: UserRoles = .staff
+    
+    @StateObject var leaveViewModel = LeaveRequestViewModel()
+    @StateObject var permissionViewModel = PermissionViewModel()
+    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
 
     var body: some View {
         if notifications.isEmpty{
@@ -64,7 +68,28 @@ struct StaffMyRequestTab: View {
                 }
                 .navigationDestination(item: $selectedNotification) { notification in
                     // to implement navigate to detail notic
-                    EmptyView()
+                    switch notification.notificationType {
+                    case "LEAVE":
+                        LeaveDetailRequestView(
+                            role: UserRoles.staff,
+                            leaveId: notification.notificationID,
+                            leaveViewModel: leaveViewModel
+                        )
+                    case "PERMISSION":
+                        PermissionDetailRequestView(
+                            role: UserRoles.staff,
+                            permissionId: notification.relatedEntityId,
+                            permissionViewModel: permissionViewModel
+                        )
+                    case "OVERTIME":
+                        OvertimeDetailRequestView(
+                            role: "staff",
+                            overtimeId: notification.relatedEntityId,
+                            overtimeViewModel: overtimeViewModel
+                        )
+                    default:
+                        EmptyView()
+                    }
                 }
             }
         }

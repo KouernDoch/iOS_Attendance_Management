@@ -7,6 +7,8 @@ struct StaffOvertimeTab: View {
     @State private var selectedNotification: StaffNotificationModel?
     @State private var userRoles: UserRoles = .staff
     
+    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
+    
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
@@ -62,7 +64,11 @@ struct StaffOvertimeTab: View {
             }
             .navigationDestination(item: $selectedNotification) { notification in
                 // Overtime detail
-                EmptyView()
+                OvertimeDetailRequestView(
+                    role: "staff",
+                    overtimeId: notification.relatedEntityId,
+                    overtimeViewModel: overtimeViewModel
+                )
             }
         }
 

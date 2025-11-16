@@ -68,3 +68,25 @@ var body: some View {
         .cornerRadius(8)
     }
 }
+
+extension View {
+    func shimmer() -> some View {
+        self
+            .overlay(
+                LinearGradient(
+                    gradient: Gradient(colors: [
+                        Color.white.opacity(0),
+                        Color.white.opacity(0.4),
+                        Color.white.opacity(0)
+                    ]),
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+                .rotationEffect(.degrees(30))
+                .offset(x: -200)
+                .animation(Animation.linear(duration: 1.2).repeatForever(autoreverses: false),
+                           value: UUID())
+            )
+    }
+}
+

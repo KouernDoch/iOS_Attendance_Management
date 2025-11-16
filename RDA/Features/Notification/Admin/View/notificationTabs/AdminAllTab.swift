@@ -8,13 +8,14 @@ struct AdminAllTab: View {
     @State private var selectedNotification: AdminNotificationModel?
     @State private var userRoles: UserRoles = .admin
     
+    @StateObject var leaveViewModel = LeaveRequestViewModel()
+    @StateObject var permissionViewModel = PermissionViewModel()
+    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
+    
     var body: some View {
         if isLoading {
             VStack {
-                Spacer()
-                ProgressView()
-                    .scaleEffect(1.5)
-                Spacer()
+                NotificationSkeletonView()
             }
         } else {
             if notifications.isEmpty{
@@ -69,7 +70,28 @@ struct AdminAllTab: View {
                     allNoticBadge = notifications.filter { !$0.isRead }.count
                 }
                 .navigationDestination(item: $selectedNotification) { notification in
-                    //                PermissionDetailRequestView(role: UserRoles.admin, mockDataViewModel: mockDataViewModel)
+                    switch notification.notificationType {
+                    case "LEAVE":
+                        LeaveDetailRequestView(
+                            role: UserRoles.admin,
+                            leaveId: notification.notificationID,
+                            leaveViewModel: leaveViewModel
+                        )
+                    case "PERMISSION":
+                        PermissionDetailRequestView(
+                            role: UserRoles.admin,
+                            permissionId: notification.relatedEntityId,
+                            permissionViewModel: permissionViewModel
+                        )
+                    case "OVERTIME":
+                        OvertimeDetailRequestView(
+                            role: "admin",
+                            overtimeId: notification.relatedEntityId,
+                            overtimeViewModel: overtimeViewModel
+                        )
+                    default:
+                        EmptyView()
+                    }
                 }
             }
         }

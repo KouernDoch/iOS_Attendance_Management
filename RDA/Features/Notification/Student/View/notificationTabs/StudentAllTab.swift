@@ -10,15 +10,12 @@ struct StudentAllTab: View {
     
     @StateObject var leaveViewModel = LeaveRequestViewModel()
     @StateObject var permissionViewModel = PermissionViewModel()
-    @StateObject var overtimeViewModel = OvertimeViewModel()
+    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
     
     var body: some View {
         if isLoading {
             VStack {
-                Spacer()
-                ProgressView()
-                    .scaleEffect(1.5)
-                Spacer()
+                NotificationSkeletonView()
             }
         }else {
             if notifications.isEmpty {
@@ -44,6 +41,7 @@ struct StudentAllTab: View {
                                     timeStemp: notification.createdAt,
                                     isRead: notification.isRead
                                 )
+//                                .shimmer()
                             }
                         }
                         
@@ -90,8 +88,10 @@ struct StudentAllTab: View {
                             permissionViewModel:    permissionViewModel
                         )
                     case "OVERTIME":
-                        
-
+                        OvertimeDetailRequestView(
+                            role: "student",
+                            overtimeId: notification.relatedEntityId,
+                            overtimeViewModel: overtimeViewModel)
                     default:
                         EmptyView()
                     }

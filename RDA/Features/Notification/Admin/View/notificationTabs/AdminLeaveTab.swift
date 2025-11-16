@@ -6,6 +6,8 @@ struct AdminLeaveTab: View {
     @ObservedObject var viewModel: AdminNotificationViewModel
     @State private var selectedNotification: AdminNotificationModel?
     @State private var userRoles: UserRoles = .admin
+    
+    @StateObject var leaveViewModel = LeaveRequestViewModel()
 
     var body: some View {
         if notifications.isEmpty{
@@ -61,7 +63,11 @@ struct AdminLeaveTab: View {
                     leaveNoticBadge = notifications.filter { !$0.isRead }.count
                 }
                 .navigationDestination(item: $selectedNotification){ notification in
-//                    LeaveDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
+                    LeaveDetailRequestView(
+                        role: UserRoles.admin,
+                        leaveId: notification.relatedEntityId,
+                        leaveViewModel: leaveViewModel
+                    )
                 }
             }
         }

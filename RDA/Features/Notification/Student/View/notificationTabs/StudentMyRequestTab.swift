@@ -7,6 +7,10 @@ struct StudentMyRequestTab: View {
     @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
     
+    @StateObject var leaveViewModel = LeaveRequestViewModel()
+    @StateObject var permissionViewModel = PermissionViewModel()
+    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
+    
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
@@ -64,8 +68,28 @@ struct StudentMyRequestTab: View {
                 myReqNoticBadge = notifications.filter { !$0.isRead }.count
             }
             .navigationDestination(item: $selectedNotification) { notification in
-                // to implement 
-                EmptyView()
+                // datil my request 
+                switch notification.notificationType {
+                case "LEAVE":
+                    LeaveDetailRequestView(
+                        role: UserRoles.student,
+                        leaveId: notification.notificationID,
+                        leaveViewModel: leaveViewModel
+                    )
+                case "PERMISSION":
+                    PermissionDetailRequestView(
+                        role: UserRoles.student,
+                        permissionId: notification.relatedEntityId,
+                        permissionViewModel:    permissionViewModel
+                    )
+                case "OVERTIME":
+                    OvertimeDetailRequestView(
+                        role: "student",
+                        overtimeId: notification.relatedEntityId,
+                        overtimeViewModel: overtimeViewModel)
+                default:
+                    EmptyView()
+                }
             }
         }
     }

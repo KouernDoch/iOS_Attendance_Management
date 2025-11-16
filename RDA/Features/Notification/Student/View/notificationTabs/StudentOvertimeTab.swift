@@ -6,6 +6,7 @@ struct StudentOvertimeTab: View {
     @ObservedObject var viewModel: StudentNotificationViewModel
     @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
+    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
     
     var body: some View {
         if notifications.isEmpty{
@@ -64,7 +65,10 @@ struct StudentOvertimeTab: View {
             }
             .navigationDestination(item: $selectedNotification) { notification in
                 // Overtime detail 
-                EmptyView()
+                OvertimeDetailRequestView(
+                    role: "student",
+                    overtimeId: notification.relatedEntityId,
+                    overtimeViewModel: overtimeViewModel)
             }
         }
 
