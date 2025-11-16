@@ -69,7 +69,7 @@ class AdminLeaveRequestViewModel : ObservableObject, AllowedAdminViewModel {
                     print("❌ Error fetching permissions: \(error)")
                     self?.errorMessage = error.localizedDescription
                 }
-            }, receiveValue: { [weak self] permissionResponse in
+            }, receiveValue: { permissionResponse in
                 print("✅ Successfully  \(permissionResponse.message)")
                 //self?.adminPermissionDetailResponse = permissionResponse.payload
             })

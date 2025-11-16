@@ -26,7 +26,6 @@ struct ResetButtonView: View {
             Text(languageManager.localizedString(forKey: "reset"))
                 .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.035))
                 .foregroundColor(.prime)
-                .underline()
         }
     }
 }

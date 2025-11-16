@@ -327,7 +327,18 @@
 "export_as_excel" = "Export as Excel";
 "leave" = "Leave";
 
-
-
+// notification
+"mark_all_as_read" = "Mark All as Read";
+"recently" = "Recently";
+"all" = "All";
+"my_request" = "My Request";
+"permission" = "Permission";
+"leave" = "Leave";
+"overtime" = "Overtime";
+"seconds_ago" = "seconds ago";
+"minutes_ago" = "minutes ago";
+"hours_ago" = "hours ago";
+"days_ago" = "days ago";
+"weeks_ago" = "weeks ago";
 
 

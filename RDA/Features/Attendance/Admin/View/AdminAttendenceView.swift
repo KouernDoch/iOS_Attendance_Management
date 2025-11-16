@@ -107,7 +107,7 @@ struct AdminAttendenceView: View {
                         let displayData = adminViewModel.searchText.isEmpty ?
                                           (adminViewModel.adminPayload?.items ?? []) :
                                           adminViewModel.filteredAttendanceData
-                        
+                                                
                         if !displayData.isEmpty {
                             ForEach(displayData, id: \.attendanceID) { da in
                                 let shouldDisplay = shouldDisplayUser(da)
@@ -162,14 +162,20 @@ struct AdminAttendenceView: View {
                                     .listRowBackground(Color.clear)
                                 }
                             }
-                        } else {
-                            EmptyCard()
-                                .frame(height: geometry.size.height)
-                                .listRowSeparator(.hidden)
+                        }
+                        
+                        if displayData.isEmpty{
+                           EmptyCard()
+                               .frame(height: geometry.size.height)
+                               .listRowSeparator(.hidden)
+                               .listRowBackground(Color.clear)
                         }
                     }
                     .scrollIndicators(.hidden)
                     .listStyle(.plain)
+                    .refreshable {
+                        await adminViewModel.allAttendance()
+                    }
                 }
             }
             .onChange(of: adminViewModel.searchText) { _, newValue in

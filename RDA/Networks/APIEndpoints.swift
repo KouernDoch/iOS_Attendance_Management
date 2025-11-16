@@ -51,6 +51,12 @@ enum APIEndpoints {
     static func overtimeNotification(page: Int)-> String{
         return "\(baseURL)/notification?filter=OVERTIME&page=\(page)&size=10"
     }
+    static func updateNotificationStatus(notificationID: String) -> String {
+        return "\(baseURL)/notification/\(notificationID)/read"
+    }
+    static func updateNotificationStatusAll() -> String {
+        return "\(baseURL)/notification/read-all"
+    }
 
     // home screen student
     static var attendanceStatistics: String{
