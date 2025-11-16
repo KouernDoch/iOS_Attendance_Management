@@ -55,6 +55,7 @@
 
 
 import Foundation
+import SwiftUI
 
 // MARK: - PermissionResponse
 struct TodayRequestPerModelResponse: Codable {
@@ -125,4 +126,18 @@ struct TodayRequestPerModelPagination: Codable {
     let currentPage: Int
     let pageSize: Int
     let totalPages: Int
+}
+
+
+extension TodayRequestPerModelCategoryType {
+    var color: Color {
+        switch self {
+        case .leaveEarly:
+            return .yellow
+        case .late:
+            return .red
+        case .goOutside:
+            return .green
+        }
+    }
 }

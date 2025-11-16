@@ -28,7 +28,8 @@ struct RequestPermissionCardView: View {
                         date: permission.requestDate,
                         shiftStatus: permission.shift.rawValue,
                         reason: permission.reason,
-                        colorScheme: colorScheme
+                        colorScheme: colorScheme,
+                        categoryColor: permission.categoryType.color
                     )
                 }
             }
