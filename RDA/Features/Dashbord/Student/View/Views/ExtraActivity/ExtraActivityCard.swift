@@ -56,18 +56,18 @@ struct ExtraActivityCardView: View {
                     }
                 }
                 
-                if showButton {
-                    Button {
-                        navigateToOvertimeRequest = true
-                    } label: {
-                        Text(languageManager.localizedString(forKey: "join_overtime"))
-                            .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
-                            .background(.secon)
-                            .cornerRadius(geo.size.width * 0.03)
-                    }
-                }
+//                if showButton {
+//                    Button {
+//                        navigateToOvertimeRequest = true
+//                    } label: {
+//                        Text(languageManager.localizedString(forKey: "join_overtime"))
+//                            .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+//                            .foregroundColor(.white)
+//                            .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+//                            .background(.secon)
+//                            .cornerRadius(geo.size.width * 0.03)
+//                    }
+//                }
             }
             .navigationDestination(isPresented: $navigateToOvertimeRequest) {
                 OvertimeRequestView(overViewModel: overViewModel).navigationBarBackButtonHidden(true)

@@ -309,5 +309,17 @@
 "export_as_excel" = "Excel로 내보내기";
 "leave" = "휴가";
 
-
+// notification
+"mark_all_as_read" = "모두 읽음으로 표시";
+"recently" = "최근에";
+"all" = "모두";
+"my_request" = "내 요청";
+"permission" = "허가";
+"leave" = "떠나다";
+"overtime" = "시간 외에";
+"seconds_ago" = "몇 초 전";
+"minutes_ago" = "몇 분 전";
+"hours_ago" = "몇 시간 전";
+"days_ago" = "며칠 전";
+"weeks_ago" = "몇 주일 전에";
 

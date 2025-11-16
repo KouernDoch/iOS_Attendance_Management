@@ -8,26 +8,29 @@ struct AdminAllTab: View {
     @State private var selectedNotification: AdminNotificationModel?
     @State private var userRoles: UserRoles = .admin
     
+    @StateObject var leaveViewModel = LeaveRequestViewModel()
+    @StateObject var permissionViewModel = PermissionViewModel()
+    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
+    
     var body: some View {
         if isLoading {
             VStack {
-                Spacer()
-                ProgressView()
-                    .scaleEffect(1.5)
-                Spacer()
+                NotificationSkeletonView()
             }
         } else {
             if notifications.isEmpty{
                 NoneNotification()
             }else{
                 ScrollView(.vertical){
-                    VStack(spacing: 5){
+                    VStack{
                         ForEach(
                             Array(notifications.enumerated()),
                             id: \.element.notificationID
                         ) { index, notification in
                             Button {
-                                //                            notifications[index].isRead = true
+                                Task {
+                                    await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
+                                }
                                 allNoticBadge = notifications.filter { !$0.isRead }.count
                                 selectedNotification = notification
                             } label: {
@@ -65,11 +68,35 @@ struct AdminAllTab: View {
                         }
                     }
                 }
+                .refreshable {
+                    await viewModel.fetchAll()
+                }
                 .onAppear {
                     allNoticBadge = notifications.filter { !$0.isRead }.count
                 }
                 .navigationDestination(item: $selectedNotification) { notification in
-                    //                PermissionDetailRequestView(role: UserRoles.admin, mockDataViewModel: mockDataViewModel)
+                    switch notification.notificationType {
+                    case "LEAVE":
+                        LeaveDetailRequestView(
+                            role: UserRoles.admin,
+                            leaveId: notification.notificationID,
+                            leaveViewModel: leaveViewModel
+                        )
+                    case "PERMISSION":
+                        PermissionDetailRequestView(
+                            role: UserRoles.admin,
+                            permissionId: notification.relatedEntityId,
+                            permissionViewModel: permissionViewModel
+                        )
+                    case "OVERTIME":
+                        OvertimeDetailRequestView(
+                            role: "admin",
+                            overtimeId: notification.relatedEntityId,
+                            overtimeViewModel: overtimeViewModel
+                        )
+                    default:
+                        EmptyView()
+                    }
                 }
             }
         }

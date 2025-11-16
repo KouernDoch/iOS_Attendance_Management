@@ -7,6 +7,32 @@ final class PolicyViewModel: ObservableObject {
     @Published var icon: String?
     @Published var policyInfo: String?
     
+    @Published var ruleModel: RuleModel?
+    @Published var ruleModelPayload: RuleModelPayload?
+    
+    @Published var isLoading: Bool = false
+    @Published var errorMessage: String?
+    
+    func getAllRule() async{
+        isLoading = true
+        do{
+            let response = try await RuleService.shared.getAllRule()
+            if response.status == "OK"{
+                print("Get policy success")
+                print("""
+\(response.payload?.items)
+""")
+                ruleModel = response
+                ruleModelPayload = response.payload
+            }
+        }catch{
+            errorMessage = error.localizedDescription
+        }
+        isLoading = false
+    }
+    
+    
+    
     var mockPolicies: [PolicyModel] = [
         PolicyModel(
             policy: "Check-In/Check-Out Rules",
@@ -68,4 +94,57 @@ final class PolicyViewModel: ObservableObject {
 }
 #Preview{
     ProfileStaffView().environmentObject(LanguageManager.shared)
+}
+import Foundation
+
+// MARK: - Welcome
+struct RuleModel: Codable {
+    let message, status, requestedTime: String?
+    let payload: RuleModelPayload?
+}
+
+// MARK: - Payload
+struct RuleModelPayload: Codable {
+    let items: [RuleModelItem]?
+    let pagination: Pagination?
+}
+
+// MARK: - Item
+struct RuleModelItem: Codable {
+    let ruleID, ruleFor: String?
+    let ruleInfo: RuleModelRuleInfo?
+    let generation: Generation?
+    let createdAt, updatedAt: String?
+
+    enum CodingKeys: String, CodingKey {
+        case ruleID = "ruleId"
+        case ruleFor, ruleInfo, generation, createdAt, updatedAt
+    }
+}
+
+// MARK: - Generation
+struct Generation: Codable {
+    let generationID, generationName, startAt, endAt: String?
+    let active: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case generationID = "generationId"
+        case generationName, startAt, endAt, active
+    }
+}
+
+// MARK: - RuleInfo
+struct RuleModelRuleInfo: Codable {
+    let policyItems: [RuleModelPolicyItem]?
+    let policyTitle, policyDescription: String?
+}
+
+// MARK: - PolicyItem
+struct RuleModelPolicyItem: Codable {
+    let icon, content: String?
+}
+
+// MARK: - Pagination
+struct RuleModelPagination: Codable {
+    let totalElements, currentPage, pageSize, totalPages: Int?
 }

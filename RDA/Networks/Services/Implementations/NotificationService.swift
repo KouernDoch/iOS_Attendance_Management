@@ -135,4 +135,22 @@ final class NotificationService: NotificationServiceProtocol{
         )
     }
     
+    // update nootification status
+    func updateNotificationStatus(notificationID: String) async throws -> NotificationStatusResponse {
+        return try await NetworkManager.shared.patchData(
+            to: APIEndpoints
+                .updateNotificationStatus(notificationID: notificationID ),
+            requiresAuth: true,
+            type: NotificationStatusResponse.self
+        )
+    }
+
+    func updateNotificationStatusAll() async throws -> NotificationStatusResponse {
+        return try await NetworkManager.shared.patchData(
+            to: APIEndpoints.updateNotificationStatusAll(),
+            requiresAuth: true,
+            type: NotificationStatusResponse.self
+        )
+    }
+    
 }

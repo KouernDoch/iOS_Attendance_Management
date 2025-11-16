@@ -324,3 +324,17 @@
 "change_location" = "ប្តូរទីតាំង";
 "export_as_excel" = "នាំចេញជា Excel";
 "leave" = "ឈប់សម្រាក";
+
+// notification
+"mark_all_as_read" = "សម្គាល់ទាំងអស់ថាអានរួច";
+"recently" = "ថ្មីៗនេះ";
+"all" = "ទាំងអស់";
+"my_request" = "សំណើរបស់ខ្ញុំ";
+"permission" = "ការអនុញ្ញាត";
+"leave" = "ការចាកចេញ";
+"overtime" = "ការម៉ោងបន្ថែម";
+"seconds_ago" = "វិនាទីមុន";
+"minutes_ago" = "នាទីមុន";
+"hours_ago" = "ម៉ោងមុន";
+"days_ago" = "ថ្ងៃមុន";
+"weeks_ago" = "សប្តាហ៍មុន";

@@ -7,18 +7,22 @@ struct AdminOvertimeTab: View {
     @State private var selectedNotification: AdminNotificationModel?
     @State private var userRoles: UserRoles = .admin
     
+    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
+    
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                VStack(spacing: 5){
+                VStack{
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
                     ) { index, notification in
                         Button {
-//                            notifications[index].isRead = true
+                            Task {
+                                await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
+                            }
                             overtimeNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
@@ -54,6 +58,9 @@ struct AdminOvertimeTab: View {
                         .disabled(viewModel.isLoadingMore)
                     }
                 }
+                .refreshable {
+                    await viewModel.fetchAll()
+                }
                 .onAppear {
                     overtimeNoticBadge = notifications.filter { !$0.isRead }.count
                 }
@@ -61,7 +68,10 @@ struct AdminOvertimeTab: View {
                     overtimeNoticBadge = notifications.filter { !$0.isRead }.count
                 }
                 .navigationDestination(item: $selectedNotification ) { notification in
-//                    OvertimeDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
+                    OvertimeDetailRequestView(
+                        role: "admin",
+                        overtimeId: notification.relatedEntityId,
+                        overtimeViewModel: overtimeViewModel)
                 }
             }
         }

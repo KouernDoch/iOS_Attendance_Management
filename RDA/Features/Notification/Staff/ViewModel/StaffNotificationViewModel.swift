@@ -254,6 +254,27 @@ class StaffNotificationViewModel: ObservableObject {
             print("Error loading more overtime notifications: \(error.localizedDescription)")
         }
     }
+    // update notification status
+    func updateNotificationStatus(notificationID: String ) async {
+        do {
+            let reponse = try await NotificationService.shared.updateNotificationStatus(
+                notificationID: notificationID)
+            print("update notic reponse: ",reponse)
+        } catch {
+            self.errorMessage = error.localizedDescription
+            print(error)
+        }
+    }
+    
+    func updateNotificationStatusAll() async {
+        do {
+            let reponse = try await NotificationService.shared.updateNotificationStatusAll()
+            print("update notic reponse: ",reponse)
+        } catch {
+            self.errorMessage = error.localizedDescription
+            print(error)
+        }
+    }
     
 }
 

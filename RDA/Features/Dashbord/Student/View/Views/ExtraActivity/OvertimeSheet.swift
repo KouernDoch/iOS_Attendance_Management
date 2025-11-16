@@ -21,30 +21,34 @@ struct OvertimeSheet: View {
 //                .fill(grayColor)
 //                .frame(width: geo.size.width * 0.1, height: geo.size.width * 0.015)
 //                .padding(.vertical)
-            
-            HStack{
-                VStack (alignment: .leading){
-                    Text(languageManager.localizedString(forKey: "date"))
+//            VStack{
+                HStack{
+                    VStack (alignment: .leading){
+                        Text(languageManager.localizedString(forKey: "date"))
+                            .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        
+                        //                    Text(standbyInstructorViewModel.standbyInstructorItem?.items.first?.dutyDate ?? "")
+                        Text("11-11-2025")
+                            .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                    }
+                    .task {
+                        await standbyInstructorViewModel.fetchInstuctorByID(instructorID: instructorID)
+                    }
+                    
+                    Spacer()
+                    
+                    Text(languageManager.localizedString(forKey: "pending"))
                         .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-
-                    Text("Apr 23, 2026")
-                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                        .padding(.vertical, geo.size.width * 0.019)
+                        .padding(.horizontal, geo.size.width * 0.08)
+                        .foregroundColor(.warning)
+                        .background(.warning.opacity(0.15))
+                        .cornerRadius(geo.size.width * 0.025)
                 }
+                .padding(.top, 20)
                 
-                Spacer()
-                
-                Text(languageManager.localizedString(forKey: "pending"))
-                    .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                    .padding(.vertical, geo.size.width * 0.019)
-                    .padding(.horizontal, geo.size.width * 0.08)
-                    .foregroundColor(.warning)
-                    .background(.warning.opacity(0.15))
-                    .cornerRadius(geo.size.width * 0.025)
-            }
-            .padding(.top, 20)
-            
-            // Attendee card
-//            LazyVStack(spacing: 12) {
+                // Attendee card
+                //            LazyVStack(spacing: 12) {
                 ScrollView{
                     LazyVStack(spacing: 16) {
                         if standbyInstructorViewModel.isLoading{
@@ -71,23 +75,24 @@ struct OvertimeSheet: View {
                     }
                     .task {
                         await standbyInstructorViewModel.fetchInstuctorByID(instructorID: instructorID)
-//                        count = standbyInstructorViewModel.instructorResponse.count
+                        //                        count = standbyInstructorViewModel.instructorResponse.count
                     }
-//                    "aa11cdcd-e347-46fc-b142-fe658f02df7c"
                     
-//                    .safeAreaInset(edge: .bottom) {
-                        Button(action: {
-                            onJoinTap()
-                        }) {
-                            Text(languageManager.localizedString(forKey: "join_overtime"))
-                                .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
-                                .background(.secon)
-                                .cornerRadius(geo.size.width * 0.03)
-                        }
-//                    }
-            }
+                }
+                
+                Spacer()
+                
+                Button(action: {
+                    onJoinTap()
+                }) {
+                    Text(languageManager.localizedString(forKey: "join_overtime"))
+                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+                        .background(.secon)
+                        .cornerRadius(geo.size.width * 0.03)
+                }
+//            }
         }
         .padding(.horizontal)
     }

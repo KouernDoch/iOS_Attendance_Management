@@ -6,19 +6,23 @@ struct AdminLeaveTab: View {
     @ObservedObject var viewModel: AdminNotificationViewModel
     @State private var selectedNotification: AdminNotificationModel?
     @State private var userRoles: UserRoles = .admin
+    
+    @StateObject var leaveViewModel = LeaveRequestViewModel()
 
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                VStack(spacing: 5){
+                VStack{
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
                     ) { index, notification in
                         Button {
-//                            notifications[index].isRead = true
+                            Task {
+                                await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
+                            }
                             leaveNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
@@ -54,6 +58,9 @@ struct AdminLeaveTab: View {
                         .disabled(viewModel.isLoadingMore)
                     }
                 }
+                .refreshable {
+                    await viewModel.fetchAll()
+                }
                 .onAppear {
                     leaveNoticBadge = notifications.filter { !$0.isRead }.count
                 }
@@ -61,7 +68,11 @@ struct AdminLeaveTab: View {
                     leaveNoticBadge = notifications.filter { !$0.isRead }.count
                 }
                 .navigationDestination(item: $selectedNotification){ notification in
-//                    LeaveDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
+                    LeaveDetailRequestView(
+                        role: UserRoles.admin,
+                        leaveId: notification.relatedEntityId,
+                        leaveViewModel: leaveViewModel
+                    )
                 }
             }
         }
