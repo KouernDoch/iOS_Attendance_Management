@@ -18,10 +18,6 @@ final class PolicyViewModel: ObservableObject {
         do{
             let response = try await RuleService.shared.getAllRule()
             if response.status == "OK"{
-                print("Get policy success")
-                print("""
-\(response.payload?.items)
-""")
                 ruleModel = response
                 ruleModelPayload = response.payload
             }
@@ -136,7 +132,7 @@ struct Generation: Codable {
 // MARK: - RuleInfo
 struct RuleModelRuleInfo: Codable {
     let policyItems: [RuleModelPolicyItem]?
-    let policyTitle, policyDescription: String?
+    let icon, policyTitle, policyDescription: String?
 }
 
 // MARK: - PolicyItem
