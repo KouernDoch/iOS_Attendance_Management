@@ -58,7 +58,7 @@ class AttendanceService: AttendanceServiceProtocol {
     // for admin 
     func getAllAttendance(
         page: Int = 1,
-        size: Int = 10,
+        size: Int = 30,
         role: String? = nil,
         classId: String? = nil,
         attendanceStatus: String? = nil,

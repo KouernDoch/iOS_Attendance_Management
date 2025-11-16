@@ -174,15 +174,15 @@ extension AdminAttendanceViewModel {
     func formatDateSlash(_ dateString: String) -> String {
         let inputFormatter = DateFormatter()
         inputFormatter.locale = Locale(identifier: "en_US_POSIX")
-        inputFormatter.dateFormat = "dd MMMM yyyy"   // 👈 Change this to match your API format
+        inputFormatter.dateFormat = "dd MMMM yyyy"
         
         let outputFormatter = DateFormatter()
-        outputFormatter.dateFormat = "dd/MM/yyyy"  // 👈 Result format
+        outputFormatter.dateFormat = "dd/MM/yyyy"  
         
         if let date = inputFormatter.date(from: dateString) {
             return outputFormatter.string(from: date)
         } else {
-            return dateString // fallback if API date is already clean
+            return dateString
         }
     }
 
