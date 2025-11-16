@@ -30,6 +30,9 @@ enum APIEndpoints {
     static var createPINCode: String{
         return "\(baseURL)/auths/create-pin"
     }
+    static func getAllRule()-> String{
+        return "\(baseURL)/rule?page=1&size=10&direction=ASC&ruleOf=STUDENT"
+    }
 
     // notification end-point
     static func notification(page: Int)-> String{
