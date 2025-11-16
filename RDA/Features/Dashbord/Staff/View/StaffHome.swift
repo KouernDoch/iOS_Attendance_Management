@@ -103,7 +103,6 @@ struct StaffHome: View {
                                     valueColor: presentColor,
                                     statusLabel: languageManager.localizedString(forKey: "present")
                                 )
-                                
                                 StaffGaugeChartView(
                                     value: late,
                                     maxValue: totalDays,
