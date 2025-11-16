@@ -7,11 +7,6 @@
 
 import SwiftUI
 
-extension EdTime {
-    func toString() -> String {
-        return String(format: "%02d:%02d:%02d", hour, minute, second)
-    }
-}
 
 struct OvertimeDetailRequestView : View {
     @EnvironmentObject var languageManager: LanguageManager
@@ -19,7 +14,7 @@ struct OvertimeDetailRequestView : View {
     
     var requestDetailType = "Overtime"
     var reasonType: String = "Objective"
-    var role: UserRoles
+    var role: String
     
     @State private var showPicker = false
     @State private var isEdit = false
@@ -37,6 +32,7 @@ struct OvertimeDetailRequestView : View {
     @State private var briefReason : String = ""
     @State private var isStartTimeSelected: Bool = false
     @State private var isEndTimeSelected: Bool = false
+    @State private var showDeleteAlert = false
     var status : Status = .pending
     var briefReasonPlaceholder = "I kindly request to attend my thesis defense."
     
@@ -44,31 +40,43 @@ struct OvertimeDetailRequestView : View {
         guard isStartTimeSelected && isEndTimeSelected else {
             return "--:--"
         }
-        
+
         let calendar = Calendar.current
         let startComponents = calendar.dateComponents([.hour, .minute], from: selectedStartTime)
         let endComponents = calendar.dateComponents([.hour, .minute], from: selectedEndTime)
-        
+
         guard let startHour = startComponents.hour,
               let startMinute = startComponents.minute,
               let endHour = endComponents.hour,
               let endMinute = endComponents.minute else {
             return "--:--"
         }
-        
+
         let startTotalMinutes = startHour * 60 + startMinute
         let endTotalMinutes = endHour * 60 + endMinute
-        
+
+        // handle time wrap around midnight
         var durationMinutes = endTotalMinutes - startTotalMinutes
-        
         if durationMinutes < 0 {
             durationMinutes += 24 * 60
         }
-        
+
+        // break time from 12:00PM to 1:30PM
+        let breakStart = 12 * 60
+        let breakEnd = 13 * 60 + 30
+
+        // compute overlap between working time and break
+        let overlapStart = max(startTotalMinutes, breakStart)
+        let overlapEnd = min(endTotalMinutes, breakEnd)
+        if overlapEnd > overlapStart {
+            durationMinutes -= (overlapEnd - overlapStart)
+        }
+
+        // convert back to hours and minutes
         let hours = durationMinutes / 60
         let minutes = durationMinutes % 60
-        
-        return String(format: "%02d:%02d", hours, minutes)
+
+        return "\(hours)h \(minutes)mn"
     }
     
     var calendar = Calendar.current
@@ -82,13 +90,13 @@ struct OvertimeDetailRequestView : View {
     }
 
     var overtimeId: String = ""
-    @ObservedObject var mockDataViewModel: MockDataViewModel
+    @ObservedObject var overtimeViewModel: OvertimeRequestViewModel
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack() {
                     VStack(spacing: 20) {
-                        CustomToolBarProfile(geometry: geometry, fullname: mockDataViewModel.overtimeDetail?.currentUser.fullName ?? "Unknown User", studentClass: mockDataViewModel.overtimeDetail?.currentUser.userInfo.university ?? "Unknown Class", status: mockDataViewModel.overtimeDetail?.status ?? .pending)
+                        CustomToolBarProfile(geometry: geometry, fullname: overtimeViewModel.overtimeDetailPayload?.currentUser.fullName ?? "Unknown User", studentClass: overtimeViewModel.overtimeDetailPayload?.className ?? "Unknown Class", status: overtimeViewModel.overtimeDetailPayload?.status ?? .pending,imageUrl: overtimeViewModel.overtimeDetailPayload?.currentUser.userInfo.imageURL ?? "https://i.pinimg.com/736x/75/0e/ca/750ecacc96fb4eeef7aaa03e7d7d3c2f.jpg")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Overtime Information"))
@@ -126,14 +134,13 @@ struct OvertimeDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-                                    DateView(label: "Start Time", selectedDate: mockDataViewModel.overtimeDetail?.startedTime.toString() ?? "--:--:--", iconUrl: "clock.arrow.circlepath")
-                                    DateView(label: "End Time", selectedDate: mockDataViewModel.overtimeDetail?.endedTime.toString() ?? "--:--:--", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "Start Time", selectedDate: overtimeViewModel.overtimeDetailPayload?.startedTime ?? "--:--:--", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "End Time", selectedDate: overtimeViewModel.overtimeDetailPayload?.endedTime ?? "--:--:--", iconUrl: "clock.arrow.circlepath")
                                 }
                             }
-                            
                             HStack{
                                 if isEdit{
-                                    DurationLabel(duration: duration)
+                                    DurationLabel(duration: overtimeViewModel.overtimeDetailPayload?.duration.formattedDuration()  ?? "--:--:--" )
                                     HStack{
                                         CalendaLabel( label: "Date", selectedDate:  $selectedDate, showDatePicker: $showDatePicker)
                                     }
@@ -148,21 +155,31 @@ struct OvertimeDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-                                    DurationLabel(duration: mockDataViewModel.overtimeDetail?.duration ?? "--:--:--", isViewOnly: true)
-                                    DateView(label: "Date", selectedDate: mockDataViewModel.overtimeDetail?.requestTime ?? "--:--:--", iconUrl: "calendar")
+                                    DurationLabel(duration: overtimeViewModel.overtimeDetailPayload?.duration.formattedDuration() ?? "--:--:--", isViewOnly: true)
+                                    DateView(label: "Date", selectedDate: overtimeViewModel.overtimeDetailPayload?.requestTime.formattedDate() ?? "--:--:--", iconUrl: "calendar")
                                 }
                             }
                             if isEdit {
-                                TextEditField(label: reasonType, briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $briefReason, isViewOnly: false)
+                                TextEditField(label: reasonType, briefReasonPlaceholder:overtimeViewModel.overtimeDetailPayload?.objective ?? briefReasonPlaceholder, briefReason: $briefReason, isViewOnly: false)
                             } else {
-                                TextEditField(label: reasonType, briefReasonPlaceholder: mockDataViewModel.overtimeDetail?.objective ?? briefReasonPlaceholder, briefReason: .constant(""), isViewOnly: true)
+                                TextEditField(label: reasonType, briefReasonPlaceholder: overtimeViewModel.overtimeDetailPayload?.objective ?? briefReasonPlaceholder, briefReason: .constant(""), isViewOnly: true)
                             }
                             
                             if isEdit{
                                 HStack{
                                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/) {
-                                        
-                                        
+                                        let request = UpdateOvertimeRequest(
+                                            requestDate: selectedDate.toRequestDateStringFormat(),
+                                            startedTime: selectedStartTime.toRequestTimeString(),
+                                            endedTime: selectedEndTime.toRequestTimeString(),
+                                            objective: briefReason
+                                        )
+                                        Task{
+                                            await overtimeViewModel.updateOvertime(
+                                                requestBody: request,
+                                                overtimeId: overtimeId
+                                            )
+                                        }
                                         dismiss()
                                     }
                                 }
@@ -220,6 +237,24 @@ struct OvertimeDetailRequestView : View {
                                         isEdit.toggle()
                                         isDelete = false
                                         showPicker = false
+                                        
+                                        if isEdit {
+                                            if let payload = overtimeViewModel.overtimeDetailPayload {
+                                                if let start = payload.startedTime.toTimeDate() {
+                                                    selectedStartTime = start
+                                                    isStartTimeSelected = true
+                                                }
+                                                if let end = payload.endedTime.toTimeDate() {
+                                                    selectedEndTime = end
+                                                    isEndTimeSelected = true
+                                                }
+                                                if let reqDate = payload.requestTime.toRequestDate() {
+                                                    selectedDate = reqDate
+                                                    showDatePicker = true
+                                                }
+                                                briefReason = payload.objective
+                                            }
+                                        }
                                     }){
                                         HStack{
                                             Image(systemName: "pencil.and.list.clipboard")
@@ -232,12 +267,14 @@ struct OvertimeDetailRequestView : View {
                                         }
                                     }
                                     Button(action:{
-                                        mockDataViewModel.deleteOvertime(by: overtimeId)
                                         isEdit = false
                                         isDelete = true
                                         showPicker = false
-                                        mockDataViewModel.refreshAllLists()
-                                        dismiss()
+                                        
+                                        Task{
+                                            await overtimeViewModel.deleteOvertime(overtimeId: overtimeId)
+                                            dismiss()
+                                        }
                                     }){
                                         HStack{
                                             Image(systemName: "trash")
@@ -262,9 +299,10 @@ struct OvertimeDetailRequestView : View {
             .onTapGesture {
                 hideKeyboard()
             }
-            .onAppear{
-                mockDataViewModel.getOvertimeById(overtimeId)
+            .task {
+                await overtimeViewModel.getOvertimeById(overtimeId: overtimeId)
             }
+
         }
     }
 }
@@ -274,7 +312,7 @@ struct OvertimeDetailRequestView : View {
     NavigationStack{
         ZStack{
             Color.background.ignoresSafeArea()
-            OvertimeDetailRequestView(role: UserRoles.admin, mockDataViewModel: MockDataViewModel())
+            OvertimeDetailRequestView(role: "student", overtimeViewModel: OvertimeRequestViewModel())
                 .environmentObject(LanguageManager.shared)
         }
     }

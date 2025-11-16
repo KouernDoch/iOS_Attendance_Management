@@ -313,3 +313,14 @@
 "pin_not_match" = "PIN មិនត្រូវគ្នា";
 "set_new_pin" = "កំណត់ PIN ថ្មី";
 "you_can_set_new_pin" = "អ្នកអាចកំណត់ PIN ថ្មីបាន";
+
+// Missing translations
+"set_rule" = "កំណត់ច្បាប់";
+"sign_out" = "ចាកចេញ";
+"open_settings" = "បើកការកំណត់";
+"notifications_disabled" = "ការជូនដំណឹងត្រូវបានបិទ";
+"notifications_disabled_message" = "ការជូនដំណឹងត្រូវបានបិទសម្រាប់កម្មវិធីនេះ។ សូមបើកវានៅក្នុងការកំណត់ដើម្បីទទួលបានការរំលឹក។";
+"set_location" = "កំណត់ទីតាំង";
+"change_location" = "ប្តូរទីតាំង";
+"export_as_excel" = "នាំចេញជា Excel";
+"leave" = "ឈប់សម្រាក";

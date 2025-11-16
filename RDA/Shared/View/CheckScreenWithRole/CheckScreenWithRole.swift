@@ -3,6 +3,7 @@ struct CheckScreenWithRole: View {
     @EnvironmentObject var language: LanguageManager
     @Binding var selectedTab: Int
     @Binding var isUnlockBio: Bool
+    @StateObject var overViewModel : OvertimeRequestViewModel
     var role: UserRoles
     var body: some View {
         switch selectedTab {
@@ -10,9 +11,9 @@ struct CheckScreenWithRole: View {
             if role == .admin{
                 HomeView(isUnlocked: $isUnlockBio)
             }else if(role == .student){
-                StudentHome(isUnlocked: $isUnlockBio)
+                StudentHome(isUnlocked: $isUnlockBio,overViewModel: overViewModel)
             }else{
-                StaffHome(isUnlocked: $isUnlockBio)
+                StaffHome(isUnlocked: $isUnlockBio,overViewModel: overViewModel)
             }
         case 1:
             if role == .admin{

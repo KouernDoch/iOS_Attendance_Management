@@ -5,12 +5,16 @@ import Combine
 @MainActor
 class PinCodeViewModel : ObservableObject {
     @Published var pinCode: String = ""
+    
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
+    
     @Published var isVerified: Bool = false
     @Published var fallbackpin: String = ""
+    
     @Published var isFaceId: Bool = false
     @Published var isMatchPin : Bool = false
+    
     @Published var isSetPinCode : Bool = false
     @Published var isUnlocked: Bool = false
     
@@ -33,8 +37,27 @@ class PinCodeViewModel : ObservableObject {
     func verifyPIN() async {
         isLoading = true
         do {
-            let response = try await UserService.shared.createPIN()
+            let response = try await UserService.shared.varifyPIN(pin: pinCode)
             if response.status == "OK"{
+                print("Your verify PIN success")
+                isMatchPin = true
+                isUnlocked = true
+            }
+        }catch{
+            errorMessage = error.localizedDescription
+            NativeAlertManager.shared.showError(title: "Can't verify PIN.", message: error.localizedDescription)
+            isMatchPin = false
+            isUnlocked = false
+        }
+        isLoading = false
+        
+    }
+    func createPIN() async {
+        isLoading = true
+        do {
+            let response = try await UserService.shared.createPIN(pin: pinCode, confirmPIN: pinCode)
+            if response.status == "OK"{
+                print("Your create or update PIN success")
                 isVerified = true
                 isSetPinCode = true
             }
@@ -42,6 +65,7 @@ class PinCodeViewModel : ObservableObject {
             errorMessage = error.localizedDescription
             NativeAlertManager.shared.showError(title: "Can't create or reset PIN.", message: error.localizedDescription)
             isVerified = false
+            isSetPinCode = false
         }
         isLoading = false
         

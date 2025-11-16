@@ -18,6 +18,7 @@ struct AdminAttendanceCard: View {
     let checkOutTime: String
     let checkOutStatus: String
     let color: Color
+    @StateObject var adminAttendanceViewModel = AdminAttendanceViewModel()
     
     var checkRoles: SelectFilterRole = .student
     
@@ -45,7 +46,6 @@ struct AdminAttendanceCard: View {
                                     .fontWeight(.semibold)
                                     .foregroundColor(colorScheme == .dark ? .white : .black)
                                 
-                                // Position
                                 Text(info)
                                 .font(.custom(languageManager.getFont(),
                                               size: geometry.size.width * 0.035))
@@ -55,7 +55,7 @@ struct AdminAttendanceCard: View {
                         
                         Spacer()
                         
-                        Text(formatDateString(date))
+                        Text(adminAttendanceViewModel.formatDateSlash(date))
                             .font(.custom(languageManager.getFont(),
                                           size: geometry.size.width * 0.04))
                             .fontWeight(.medium)
@@ -193,3 +193,4 @@ struct AdminAttendanceCard: View {
     }
     .environmentObject(LanguageManager.shared)
 }
+

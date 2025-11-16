@@ -5,6 +5,7 @@ struct ProfileInformation: View {
     var imageUrl: String
     var name: String
     var email: String
+    var user: UserInfo?
     @State var choosingPhoto: Bool = false
     var body: some View {
         VStack(alignment: .center, spacing: 16){
@@ -34,9 +35,7 @@ struct ProfileInformation: View {
             if role != .admin {
                 RulesDescription(role: role)
             }else{
-                ForEach(AdminProfileList.adminProfileList) { item in
-                    AdminProfileListView(item: item)
-                }
+                AdminProfileListView(user: user)
             }
         }
     }
@@ -49,50 +48,63 @@ struct ProfileInformation: View {
 struct AdminProfileListView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) private var colorScheme
-    var item: AdminProfileList
+    var user: UserInfo?
     var body: some View {
         VStack{
-            Divider()
-            HStack(spacing: 12){
-                Image(item.iconForColorScheme(colorScheme))
+            AdminProfileListRow(icon: "phone" ,name: "Phone", description: user?.phoneNumber)
+            AdminProfileListRow(icon: "location" ,name: "Location", description: user?.location)
+            AdminProfileListRow(icon: "calen" ,name: "Jointed", description: user?.joined)
+        }
+        
+    }
+}
+struct AdminProfileListRow: View {
+    @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.colorScheme) private var colorScheme
+    var icon: String?
+    var name: String?
+    var description: String?
+    var body: some View {
+        Divider()
+        HStack(spacing: 12){
+            if colorScheme == .light{
+                Image(icon ?? "")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 24, height: 24)
-                VStack(alignment: .leading){
-                    Text(item.title)
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                    Text(item.description)
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                        .opacity(0.5)
-                }
-                Spacer()
+            }else{
+                Image("\(icon ?? "")_light")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 24, height: 24)
             }
+            VStack(alignment: .leading){
+                Text(name ?? "Unknown")
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                Text(description ?? "Unknown")
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                    .opacity(0.5)
+            }
+            Spacer()
         }
     }
 }
 
 
-struct AdminProfileList: Identifiable {
-    let id = UUID()
-    var iconLight: String?
-    var iconDark: String?
-    var icon: String
-    var title: String
-    var description: String
-    
-    func iconForColorScheme(_ colorScheme: ColorScheme) -> String {
-        if let light = iconLight, let dark = iconDark {
-            return colorScheme == .dark ? light : dark
-        }
-        return icon
-    }
-    
-    static var adminProfileList: [AdminProfileList] = [
-        AdminProfileList(iconLight: "phone_light", iconDark: "phone", icon: "phone", title: "Phone", description: "096 999 7777"),
-        AdminProfileList(iconLight: "location_light", iconDark: "location", icon: "location", title: "Location", description: "Phnom Penh"),
-        AdminProfileList(iconLight: "calendar_light", iconDark: "calendar", icon: "calendar", title: "Joined", description: "13-Nov-2023"),
-    ]
-}
+//struct AdminProfileList: Identifiable {
+//    let id = UUID()
+//    var iconLight: String?
+//    var iconDark: String?
+//    var icon: String
+//    var title: String
+//    var description: String
+//        
+//    static var adminProfileList: [AdminProfileList] = [
+//        AdminProfileList(iconLight: "phone_light", iconDark: "phone", icon: "phone", title: "Phone", description: "096 999 7777"),
+//        AdminProfileList(iconLight: "location_light", iconDark: "location", icon: "location", title: "Location", description: "Phnom Penh"),
+//        AdminProfileList(iconLight: "calendar_light", iconDark: "calendar", icon: "calendar", title: "Joined", description: "13-Nov-2023"),
+//    ]
+//}
 
 struct RulesDescription: View {
     @EnvironmentObject var languageManager: LanguageManager

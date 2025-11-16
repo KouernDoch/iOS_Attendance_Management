@@ -5,6 +5,7 @@ struct ContentView: View {
     @EnvironmentObject var language: LanguageManager
     
     @StateObject private var tracker = RealTimeSchoolTracker.shared
+    @StateObject private var pinCodeViewModel = PinCodeViewModel()
     
     @State private var selectedTab = 0
     @State private var checkBio = true
@@ -25,7 +26,7 @@ struct ContentView: View {
                 VStack(spacing: 0){
                     ZStack {
                         Color(colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
-                        CheckScreenWithRole(selectedTab: $selectedTab, isUnlockBio: $isUnlockBio, role: role)
+                        CheckScreenWithRole(selectedTab: $selectedTab, isUnlockBio: $isUnlockBio, overViewModel: OvertimeRequestViewModel.shared, role: role)
                             .onChange(of: language.currentLocale) { oldValue, newValue in
                                 NavigationBarManager.shared.configureNavigationBar()
                                 NavigationBarManager.shared.refreshNavigationAppearance()
@@ -48,7 +49,7 @@ struct ContentView: View {
                 }
             }
             .navigationDestination(isPresented: $showPin) {
-                PinView()
+                PinView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
             }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
@@ -85,6 +86,9 @@ struct ContentView: View {
             ) {
                 Button(language.localizedString(forKey: "ok"), role: .cancel) { }
             }
+        }
+        .onChange(of: pinCodeViewModel.isUnlocked){
+            isUnlockBio = true
         }
     }
     private func performBiometricAuth() {

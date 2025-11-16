@@ -1,10 +1,3 @@
-//
-//  PINCodeFor.swift
-//  RDA
-//
-//  Created by sovanara  on 8/11/25.
-//
-
 import SwiftUI
 import Foundation
 
@@ -55,7 +48,7 @@ struct PINCodeForSetting: View {
         .onChange(of: pinCodeViewModel.pinCode) { _, newValue in
             if newValue.count >= 6 {
                 Task {
-                    await pinCodeViewModel.verifyPIN()
+                    await pinCodeViewModel.createPIN()
                 }
             }
         }

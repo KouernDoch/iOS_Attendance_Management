@@ -5,19 +5,14 @@ struct HeaderComponentView: View {
     
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
+    
     @Binding var userRoles: UserRoles
     var geometry: GeometryProxy
     
     @State var adminTitle = "welcom_back_admin"
-//    @State var studentName = "Moeurn Sovanara"
-//    @State var instructorName = "Penh Seyha"
-    
     @State var adminSubtitle = "attendance_management_dashboard"
-//    @State var studentPosition = "class_pvh"
-//    @State var staffPosition = "it_instructor"
-    
     @StateObject var profile = ProfileAdminViewModel()
-    
+    @State var showProfile: Bool = false
     var body: some View {
         HStack {
             HStack {
@@ -36,6 +31,9 @@ struct HeaderComponentView: View {
                     }
                 }else if let profile = profile.user{
                     KFImageView(imageUrl: profile.userInfo?.imageURL ?? "", size: geometry.size.width * 0.13)
+                        .onTapGesture {
+                            showProfile = true
+                        }
                     VStack(alignment: .leading, spacing: 5) {
                         // Name
                         Text(userRoles == .student ? (profile.fullName ?? "") :
@@ -53,6 +51,17 @@ struct HeaderComponentView: View {
                     }
                 }
             }
+            .navigationDestination(isPresented: $showProfile, destination: {
+                Group{
+                    if userRoles == . admin {
+                        ProfileAdminView()
+                    }else if userRoles == .staff{
+                        ProfileStaffView()
+                    }else{
+                        ProfileStudentView()
+                    }
+                }
+            })
             .task {
                 await profile.loadAdminProfile()
             }
