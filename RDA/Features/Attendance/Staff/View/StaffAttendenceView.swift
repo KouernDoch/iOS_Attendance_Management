@@ -61,9 +61,9 @@ struct StaffAttendenceView: View {
                                             
                                             StudentAttendanceCard(
                                                 date: staffViewModel.formatDate(item.createAt ?? "-- -- --"),
-                                                checkInTime: staffViewModel.formatCheckInTime(item.checkIn ?? "00:00"),
+                                                checkInTime: item.checkIn ?? "00:00",
                                                 checkInStatus: info.checkInText,
-                                                checkOutTime: staffViewModel.formatCheckOutTime(item.checkOut ?? "00:00"),
+                                                checkOutTime: item.checkOut ?? "00:00",
                                                 checkOutStatus: info.checkOutText,
                                                 color: info.color,
                                                 checkInStatusColor: info.checkInColor,

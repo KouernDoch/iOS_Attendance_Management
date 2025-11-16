@@ -54,6 +54,7 @@ struct StudentHome: View {
                             Text(languageManager.localizedString(forKey: "attendance_summary"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
+
                             StuMultiGaugeView()
                                 .frame(height: geo.size.width * 0.31)
                             Text(languageManager.localizedString(forKey: "extra_activity"))

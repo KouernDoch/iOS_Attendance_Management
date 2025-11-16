@@ -222,36 +222,4 @@ extension StaffAttendaceViewModel {
         outputFormatter.dateFormat = "dd MMM yyyy"
         return outputFormatter.string(from: date)
     }
-    
-    func formatCheckInTime(_ timeString: String) -> String {
-        if timeString == "00:00" {
-            return "--:--"
-        }
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        
-        if let date = formatter.date(from: timeString) {
-            let displayFormatter = DateFormatter()
-            displayFormatter.dateFormat = "hh:mm a"
-            return displayFormatter.string(from: date)
-        }
-        return timeString
-    }
-    
-    func formatCheckOutTime(_ timeString: String) -> String {
-        if timeString == "00:00" {
-            return "--:--"
-        }
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        
-        if let date = formatter.date(from: timeString) {
-            let displayFormatter = DateFormatter()
-            displayFormatter.dateFormat = "hh:mm a"
-            return displayFormatter.string(from: date)
-        }
-        return timeString
-    }
 }

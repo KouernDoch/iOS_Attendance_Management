@@ -16,6 +16,7 @@ class AdminAttendanceViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var searchText: String = ""
     @Published var selectedMonth: String?
+    @Published var isLoading: Bool = false
     
     // Filtering state
     @Published var selectedFilters: Set<AttendanceStatus> = []
@@ -107,8 +108,7 @@ class AdminAttendanceViewModel: ObservableObject {
         if !searchText.isEmpty {
             let query = searchText.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
             filtered = filtered.filter { item in
-                (item.attendanceUserDTO?.userName?.lowercased().contains(query) ?? false) ||
-                (item.attendanceUserDTO?.info?.lowercased().contains(query) ?? false)
+                (item.attendanceUserDTO?.userName?.lowercased().contains(query) ?? false)
             }
         }
         
@@ -123,7 +123,6 @@ class AdminAttendanceViewModel: ObservableObject {
     
     func isStudentUser(_ item: AdminAttendanceItem) -> Bool {
         guard let info = item.attendanceUserDTO?.info else { return false }
-        // Students typically have class info
         let studentKeywords = ["Class", "Student"]
         return studentKeywords.contains(where: { info.contains($0) })
     }

@@ -7,8 +7,13 @@ struct KFImageView: View {
     var cornerRadius: CGFloat = .infinity
     var showShadow: Bool = false
     
+    private var clampedSize: CGFloat {
+        guard size.isFinite && size > 0 else { return 65 }
+        return size
+    }
+    
     private var validCornerRadius: CGFloat {
-        cornerRadius == .infinity ? size / 2 : cornerRadius
+        cornerRadius == .infinity ? clampedSize / 2 : cornerRadius
     }
 
     var body: some View {
@@ -17,14 +22,14 @@ struct KFImageView: View {
                 SkeletonView(
                     shape: RoundedRectangle(cornerRadius: validCornerRadius)
                 )
-                .frame(width: size, height: size)
+                .frame(width: clampedSize, height: clampedSize)
             }
             .onFailure { error in
                 print("Error loading image: \(error)")
             }
             .resizable()
             .scaledToFill()
-            .frame(width: size, height: size)
+            .frame(width: clampedSize, height: clampedSize)
             .clipShape(RoundedRectangle(cornerRadius: validCornerRadius))
             .shadow(radius: showShadow ? 4 : 0)
     }

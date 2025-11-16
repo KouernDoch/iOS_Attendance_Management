@@ -167,22 +167,24 @@ struct FormDownloadExcell : View {
     }
     
     private var exportButton: some View {
-        Button(action: {
-            // Export action
-        }) {
-            Label(
-                LanguageManager.shared.localizedString(forKey: "export_as_excel"),
-                systemImage: "chart.bar.doc.horizontal"
-            )
-            .font(.custom(LanguageManager.shared.getFont(), size: 16))
-            .fontWeight(.semibold)
-            .frame(maxWidth: .infinity)
-            .padding()
-            .background(Color.green)
-            .foregroundColor(.white)
-            .cornerRadius(15)
+        VStack{
+            Button(action: {
+                // Export action
+            }) {
+                Label(
+                    LanguageManager.shared.localizedString(forKey: "export_as_excel"),
+                    systemImage: "chart.bar.doc.horizontal"
+                )
+                .font(.custom(LanguageManager.shared.getFont(), size: 16))
+                .fontWeight(.semibold)
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color.green)
+                .foregroundColor(.white)
+                .cornerRadius(15)
+            }
+            .padding(.top, 10)
         }
-        .padding(.top, 10)
     }
         
     private func formatDate(_ date: Date) -> String {
