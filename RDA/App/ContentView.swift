@@ -31,7 +31,6 @@ struct ContentView: View {
                                 NavigationBarManager.shared.configureNavigationBar()
                                 NavigationBarManager.shared.refreshNavigationAppearance()
                             }
-//                        Text(String(describing: pinCodeViewModel.hasPIN))
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     VStack {
