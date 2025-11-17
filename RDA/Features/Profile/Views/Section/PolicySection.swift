@@ -8,34 +8,6 @@ struct PolicySection: View {
     @StateObject var policyViewModel = PolicyViewModel()
     var body: some View {
         Section {
-            VStack{
-                //                ForEach(policies){ policy in
-                //                    DropDownMenu(
-                //                        isExpanded: Binding(
-                //                            get: { expandedPolicyId == policy.id },
-                //                            set: { isExpanded in
-                //                                if isExpanded {
-                //                                    expandedPolicyId = policy.id
-                //                                } else {
-                //                                    expandedPolicyId = nil
-                //                                }
-                //                            }
-                //                        ),
-                //                        hint: policy.policy,
-                //                        icon: policy.icon,
-                //                        policyInfo: policy.policyInfo,
-                //                        content: {
-                //                            DropDownContent(policy: policy.policyContent)
-                //                        }
-                //                    )
-                //                    .padding()
-                //                    .background(Color.whi)
-                //                    .overlay {
-                //                        RoundedRectangle(cornerRadius: 15)
-                //                            .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
-                //                    }
-                //                    .clipShape(                       RoundedRectangle(cornerRadius: 15))
-            }
             if let error = policyViewModel.errorMessage{
                 ErrorMessage(message: error)
             }
@@ -44,6 +16,7 @@ struct PolicySection: View {
                 
                 ForEach(items, id: \.ruleID) { policy in
                     if let ruleInfo = policy.ruleInfo,
+                       let icon = policy.ruleInfo?.icon,
                        let policyTitle = ruleInfo.policyTitle,
                        let policyDescription = ruleInfo.policyDescription,
                        let policyItems = ruleInfo.policyItems {
@@ -60,7 +33,7 @@ struct PolicySection: View {
                                 }
                             ),
                             hint: policyTitle,
-                            icon: "check-incheck-out_before",
+                            icon: icon,
                             policyInfo: policyDescription,
                             content: {
                                 DropDownContent(policy: policyItems)
