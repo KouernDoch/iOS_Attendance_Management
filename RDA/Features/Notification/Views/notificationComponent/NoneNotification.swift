@@ -15,11 +15,11 @@ struct NoneNotification: View {
             Text("No Notifications")
                 .bold()
                 .font(.custom(languageManager.getFont(), size: 16))
-                .foregroundStyle(colorScheme == .dark ? .whi : .black)
+                .foregroundStyle(colorScheme == .dark ? .white : .black)
             Text("You haven't received any \n notification yet")
                 .multilineTextAlignment(.center)
                 .font(.custom(languageManager.getFont(), size: 14))
-                .foregroundStyle(colorScheme == .dark ? .whi : .gra)
+                .foregroundStyle(colorScheme == .dark ? .white : .gra)
             
         }
     }
