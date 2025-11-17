@@ -26,13 +26,10 @@ struct AdminRequestView : View {
         GridItem(.flexible())
     ]
     
-    private var mockDataViewModel = MockDataViewModel.shared
-
-    private var adminMockViewModel = AdminMockDataViewModel.shared
-  
     
     @StateObject var adminPermissionViewModel: AdminPermissionViewModel = AdminPermissionViewModel()
     @StateObject var adminLeaveViewModel = AdminLeaveRequestViewModel()
+    @StateObject var adminOTViewModel: AdminOvertimeViewModel = AdminOvertimeViewModel()
     
     @State private var selectedRole : String? = ""
     @State private var selectedStartDate : Date?
@@ -79,7 +76,7 @@ struct AdminRequestView : View {
                                         ForEach(adminLeaveViewModel.adminLeaveRequestListResponse, id:\.leaveID){ item in
                                             
                                             NavigationLink(
-                                                destination: LeaveDetailView(requestDetailType: "Leave Request" ,role: UserRoles.admin, permissionId: item.leaveID, adminLeaveViewModel: adminLeaveViewModel)
+                                                destination: LeaveDetailView(requestDetailType: "Leave Request" ,role: UserRoles.admin, leaveId: item.leaveID, adminLeaveViewModel: adminLeaveViewModel)
                                             ){
                                                 CustomAdminRequestCard(
                                                     name: item.appUser.fullName,
@@ -90,7 +87,7 @@ struct AdminRequestView : View {
                                                     date: item.startedDate,
                                                     role: item.appUser.userInfo.role,
                                                     status: .constant(item.statusType),
-                                                    permissionID: item.leaveID,
+                                                    leaveID: item.leaveID,
                                                     adminPermissionViewModel: adminLeaveViewModel,
                                                     isChangeStatus: $isChangeStatus
                                                 )
@@ -103,7 +100,7 @@ struct AdminRequestView : View {
                                             NavigationLink(
                                                 destination: PermissionDetailView(role: UserRoles.admin, permissionId: item.permissionID, adminPermissionViewModel: adminPermissionViewModel)
                                             ){
-                                                CustomAdminRequestCard( name: item.appUser.fullName, title: item.categoryType, decs: item.reason, imageProfile: item.appUser.userInfo.imageURL, time: item.requestTime, date: item.requestDate, role: item.appUser.userInfo.role, status: .constant(item.status), permissionID: item.permissionID , adminPermissionViewModel: adminPermissionViewModel,
+                                                CustomAdminRequestCard( name: item.appUser.fullName, title: item.categoryType, decs: item.reason, imageProfile: item.appUser.userInfo.imageURL ?? "", time: item.requestTime, date: item.requestDate, role: item.appUser.userInfo.role, status: .constant(item.status), permissionID: item.permissionID , adminPermissionViewModel: adminPermissionViewModel,
                                                 isChangeStatus: $isChangeStatus)
                                             }
                                         }
@@ -112,20 +109,29 @@ struct AdminRequestView : View {
                                         
                                     
                                     if(tabname == "Overtime"){
-                                        ForEach(adminMockViewModel.overtimeList, id: \.overtimeID){ item in
+                                        ForEach(adminOTViewModel.overtimeResponseList, id:\.standbyInstructorID){ item in
                                             NavigationLink(
-                                                destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.overtimeID, adminMockDataViewModel: adminMockViewModel)
+                                                destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.standbyInstructorID, adminOvertimeViewModel: adminOTViewModel)
                                             ){
-                                                CustomOvertimeCard(name: item.instructorStandbys.compactMap { standby in
-                                                    standby.instructor.name
-                                                },startTime: item.startedTime,endTime: item.endedTime, date: item.requestTime, status: .constant(item.status), overtimeID: item.overtimeID, adminMockDataViewModel: adminMockViewModel)
+                                                CustomOvertimeCard(
+                                                    name: item.instructor.fullName,
+                                                    startTime: item.startTime.formattedTime(),
+                                                    endTime: item.endTime.formattedTime(),
+                                                    date: item.dutyDate.formattedDate(),
+                                                    member: String(item.totalStudentOvertimes),
+                                                    status: .constant(item.status),
+                                                    overtimeID: item.standbyInstructorID,
+                                                    adminOvertimeViewModel: adminOTViewModel
+                                                )
+
                                             }
+                                            
                                         }
                                     }
                                 }
                                 .padding(.vertical)
                             }
-                            .id(refreshID)
+                            //.id(refreshID)
                             .id(tabname)
                             .padding(.top, -10)
                         }
@@ -166,16 +172,45 @@ struct AdminRequestView : View {
 //                    )
 //                }
 //            }
-
-//            .onReceive(mockDataViewModel.$permissionList) { newLeaveList in
-//                refreshID = UUID()
-//            }
-//            .onReceive(adminMockViewModel.$overtimeList) { newLeaveList in
-//                refreshID = UUID()
-//            }
+            .onChange(of: adminLeaveViewModel.isUpdateSuccess) { oldValue, newValue in
+                if newValue {
+                    adminLeaveViewModel.getAllRequestLeave(
+                        roleType: selectedRole ?? "".uppercased(),
+                        startDate: selectedStartDate?.toRequestDateString(),
+                        endDate: selectedEndDate?.toRequestDateString(),
+                        classId: nil,
+                        shiftType: selectedShiftType?.rawValue.uppercased()
+                    )
+                    adminLeaveViewModel.resetUpdateSuccess()
+                }
+            }
+            .onChange(of: adminOTViewModel.isUpdateStatusSuccess) { oldValue, newValue in
+                if newValue {
+                    adminOTViewModel.getAllOTRequest()
+                    adminOTViewModel.resetUpdateSuccess()
+                }
+            }
+            .onChange(of: adminPermissionViewModel.isUpdateStatusSuccess) { oldValue, newValue in
+                if newValue {
+                    adminPermissionViewModel.getRequestPermission(roleType: "", requestDate: "", statusType: "", categoryType: "")
+                    adminPermissionViewModel.resetUpdateSuccess()
+                }
+            }
+            .onChange(of: tabname){
+                if tabname == "Permission" {
+                    adminPermissionViewModel.getRequestPermission(roleType: "", requestDate: "", statusType: "", categoryType: "")
+                }
+                if tabname == "Leave" {
+                    adminLeaveViewModel.getAllRequestLeave(roleType: selectedRole ?? "".uppercased(), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
+                }
+                if tabname == "Overtime" {
+                    adminOTViewModel.getAllOTRequest()
+                }
+            }
             .onAppear{
-                adminPermissionViewModel.getRequestPermission(roleType: "", requestDate: "", statusType: "", categoryType: "")
-                adminLeaveViewModel.getAllRequestLeave(roleType: selectedRole ?? "".uppercased(), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
+                if tabname == "Leave" {
+                    adminLeaveViewModel.getAllRequestLeave(roleType: selectedRole ?? "".uppercased(), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
+                }
             }
         }
     }

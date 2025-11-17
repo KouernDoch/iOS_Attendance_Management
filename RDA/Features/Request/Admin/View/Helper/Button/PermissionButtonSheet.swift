@@ -309,7 +309,7 @@ struct PermissionButtonSheet : View {
                 
                 Button(action: {
 //                    adminLeaveViewModel.getAllRequestLeave(roleType: (selectedRole?.rawValue.uppercased() ?? ""), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
-                    permissionViewModel.getRequestPermission(roleType: (selectedRole?.rawValue.uppercased() ?? ""), requestDate: selectedStartDate?.toRequestDateString(), statusType: selectedStatusType?.rawValue, categoryType: selectedCategoryType)
+                    permissionViewModel.getRequestPermission(roleType: (selectedRole?.rawValue.uppercased() ?? ""), requestDate: selectedStartDate?.toYMD(), statusType: selectedStatusType?.rawValue, categoryType: selectedCategoryType)
                     dismiss()
                 }) {
                     Text(languageManager.localizedString(forKey: "apply_filters"))

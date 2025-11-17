@@ -10,11 +10,11 @@ import SwiftUI
 struct CustomOvertimeCard : View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
-    var name: [String] = ["N Chetra","N Kimson"]
+    var name: String = "Chetra"
     var startTime : String = "08:00 AM"
     var endTime : String = "12:00 PM"
     var date : String = "10 Dec, 2025"
-    var member : String = "5/10"
+    var member :  String = "5/10"
     @Binding var status: Status
     @State private var showStatusPopup = false
     var color: Color {
@@ -38,7 +38,7 @@ struct CustomOvertimeCard : View {
         }
     }
     var overtimeID : String
-    @ObservedObject var adminMockDataViewModel: AdminMockDataViewModel
+    @ObservedObject var adminOvertimeViewModel: AdminOvertimeViewModel
     var body: some View {
         HStack(spacing: 20){
             Rectangle()
@@ -51,7 +51,7 @@ struct CustomOvertimeCard : View {
                     Text(languageManager.localizedString(forKey: "Stand By Instructor"))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
                         .foregroundStyle(colorScheme == .dark ? .white : .gray)
-                    Text(languageManager.localizedString(forKey: name.joined(separator: ", ")))
+                    Text(languageManager.localizedString(forKey: name))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                         .foregroundStyle(.blac)
                         .bold()
@@ -133,9 +133,11 @@ struct CustomOvertimeCard : View {
                     // Approve Button
                     Button(action: {
                         if status == .approved {
-                            adminMockDataViewModel.updatePendingStatus(id: overtimeID)
+                            let responseDialog = AdminPermissionRequest(responseDialog: "")
+                            adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeID, status: .pending, responseDialog: responseDialog)
                         } else {
-                            adminMockDataViewModel.updateApproveStatus(id: overtimeID)
+                            let responseDialog = AdminPermissionRequest(responseDialog: "")
+                            adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeID, status: .approved, responseDialog: responseDialog)
                         }
                         showStatusPopup = false
                     }) {
@@ -154,9 +156,11 @@ struct CustomOvertimeCard : View {
                     // Reject Button
                     Button(action: {
                         if status == .rejected {
-                            adminMockDataViewModel.updatePendingStatus(id: overtimeID)
+                            let responseDialog = AdminPermissionRequest(responseDialog: "")
+                            adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeID, status: .pending, responseDialog: responseDialog)
                         } else {
-                            adminMockDataViewModel.updateRejectStatus(id: overtimeID)
+                            let responseDialog = AdminPermissionRequest(responseDialog: "Just accect it")
+                            adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeID, status: .rejected, responseDialog: responseDialog)
                         }
                         showStatusPopup = false
                     }) {
@@ -196,8 +200,8 @@ struct CustomOvertimeCard : View {
 }
 
 
-#Preview {
-    CustomOvertimeCard(status: .constant(.approved), overtimeID: "", adminMockDataViewModel: AdminMockDataViewModel())
-        .environmentObject(LanguageManager.shared)
-        .preferredColorScheme(.dark)
-}
+//#Preview {
+//    CustomOvertimeCard(status: .constant(.approved), overtimeID: "", adminOvertimeViewModel: AdminOvertimeViewModel())
+//        .environmentObject(LanguageManager.shared)
+//        .preferredColorScheme(.dark)
+//}

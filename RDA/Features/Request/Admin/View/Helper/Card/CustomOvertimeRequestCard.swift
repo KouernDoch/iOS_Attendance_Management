@@ -31,25 +31,23 @@ struct CustomOvertimeRequestCard : View {
     var body: some View {
         HStack(spacing: 15){
             VStack(spacing: 10){
-                Image(imageProfile)
-                    .resizable()
-                    .frame(width: 80, height: 80)
+                KFImageView(imageUrl: imageProfile, size: 75)
                     .clipShape(.capsule)
             }
             Rectangle()
-                .frame(width: 2.5, height: 90)
+                .frame(width: 2.5, height: 80)
                 .foregroundStyle(color)
                 .cornerRadius(15)
             VStack(alignment: .leading, spacing: 10){
                 HStack{
                     Text(languageManager.localizedString(forKey: name))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                         .foregroundStyle(.blac)
                         .bold()
                 }
                 HStack{
                     Text(languageManager.localizedString(forKey: decs))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                         .foregroundStyle(colorScheme == .dark ? .white : .gray)
                         .lineLimit(1)
                 }
@@ -58,12 +56,14 @@ struct CustomOvertimeRequestCard : View {
                         Image(systemName: "calendar")
                             .foregroundStyle(.secon)
                         Text(languageManager.localizedString(forKey: date))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                             .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     }
                     HStack{
                         Image(systemName: "gauge.with.needle")
                             .foregroundStyle(.secon)
                         Text(languageManager.localizedString(forKey: time))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                             .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     }
                 }

@@ -51,8 +51,8 @@ struct AdminResponseDTO: Codable {
 
 struct UserInfor: Codable {
     let role: String
-    let imageURL: String
-    let university: String
+    let imageURL: String?
+    let university: String?
     
     enum CodingKeys: String, CodingKey {
         case role

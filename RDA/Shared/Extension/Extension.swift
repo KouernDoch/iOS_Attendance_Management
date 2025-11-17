@@ -14,7 +14,9 @@ extension String {
         let possibleFormats = [
             "yyyy-MM-dd",
             "dd MMMM yyyy",
-            "dd MMM yyyy"   
+            "dd MMM yyyy",
+            "dd-MM-yyyy",
+            "EEEE, dd MMMM yyyy"
         ]
         
         let outputFormatter = DateFormatter()
@@ -50,6 +52,19 @@ extension String {
         
         return outputFormatter.string(from: date)
     }
+    func formattedOnlyHourly() -> String {
+        let components = self.lowercased().components(separatedBy: " ")
+        
+        if let hourIndex = components.firstIndex(where: { $0.contains("hour") }),
+           components.indices.contains(hourIndex - 1) {
+            let hours = components[hourIndex - 1]
+            return "\(hours) hours"
+        }
+        
+        return "0 hours" // fallback if parsing fails
+    }
+
+
 
 }
 
@@ -87,6 +102,13 @@ extension Date {
     func toRequestTimeString() -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter.string(from: self)
+    }
+    
+    func toYMD() -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
         formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter.string(from: self)
     }

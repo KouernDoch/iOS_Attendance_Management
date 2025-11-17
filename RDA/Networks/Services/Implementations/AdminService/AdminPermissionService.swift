@@ -56,9 +56,9 @@ class AdminPermissionService {
                 }
 
                 
-                if let jsonString = String(data: result.data, encoding: .utf8) {
-                    print("✅ Response data: \(jsonString)")
-                }
+//                if let jsonString = String(data: result.data, encoding: .utf8) {
+//                    print("✅ Response data: \(jsonString)")
+//                }
 
                 return result.data
             }
