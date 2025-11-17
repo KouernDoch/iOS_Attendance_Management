@@ -11,33 +11,29 @@ struct OvertimeSheet: View {
     
     var geo: GeometryProxy
 //    var standbyInstructorItem: StandbyInstructorItem
+    var activity: StandbyInstructorItem
     var onJoinTap: () -> Void
     
     let grayColor: Color = Color(red: 0x9D/255, green: 0xB2/255, blue: 0xCE/255)
     
     var body: some View {
-        NavigationStack{
-//            RoundedRectangle(cornerRadius: geo.size.width * 0.3)
-//                .fill(grayColor)
-//                .frame(width: geo.size.width * 0.1, height: geo.size.width * 0.015)
-//                .padding(.vertical)
-//            VStack{
+        VStack{
+//            Text("Test: \(standbyInstructorViewModel.standbyInstructorItem?.items.first?.dutyDate ?? "")")
+
+            NavigationStack{
+                                
                 HStack{
                     VStack (alignment: .leading){
                         Text(languageManager.localizedString(forKey: "date"))
                             .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                         
-                        //                    Text(standbyInstructorViewModel.standbyInstructorItem?.items.first?.dutyDate ?? "")
-                        Text("11-11-2025")
+                        Text(activity.dutyDate)
                             .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                    }
-                    .task {
-                        await standbyInstructorViewModel.fetchInstuctorByID(instructorID: instructorID)
                     }
                     
                     Spacer()
                     
-                    Text(languageManager.localizedString(forKey: "pending"))
+                    Text(activity.status)
                         .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                         .padding(.vertical, geo.size.width * 0.019)
                         .padding(.horizontal, geo.size.width * 0.08)
@@ -46,16 +42,18 @@ struct OvertimeSheet: View {
                         .cornerRadius(geo.size.width * 0.025)
                 }
                 .padding(.top, 20)
+                .task {
+                    await standbyInstructorViewModel.fetchInstuctorByID(instructorID: instructorID)
+                }
                 
                 // Attendee card
-                //            LazyVStack(spacing: 12) {
                 ScrollView{
                     LazyVStack(spacing: 16) {
                         if standbyInstructorViewModel.isLoading{
                             OvertimeCardSkeleton()
                         }else{
                             ForEach(standbyInstructorViewModel.instructorResponse, id: \.overtimeId) { standbyInstructorItem in
-                                //                            Text("\(standbyInstructorItem.startedTime ?? "")")
+//                                Text("Test2222 : \(standbyInstructorItem.currentUser?.fullName ?? "")")
                                 OvertimeCard(
                                     instructorName:  standbyInstructorItem.currentUser?.fullName ?? "Unknown",
                                     shift: "PVH",
@@ -75,7 +73,7 @@ struct OvertimeSheet: View {
                     }
                     .task {
                         await standbyInstructorViewModel.fetchInstuctorByID(instructorID: instructorID)
-                        //                        count = standbyInstructorViewModel.instructorResponse.count
+//                        count = standbyInstructorViewModel.instructorResponse.count
                     }
                     
                 }
@@ -92,9 +90,12 @@ struct OvertimeSheet: View {
                         .background(.secon)
                         .cornerRadius(geo.size.width * 0.03)
                 }
-//            }
+            }
+            .padding(.horizontal)
         }
-        .padding(.horizontal)
+        .task {
+            await standbyInstructorViewModel.fetchStandByInstructor()
+        }
     }
 }
 
