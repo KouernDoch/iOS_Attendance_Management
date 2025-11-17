@@ -84,6 +84,7 @@ class PinCodeViewModel : ObservableObject {
             }
         }catch{
             errorMessage = error.localizedDescription
+            print("eror: \(error.localizedDescription)")
             hasPIN = false
         }
         isLoading = false

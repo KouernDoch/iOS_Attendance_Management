@@ -32,13 +32,13 @@ struct ContentView: View {
                                 NavigationBarManager.shared.refreshNavigationAppearance()
                             }
                         
-//                        PrimaryButton(title: "Check Status", action: {
-//                            Task{
-//                                await pinCodeViewModel.checkStatus()
-//                            }
-//                        })
-//                        
-//                        Text(String(describing: pinCodeViewModel.hasPIN))
+                        PrimaryButton(title: "Check Status", action: {
+                            Task{
+                                await pinCodeViewModel.checkStatus()
+                            }
+                        })
+                        
+                        Text(String(describing: pinCodeViewModel.hasPIN))
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     VStack {
