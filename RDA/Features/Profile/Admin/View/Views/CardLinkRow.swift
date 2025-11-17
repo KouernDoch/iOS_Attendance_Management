@@ -27,3 +27,7 @@ struct CardLinkRow: View {
 }
 
 
+#Preview {
+    CardLinkRow()
+        .environmentObject(LanguageManager.shared)
+}

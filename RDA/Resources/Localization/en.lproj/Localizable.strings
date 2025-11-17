@@ -140,6 +140,8 @@
 "staff_info" = "Staff profile information is managed by school administration. Contact your school office for any updates needed.";
 // policy
 "policy" = "Policy";
+"are_you_sure_to_logout" = "Are you sure you want to log out?";
+"this_will_remove_all_your_cache_data" = "This will remove all your cached data.";
 
 
 "Check-In/Check-Out Rules" = "Check-In/Check-Out Rules";

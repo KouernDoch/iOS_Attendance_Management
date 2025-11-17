@@ -37,7 +37,7 @@ enum AttendanceEndPoints {
     // Admin endpoints  
     static func getAllAttendance(
         page: Int = 1,
-        size: Int = 10,
+        size: Int = 30,
         role: String? = nil,
         classId: String? = nil,
         attendanceStatus: String? = nil,
