@@ -8,11 +8,13 @@ struct PinView: View {
     @Binding var showPin: Bool
     
     var body: some View {
-        let saved = pinCodeViewModel.getPinCode() ?? ""
-        if !saved.isEmpty {
-            PINCodeView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
-        } else {
-            FallBackPINView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
+        VStack{
+            let saved = pinCodeViewModel.hasPIN
+            if !saved{
+                PINCodeView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
+            } else {
+                FallBackPINView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
+            }
         }
     }
 }
