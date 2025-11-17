@@ -22,7 +22,6 @@ struct DepartmentItem: Identifiable, Hashable {
     let name: String
 }
 
-// Static data - Replace these with your actual class IDs from your backend
 struct ClassData {
     static let classes: [ClassItem] = [
         ClassItem(id: "1dde10e7-bd65-4f43-891c-25319e086abc", name: "Class PVH"),

@@ -10,7 +10,7 @@ struct AdminAttendenceView: View {
     @State private var showAlert = false
     @State private var selectedAttendanceID: String?
     @State private var isCheckInAction = true
-    @State private var isLoading = true // Add loading state
+    @State private var isLoading = true
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     
     private func shouldDisplayUser(_ item: AdminAttendanceItem) -> Bool {
@@ -132,12 +132,12 @@ struct AdminAttendenceView: View {
                                     let shouldDisplay = shouldDisplayUser(da)
                                     
                                     if shouldDisplay {
-                                        let checkInStatusEnum = AttendanceStatus(fromBackend: da.checkInStatus ?? "")
-                                        let checkOutStatusEnum = AttendanceStatus(fromBackend: da.checkOutStatus ?? "")
+                                        let checkInStatusEnum = AttendanceStatus(fromBackend: da.checkInStatus ?? "--", isCheckOut: false)
+                                        let checkOutStatusEnum = AttendanceStatus(fromBackend: da.checkOutStatus ?? "--", isCheckOut: true)
                                         let hasCheckOut = !(da.checkOutStatus ?? "").isEmpty
                                         let color = hasCheckOut ? checkOutStatusEnum.color : checkInStatusEnum.color
                                         let checkInStatusText = checkInStatusEnum.text
-                                        let checkOutStatusText = hasCheckOut ? checkOutStatusEnum.text : "--"
+                                        let checkOutStatusText = hasCheckOut ? checkOutStatusEnum.text : checkOutStatusEnum.checkOutText
                                         
                                         AdminAttendanceCard(
                                             fullName: da.attendanceUserDTO?.userName ?? "Unknown",
