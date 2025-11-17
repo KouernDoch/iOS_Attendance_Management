@@ -31,14 +31,7 @@ struct ContentView: View {
                                 NavigationBarManager.shared.configureNavigationBar()
                                 NavigationBarManager.shared.refreshNavigationAppearance()
                             }
-                        
-                        PrimaryButton(title: "Check Status", action: {
-                            Task{
-                                await pinCodeViewModel.checkStatus()
-                            }
-                        })
-                        
-                        Text(String(describing: pinCodeViewModel.hasPIN))
+//                        Text(String(describing: pinCodeViewModel.hasPIN))
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     VStack {
@@ -63,6 +56,9 @@ struct ContentView: View {
             .onAppear {
                 //                LocalNotificationManager.shared.askPermission(completion: <#(Bool) -> Void#>)
                 //                LocalNotificationManager.shared.cancelNotifications()
+                Task{
+                    await pinCodeViewModel.checkStatus()
+                }
                 if role != .admin {
                     LocalNotificationManager.shared.scheduleReminders()
                 }
