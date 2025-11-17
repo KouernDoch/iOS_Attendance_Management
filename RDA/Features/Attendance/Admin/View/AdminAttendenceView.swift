@@ -4,11 +4,13 @@ import Foundation
 struct AdminAttendenceView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @StateObject private var adminViewModel = AdminAttendanceViewModel()
+    @StateObject private var adminSheetViewModel = AdminSheetViewModel()
     @State private var userRoles: UserRoles = .admin
     @State private var isPresented: Bool = false
     @State private var showAlert = false
     @State private var selectedAttendanceID: String?
     @State private var isCheckInAction = true
+    @State private var isLoading = true
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     
     private func shouldDisplayUser(_ item: AdminAttendanceItem) -> Bool {
@@ -25,7 +27,9 @@ struct AdminAttendenceView: View {
                         DateSelect { selectedMonth in
                             print("Filtering by month: \(selectedMonth)")
                             Task {
+                                isLoading = true
                                 await adminViewModel.filterByMonth(selectedMonth)
+                                isLoading = false
                             }
                         }
                         .listRowInsets(EdgeInsets())
@@ -73,8 +77,12 @@ struct AdminAttendenceView: View {
                                     }
                             }
                             .sheet(isPresented: $isPresented) {
-                                AdminSheetView(geometry: geometry) { role, classId, attendanceStatus, fromDate, toDate in
+                                AdminSheetView(
+                                    viewModel: adminSheetViewModel,
+                                    geometry: geometry
+                                ) { role, classId, attendanceStatus, fromDate, toDate in
                                     Task {
+                                        isLoading = true
                                         await adminViewModel.applyFilters(
                                             role: role,
                                             classId: classId,
@@ -82,6 +90,7 @@ struct AdminAttendenceView: View {
                                             fromDate: fromDate,
                                             toDate: toDate
                                         )
+                                        isLoading = false
                                     }
                                 }
                                 .presentationDetents([.height(geometry.size.height * 0.78)])
@@ -104,71 +113,80 @@ struct AdminAttendenceView: View {
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
                         
-                        let displayData = adminViewModel.searchText.isEmpty ?
-                                          (adminViewModel.adminPayload?.items ?? []) :
-                                          adminViewModel.filteredAttendanceData
-                                                
-                        if !displayData.isEmpty {
-                            ForEach(displayData, id: \.attendanceID) { da in
-                                let shouldDisplay = shouldDisplayUser(da)
-                                
-                                if shouldDisplay {
-                                    let checkInStatusEnum = AttendanceStatus(fromBackend: da.checkInStatus ?? "")
-                                    let checkOutStatusEnum = AttendanceStatus(fromBackend: da.checkOutStatus ?? "")
-                                    let hasCheckOut = !(da.checkOutStatus ?? "").isEmpty
-                                    let color = hasCheckOut ? checkOutStatusEnum.color : checkInStatusEnum.color
-                                    let checkInStatusText = checkInStatusEnum.text
-                                    let checkOutStatusText = hasCheckOut ? checkOutStatusEnum.text : "--"
-                                    
-                                    AdminAttendanceCard(
-                                        fullName: da.attendanceUserDTO?.userName ?? "Unknown",
-                                        image: (da.attendanceUserDTO?.imageURL) ?? "AdminProfile",
-                                        info: da.attendanceUserDTO?.info ?? "No Info",
-                                        date: da.createAt ?? "--/--/--",
-                                        checkInTime: da.checkIn ?? "--:--",
-                                        checkInStatus: checkInStatusText,
-                                        checkOutTime: da.checkOut ?? "--:--",
-                                        checkOutStatus: checkOutStatusText,
-                                        color: color
-                                    )
+                        if isLoading {
+                            ForEach(0..<5, id: \.self) { _ in
+                                SkeletonAttendanceCard(geometry: geometry)
                                     .padding(.horizontal)
                                     .padding(.bottom)
-                                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                                        if checkInStatusText.contains("Miss") {
-                                            Button {
-                                                selectedAttendanceID = da.attendanceID
-                                                isCheckInAction = true
-                                                showAlert = true
-                                            } label: {
-                                                Text(languageManager.localizedString(forKey: "check_in"))
-                                            }
-                                            .tint(Color.prime)
-                                        }
-                                    }
-                                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                        if checkOutStatusText.contains("Miss") {
-                                            Button {
-                                                selectedAttendanceID = da.attendanceID
-                                                isCheckInAction = false
-                                                showAlert = true
-                                            } label: {
-                                                Text(languageManager.localizedString(forKey: "check_out"))
-                                            }
-                                            .tint(Color.error)
-                                        }
-                                    }
                                     .listRowInsets(EdgeInsets())
                                     .listRowSeparator(.hidden)
                                     .listRowBackground(Color.clear)
-                                }
                             }
-                        }
-                        
-                        if displayData.isEmpty{
-                           EmptyCard()
-                               .frame(height: geometry.size.height)
-                               .listRowSeparator(.hidden)
-                               .listRowBackground(Color.clear)
+                        } else {
+                            let displayData = adminViewModel.searchText.isEmpty ?
+                                              (adminViewModel.adminPayload?.items ?? []) :
+                                              adminViewModel.filteredAttendanceData
+                            
+                            if !displayData.isEmpty {
+                                ForEach(displayData, id: \.attendanceID) { da in
+                                    let shouldDisplay = shouldDisplayUser(da)
+                                    
+                                    if shouldDisplay {
+                                        let checkInStatusEnum = AttendanceStatus(fromBackend: da.checkInStatus ?? "--", isCheckOut: false)
+                                        let checkOutStatusEnum = AttendanceStatus(fromBackend: da.checkOutStatus ?? "--", isCheckOut: true)
+                                        let hasCheckOut = !(da.checkOutStatus ?? "").isEmpty
+                                        let color = hasCheckOut ? checkOutStatusEnum.color : checkInStatusEnum.color
+                                        let checkInStatusText = checkInStatusEnum.text
+                                        let checkOutStatusText = hasCheckOut ? checkOutStatusEnum.text : checkOutStatusEnum.checkOutText
+                                        
+                                        AdminAttendanceCard(
+                                            fullName: da.attendanceUserDTO?.userName ?? "Unknown",
+                                            image: (da.attendanceUserDTO?.imageURL) ?? "AdminProfile",
+                                            info: da.attendanceUserDTO?.info ?? "No Info",
+                                            date: da.createAt ?? "--/--/--",
+                                            checkInTime: da.checkIn ?? "--:--",
+                                            checkInStatus: checkInStatusText,
+                                            checkOutTime: da.checkOut ?? "--:--",
+                                            checkOutStatus: checkOutStatusText,
+                                            color: color
+                                        )
+                                        .padding(.horizontal)
+                                        .padding(.bottom)
+                                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                                            if checkInStatusText.contains("Miss") {
+                                                Button {
+                                                    selectedAttendanceID = da.attendanceID
+                                                    isCheckInAction = true
+                                                    showAlert = true
+                                                } label: {
+                                                    Text(languageManager.localizedString(forKey: "check_in"))
+                                                }
+                                                .tint(Color.prime)
+                                            }
+                                        }
+                                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                            if checkOutStatusText.contains("Miss") {
+                                                Button {
+                                                    selectedAttendanceID = da.attendanceID
+                                                    isCheckInAction = false
+                                                    showAlert = true
+                                                } label: {
+                                                    Text(languageManager.localizedString(forKey: "check_out"))
+                                                }
+                                                .tint(Color.error)
+                                            }
+                                        }
+                                        .listRowInsets(EdgeInsets())
+                                        .listRowSeparator(.hidden)
+                                        .listRowBackground(Color.clear)
+                                    }
+                                }
+                            } else {
+                                EmptyCard()
+                                    .frame(height: geometry.size.height)
+                                    .listRowSeparator(.hidden)
+                                    .listRowBackground(Color.clear)
+                            }
                         }
                     }
                     .scrollIndicators(.hidden)
@@ -202,7 +220,9 @@ struct AdminAttendenceView: View {
             )
         }
         .task {
+            isLoading = true
             await adminViewModel.allAttendance()
+            isLoading = false
         }
     }
 }

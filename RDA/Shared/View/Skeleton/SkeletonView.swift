@@ -23,7 +23,7 @@ struct SkeletonView<S: Shape>: View {
                     let maxX = size.width + skeletonWidth + blurDiameter
                     
                     Rectangle()
-                        .fill(.gray)
+                        .fill(.gray.opacity(0.4))
                         .frame(width: skeletonWidth, height: size.height * 2)
                         .frame(height: size.height)
                         .blur(radius: blurRaduis)

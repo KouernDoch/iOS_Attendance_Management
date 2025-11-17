@@ -3,7 +3,7 @@
 //
 //// MARK: - Welcome
 //struct TodayRequestPerModel: Codable {
-//    let message, status, requestedTime: String
+//    let message, status, requestedgTime: String
 //    let payload: TodayRequestPerModelPayload
 //}
 //

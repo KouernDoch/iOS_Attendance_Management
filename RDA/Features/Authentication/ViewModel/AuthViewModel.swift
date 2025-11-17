@@ -23,6 +23,8 @@ final class AuthViewModel: ObservableObject {
     private let userInfoKey = "userInfo"
     private var cacellables = Set<AnyCancellable>()
     
+    
+    @StateObject var pinCodeViewModel = PinCodeViewModel()
     init() {
         setupValidation()
     }

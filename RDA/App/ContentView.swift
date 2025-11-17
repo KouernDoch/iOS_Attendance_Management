@@ -19,7 +19,7 @@ struct ContentView: View {
     let role: UserRoles = AuthViewModel().getUserRole()
     var biometricManager = BiometricManager.shared
     @State var showPin: Bool = false
-        
+    
     var body: some View {
         NavigationStack {
             ZStack {
@@ -53,8 +53,11 @@ struct ContentView: View {
             }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
-//                LocalNotificationManager.shared.askPermission(completion: <#(Bool) -> Void#>)
-//                LocalNotificationManager.shared.cancelNotifications()
+                //                LocalNotificationManager.shared.askPermission(completion: <#(Bool) -> Void#>)
+                //                LocalNotificationManager.shared.cancelNotifications()
+                Task{
+                    await pinCodeViewModel.checkStatus()
+                }
                 if role != .admin {
                     LocalNotificationManager.shared.scheduleReminders()
                 }

@@ -69,25 +69,3 @@ struct SetRule: View {
     SetRule()
         .environmentObject(LanguageManager.shared)
 }
-
-
-//DropDownMenu(
-//    isExpanded: Binding(
-//        get: { expandedPolicyId == policy.id },
-//        set: { isExpanded in
-//            if isExpanded {
-//                expandedPolicyId = policy.id
-//            } else {
-//                expandedPolicyId = nil
-//            }
-//        }
-//    ),
-//    hint: policy.policy,
-//    icon: policy.icon,
-//    policyInfo: policy.policyInfo,
-//    content: {
-//        DropDownContent(policy: policy.policyContent)
-//    }
-//)
-
-// file now composes modular sections; component implementations moved to their own files for maintainability

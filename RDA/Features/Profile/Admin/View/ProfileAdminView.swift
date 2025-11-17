@@ -6,32 +6,48 @@ struct ProfileAdminView: View{
     @StateObject var adminProfileViewModel = ProfileAdminViewModel()
     @StateObject var  policyViewModel = PolicyViewModel()
     @StateObject private var auth = Authentication.shared
+    @StateObject var alert = NativeAlertManager.shared
     @StateObject var authViewModel = AuthViewModel()
     
     @State var isShowChangeLanguage: Bool = false
     @State var expandedPolicyId: UUID? = nil
     @State var isShowSetRule: Bool = false
+    @State var isLogout: Bool = false
     @State var hint: String = "Select"
+    
     var role: UserRoles = .admin
     
         var body: some View {
         NavigationStack{
-            ScrollView{
-                VStack(alignment: .leading){
-                    ProfileContent(adminProfileViewModel: adminProfileViewModel, role: .admin)
-                    SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
-                    FormDownloadExcell()
-                        .padding(.bottom)
-                        .padding(.top, 8)
+            ZStack{
+                ScrollView{
+                    VStack(alignment: .leading){
+                        ProfileContent(adminProfileViewModel: adminProfileViewModel, role: .admin)
+                        SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
+                        FormDownloadExcell()
+                            .padding(.bottom)
+                            .padding(.top, 8)
+                    }
+                    .padding(.horizontal)
                 }
-                .padding(.horizontal)
-            }
-            .scrollIndicators(.hidden)
-            .task {
-                await adminProfileViewModel.loadAdminProfile()
-            }
-            .refreshable {
-                await adminProfileViewModel.loadAdminProfile()
+                .scrollIndicators(.hidden)
+                .task {
+                    await adminProfileViewModel.loadAdminProfile()
+                }
+                .refreshable {
+                    await adminProfileViewModel.loadAdminProfile()
+                }
+                if authViewModel.isLoading{
+                    ProgressView {
+                                HStack{
+                                    Image(systemName: "figure.run")
+                                    Text("Please wait..")
+                                }
+                                .foregroundStyle(Color.prime)
+                            }
+                    .controlSize(.regular)
+                    .tint(Color.prime)
+                }
             }
         }
         .toolbar {
@@ -51,11 +67,14 @@ struct ProfileAdminView: View{
                                 .frame(width: 38, height: 38)
                         }
                     }
-                    
+                   
                     Button(role: .destructive, action: {
-                        Task {
-                            await authViewModel.logout()
-                        }
+//                        isLogout = true
+                        alert.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_logout"), message: LanguageManager.shared.localizedString(forKey: "this_will_remove_all_your_cache_data"), confirmAction: {
+                            Task {
+                                await authViewModel.logout()
+                            }
+                        })
                     }) {
                         Label {
                             Text(LanguageManager.shared.localizedString(forKey: "sign_out"))
@@ -79,6 +98,7 @@ struct ProfileAdminView: View{
                 }
             }
         }
+        .nativeAlert(alert: $alert.alert)
         .navigationDestination(isPresented: $isShowSetRule) {
             SetRule()
         }
@@ -86,6 +106,6 @@ struct ProfileAdminView: View{
     }
 }
 #Preview {
-    ContentView()
+    ProfileAdminView()
         .environmentObject(LanguageManager.shared)
 }

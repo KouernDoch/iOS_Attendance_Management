@@ -35,6 +35,7 @@ struct SetRulesView: View {
 
 struct RulesRow: View {
     @EnvironmentObject var languageManager: LanguageManager
+    
     let title: String
     let subtitle: String
     var body: some View {
@@ -87,14 +88,9 @@ struct RuleEditorScreen: View {
                         }
                     }
                 }
-                Button(action: {}){
-                    Text(languageManager.localizedString(forKey: "Save rule"))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(Color.prime)
-                        .cornerRadius(10)
-                }
+                PrimaryButton(title: "Save rule", action: {
+                    
+                })
             }
             .padding()
         }
