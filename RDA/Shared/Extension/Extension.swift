@@ -15,7 +15,8 @@ extension String {
             "yyyy-MM-dd",   // e.g. "2020-11-20"
             "dd MMMM yyyy", // e.g. "10 November 2025"
             "dd MMM yyyy",  // e.g. "10 Nov 2025"
-            "EEEE, dd MMMM yyyy" // eg Friday, 31 October 2025
+            "EEEE, dd MMMM yyyy", // eg Friday, 31 October 2025
+            "dd-MM-yyyy"
         ]
         
         let outputFormatter = DateFormatter()
@@ -93,6 +94,40 @@ extension String {
         formatter.dateFormat = "EEEE, dd MMMM yyyy" // matches backend format
         formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter.date(from: self)
+    }
+    
+    func toRequestDutyDate() -> Date? {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "dd-MM-yyyy" // matches backend format
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter.date(from: self)
+    }
+    
+    func formattedDutyDate() -> String {
+        let possibleFormats = [
+            "yyyy-MM-dd",   // e.g. "2020-11-20"
+            "dd MMMM yyyy", // e.g. "10 November 2025"
+            "dd MMM yyyy",  // e.g. "10 Nov 2025"
+            "EEEE, dd MMMM yyyy", // eg Friday, 31 October 2025
+            "dd-MM-yyyy"
+        ]
+        
+        let outputFormatter = DateFormatter()
+        outputFormatter.dateFormat = "EEEE, dd MMMM yyyy" // → "Friday, 31 October 2025"
+        outputFormatter.locale = Locale(identifier: "en_US_POSIX")
+        
+        for format in possibleFormats {
+            let inputFormatter = DateFormatter()
+            inputFormatter.dateFormat = format
+            inputFormatter.locale = Locale(identifier: "en_US_POSIX")
+            
+            if let dateObject = inputFormatter.date(from: self) {
+                return outputFormatter.string(from: dateObject)
+            }
+        }
+        
+        // fallback if none match
+        return self
     }
 
 }

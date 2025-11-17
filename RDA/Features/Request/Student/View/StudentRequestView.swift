@@ -97,7 +97,6 @@ struct StudentRequestView : View {
                                             }
                                         }
                                     }
-
                                 }
                                 .padding(.vertical)
                                 .id(tabname)
