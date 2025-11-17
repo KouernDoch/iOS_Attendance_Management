@@ -31,7 +31,7 @@ struct CustomTab: View {
                 .fontWeight(isSelected ? .semibold : .medium)
                 .foregroundColor(isSelected ? .black : .gray)
                 .padding(.vertical, 15)
-//                .padding(.horizontal, 30)
+            //                .padding(.horizontal, 30)
                 .frame(maxWidth: .infinity)
                 .background(
                     RoundedRectangle(cornerRadius: 12)
@@ -78,4 +78,6 @@ struct CustomTab: View {
 
 
 #Preview {
+    RequestView(role: .admin)
+        .environmentObject(LanguageManager.shared)
 }

@@ -6,18 +6,23 @@ struct StaffPermissionTab: View {
     @ObservedObject var viewModel: StaffNotificationViewModel
     @State private var selectedNotification: StaffNotificationModel?
     @State private var userRoles: UserRoles = .staff
+    
+    @StateObject var permissionViewModel = PermissionViewModel()
 
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                VStack(spacing: 5){
+                VStack{
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
                     ) { index, notification in
                         Button {
+                            Task {
+                                await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
+                            }
                             permissionNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
@@ -54,6 +59,9 @@ struct StaffPermissionTab: View {
                     }
                 }
             }
+            .refreshable {
+                await viewModel.fetchAll()
+            }
             .onAppear {
                 permissionNoticBadge = notifications.filter { !$0.isRead }.count
             }
@@ -62,7 +70,11 @@ struct StaffPermissionTab: View {
             }
             .navigationDestination(item: $selectedNotification) { notification in
                 // Permission detail
-                EmptyView()
+                PermissionDetailRequestView(
+                    role: UserRoles.staff,
+                    permissionId: notification.relatedEntityId,
+                    permissionViewModel: permissionViewModel
+                )
             }
         }
 

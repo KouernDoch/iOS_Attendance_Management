@@ -248,14 +248,14 @@ class UserDefaultsManager: ObservableObject {
     func handleNotificationToggle(newValue: Bool, completion: @escaping (Bool) -> Void) {
         if newValue {
             // User wants to enable notifications
-            LocalNotificationManager.shared.getPermissionStatus { [weak self] currentStatus in
+            LocalNotificationManager.shared.getPermissionStatus { currentStatus in
                 if currentStatus {
                     print("Already authorized - scheduling reminders")
                     LocalNotificationManager.shared.scheduleReminders()
                     completion(true)
                 } else {
                     print("Requesting notification permission...")
-                    LocalNotificationManager.shared.askPermission { [weak self] granted in
+                    LocalNotificationManager.shared.askPermission { granted in
                         if granted {
                             print("Permission granted - scheduling reminders")
                             LocalNotificationManager.shared.scheduleReminders()
@@ -269,7 +269,7 @@ class UserDefaultsManager: ObservableObject {
             }
         } else {
             // User wants to disable notifications
-            print("🔕 Disabling notifications")
+            print(" Disabling notifications")
             LocalNotificationManager.shared.cancelNotifications()
             completion(true)
         }

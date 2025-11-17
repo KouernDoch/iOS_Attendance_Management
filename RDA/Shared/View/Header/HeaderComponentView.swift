@@ -52,7 +52,15 @@ struct HeaderComponentView: View {
                 }
             }
             .navigationDestination(isPresented: $showProfile, destination: {
-                //
+                Group{
+                    if userRoles == . admin {
+                        ProfileAdminView()
+                    }else if userRoles == .staff{
+                        ProfileStaffView()
+                    }else{
+                        ProfileStudentView()
+                    }
+                }
             })
             .task {
                 await profile.loadAdminProfile()

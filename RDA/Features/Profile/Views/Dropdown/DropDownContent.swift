@@ -1,11 +1,11 @@
 import SwiftUI
 struct DropDownContent: View {
-    @State var policy: [PolicyItem]
+    @State var policy: [RuleModelPolicyItem]?
     var body: some View {
         VStack(spacing: 16){
-            ForEach(policy) { policy in
-                VStack{
-                    PolicyContent(icon: policy.icon, content: policy.policyContent)
+            if let items = policy{
+                ForEach(items, id: \.icon) { policy in
+                    PolicyContent(icon: policy.icon , content: policy.content)
                 }
             }
         }

@@ -30,6 +30,12 @@ enum APIEndpoints {
     static var createPINCode: String{
         return "\(baseURL)/auths/create-pin"
     }
+    static var checkPINStatus: String{
+        return "\(baseURL)/auths/get-pin"
+    }
+    static func getAllRule()-> String{
+        return "\(baseURL)/rule?page=1&size=10&direction=ASC&ruleOf=STUDENT"
+    }
 
     // notification end-point
     static func notification(page: Int)-> String{
@@ -51,6 +57,12 @@ enum APIEndpoints {
     static func overtimeNotification(page: Int)-> String{
         return "\(baseURL)/notification?filter=OVERTIME&page=\(page)&size=10"
     }
+    static func updateNotificationStatus(notificationID: String) -> String {
+        return "\(baseURL)/notification/\(notificationID)/read"
+    }
+    static func updateNotificationStatusAll() -> String {
+        return "\(baseURL)/notification/read-all"
+    }
 
     // home screen student
     static var attendanceStatistics: String{
@@ -70,5 +82,10 @@ enum APIEndpoints {
     }
     static var checkout: String{
         return "\(baseURL)/attendanceV2/checkout"
+    }
+    
+//     homescreen admin
+    static func totayRequestPermission(page: Int, size: Int)-> String {
+        return "\(baseURL)/admin/permission/today-permission?page=\(page)&size=\(size)"
     }
 }

@@ -16,6 +16,7 @@ class AdminAttendanceViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var searchText: String = ""
     @Published var selectedMonth: String?
+    @Published var isLoading: Bool = false
     
     // Filtering state
     @Published var selectedFilters: Set<AttendanceStatus> = []
@@ -107,8 +108,7 @@ class AdminAttendanceViewModel: ObservableObject {
         if !searchText.isEmpty {
             let query = searchText.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
             filtered = filtered.filter { item in
-                (item.attendanceUserDTO?.userName?.lowercased().contains(query) ?? false) ||
-                (item.attendanceUserDTO?.info?.lowercased().contains(query) ?? false)
+                (item.attendanceUserDTO?.userName?.lowercased().contains(query) ?? false)
             }
         }
         
@@ -123,7 +123,6 @@ class AdminAttendanceViewModel: ObservableObject {
     
     func isStudentUser(_ item: AdminAttendanceItem) -> Bool {
         guard let info = item.attendanceUserDTO?.info else { return false }
-        // Students typically have class info
         let studentKeywords = ["Class", "Student"]
         return studentKeywords.contains(where: { info.contains($0) })
     }
@@ -175,15 +174,15 @@ extension AdminAttendanceViewModel {
     func formatDateSlash(_ dateString: String) -> String {
         let inputFormatter = DateFormatter()
         inputFormatter.locale = Locale(identifier: "en_US_POSIX")
-        inputFormatter.dateFormat = "dd MMMM yyyy"   // 👈 Change this to match your API format
+        inputFormatter.dateFormat = "dd MMMM yyyy"
         
         let outputFormatter = DateFormatter()
-        outputFormatter.dateFormat = "dd/MM/yyyy"  // 👈 Result format
+        outputFormatter.dateFormat = "dd/MM/yyyy"  
         
         if let date = inputFormatter.date(from: dateString) {
             return outputFormatter.string(from: date)
         } else {
-            return dateString // fallback if API date is already clean
+            return dateString
         }
     }
 

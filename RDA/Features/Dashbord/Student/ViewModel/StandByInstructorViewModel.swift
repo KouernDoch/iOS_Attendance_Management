@@ -4,13 +4,14 @@ import SwiftUI
 class StandByInstructorViewModel: ObservableObject {
     @Published var instructorID: String?
     
-    
     @Published var standByInstructor: StandbyInstructorResponse?
     
     @Published var standbyInstructorItem: StandbyInstructorResponsePayload?
     @Published var standbyInstructorItemWithStdent: [StandbyInstructorResponseStudentOvertime] = []
     @Published var standbyInstructorResponseStudentOvertime: [InstructorResponse] = []
     @Published var instructorResponse: [StandbyInstructorResponseStudentOvertime] = []
+    
+    @Published var standByInstructorByIdResponse: StandByInstructorByIdModelPayload?
     
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
@@ -39,6 +40,7 @@ class StandByInstructorViewModel: ObservableObject {
             if response.status == "OK"{
 //                standbyInstructorResponseStudentOvertime = response.payload as! [InstructorResponse]
                 instructorResponse = response.payload.studentsWithOvertime
+//                standByInstructorByIdResponse = response.payload
                 isLoading = false
             }
         }catch{

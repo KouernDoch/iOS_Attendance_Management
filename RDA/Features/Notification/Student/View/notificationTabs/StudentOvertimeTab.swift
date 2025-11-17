@@ -6,19 +6,22 @@ struct StudentOvertimeTab: View {
     @ObservedObject var viewModel: StudentNotificationViewModel
     @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
+    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
     
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                VStack(spacing: 5){
+                VStack{
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
                     ) { index, notification in
                         Button {
-                            // notifications[index].isRead = true
+                            Task {
+                                await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
+                            }
                             overtimeNoticBadge = notifications
                                 .filter { !$0.isRead }.count
                             selectedNotification = notification
@@ -56,6 +59,9 @@ struct StudentOvertimeTab: View {
                     }
                 }
             }
+            .refreshable {
+                await viewModel.fetchAll()
+            }
             .onAppear {
                 overtimeNoticBadge = notifications.filter { !$0.isRead }.count
             }
@@ -64,7 +70,10 @@ struct StudentOvertimeTab: View {
             }
             .navigationDestination(item: $selectedNotification) { notification in
                 // Overtime detail 
-                EmptyView()
+                OvertimeDetailRequestView(
+                    role: "student",
+                    overtimeId: notification.relatedEntityId,
+                    overtimeViewModel: overtimeViewModel)
             }
         }
 

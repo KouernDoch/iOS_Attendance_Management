@@ -7,19 +7,24 @@ struct AdminPermissionTab: View {
     @State private var selectedNotification: AdminNotificationModel?
     @State private var userRoles: UserRoles = .student
     
+    @StateObject var permissionViewModel = PermissionViewModel()
+
     var body: some View {
-        if notifications.isEmpty{
+        if notifications.isEmpty {
             NoneNotification()
-        }else{
-            ScrollView(.vertical, showsIndicators: false){
-                VStack(spacing: 5){
+        } else {
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack{
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
                     ) { index, notification in
                         Button {
-//                            notifications[index].isRead = true
-                            permissionNoticBadge = notifications.filter { !$0.isRead }.count
+                            Task {
+                                await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
+                            }
+                            permissionNoticBadge =
+                                notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
                             NotificationCard(
@@ -41,12 +46,17 @@ struct AdminPermissionTab: View {
                             HStack {
                                 if viewModel.isLoadingMore {
                                     ProgressView()
-                                        .progressViewStyle(CircularProgressViewStyle())
+                                        .progressViewStyle(
+                                            CircularProgressViewStyle()
+                                        )
                                         .scaleEffect(0.8)
                                 }
-                                Text(viewModel.isLoadingMore ? "Loading..." : "See More")
-                                    .font(.system(size: 16, weight: .medium))
-                                    .foregroundColor(.blue)
+                                Text(
+                                    viewModel.isLoadingMore
+                                        ? "Loading..." : "See More"
+                                )
+                                .font(.system(size: 16, weight: .medium))
+                                .foregroundColor(.blue)
                             }
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
@@ -55,14 +65,23 @@ struct AdminPermissionTab: View {
                     }
                 }
             }
+            .refreshable {
+                await viewModel.fetchAll()
+            }
             .onAppear {
                 permissionNoticBadge = notifications.filter { !$0.isRead }.count
             }
             .onChange(of: notifications) {
                 permissionNoticBadge = notifications.filter { !$0.isRead }.count
             }
-            .navigationDestination(item: $selectedNotification) { notification in
-//                OvertimeDetailRequestView(role: userRoles, mockDataViewModel: mockDataViewModel)
+            .navigationDestination(item: $selectedNotification) {
+                notification in
+                // Permission
+                PermissionDetailRequestView(
+                    role: UserRoles.admin,
+                    permissionId: notification.relatedEntityId,
+                    permissionViewModel: permissionViewModel
+                )
             }
         }
 

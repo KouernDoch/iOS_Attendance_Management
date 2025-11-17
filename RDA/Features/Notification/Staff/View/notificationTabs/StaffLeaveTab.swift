@@ -7,17 +7,22 @@ struct StaffLeaveTab: View {
     @State private var selectedNotification: StaffNotificationModel?
     @State private var userRoles: UserRoles = .staff
     
+    @StateObject var leaveViewModel = LeaveRequestViewModel()
+    
     var body: some View {
         if notifications.isEmpty{
             NoneNotification()
         }else{
             ScrollView(.vertical, showsIndicators: false){
-                VStack(spacing: 5){
+                VStack{
                     ForEach(
                         Array(notifications.enumerated()),
                         id: \.element.notificationID
                     ) { index, notification in
                         Button {
+                            Task {
+                                await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
+                            }
                             leaveNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
@@ -59,6 +64,9 @@ struct StaffLeaveTab: View {
                     }
                 }
             }
+            .refreshable {
+                await viewModel.fetchAll()
+            }
             .onAppear {
                 leaveNoticBadge = notifications.filter { !$0.isRead }.count
             }
@@ -67,7 +75,11 @@ struct StaffLeaveTab: View {
             }
             .navigationDestination(item: $selectedNotification) { notification in
                 // Leave detail view
-                EmptyView()
+                LeaveDetailRequestView(
+                    role: UserRoles.staff,
+                    leaveId: notification.relatedEntityId,
+                    leaveViewModel: leaveViewModel
+                )
             }
         }
     }

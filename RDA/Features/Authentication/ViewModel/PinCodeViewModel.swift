@@ -18,6 +18,8 @@ class PinCodeViewModel : ObservableObject {
     @Published var isSetPinCode : Bool = false
     @Published var isUnlocked: Bool = false
     
+    @Published var hasPIN: Bool = false
+    
     private var cancellables = Set<AnyCancellable>()
     
     init() {
@@ -56,6 +58,7 @@ class PinCodeViewModel : ObservableObject {
         isLoading = true
         do {
             let response = try await UserService.shared.createPIN(pin: pinCode, confirmPIN: pinCode)
+            print("Status code: \(response.status)")
             if response.status == "OK"{
                 print("Your create or update PIN success")
                 isVerified = true
@@ -70,6 +73,23 @@ class PinCodeViewModel : ObservableObject {
         isLoading = false
         
     }
+    
+    func checkStatus() async{
+        isLoading = true
+        do{
+            let response = try await UserService.shared.checkStatus()
+            print("\(response.message ?? "")")
+            if response.status == "OK"{
+                hasPIN = true
+            }
+        }catch{
+            errorMessage = error.localizedDescription
+            print("eror: \(error.localizedDescription)")
+            hasPIN = false
+        }
+        isLoading = false
+    }
+    
     
     func addValue(_value: Int) {
         let maxLength = 6

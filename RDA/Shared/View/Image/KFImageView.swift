@@ -1,14 +1,19 @@
-import SwiftUI
 import Kingfisher
-
+import SwiftUI
 struct KFImageView: View {
     var imageUrl: String
     var size: CGFloat = 65
     var cornerRadius: CGFloat = .infinity
     var showShadow: Bool = false
+    var fillContainer: Bool = false
+    
+    private var clampedSize: CGFloat {
+        guard size.isFinite && size > 0 else { return 65 }
+        return size
+    }
     
     private var validCornerRadius: CGFloat {
-        cornerRadius == .infinity ? size / 2 : cornerRadius
+        cornerRadius == .infinity ? clampedSize / 2 : cornerRadius
     }
 
     var body: some View {
@@ -17,14 +22,20 @@ struct KFImageView: View {
                 SkeletonView(
                     shape: RoundedRectangle(cornerRadius: validCornerRadius)
                 )
-                .frame(width: size, height: size)
+                .frame(width: fillContainer ? nil : clampedSize,
+                       height: fillContainer ? nil : clampedSize)
+                .frame(maxWidth: fillContainer ? .infinity : nil,
+                       maxHeight: fillContainer ? .infinity : nil)
             }
             .onFailure { error in
                 print("Error loading image: \(error)")
             }
             .resizable()
             .scaledToFill()
-            .frame(width: size, height: size)
+            .frame(width: fillContainer ? nil : clampedSize,
+                   height: fillContainer ? nil : clampedSize)
+            .frame(maxWidth: fillContainer ? .infinity : nil,
+                   maxHeight: fillContainer ? .infinity : nil)
             .clipShape(RoundedRectangle(cornerRadius: validCornerRadius))
             .shadow(radius: showShadow ? 4 : 0)
     }

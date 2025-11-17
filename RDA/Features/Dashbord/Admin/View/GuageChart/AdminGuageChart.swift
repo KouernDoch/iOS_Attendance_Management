@@ -1,7 +1,7 @@
 import SwiftUI
 struct AdminGaugeChartView: View {
-    let value: Double
-    let maxValue: Double
+    var value: Int
+    var maxValue: Int
     let backgroundColor: Color
     let foregroundColor: Color
     let showValue: Bool
@@ -10,8 +10,8 @@ struct AdminGaugeChartView: View {
     @State private var animatedValue: Double = 0
     
     init(
-        value: Double,
-        maxValue: Double = 100,
+        value: Int,
+        maxValue: Int = 100,
         backgroundColor: Color = Color.gray.opacity(0.3),
         foregroundColor: Color = Color.gray,
         showValue: Bool = true,
@@ -38,7 +38,7 @@ struct AdminGaugeChartView: View {
                 Circle()
                     .stroke(backgroundColor, lineWidth: lineWidth)
                 Circle()
-                    .trim(from: 0, to: animatedValue / maxValue)
+                    .trim(from: 0, to: animatedValue / Double(maxValue))
                     .stroke(
                         foregroundColor,
                         style: StrokeStyle(
@@ -62,9 +62,9 @@ struct AdminGaugeChartView: View {
                     }
                 }
             }
-            .onAppear {
+            .onChange(of: value) {
                 withAnimation(.easeInOut(duration: 1.0)) {
-                    animatedValue = value
+                    animatedValue = Double(value)
                 }
             }
         }
@@ -74,11 +74,14 @@ struct AdminGaugeChartView: View {
 
 struct AdminMultiGaugeView: View {
     @EnvironmentObject var languageManager: LanguageManager
-
-    let totalStudents: Double = 100
-    let lateCount: Double = 12
-    let absentCount: Double = 5
     
+    @StateObject var adminStatisticViewModel = AdminStatisticViewModel()
+
+//    let totalStudents: Double = 100
+//    let lateCount: Double = 12
+//    let absentCount: Double = 5
+    
+
     //color
     let presentColor: Color = Color(red: 123/255, green: 221/255, blue: 123/255)
     let lateColor: Color = Color(red: 0xFF/255, green: 0xA9/255, blue: 0x62/255)
@@ -93,15 +96,15 @@ struct AdminMultiGaugeView: View {
     
     var body: some View {
         
-        let presentCount: Double = totalStudents - (lateCount + absentCount)
-
-//        GeometryReader { geo in
             VStack(alignment: .center){
                 Group {
                     HStack(alignment: .center, spacing: 16) {
                         AdminGaugeChartView(
-                            value: presentCount,
-                            maxValue: totalStudents,
+//                            value: adminStatisticViewModel.adminStatisticModelPayload?.adminStats.studentPresent ?? 0,
+//                            maxValue: adminStatisticViewModel.adminStatisticModelAdminStats?.totalStudent ?? 0,
+                            
+                            value: adminStatisticViewModel.filteredStats?.studentPresent ?? 0,
+                            maxValue: adminStatisticViewModel.filteredStats?.totalStudent ?? 0,
                             backgroundColor: presentBGColor,
                             foregroundColor: presentColor,
                             valueColor: presentColor,
@@ -109,17 +112,17 @@ struct AdminMultiGaugeView: View {
                         )
                         
                         AdminGaugeChartView(
-                            value: lateCount,
-                            maxValue: totalStudents,
+                            value: adminStatisticViewModel.filteredStats?.studentLate ?? 0,
+                            maxValue: adminStatisticViewModel.filteredStats?.totalStudent ?? 0,
                             backgroundColor: lateBGColor,
                             foregroundColor: lateColor,
                             valueColor: lateColor,
                             statusLabel: languageManager.localizedString(forKey: "late")
                         )
-                        
+
                         AdminGaugeChartView(
-                            value: absentCount,
-                            maxValue: totalStudents,
+                            value: adminStatisticViewModel.filteredStats?.studentAbsent ?? 0,
+                            maxValue: adminStatisticViewModel.filteredStats?.totalStudent ?? 0,
                             backgroundColor: absentBGColor,
                             foregroundColor: absentColor,
                             valueColor: absentColor,
@@ -140,11 +143,15 @@ struct AdminMultiGaugeView: View {
                         .stroke(Color.gray.opacity(0.3), lineWidth: 1)
                 )
             }
+            .task {
+                await adminStatisticViewModel.fetchAdminStatistic()
+            }
         }
 //    }
 }
 
-//#Preview {
-//    ContentView()
-//        .environmentObject(LanguageManager.shared)
-//}
+#Preview {
+    ContentView()
+        .environmentObject(LanguageManager.shared)
+}
+//Text(" Present \(adminStatisticViewModel.adminStatisticModelPayload?.adminStats.studentPresent)")

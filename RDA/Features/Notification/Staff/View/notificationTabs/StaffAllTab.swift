@@ -7,40 +7,45 @@ struct StaffAllTab: View {
     @ObservedObject var viewModel: StaffNotificationViewModel
     @State private var selectedNotification: StaffNotificationModel?
     @State private var userRoles: UserRoles = .staff
+    
+    @StateObject var leaveViewModel = LeaveRequestViewModel()
+    @StateObject var permissionViewModel = PermissionViewModel()
+    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
 
     var body: some View {
         if isLoading {
             VStack {
-                Spacer()
-                ProgressView()
-                    .scaleEffect(1.5)
-                Spacer()
+                NotificationSkeletonView()
             }
-        }else {
+        } else {
             if notifications.isEmpty {
                 NoneNotification()
             } else {
-                ScrollView(.vertical, showsIndicators:  false){
-                    VStack(spacing: 5){
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack {
                         ForEach(
                             Array(notifications.enumerated()),
                             id: \.element.notificationID
                         ) { index, notification in
                             Button {
-                                //  notifications[index].isRead = true
-                                allNoticBadge = notifications.filter { !$0.isRead }.count
+                                Task {
+                                    await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
+                                }
+                                allNoticBadge =
+                                    notifications.filter { !$0.isRead }.count
                                 selectedNotification = notification
                             } label: {
                                 NotificationCard(
                                     description: notification.message,
                                     userName: notification.sender.userName,
-                                    userProfile: notification.sender.imageURL ?? "",
+                                    userProfile: notification.sender.imageURL
+                                        ?? "",
                                     timeStemp: notification.createdAt,
                                     isRead: notification.isRead
                                 )
                             }
                         }
-                        
+
                         // See More button
                         if viewModel.hasMoreAll {
                             Button {
@@ -51,12 +56,17 @@ struct StaffAllTab: View {
                                 HStack {
                                     if viewModel.isLoadingMore {
                                         ProgressView()
-                                            .progressViewStyle(CircularProgressViewStyle())
+                                            .progressViewStyle(
+                                                CircularProgressViewStyle()
+                                            )
                                             .scaleEffect(0.8)
                                     }
-                                    Text(viewModel.isLoadingMore ? "Loading..." : "See More")
-                                        .font(.system(size: 16, weight: .medium))
-                                        .foregroundColor(.blue)
+                                    Text(
+                                        viewModel.isLoadingMore
+                                            ? "Loading..." : "See More"
+                                    )
+                                    .font(.system(size: 16, weight: .medium))
+                                    .foregroundColor(.blue)
                                 }
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 16)
@@ -65,12 +75,37 @@ struct StaffAllTab: View {
                         }
                     }
                 }
+                .refreshable {
+                    await viewModel.fetchAll()
+                }
                 .onAppear {
                     allNoticBadge = notifications.filter { !$0.isRead }.count
                 }
-                .navigationDestination(item: $selectedNotification) { notification in
-                    // Notification detail 
-                    EmptyView()
+                .navigationDestination(item: $selectedNotification) {
+                    notification in
+                    // Notification detail
+                    switch notification.notificationType {
+                    case "LEAVE":
+                        LeaveDetailRequestView(
+                            role: UserRoles.staff,
+                            leaveId: notification.notificationID,
+                            leaveViewModel: leaveViewModel
+                        )
+                    case "PERMISSION":
+                        PermissionDetailRequestView(
+                            role: UserRoles.staff,
+                            permissionId: notification.relatedEntityId,
+                            permissionViewModel: permissionViewModel
+                        )
+                    case "OVERTIME":
+                        OvertimeDetailRequestView(
+                            role: "staff",
+                            overtimeId: notification.relatedEntityId,
+                            overtimeViewModel: overtimeViewModel
+                        )
+                    default:
+                        EmptyView()
+                    }
                 }
             }
         }
