@@ -37,4 +37,9 @@ protocol AttendanceServiceProtocol {
     ) async throws -> AdminAttendanceResponse
     
     func getRoleFilterAttendance(role: String) async throws -> AdminAttendanceResponse
+    
+    func adminCheckin(attendanceID: String) async throws -> AdminAttendanceResponse
+    
+    func adminCheckout(attendanceID: String) async throws -> AdminAttendanceResponse
+
 }

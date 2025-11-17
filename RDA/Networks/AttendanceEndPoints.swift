@@ -73,4 +73,12 @@ enum AttendanceEndPoints {
         components.queryItems = queryItems
         return components.url?.absoluteString ?? "\(baseURL)/attendanceV2/admin/all"
     }
+    
+    static var adminCheckin: String {
+            return "\(baseURL)/attendanceV2/checkin"
+        }
+        
+    static var adminCheckout: String {
+            return "\(baseURL)/attendanceV2/checkout"
+    }
 }

@@ -18,9 +18,12 @@ class AdminAttendanceViewModel: ObservableObject {
     @Published var selectedMonth: String?
     @Published var isLoading: Bool = false
     
-    // Filtering state
     @Published var selectedFilters: Set<AttendanceStatus> = []
     @Published var filteredAttendanceData: [AdminAttendanceItem] = []
+    
+    @Published var isProcessingAction = false
+    @Published var actionError: String?
+    @Published var actionSuccessMessage: String?
     
     init() {}
     
@@ -65,6 +68,45 @@ class AdminAttendanceViewModel: ObservableObject {
         } catch {
             errorMessage = error.localizedDescription
             print("Month filter error:", error.localizedDescription)
+        }
+    }
+    
+    
+    func performAdminCheckIn(attendanceID: String) async {
+        await performAdminAction(attendanceID: attendanceID, isCheckIn: true)
+    }
+    
+    func performAdminCheckOut(attendanceID: String) async {
+        await performAdminAction(attendanceID: attendanceID, isCheckIn: false)
+    }
+    
+    private func performAdminAction(attendanceID: String, isCheckIn: Bool) async {
+        isProcessingAction = true
+        actionError = nil
+        actionSuccessMessage = nil
+        
+        do {
+            let response: AdminAttendanceResponse
+            
+            if isCheckIn {
+                response = try await AttendanceService.shared.adminCheckin(attendanceID: attendanceID)
+            } else {
+                response = try await AttendanceService.shared.adminCheckout(attendanceID: attendanceID)
+            }
+            
+            actionSuccessMessage =  response.error ?? (isCheckIn ? "Check-in successful" : "Check-out successful")
+            
+            await allAttendance()
+            
+            isProcessingAction = false
+            
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            actionSuccessMessage = nil
+            
+        } catch {
+            isProcessingAction = false
+            actionError = error.localizedDescription
+            print("Admin action error:", error.localizedDescription)
         }
     }
     
@@ -126,58 +168,17 @@ class AdminAttendanceViewModel: ObservableObject {
         let studentKeywords = ["Class", "Student"]
         return studentKeywords.contains(where: { info.contains($0) })
     }
-    
-    func updateCheckInTime(for attendanceId: String, to time: String) {
-        guard var response = data,
-              var payload = response.payload,
-              var items = payload.items else {
-            return
-        }
-        
-        if let index = items.firstIndex(where: { $0.attendanceID == attendanceId }) {
-            var updatedItem = items[index]
-            updatedItem.checkIn = time
-            items[index] = updatedItem
-            
-            payload.items = items
-            response.payload = payload
-            data = response
-            adminPayload = payload
-            applyLocalFilters()
-        }
-    }
-
-    func updateCheckOutTime(for attendanceId: String, to time: String) {
-        guard var response = data,
-              var payload = response.payload,
-              var items = payload.items else {
-            return
-        }
-        
-        if let index = items.firstIndex(where: { $0.attendanceID == attendanceId }) {
-            var updatedItem = items[index]
-            updatedItem.checkOut = time
-            items[index] = updatedItem
-
-            payload.items = items
-            response.payload = payload
-            data = response
-            adminPayload = payload
-            applyLocalFilters()
-        }
-    }
 }
 
 extension AdminAttendanceViewModel {
     
-
     func formatDateSlash(_ dateString: String) -> String {
         let inputFormatter = DateFormatter()
         inputFormatter.locale = Locale(identifier: "en_US_POSIX")
         inputFormatter.dateFormat = "dd MMMM yyyy"
         
         let outputFormatter = DateFormatter()
-        outputFormatter.dateFormat = "dd/MM/yyyy"  
+        outputFormatter.dateFormat = "dd/MM/yyyy"
         
         if let date = inputFormatter.date(from: dateString) {
             return outputFormatter.string(from: date)
@@ -185,7 +186,6 @@ extension AdminAttendanceViewModel {
             return dateString
         }
     }
-
     
     func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()

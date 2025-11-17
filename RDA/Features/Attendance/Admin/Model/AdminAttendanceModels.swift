@@ -83,6 +83,7 @@ import SwiftUI
 
 struct AdminAttendanceResponse: Codable {
     var payload: AdminPayload?
+    var error : String?
 }
 
 struct AdminPayload: Codable {
