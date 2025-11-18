@@ -2,7 +2,7 @@
 //  AttendanceViewModel.swift
 //  RDA
 //
-//  Created by sovanara  on 15/10/25.
+//  Created by sovanara on 15/10/25.
 //
 
 import Foundation
@@ -18,9 +18,12 @@ class AdminAttendanceViewModel: ObservableObject {
     @Published var selectedMonth: String?
     @Published var isLoading: Bool = false
     
-    // Filtering state
     @Published var selectedFilters: Set<AttendanceStatus> = []
     @Published var filteredAttendanceData: [AdminAttendanceItem] = []
+    
+    @Published var isProcessingAction = false
+    @Published var actionError: String?
+    @Published var actionSuccessMessage: String?
     
     init() {}
     
@@ -30,10 +33,8 @@ class AdminAttendanceViewModel: ObservableObject {
             data = response
             adminPayload = response.payload
             applyLocalFilters()
-            print("All attendance loaded successfully")
         } catch {
             errorMessage = error.localizedDescription
-            print("Fetch error:", error.localizedDescription)
         }
     }
     
@@ -61,11 +62,41 @@ class AdminAttendanceViewModel: ObservableObject {
             data = response
             adminPayload = response.payload
             applyLocalFilters()
-            print("Filtered by month: \(month) (\(selectedMonth ?? ""))")
         } catch {
             errorMessage = error.localizedDescription
-            print("Month filter error:", error.localizedDescription)
         }
+    }
+    
+    func swipeForUpdateCheckIn(_ attendanceID: String) async {
+        isProcessingAction = true
+        actionError = nil
+        actionSuccessMessage = nil
+        
+        do {
+            let response = try await AttendanceService.shared.swipeToUpdateCheckIn(attendanceID: attendanceID)
+            actionSuccessMessage = response.error
+            await allAttendance()
+        } catch {
+            actionError = error.localizedDescription
+        }
+        
+        isProcessingAction = false
+    }
+    
+    func swipeForUpdateCheckOut(_ attendanceID: String) async {
+        isProcessingAction = true
+        actionError = nil
+        actionSuccessMessage = nil
+        
+        do {
+            let response = try await AttendanceService.shared.swipeToUpdateCheckOut(attendanceID: attendanceID)
+            actionSuccessMessage = response.error
+            await allAttendance()
+        } catch {
+            actionError = error.localizedDescription
+        }
+        
+        isProcessingAction = false
     }
     
     func applyFilters(
@@ -88,7 +119,6 @@ class AdminAttendanceViewModel: ObservableObject {
             applyLocalFilters()
         } catch {
             errorMessage = error.localizedDescription
-            print("Apply filters error:", error.localizedDescription)
         }
     }
     
@@ -126,58 +156,17 @@ class AdminAttendanceViewModel: ObservableObject {
         let studentKeywords = ["Class", "Student"]
         return studentKeywords.contains(where: { info.contains($0) })
     }
-    
-    func updateCheckInTime(for attendanceId: String, to time: String) {
-        guard var response = data,
-              var payload = response.payload,
-              var items = payload.items else {
-            return
-        }
-        
-        if let index = items.firstIndex(where: { $0.attendanceID == attendanceId }) {
-            var updatedItem = items[index]
-            updatedItem.checkIn = time
-            items[index] = updatedItem
-            
-            payload.items = items
-            response.payload = payload
-            data = response
-            adminPayload = payload
-            applyLocalFilters()
-        }
-    }
-
-    func updateCheckOutTime(for attendanceId: String, to time: String) {
-        guard var response = data,
-              var payload = response.payload,
-              var items = payload.items else {
-            return
-        }
-        
-        if let index = items.firstIndex(where: { $0.attendanceID == attendanceId }) {
-            var updatedItem = items[index]
-            updatedItem.checkOut = time
-            items[index] = updatedItem
-
-            payload.items = items
-            response.payload = payload
-            data = response
-            adminPayload = payload
-            applyLocalFilters()
-        }
-    }
 }
 
 extension AdminAttendanceViewModel {
     
-
     func formatDateSlash(_ dateString: String) -> String {
         let inputFormatter = DateFormatter()
         inputFormatter.locale = Locale(identifier: "en_US_POSIX")
         inputFormatter.dateFormat = "dd MMMM yyyy"
         
         let outputFormatter = DateFormatter()
-        outputFormatter.dateFormat = "dd/MM/yyyy"  
+        outputFormatter.dateFormat = "dd/MM/yyyy"
         
         if let date = inputFormatter.date(from: dateString) {
             return outputFormatter.string(from: date)
@@ -185,7 +174,6 @@ extension AdminAttendanceViewModel {
             return dateString
         }
     }
-
     
     func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()

@@ -303,6 +303,6 @@ struct StaffLeaveDetailRequestView: View {
     NavigationStack{
         StaffLeaveDetailRequestView(role: UserRoles.staff,leaveId: "", leaveViewModel: StaffLeaveRequestViewModel())
             .environmentObject(LanguageManager.shared)
-            //.preferredColorScheme(.dark)
+            
     }
 }

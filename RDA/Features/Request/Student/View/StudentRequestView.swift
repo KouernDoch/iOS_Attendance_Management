@@ -34,6 +34,20 @@ struct StudentRequestView : View {
    
     @State private var refreshID = UUID()
     
+    func dateDifferenceInDays(start: String, end: String) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"  // adjust depending on your API
+        
+        guard let startDate = formatter.date(from: start),
+              let endDate = formatter.date(from: end) else {
+            return "N/A"
+        }
+        
+        let diff = Calendar.current.dateComponents([.day], from: startDate, to: endDate).day ?? 0
+        return "\(abs(diff)) days"
+    }
+
+    
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -68,7 +82,7 @@ struct StudentRequestView : View {
                                             NavigationLink(
                                                 destination: LeaveDetailRequestView(role: userRoles, status: item.statusType, leaveId: item.leaveID, leaveViewModel: leaveViewModel)
                                             ){
-                                                CustomRequestCard(title: "Leave Request",desc: item.reason,date: item.startedDate,time: item.endedDate, status: .constant(item.statusType), iconUrl: "calendar")
+                                                CustomRequestCard(title: "Leave Request",desc: item.reason,date: item.startedDate,time: dateDifferenceInDays(start: item.startedDate, end: item.endedDate), status: .constant(item.statusType))
                                             }
                                         }
                                     }

@@ -8,6 +8,8 @@ struct VerifyOTP: View {
     
 //    @State var otpText: String = ""
     @FocusState var isKeyboardShowing: Bool
+    
+    @ObservedObject var forgotPasswordViewModel: ForgotPasswordViewModel
     var body: some View {
         VStack(alignment: .leading, spacing: 16){
             VStack(alignment: .leading, spacing: 12){
@@ -61,7 +63,9 @@ struct VerifyOTP: View {
                                                                                                                  size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                 .opacity(0.4)
                 LinkButton(title: "Resend OTP"){
-                    
+                    Task{
+                        await forgotPasswordViewModel.forgotPassword()
+                    }
                 }
             }
             Spacer()
@@ -111,10 +115,6 @@ struct VerifyOTP: View {
     }
 }
 
-#Preview{
-    VerifyOTP()
-        .environmentObject(LanguageManager())
-}
 extension String {
     mutating func limit(_ length: Int) {
         if count > length {
