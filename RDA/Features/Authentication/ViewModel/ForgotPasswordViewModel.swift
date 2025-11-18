@@ -19,7 +19,7 @@ class ForgotPasswordViewModel: ObservableObject {
     private func setupValidation() {
         $email
             .dropFirst()
-            .debounce(for: .seconds(1), scheduler: RunLoop.main)
+            .debounce(for: .seconds(0.3), scheduler: RunLoop.main)
             .removeDuplicates()
             .map { email -> Bool in
                 guard !email.isEmpty else { return true } // not error when empty
