@@ -26,13 +26,27 @@ struct StaffRequestView : View {
     @StateObject var permissionViewModel : StaffPermissionViewModel = StaffPermissionViewModel()
     
     @StateObject var leaveViewModel: StaffLeaveRequestViewModel = StaffLeaveRequestViewModel()
-    
+
     @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
-    
+
     @StateObject var staffOvertimeViewModel: StaffOvertimeViewModel = StaffOvertimeViewModel()
     
     @State private var refreshID = UUID()
     
+    func dateDifferenceInDays(start: String, end: String) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"  // adjust depending on your API
+
+        guard let startDate = formatter.date(from: start),
+              let endDate = formatter.date(from: end) else {
+            return "N/A"
+        }
+
+        let diff = Calendar.current.dateComponents([.day], from: startDate, to: endDate).day ?? 0
+        return "\(abs(diff)) days"
+    }
+
+
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -71,7 +85,7 @@ struct StaffRequestView : View {
                                             NavigationLink(
                                                 destination: StaffLeaveDetailRequestView(role: role, status: item.statusType, leaveId: item.leaveID, leaveViewModel: leaveViewModel)
                                             ){
-                                                CustomRequestCard(title: item.leaveType,desc: item.reason,date: item.startedDate,time: item.endedDate, status: .constant(item.statusType), iconUrl: "calendar")
+                                                CustomRequestCard(title: item.leaveType,desc: item.reason,date: item.startedDate,time: dateDifferenceInDays(start: item.startedDate, end: item.endedDate), status: .constant(item.statusType))
                                             }
                                         }
                                     }
@@ -201,7 +215,8 @@ struct StaffRequestView : View {
                                 showLeaveRequest: $showLeaveRequest,
                                 showPermissionRequest: $showPermissionRequest,
                                 role: role, permissionViewModel: permissionViewModel,
-                                leaveViewModel: leaveViewModel
+                                leaveViewModel: leaveViewModel,
+                                overtimeViewModel: staffOvertimeViewModel
                             )
                             .offset(y: 35)
                         }
@@ -217,6 +232,9 @@ struct StaffRequestView : View {
                 leaveViewModel.getAllLeaveRequest()
             }
             .task {
+                await staffOvertimeViewModel.getStaffOvertime()
+            }
+            .refreshable {
                 await staffOvertimeViewModel.getStaffOvertime()
             }
         }

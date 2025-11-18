@@ -27,6 +27,7 @@ struct StaffPopupButton: View {
 
     @ObservedObject var permissionViewModel: StaffPermissionViewModel
     @ObservedObject var leaveViewModel: StaffLeaveRequestViewModel
+    @ObservedObject var overtimeViewModel: StaffOvertimeViewModel
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             
@@ -122,7 +123,7 @@ struct StaffPopupButton: View {
         }
         .fullScreenCover(isPresented: $showOvertimeRequest) {
             NavigationStack{
-                StaffOvertimeRequestView()
+                StaffOvertimeRequestView(staffOvertimeViewModel: overtimeViewModel)
             }
         }
         .fullScreenCover(isPresented: $showLeaveRequest) {

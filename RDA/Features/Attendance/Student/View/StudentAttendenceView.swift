@@ -53,8 +53,9 @@ struct StudentAttendenceView: View {
                             .padding(.horizontal)
                             
                             if studentViewModel.isLoading {
-                                ProgressView()
-                                    .frame(maxWidth: .infinity, maxHeight: geometry.size.height * 0.5)
+                                ForEach(0..<5, id: \.self) { _ in
+                                    StudentAttendanceCardSkreleton(geometry: geometry)
+                                }
                             } else {
                                 LazyVStack(spacing: 12) {
                                     if !studentViewModel.filteredAttendanceData.isEmpty {

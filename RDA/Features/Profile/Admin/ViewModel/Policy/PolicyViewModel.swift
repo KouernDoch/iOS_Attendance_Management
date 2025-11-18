@@ -13,18 +13,26 @@ final class PolicyViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
     
+    private var loadTask: Task<Void, Never>?
+    
     func getAllRule() async{
-        isLoading = true
-        do{
-            let response = try await RuleService.shared.getAllRule()
-            if response.status == "OK"{
-                ruleModel = response
-                ruleModelPayload = response.payload
+        loadTask?.cancel()
+        loadTask = Task{
+            isLoading = true
+            errorMessage = nil
+            do{
+                let response = try await RuleService.shared.getAllRule()
+                guard !Task.isCancelled else{ return }
+                if response.status == "OK"{
+                    ruleModel = response
+                    ruleModelPayload = response.payload
+                }
+            }catch{
+                guard !Task.isCancelled else { return }
+                errorMessage = error.localizedDescription
             }
-        }catch{
-            errorMessage = error.localizedDescription
+            isLoading = false
         }
-        isLoading = false
     }
     
     

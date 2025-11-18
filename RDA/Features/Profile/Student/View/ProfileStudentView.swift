@@ -24,7 +24,7 @@ struct ProfileStudentView: View{
                     VStack(alignment: .leading){
                         ProfileContent(adminProfileViewModel: adminProfileViewModel, role: .student)
                         SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
-                        PolicySection(policies: policyViewModel.mockPolicies)
+                        PolicySection(policyViewModel: policyViewModel)
                         PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
                             alert.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_logout"), message: LanguageManager.shared.localizedString(forKey: "this_will_remove_all_your_cache_data"), confirmAction: {
                                 Task {
@@ -40,9 +40,11 @@ struct ProfileStudentView: View{
                 .scrollIndicators(.hidden)
                 .task {
                     await adminProfileViewModel.loadAdminProfile()
+                    await policyViewModel.getAllRule()
                 }
                 .refreshable {
                     await adminProfileViewModel.loadAdminProfile()
+                    await policyViewModel.getAllRule()
                 }
                 if authViewModel.isLoading{
                     ProgressView {
