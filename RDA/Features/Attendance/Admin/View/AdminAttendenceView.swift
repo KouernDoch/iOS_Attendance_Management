@@ -111,7 +111,7 @@ struct AdminAttendenceView: View {
                             .listRowSeparator(.hidden)
                             .listRowBackground(Color.clear)
                             
-                            if isLoading {
+                            if true {
                                 ForEach(0..<5, id: \.self) { _ in
                                     SkeletonAttendanceCard(geometry: geometry)
                                         .padding(.horizontal)
