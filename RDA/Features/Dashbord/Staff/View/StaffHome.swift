@@ -5,7 +5,6 @@ import SwiftUI
 
 struct StaffHome: View {
     @EnvironmentObject var languageManager: LanguageManager
-    
     @State private var isVerified = false
     @State private var showSuccessMessage = false
     @AppStorage("check") private var currentAction: ActionType = .checkIn
@@ -39,9 +38,7 @@ struct StaffHome: View {
     
     @StateObject var staffStatisticViewModel = StaffStatisticViewModel()
     @StateObject var overViewModel : OvertimeRequestViewModel
-    
-    
-    
+        
     var body: some View {
         GeometryReader { geo in
             
@@ -87,7 +84,6 @@ struct StaffHome: View {
                                 .fontWeight(.semibold)
                             //                            StaffMultiGaugeView()
                             //                                .frame(height: geo.size.width * 0.31)
-                                                        
                             HStack (spacing: 20){
                                 StaffGaugeChartView(
                                     value: Double(staffStatisticViewModel.staffStatisticModelStaffStats?.present ?? 0),
