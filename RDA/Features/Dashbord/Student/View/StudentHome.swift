@@ -65,16 +65,26 @@ struct StudentHome: View {
                         .padding(.horizontal)
                         .padding(.bottom)
                     }
-
-                    VStack{
+                    
+                    VStack {
                         if (isUnlock && !showSuccessMessage) {
-                            if !isClose{
+                            if !isClose {
                                 SwipeButtonView(
                                     currentAction: currentAction,
                                     swipeOffset: $swipeOffset,
                                     onComplete: performAction
                                 )
                             }
+                        }
+                    }
+                    .animation(.bouncy, value: isUnlock)
+                    .onChange(of: isUnlock){ oldValue, newValue in
+                        if newValue == true {
+                            DispatchQueue.main
+                                .asyncAfter(deadline: .now() + 5){
+                                    isUnlock = false
+                                    isClose = true
+                                }
                         }
                     }
                     .background(.clear)
