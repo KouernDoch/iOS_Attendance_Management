@@ -27,4 +27,13 @@ class DashboardService: DashboardProtocol {
         let response = try await NetworkManager.shared.postData(to: APIEndpoints.checkout, requiresAuth: true, type: CheckinCheckoutModel.self)
         return response
     }
+    func getAttendanceToday() async throws -> CheckinCheckoutModel{
+        return try await NetworkManager.shared
+            .fetchData(
+                from: APIEndpoints.getAttendanceToday,
+                method: .GET,
+                type: CheckinCheckoutModel.self,
+                requiresAuth: true
+            )
+    }
 }

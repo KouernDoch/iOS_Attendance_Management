@@ -14,8 +14,16 @@ struct AdminAllTab: View {
     
     var body: some View {
         if isLoading {
-            VStack {
-                NotificationSkeletonView()
+            ScrollView {
+                VStack {
+                    Spacer(minLength: 150)
+                    NoneNotification()
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .refreshable {
+                await viewModel.fetchAll()
             }
         } else {
             if notifications.isEmpty{

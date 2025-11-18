@@ -13,6 +13,7 @@ struct HeaderComponentView: View {
     @State var adminSubtitle = "attendance_management_dashboard"
     @StateObject var profile = ProfileAdminViewModel()
     @State var showProfile: Bool = false
+    
     var body: some View {
         HStack {
             HStack {
@@ -82,6 +83,13 @@ struct HeaderComponentView: View {
                     .scaledToFit()
                     .frame(width: geometry.size.width * 0.07,
                            height: geometry.size.width * 0.07)
+//                    .overlay(alignment: .topTrailing) {
+//                        if true {
+//                            Circle()
+//                                .fill(Color.red)
+//                                .frame(width: 12, height: 12)
+//                        }
+//                }
             }
         }
         .padding(.horizontal)

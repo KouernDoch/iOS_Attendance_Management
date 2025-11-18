@@ -2,9 +2,27 @@ import Foundation
 import SwiftUI
 struct checkInOutInfoCard: View {
     var icon: String, title: String
-    var time: Date?
+    var time: String?
+    var checkinOutStatus: String?
     var geo: GeometryProxy
     var colorScheme: ColorScheme
+    
+    func validateStatus(statusCode: String?) -> String {
+        guard let status = statusCode else { return "Unknown" }
+        
+        if status == "ON_TIME" {
+            return "On time"
+        }else if status == "EARLY_LEAVE" {
+            return "Early leave"
+        }else if status == "MISS_SCAN"{
+            return "Miss scan"
+        }else if status == "PERMISSION"{
+            return "Permission"
+        }else{
+            return "Late"
+        }
+    }
+    
     var body: some View {
         VStack(alignment: .leading) {
             HStack {
@@ -19,12 +37,14 @@ struct checkInOutInfoCard: View {
                 Text(LanguageManager.shared.localizedString(forKey: title))
                     .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
             }
-            Text(time != nil ? formatDateTime(time!) : "-- : --")
+            Text((time != nil ? time : "-- : --") ?? "No time")
                 .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                 .fontWeight(.medium)
-            Text(LanguageManager.shared.localizedString(forKey: "on_time"))
-                .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                .fontWeight(.light)
+            Text(
+                (checkinOutStatus != nil ? validateStatus(statusCode: checkinOutStatus) : "")
+            )
+            .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+            .fontWeight(.light)
         }
     }
 }
