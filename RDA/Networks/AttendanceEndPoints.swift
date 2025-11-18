@@ -75,7 +75,7 @@ enum AttendanceEndPoints {
     }
     
     static func adminSwipeCheckIn (userId : String,attendanceId : String) -> String {
-        return "\(baseURL)/checkin-for-user?user-id=\(userId)&attendance-id=\(attendanceId)"
+        return "\(baseURL)/admin/checkin-for-user?user-id=\(userId)&attendance-id=\(attendanceId)"
     }
         
     static func adminSwipeCheckOut (userId : String, attendanceId : String) -> String {
