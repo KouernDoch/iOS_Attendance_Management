@@ -10,8 +10,7 @@ struct ProfileStaffView: View{
     @StateObject private var auth = Authentication.shared
     @StateObject var alert = NativeAlertManager.shared
     @StateObject private var adminProfileViewModel = ProfileAdminViewModel()
-        
-    @AppStorage("push_notification") var isPushNotification: Bool = true
+    
     @State var isShowChangeLanguage: Bool = false
     @State var expandedPolicyId: UUID? = nil
     @State var hint: String = "Select"
@@ -23,7 +22,8 @@ struct ProfileStaffView: View{
                     VStack(alignment: .leading){
                         ProfileContent(adminProfileViewModel: adminProfileViewModel, role: .staff)
                         SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
-                        PolicySection(policies: policyViewModel.mockPolicies)
+                        
+                        PolicySection(policyViewModel: policyViewModel)
                         PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
                             alert.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_logout"), message: LanguageManager.shared.localizedString(forKey: "this_will_remove_all_your_cache_data"), confirmAction: {
                                 Task {
@@ -35,13 +35,6 @@ struct ProfileStaffView: View{
                         .padding(.top, 8)
                     }
                     .padding(.horizontal)
-                }
-                .scrollIndicators(.hidden)
-                .task {
-                    await adminProfileViewModel.loadAdminProfile()
-                }
-                .refreshable {
-                    await adminProfileViewModel.loadAdminProfile()
                 }
                 if authViewModel.isLoading{
                     ProgressView {
@@ -55,6 +48,15 @@ struct ProfileStaffView: View{
                     .tint(Color.prime)
                 }
             }
+            .task {
+                await adminProfileViewModel.loadAdminProfile()
+                await policyViewModel.getAllRule()
+            }
+            .refreshable {
+                await adminProfileViewModel.loadAdminProfile()
+                await policyViewModel.getAllRule()
+            }
+            .scrollIndicators(.hidden)
         }
         .nativeAlert(alert: $alert.alert)
         .navigationTitle(languageManager.localizedString(forKey: "profile"))
