@@ -1,4 +1,4 @@
 import Foundation
 protocol RuleProtocol{
-    func getAllRule() async throws -> RuleModel
+    func getAllRule(role: String) async throws -> RuleModel
 }

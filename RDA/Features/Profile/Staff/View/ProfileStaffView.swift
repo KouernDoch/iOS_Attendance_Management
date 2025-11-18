@@ -50,11 +50,11 @@ struct ProfileStaffView: View{
             }
             .task {
                 await adminProfileViewModel.loadAdminProfile()
-                await policyViewModel.getAllRule()
+                await policyViewModel.getAllRule(role: "STAFF")
             }
             .refreshable {
                 await adminProfileViewModel.loadAdminProfile()
-                await policyViewModel.getAllRule()
+                await policyViewModel.getAllRule(role: "STAFF")
             }
             .scrollIndicators(.hidden)
         }

@@ -40,11 +40,11 @@ struct ProfileStudentView: View{
                 .scrollIndicators(.hidden)
                 .task {
                     await adminProfileViewModel.loadAdminProfile()
-                    await policyViewModel.getAllRule()
+                    await policyViewModel.getAllRule(role: "STUDENT")
                 }
                 .refreshable {
                     await adminProfileViewModel.loadAdminProfile()
-                    await policyViewModel.getAllRule()
+                    await policyViewModel.getAllRule(role: "STUDENT")
                 }
                 if authViewModel.isLoading{
                     ProgressView {
