@@ -58,7 +58,6 @@ struct ProfileStaffView: View{
             }
             .scrollIndicators(.hidden)
         }
-        .nativeAlert(alert: $alert.alert)
         .navigationTitle(languageManager.localizedString(forKey: "profile"))
     }
 }
