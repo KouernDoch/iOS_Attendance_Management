@@ -14,7 +14,7 @@ struct SkeletonAttendanceCard: View {
     var body: some View {
         HStack {
             SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
-                .frame(width: geometry.size.width * 0.05, height: geometry.size.width * 0.37)
+                .frame(width: geometry.size.width * 0.04, height: geometry.size.width * 0.435)
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
                     SkeletonView(shape: Circle())
@@ -22,10 +22,10 @@ struct SkeletonAttendanceCard: View {
                     
                     VStack(alignment: .leading, spacing: 6) {
                         SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                            .frame(width: geometry.size.width * 0.4, height: 16)
+                            .frame(width: geometry.size.width * 0.28, height: 16)
                         
                         SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                            .frame(width: geometry.size.width * 0.3, height: 12)
+                            .frame(width: geometry.size.width * 0.25, height: 12)
                     }
                     
                     Spacer()
@@ -66,14 +66,14 @@ struct SkeletonAttendanceCard: View {
                 .padding(.vertical)
             }
             .padding()
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(colorScheme == .light ? Color.white : Color(.systemGray6))
-                    .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
-            )
         }
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(colorScheme == .light ? Color.white : Color(.systemGray6))
+                .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
+        )
+        .padding(.horizontal)
     }
-        
 }
 
 #Preview {

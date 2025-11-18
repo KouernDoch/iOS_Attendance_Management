@@ -15,7 +15,7 @@ struct StudentAttendanceCardSkreleton: View {
     var body: some View {
         HStack {
             SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
-                .frame(width: geometry.size.width * 0.05, height: geometry.size.width * 0.3)
+                .frame(width: geometry.size.width * 0.035, height: geometry.size.width * 0.32)
             VStack(alignment: .leading, spacing: 12) {
                 
                 
@@ -28,10 +28,10 @@ struct StudentAttendanceCardSkreleton: View {
                             .frame(width: 40, height: 35)
                         VStack(alignment: .leading, spacing: 6) {
                             SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 70, height: 16)
+                                .frame(width: 70, height: 12)
                             
                             SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 80, height: 16)
+                                .frame(width: 80, height: 12)
                         }
                     }
                     
@@ -42,22 +42,23 @@ struct StudentAttendanceCardSkreleton: View {
                             .frame(width: 40, height: 35)
                         VStack(alignment: .leading, spacing: 6) {
                             SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 70, height: 16)
+                                .frame(width: 70, height: 12)
                             
                             SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 80, height: 16)
+                                .frame(width: 80, height: 12)
                         }
                     }
                 }
                 .padding(.vertical)
             }
             .padding()
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(colorScheme == .light ? Color.white : Color(.systemGray6))
-                    .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
-            )
         }
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(colorScheme == .light ? Color.white : Color(.systemGray6))
+                .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
+        )
+        .padding(.horizontal)
     }
         
 }

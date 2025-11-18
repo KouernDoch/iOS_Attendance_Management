@@ -51,7 +51,9 @@ struct StaffAttendenceView: View {
                             .padding(.horizontal)
                             
                             if staffViewModel.isLoading {
-                                StudentAttendanceCardSkreleton(geometry: geometry)
+                                ForEach(0..<5, id: \.self) { _ in
+                                    StudentAttendanceCardSkreleton(geometry: geometry)
+                                }
                             } else {
                                 LazyVStack(spacing: 12) {
                                     if !staffViewModel.filteredAttendanceData.isEmpty {
