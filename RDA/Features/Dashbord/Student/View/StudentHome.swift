@@ -93,9 +93,9 @@ struct StudentHome: View {
                     
                 }
                 .scrollIndicators(.hidden)
-                if showSuccessMessage {
-                    SuccessView(currentAction: currentAction, onDone: handleDone)
-                }
+//                if showSuccessMessage {
+//                    SuccessView(currentAction: currentAction, onDone: handleDone)
+//                }
             }
             .onChange(of: isUnlocked) { oldValue, newValue in
                 if newValue == true {
@@ -106,13 +106,18 @@ struct StudentHome: View {
             .onAppear {
                 Task{
                     await checkinCheckoutViewModel.getAttendanceToday()
+                    if ((checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn) != nil) {
+                        currentAction = .checkOut
+                    } else {
+                        currentAction = .checkIn
+                    }
                 }
             }
         }
         .nativeAlert(alert: $alertManager.alert)
-        .onChange(of: currentAction){
-            currentAction = currentAction == .checkIn ? .checkOut : .checkOut
-        }
+//        .onChange(of: currentAction){
+//            currentAction = currentAction == .checkIn ? .checkOut : .checkOut
+//        }
     }
     private func performAction() {
         withAnimation(.spring()) {

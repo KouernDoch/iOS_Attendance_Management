@@ -32,7 +32,12 @@ class CheckinCheckoutViewModel: ObservableObject{
             let response = try await DashboardService.shared.checkout()
             checkinCheckoutResponse = response
         }catch{
+            isLoading = true
             errorMessage = error.localizedDescription
+            NativeAlertManager.shared.showError(
+                title: "Error!",
+                message: error.localizedDescription
+            )
         }
         isLoading = false
     }
