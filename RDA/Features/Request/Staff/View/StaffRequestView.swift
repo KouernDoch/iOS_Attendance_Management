@@ -201,7 +201,8 @@ struct StaffRequestView : View {
                                 showLeaveRequest: $showLeaveRequest,
                                 showPermissionRequest: $showPermissionRequest,
                                 role: role, permissionViewModel: permissionViewModel,
-                                leaveViewModel: leaveViewModel
+                                leaveViewModel: leaveViewModel,
+                                overtimeViewModel: staffOvertimeViewModel
                             )
                             .offset(y: 35)
                         }
@@ -217,6 +218,9 @@ struct StaffRequestView : View {
                 leaveViewModel.getAllLeaveRequest()
             }
             .task {
+                await staffOvertimeViewModel.getStaffOvertime()
+            }
+            .refreshable {
                 await staffOvertimeViewModel.getStaffOvertime()
             }
         }
