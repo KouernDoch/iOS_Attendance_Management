@@ -14,8 +14,8 @@ struct StaffHome: View {
     @StateObject var attendanceStaffViewModel = StaffAttendaceViewModel()
     @StateObject var checkinCheckoutViewModel = CheckinCheckoutViewModel()
 
-    @State private var checkInTime: Date? = nil
-    @State private var checkOutTime: Date? = nil
+    @State private var checkInTime: String? = nil
+    @State private var checkOutTime: String? = nil
     @State var role: UserRoles = .student
     
     @StateObject private var alertManager = NativeAlertManager.shared
@@ -68,13 +68,15 @@ struct StaffHome: View {
                                         GridRow {
                                             CheckInInfoView(
                                                 geo: geo,
-                                                checkInTime: checkInTime
+                                                checkInTime: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn,
+                                                checkinOutStatus: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkInStatus
                                             )
                                         }
                                         GridRow {
                                             CheckOutInfoView(
                                                 geo: geo,
-                                                checkOutTime: checkOutTime
+                                                checkInTime: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkOut,
+                                                checkinOutStatus: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkOutStatus
                                             )
                                         }
                                     }
@@ -169,6 +171,11 @@ struct StaffHome: View {
                 
                 if showSuccessMessage {
                     SuccessView(currentAction: currentAction, onDone: handleDone)
+                }
+            }
+            .onAppear {
+                Task{
+                    await checkinCheckoutViewModel.getAttendanceToday()
                 }
             }
             .nativeAlert(alert: $alertManager.alert)

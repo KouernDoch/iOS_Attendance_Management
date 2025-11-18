@@ -77,11 +77,16 @@ enum APIEndpoints {
     static var statistic: String{
         return "\(baseURL)/attendance/statistics"
     }
+    
+    // check in and checkout end point
     static var checkin: String{
         return "\(baseURL)/attendanceV2/checkin"
     }
     static var checkout: String{
         return "\(baseURL)/attendanceV2/checkout"
+    }
+    static var getAttendanceToday: String {
+        return "\(baseURL)/attendanceV2/today"
     }
     
 //     homescreen admin

@@ -8,7 +8,7 @@ struct StudentHome: View {
     @StateObject var checkinCheckoutViewModel = CheckinCheckoutViewModel()
     @StateObject private var alertManager = NativeAlertManager.shared
     
-    @AppStorage("check_student") private var currentAction: ActionType = .checkIn
+    @State private var currentAction: ActionType = .checkIn
     @State private var showSuccessMessage = false
     @State var showingCustomAlert: Bool = false
     @State private var swipeOffset: CGFloat = 0
@@ -18,8 +18,8 @@ struct StudentHome: View {
         
     @State var isClose: Bool = false
     @Binding var isUnlocked: Bool
-    
     @StateObject var overViewModel : OvertimeRequestViewModel
+    
     var body: some View {
         GeometryReader { geo in
             ZStack{
@@ -39,13 +39,15 @@ struct StudentHome: View {
                                         GridRow {
                                             CheckInInfoView(
                                                 geo: geo,
-                                                checkInTime: attendanceStudentViewModel.checkInTime
+                                                checkInTime: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn,
+                                                checkinOutStatus: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkInStatus
                                             )
                                         }
                                         GridRow {
                                             CheckOutInfoView(
                                                 geo: geo,
-                                                checkOutTime:  attendanceStudentViewModel.checkOutTime
+                                                checkInTime: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkOut,
+                                                checkinOutStatus: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkOutStatus
                                             )
                                         }
                                     }
@@ -99,6 +101,11 @@ struct StudentHome: View {
                 if newValue == true {
                     isUnlock = true
                     isClose = false
+                }
+            }
+            .onAppear {
+                Task{
+                    await checkinCheckoutViewModel.getAttendanceToday()
                 }
             }
         }
