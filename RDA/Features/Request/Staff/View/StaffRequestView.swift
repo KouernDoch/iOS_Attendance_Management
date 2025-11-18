@@ -29,6 +29,8 @@ struct StaffRequestView : View {
     
     @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
     
+    @StateObject var staffOvertimeViewModel: StaffOvertimeViewModel = StaffOvertimeViewModel()
+    
     @State private var refreshID = UUID()
     
     var body: some View {
@@ -124,21 +126,30 @@ struct StaffRequestView : View {
                                     }
                                     
                                     if tabname == "Overtime" {
-//                                        ForEach(mockDataViewModel.overtimeList, id: \.overtimeID) { item in
-//                                            NavigationLink(
-//                                                destination: OvertimeDetailRequestView(role: userRoles, overtimeId: item.overtimeID, mockDataViewModel: mockDataViewModel)
-//                                            ) {
-//                                                CustomRequestCard(
-//                                                    title: "Overtime",
-//                                                    desc: item.objective,
-//                                                    date: item.requestTime,
-//                                                    time: item.duration,
-//                                                    status: .constant(item.status)
-//                                                )
-//                                            }
-//                                        }
+                                        if let items = staffOvertimeViewModel.listStaffOvertime?.items{
+                                            if items.isEmpty {
+                                                Text("You don't have any overtime request")
+                                                    .foregroundStyle(.error)
+                                            }
+                                            ForEach(items, id: \.standbyInstructorId) { item in
+                                                NavigationLink(
+                                                    destination: StaffOvertimeDetailRequestView(
+                                                        role: item.instructor?.userInfo.role ?? "Unknown role",
+                                                        overtimeId: item.standbyInstructorId,
+                                                        staffOvertimeViewModel: staffOvertimeViewModel
+                                                    )
+                                                ) {
+                                                    CustomRequestCard(
+                                                        title: "Overtime",
+                                                        desc: item.objective,
+                                                        date: item.dutyDate.formattedDutyDate(),
+                                                        time: item.duration.formattedDuration(),
+                                                        status: .constant(item.status)
+                                                    )
+                                                }
+                                            }
+                                        }
                                     }
-                                    
                                 }
                                 .padding(.vertical)
                                 .id(tabname)
@@ -204,6 +215,9 @@ struct StaffRequestView : View {
             .onAppear {
                 //permissionViewModel.getRequestPermission(page: "1", size: "5")
                 leaveViewModel.getAllLeaveRequest()
+            }
+            .task {
+                await staffOvertimeViewModel.getStaffOvertime()
             }
         }
     }
