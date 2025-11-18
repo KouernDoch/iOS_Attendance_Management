@@ -86,6 +86,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 //        let simulatedFcmToken = "faxg2vGgcEgVssOYqOecvY:APA91bG3LIbVejHfdoXLH6uE9nt5vuvY1LgXCsB3DkbMtmfZFAoCpAOngf7071-FOaOzvqJQpPQo--4EZSn2GiXTFED1Mbd4OTyS5WZsYjBsjrDqiuHT4t4"
 //        KeychainWrapper.standard.set(simulatedFcmToken, forKey: Authentication.KeychainKey.fcmToken.rawValue)
 //
+//        // admin : 123asd
 //        // staff : faxg2vGgcEgVssOYqOecvY:APA91bG3LIbVejHfdoXLH6uE9nt5vuvY1LgXCsB3DkbMtmfZFAoCpAOngf7071-FOaOzvqJQpPQo--4EZSn2GiXTFED1Mbd4OTyS5WZsYjBsjrDqiuHT4t4
 //
 //        print("🆔 Simulated Device ID:", simulatedDeviceId)

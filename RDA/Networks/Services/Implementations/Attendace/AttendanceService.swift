@@ -6,6 +6,8 @@
 import Foundation
 
 class AttendanceService: AttendanceServiceProtocol {
+    
+    
     static let shared = AttendanceService()
     private let networkManager = NetworkManager.shared
     
@@ -87,21 +89,37 @@ class AttendanceService: AttendanceServiceProtocol {
         return try await getAllAttendance(role: role)
     }
 
-    func adminCheckin(attendanceID: String) async throws -> AdminAttendanceResponse {
-        let response = try await NetworkManager.shared.postData(
-            to: AttendanceEndPoints.adminCheckin,
+//    func adminCheckin(attendanceID: String) async throws -> AdminAttendanceResponse {
+//        let response = try await NetworkManager.shared.postData(
+//            to: AttendanceEndPoints.adminCheckin,
+//            requiresAuth: true,
+//            type: AdminAttendanceResponse.self
+//        )
+//        return response
+//    }
+//        
+//    func adminCheckout(attendanceID: String) async throws -> AdminAttendanceResponse {
+//        let response = try await NetworkManager.shared.postData(
+//            to: AttendanceEndPoints.adminCheckout,
+//            requiresAuth: true,
+//            type: AdminAttendanceResponse.self
+//        )
+//        return response
+//    }
+    
+    func swipeToUpdateCheckIn(attendanceID: String) async throws -> AdminAttendanceResponse {
+        return try await networkManager.putData(
+            to: AttendanceEndPoints.adminSwipeCheckIn(attendanceId: attendanceID),
             requiresAuth: true,
             type: AdminAttendanceResponse.self
         )
-            return response
-        }
-        
-        func adminCheckout(attendanceID: String) async throws -> AdminAttendanceResponse {
-            let response = try await NetworkManager.shared.postData(
-                to: AttendanceEndPoints.adminCheckout,
-                requiresAuth: true,
-                type: AdminAttendanceResponse.self
-            )
-            return response
-        }
+    }
+    
+    func swipeToUpdateCheckOut(attendanceID: String) async throws -> AdminAttendanceResponse {
+        return try await networkManager.putData(
+            to: AttendanceEndPoints.adminSwipeCheckOut(attendanceId: attendanceID),
+            requiresAuth: true,
+            type: AdminAttendanceResponse.self
+        )
+    }
 }

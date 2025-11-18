@@ -154,7 +154,7 @@ struct AdminAttendenceView: View {
                                                 if checkInStatusText.contains("Miss") {
                                                     Button {
                                                         Task {
-                                                            await adminViewModel.performAdminCheckIn(attendanceID: da.attendanceID)
+                                                            await adminViewModel.swipeForUpdateCheckIn( da.attendanceID)
                                                         }
                                                     } label: {
                                                         Text(languageManager.localizedString(forKey: "check_in"))
@@ -166,7 +166,7 @@ struct AdminAttendenceView: View {
                                                 if checkOutStatusText.contains("Miss") {
                                                     Button {
                                                         Task {
-                                                            await adminViewModel.performAdminCheckOut(attendanceID: da.attendanceID)
+                                                            await adminViewModel.swipeForUpdateCheckOut(da.attendanceID)
                                                         }
                                                     } label: {
                                                         Text(languageManager.localizedString(forKey: "check_out"))
@@ -247,8 +247,7 @@ struct AdminAttendenceView: View {
                 adminViewModel.actionError = nil
             }
         } message: {
-//            Text(adminViewModel.actionError ?? "")
-            Text("error hai change ot ban hee")
+            Text("cannot update attendance. please try again later.")
         }
         .task {
             isLoading = true
