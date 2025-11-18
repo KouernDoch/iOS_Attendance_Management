@@ -7,7 +7,8 @@
 import Foundation
 
 struct CreateStaffOvertimeResponse: Codable {
-    let message, status, requestedTime: String
+    let message, requestedTime: String
+    var status: String
     let payload: CreateStaffOvertimePayload?
 }
 

@@ -20,7 +20,7 @@ struct StudentRequestView : View {
     @State private var showLeaveRequest = false
     @State private var showPermissionRequest = false
     @State private var showFullScreen = false
-    var role: UserRoles = .student
+    var role = "student"
     @State private var userRoles: UserRoles = .student
     
     let columns = [
@@ -99,7 +99,7 @@ struct StudentRequestView : View {
                                     if tabname == "Overtime" {
                                         ForEach(overtimeViewModel.overtimeResponseList,id: \.overtimeID) { item in
                                             NavigationLink(
-                                                destination: OvertimeDetailRequestView(role: item.currentUser.userInfo.role ?? "Unknown user role", overtimeId: item.overtimeID, overtimeViewModel: overtimeViewModel)
+                                                destination: OvertimeDetailRequestView(role: role, overtimeId: item.overtimeID, overtimeViewModel: overtimeViewModel)
                                             ) {
                                                 CustomRequestCard(
                                                     title: "Overtime",
@@ -131,7 +131,7 @@ struct StudentRequestView : View {
                                 showOvertimeRequest: $showOvertimeRequest,
                                 showLeaveRequest: $showLeaveRequest,
                                 showPermissionRequest: $showPermissionRequest,
-                                role: role, permissionViewModel: permissionViewModel,
+                                role: userRoles, permissionViewModel: permissionViewModel,
                                 leaveViewModel: leaveViewModel,
                                 overtimeViewModel: overtimeViewModel
                             )
@@ -151,6 +151,9 @@ struct StudentRequestView : View {
                 leaveViewModel.getAllLeaveRequest()
             }
             .task{
+                await overtimeViewModel.getMyOvertime()
+            }
+            .refreshable {
                 await overtimeViewModel.getMyOvertime()
             }
         }
