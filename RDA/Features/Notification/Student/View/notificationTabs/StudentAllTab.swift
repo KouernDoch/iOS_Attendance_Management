@@ -7,27 +7,30 @@ struct StudentAllTab: View {
     @ObservedObject var viewModel: StudentNotificationViewModel
     @State private var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
-
+    
+    @StateObject var leaveViewModel = LeaveRequestViewModel()
+    @StateObject var permissionViewModel = PermissionViewModel()
+    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
+    
     var body: some View {
         if isLoading {
             VStack {
-                Spacer()
-                ProgressView()
-                    .scaleEffect(1.5)
-                Spacer()
+                NotificationSkeletonView()
             }
         }else {
             if notifications.isEmpty {
                 NoneNotification()
             } else {
                 ScrollView(.vertical, showsIndicators:  false){
-                    VStack(spacing: 5){
+                    VStack{
                         ForEach(
                             Array(notifications.enumerated()),
                             id: \.element.notificationID
-                        ) { index, notification in
+                        ) { index,notification in
                             Button {
-                                // notifications[index].isRead = true
+                                Task {
+                                    await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
+                                }
                                 allNoticBadge = notifications.filter { !$0.isRead }.count
                                 selectedNotification = notification
                             } label: {
@@ -38,6 +41,7 @@ struct StudentAllTab: View {
                                     timeStemp: notification.createdAt,
                                     isRead: notification.isRead
                                 )
+//                                .shimmer()
                             }
                         }
                         
@@ -65,12 +69,36 @@ struct StudentAllTab: View {
                         }
                     }
                 }
+                .refreshable {
+                    await viewModel.fetchAll()
+                }
                 .onAppear {
                     allNoticBadge = notifications.filter { !$0.isRead }.count
                 }
                 .navigationDestination(item: $selectedNotification) { notification in
-                    // Notification 
-                    EmptyView()
+                    // Notification
+                    switch notification.notificationType {
+                    case "LEAVE":
+                        LeaveDetailRequestView(
+                            role: UserRoles.student,
+                            leaveId: notification.notificationID,
+                            leaveViewModel: leaveViewModel
+                        )
+                    case "PERMISSION":
+                        PermissionDetailRequestView(
+                            role: UserRoles.student,
+                            permissionId: notification.relatedEntityId,
+                            permissionViewModel:    permissionViewModel
+                        )
+                    case "OVERTIME":
+                        OvertimeDetailRequestView(
+                            role: "student",
+                            overtimeId: notification.relatedEntityId,
+                            overtimeViewModel: overtimeViewModel)
+                    default:
+                        EmptyView()
+                    }
+                    
                 }
             }
         }

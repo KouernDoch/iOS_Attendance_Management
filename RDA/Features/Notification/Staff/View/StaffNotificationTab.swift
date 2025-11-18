@@ -1,11 +1,11 @@
 import SwiftUI
 
 enum NotificationTabStaff: String, CaseIterable{
-    case all = "All"
-    case myRequest = "My Request"
-    case permission = "Permission"
-    case leave = "Leave"
-    case overtime = "Overtime"
+    case all = "all"
+    case myRequest = "my_request"
+    case permission = "permission"
+    case leave = "leave"
+    case overtime = "overtime"
 }
 
 struct StaffNotificationTab: View{
@@ -19,6 +19,8 @@ struct StaffNotificationTab: View{
     @Binding var permissionNoticBadge: Int?
     @Binding var leaveNoticBadge: Int?
     @Binding var overtimeNoticBadge: Int?
+    
+    @ObservedObject var viewModel = StaffNotificationViewModel()
     
     @StateObject private var notifications = StaffNotificationViewModel()
     
@@ -53,7 +55,8 @@ struct StaffNotificationTab: View{
                         }label: {
                             VStack(spacing: 4){
                                 HStack{
-                                    Text(tab.rawValue)
+                                    Text( languageManager
+                                        .localizedString(forKey: tab.rawValue))
                                         .font(
                                             .custom(
                                                 languageManager.getFont(),
@@ -104,18 +107,17 @@ struct StaffNotificationTab: View{
         
         // notification header (mark all as read)
         HStack{
-            Text("Recently")
+            Text(languageManager.localizedString(forKey: "recently"))
                 .font(.custom(languageManager.getFont(), size: 16))
                 .fontWeight(.semibold)
             Spacer()
             
             Button{
-                // action to mark all as read
-//                for index in notifications.notificationsMockData.indices {
-//                    notifications.notificationsMockData[index].isRead = true
-//                }
+                Task {
+                    await viewModel.updateNotificationStatusAll()
+                }
             }label: {
-                Text("Mark All as Read")
+                Text(languageManager.localizedString(forKey:  "mark_all_as_read"))
                     .font(.custom(languageManager.getFont(), size: 14))
                     .foregroundStyle(.secon)
             }

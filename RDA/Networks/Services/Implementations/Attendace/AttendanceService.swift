@@ -33,22 +33,50 @@ class AttendanceService: AttendanceServiceProtocol {
         )
     }
     
-    
-//    for staff
-    func getOwnStaffAttendance() async throws -> StaffAttendanceResponse {
+    // for staff
+    func getOwnStaffAttendance(
+        page: Int = 1,
+        size: Int = 10,
+        month: String? = nil,
+        attendanceFilter: String? = nil
+    ) async throws -> StaffAttendanceResponse {
+        let endpoint = AttendanceEndPoints.getAttendance(
+            page: page,
+            size: size,
+            month: month,
+            attendanceFilter: attendanceFilter
+        )
+        
         return try await networkManager.fetchData(
-            from:  AttendanceEndPoints.getAttendance(page: 1, size: 10),
+            from: endpoint,
             method: .GET,
             type: StaffAttendanceResponse.self,
             requiresAuth: true
         )
     }
     
-    
-    // for admin
-    func getAllAttendance() async throws -> AdminAttendanceResponse {
+    // for admin 
+    func getAllAttendance(
+        page: Int = 1,
+        size: Int = 30,
+        role: String? = nil,
+        classId: String? = nil,
+        attendanceStatus: String? = nil,
+        fromDate: String? = nil,
+        toDate: String? = nil
+    ) async throws -> AdminAttendanceResponse {
+        let endpoint = AttendanceEndPoints.getAllAttendance(
+            page: page,
+            size: size,
+            role: role,
+            classId: classId,
+            attendanceStatus: attendanceStatus,
+            fromDate: fromDate,
+            toDate: toDate
+        )
+        
         return try await networkManager.fetchData(
-            from: AttendanceEndPoints.getAllAttendance,
+            from: endpoint,
             method: .GET,
             type: AdminAttendanceResponse.self,
             requiresAuth: true
@@ -56,11 +84,6 @@ class AttendanceService: AttendanceServiceProtocol {
     }
     
     func getRoleFilterAttendance(role: String) async throws -> AdminAttendanceResponse {
-        return try await networkManager.fetchData(
-            from: AttendanceEndPoints.filterByRole(role: role),
-            method: .GET,
-            type: AdminAttendanceResponse.self,
-            requiresAuth: true
-        )
+        return try await getAllAttendance(role: role)
     }
 }

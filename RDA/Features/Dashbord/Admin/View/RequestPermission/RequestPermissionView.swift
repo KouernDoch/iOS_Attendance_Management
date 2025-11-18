@@ -5,20 +5,41 @@ struct RequestPermissionCardView: View {
     
     @Environment(\.colorScheme) var colorScheme
     
-    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
+    @StateObject var todayRequestPerViewModel = TodayRequestPerViewModel()
+    
+//    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
     @StateObject var viewModel = RequestPermissionViewModel()
     @StateObject var adminPermissionViewModel: AdminPermissionViewModel = AdminPermissionViewModel()
     var geo: GeometryProxy
     var role: UserRoles
     
     var body: some View {
-        
-        ForEach(viewModel.requestList) { permission in
-            NavigationLink(
-                destination: PermissionDetailView(role: UserRoles.admin, adminPermissionViewModel: adminPermissionViewModel)
-            ){
-                requestPermissionCard(geo: geo, profile: permission.profile, name: permission.name, className: permission.className, status: permission.status, date: permission.date, shiftStatus: permission.shiftStatus, reason: permission.reason, colorScheme: colorScheme)
+        VStack{
+            ForEach(todayRequestPerViewModel.todayRequestPerModelItem) { permission in
+                NavigationLink(
+                    destination: PermissionDetailView(role: UserRoles.admin, adminPermissionViewModel: adminPermissionViewModel)
+                ){
+                    requestPermissionCard(
+                        geo: geo,
+                        profile: permission.appUser.fullName,
+                        name: permission.appUser.fullName,
+                        className: permission.appUser.email,
+                        status: permission.categoryType.rawValue,
+                        date: permission.requestDate,
+                        shiftStatus: permission.shift.rawValue,
+                        reason: permission.reason,
+                        colorScheme: colorScheme,
+                        categoryColor: permission.categoryType.color
+                    )
+                }
             }
         }
+        .task {
+            await todayRequestPerViewModel.fetchTodayRequestPermission(page: 1, size: 10)
+        }
+
+//        VStack{
+//            Text("Test: \(todayRequestPerViewModel.todayRequestPerModelItem.first?.appUser.fullName ?? "Unknown")")
+//        }
     }
 }

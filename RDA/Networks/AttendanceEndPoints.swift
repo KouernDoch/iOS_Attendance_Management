@@ -34,12 +34,43 @@ enum AttendanceEndPoints {
         return components.url?.absoluteString ?? "\(baseURL)/attendance?page=\(page)&size=\(size)"
     }
     
-    // Admin endpoints
-    static var getAllAttendance: String {
-        return "\(baseURL)/attendanceV2/admin/all"
-    }
-    
-    static func filterByRole(role: String) -> String {
-        return "\(baseURL)/attendanceV2/admin/all?page=1&size=10&role=\(role)"
+    // Admin endpoints  
+    static func getAllAttendance(
+        page: Int = 1,
+        size: Int = 30,
+        role: String? = nil,
+        classId: String? = nil,
+        attendanceStatus: String? = nil,
+        fromDate: String? = nil,
+        toDate: String? = nil
+    ) -> String {
+        var components = URLComponents(string: "\(baseURL)/attendanceV2/admin/all")!
+        var queryItems: [URLQueryItem] = [
+            URLQueryItem(name: "page", value: "\(page)"),
+            URLQueryItem(name: "size", value: "\(size)")
+        ]
+        
+        if let role = role {
+            queryItems.append(URLQueryItem(name: "role", value: role))
+        }
+        
+        if let classId = classId {
+            queryItems.append(URLQueryItem(name: "classId", value: classId))
+        }
+        
+        if let attendanceStatus = attendanceStatus {
+            queryItems.append(URLQueryItem(name: "attendanceStatus", value: attendanceStatus))
+        }
+        
+        if let fromDate = fromDate {
+            queryItems.append(URLQueryItem(name: "fromDate", value: fromDate))
+        }
+        
+        if let toDate = toDate {
+            queryItems.append(URLQueryItem(name: "toDate", value: toDate))
+        }
+        
+        components.queryItems = queryItems
+        return components.url?.absoluteString ?? "\(baseURL)/attendanceV2/admin/all"
     }
 }

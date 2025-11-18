@@ -41,34 +41,45 @@ struct StaffOvertimeRequestView: View {
         guard isStartTimeSelected && isEndTimeSelected else {
             return "--:--"
         }
-        
+
         let calendar = Calendar.current
         let startComponents = calendar.dateComponents([.hour, .minute], from: selectedStartTime)
         let endComponents = calendar.dateComponents([.hour, .minute], from: selectedEndTime)
-        
+
         guard let startHour = startComponents.hour,
               let startMinute = startComponents.minute,
               let endHour = endComponents.hour,
               let endMinute = endComponents.minute else {
             return "--:--"
         }
-        
+
         let startTotalMinutes = startHour * 60 + startMinute
         let endTotalMinutes = endHour * 60 + endMinute
-        
+
+        // handle time wrap around midnight
         var durationMinutes = endTotalMinutes - startTotalMinutes
-        
         if durationMinutes < 0 {
             durationMinutes += 24 * 60
         }
-        
+
+        // break time from 12:00PM to 1:30PM
+        let breakStart = 12 * 60
+        let breakEnd = 13 * 60 + 30
+
+        // compute overlap between working time and break
+        let overlapStart = max(startTotalMinutes, breakStart)
+        let overlapEnd = min(endTotalMinutes, breakEnd)
+        if overlapEnd > overlapStart {
+            durationMinutes -= (overlapEnd - overlapStart)
+        }
+
+        // convert back to hours and minutes
         let hours = durationMinutes / 60
         let minutes = durationMinutes % 60
-        
-        return String(format: "%02d:%02d", hours, minutes)
+
+        return "\(hours)h \(minutes)mn"
     }
-//    @EnvironmentObject var mockDataViewModel: MockDataViewModel
-    private var mockDataViewModel = MockDataViewModel.shared
+    @ObservedObject var staffOvertimeViewModel: StaffOvertimeViewModel = StaffOvertimeViewModel()
     var body: some View {
         ScrollView(){
             VStack(spacing: 20){
@@ -131,11 +142,17 @@ struct StaffOvertimeRequestView: View {
                 
                 CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: isFormatValid()) {
                     
-                    
-                    dismiss()
+                    let request = CreateStaffOvertimeRequest(
+                        dutyDate: selectedDate.toRequestDateStringFormat(),
+                        startTime: selectedStartTime.toRequestTimeString(),
+                        endTime: selectedEndTime.toRequestTimeString(),
+                        objective: briefReason
+                    )
+                    Task{
+                        await staffOvertimeViewModel.createStaffOvertime(requestBody: request)
+                        dismiss()
+                    }
                 }
-
-                
                 //Spacer()
             }
             .padding(.top, -15)
@@ -168,10 +185,10 @@ struct StaffOvertimeRequestView: View {
     
 }
 
-#Preview {
-    NavigationView{
-        OvertimeRequestView()
-            .environmentObject(LanguageManager.shared)
-            //.environmentObject(MockDataViewModel.shared)
-    }
-}
+//#Preview {
+//    NavigationView{
+//        OvertimeRequestView()
+//            .environmentObject(LanguageManager.shared)
+//            //.environmentObject(MockDataViewModel.shared)
+//    }
+//}

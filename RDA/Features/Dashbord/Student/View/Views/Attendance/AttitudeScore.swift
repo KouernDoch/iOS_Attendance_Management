@@ -5,8 +5,11 @@ struct Segment {
 }
 struct SegmentedRingGauge: View {
     @EnvironmentObject var languageManager: LanguageManager
-    @Binding var score: Int
+//    @Binding var score: Int
     @Environment(\.colorScheme) var colorScheme
+    
+    var score: Double
+
     var segments: [Segment]
     var ringWidth: CGFloat = 18
     var segmentGapFraction: Double = 0.012
@@ -14,75 +17,77 @@ struct SegmentedRingGauge: View {
     var body: some View {
         let ringSize = geo.size.width
         let centerPoint = CGPoint(x: ringSize / 2, y: geo.size.height / 2)
-        let progress = max(0.0, min(1.0, Double(score) / 5.0))
-            let gapHalf = segmentGapFraction * 0.5
-            let total = segments.reduce(0) { $0 + $1.proportion }
-            let startsAndEnds: [(start: Double, end: Double, color: Color)] = {
-                var result: [(Double, Double, Color)] = []
-                var cumulative = 0.0
-                for seg in segments {
-                    let segNorm = seg.proportion / total
-                    result.append((cumulative, cumulative + segNorm, seg.color))
-                    cumulative += segNorm
-                }
-                return result
-            }()
-            let knobChangeColor: Color = {
-                if let match = startsAndEnds.first(where: { progress >= $0.start && progress <= $0.end }) {
-                    return match.color
-                } else {
-                    return .green
-                }
-            }()
-            ZStack {
-                ForEach(Array(startsAndEnds.enumerated()), id: \.offset) { _, item in
-                    let startHalf = item.start * 0.5
-                    let endHalf = item.end * 0.5
-                    let segLenHalf = endHalf - startHalf
-                    
-                    let visibleStart = startHalf + gapHalf / 2
-                    let visibleLen = max(0.0, segLenHalf - gapHalf)
-                    let visibleEnd = visibleStart + visibleLen
-                    
-                    if visibleLen > 0 {
-                        Circle()
-                            .trim(from: visibleStart.clamped(to: 0.0...0.5),
-                                  to: visibleEnd.clamped(to: 0.0...0.5))
-                            .stroke(item.color,
-                                    style: StrokeStyle(lineWidth: geo.size.width * 0.06, lineCap: .round))
-                            .rotationEffect(.degrees(180))
-                            .frame(width: geo.size.width * 0.95)
-                    }
-                }
-                                
-                let knobAngleDeg = 180.0 + progress * 180.0
-                let knobAngleRad = knobAngleDeg * Double.pi / 180.0
-                let ringPosition = (ringSize / 1.9) - (ringWidth / 2)
-                let knobX = centerPoint.x + CGFloat(cos(knobAngleRad)) * ringPosition
-                let knobY = centerPoint.y + CGFloat(sin(knobAngleRad)) * ringPosition
-
-                ZStack {
-                    Circle()
-                        .fill(knobChangeColor)
-                        .frame(width: ringSize * 0.12, height: ringSize * 0.12)
-                        .position(x: knobX, y: knobY)
-                        .shadow(color: .black.opacity(0.15), radius: 5)
-                        .animation(.easeInOut(duration: 0.45), value: score)
-                    
-                    Circle()
-                        .fill(.white)
-                        .frame(width: ringSize * 0.015, height: ringSize * 0.015)
-                        .position(x: knobX, y: knobY)
-                        .animation(.easeInOut(duration: 0.45), value: score)
-                }
-                Text("\(score)")
-                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
-                    .fontWeight(.bold)
-                    .minimumScaleFactor(0.5)
-                    .padding(.bottom, ringSize * 0.3)
+//            var score = Double(attendanceStatisticsViewModel.data?.payload.studentStats?.score ?? 0)
+        
+        let progress = max(0.0, min(1.0, score / 5.0))
+        let gapHalf = segmentGapFraction * 0.5
+        let total = segments.reduce(0) { $0 + $1.proportion }
+        let startsAndEnds: [(start: Double, end: Double, color: Color)] = {
+            var result: [(Double, Double, Color)] = []
+            var cumulative = 0.0
+            for seg in segments {
+                let segNorm = seg.proportion / total
+                result.append((cumulative, cumulative + segNorm, seg.color))
+                cumulative += segNorm
             }
-            .frame(width: geo.size.width, height: geo.size.height)
+            return result
+        }()
+        let knobChangeColor: Color = {
+            if let match = startsAndEnds.first(where: { progress >= $0.start && progress <= $0.end }) {
+                return match.color
+            } else {
+                return .green
+            }
+        }()
+                    
+        ZStack {
+            ForEach(Array(startsAndEnds.enumerated()), id: \.offset) { _, item in
+                let startHalf = item.start * 0.5
+                let endHalf = item.end * 0.5
+                let segLenHalf = endHalf - startHalf
+                
+                let visibleStart = startHalf + gapHalf / 2
+                let visibleLen = max(0.0, segLenHalf - gapHalf)
+                let visibleEnd = visibleStart + visibleLen
+                
+                if visibleLen > 0 {
+                    Circle()
+                        .trim(from: visibleStart.clamped(to: 0.0...0.5),
+                              to: visibleEnd.clamped(to: 0.0...0.5))
+                        .stroke(item.color,
+                                style: StrokeStyle(lineWidth: geo.size.width * 0.06, lineCap: .round))
+                        .rotationEffect(.degrees(180))
+                        .frame(width: geo.size.width * 0.95)
+                }
+            }
+            
+            let knobAngleDeg = 180.0 + progress * 180.0
+            let knobAngleRad = knobAngleDeg * Double.pi / 180.0
+            let ringPosition = (ringSize / 1.9) - (ringWidth / 2)
+            let knobX = centerPoint.x + CGFloat(cos(knobAngleRad)) * ringPosition
+            let knobY = centerPoint.y + CGFloat(sin(knobAngleRad)) * ringPosition
+            
+            ZStack {
+                Circle()
+                    .fill(knobChangeColor)
+                    .frame(width: ringSize * 0.12, height: ringSize * 0.12)
+                    .position(x: knobX, y: knobY)
+                    .shadow(color: .black.opacity(0.15), radius: 5)
+                    .animation(.easeInOut(duration: 0.45), value: score)
+                
+                Circle()
+                    .fill(.white)
+                    .frame(width: ringSize * 0.015, height: ringSize * 0.015)
+                    .position(x: knobX, y: knobY)
+                    .animation(.easeInOut(duration: 0.45), value: score)
+            }
+            Text(String(format: "%.2f", score))
+                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title1).pointSize))
+                .fontWeight(.bold)
+                .minimumScaleFactor(0.5)
+                .padding(.bottom, ringSize * 0.3)
         }
+        .frame(width: geo.size.width, height: geo.size.height)    }
 }
 
 fileprivate extension Comparable {
@@ -93,12 +98,15 @@ fileprivate extension Comparable {
 
 struct CreditAttendanceCard: View {
     @EnvironmentObject var languageManager: LanguageManager
-    @State private var score = 3
+//    @State private var score = 3
     @Environment(\.colorScheme) var colorScheme
+    
+    @StateObject var studentStatisticViewModel = StudentStatisticViewModel()
     
     var geo: GeometryProxy
     var body: some View {
         VStack (alignment: .leading){
+
             VStack(alignment: .leading) {
                 Text(languageManager.localizedString(forKey: "statistic"))
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
@@ -111,7 +119,7 @@ struct CreditAttendanceCard: View {
             GeometryReader{ gaugeGeo in
                 ZStack{
                     SegmentedRingGauge(
-                        score: $score,
+                        score: studentStatisticViewModel.studentStatistic?.payload.studentStats.score ?? 0,
                         segments: [
                             Segment(color: Color(red: 0.95, green: 0.4, blue: 0.5), proportion: 0.33),
                             Segment(color: Color(red: 0.99, green: 0.6, blue: 0.7), proportion: 0.16),
@@ -136,6 +144,10 @@ struct CreditAttendanceCard: View {
                 }
             }
 
+        }
+        .task {
+//            await attendanceStatisticsViewModel.statistics()
+            await studentStatisticViewModel.fetchStudentStatistic()
         }
         .padding()
         .background(

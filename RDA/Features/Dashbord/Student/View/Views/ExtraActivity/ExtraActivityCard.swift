@@ -14,6 +14,7 @@ struct ExtraActivityCardView: View {
     @State var id: String
     
     @StateObject var standByInstructorViewModel: StandByInstructorViewModel = StandByInstructorViewModel()
+    @StateObject var overViewModel : OvertimeRequestViewModel
     
     var body: some View {
         NavigationStack {
@@ -23,7 +24,7 @@ struct ExtraActivityCardView: View {
                         date: activity.dutyDate,
                         instructorName: activity.instructor.fullName ?? "Unknown",
                         attendee: activity.totalStudentOvertimes,
-                        overtimeType: activity.status,
+                        overtimeType: activity.isWeekday,
                         geo: geo,
                         colorScheme: colorScheme
                     )
@@ -45,6 +46,7 @@ struct ExtraActivityCardView: View {
                         OvertimeSheet(
                             instructorID: $id,
                             geo: geo,
+                            activity: activity,
                             onJoinTap: {
                                 navigateToOvertimeRequest = true
                                 isSelectedActivity = nil
@@ -54,22 +56,9 @@ struct ExtraActivityCardView: View {
                         .presentationDragIndicator(.visible)
                     }
                 }
-                
-                if showButton {
-                    Button {
-                        navigateToOvertimeRequest = true
-                    } label: {
-                        Text(languageManager.localizedString(forKey: "join_overtime"))
-                            .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
-                            .background(.secon)
-                            .cornerRadius(geo.size.width * 0.03)
-                    }
-                }
             }
             .navigationDestination(isPresented: $navigateToOvertimeRequest) {
-                OvertimeRequestView().navigationBarBackButtonHidden(true)
+                OvertimeRequestView(overViewModel: overViewModel).navigationBarBackButtonHidden(true)
             }
             .task {
                 await standByInstructorViewModel.fetchStandByInstructor()
@@ -83,7 +72,8 @@ struct extraActivityCardView: View {
     var date: String
     var instructorName: String
     var attendee: Int
-    var overtimeType: String
+//    var overtimeType: String
+    var overtimeType: Bool
     var geo: GeometryProxy
     var colorScheme: ColorScheme
     var body: some View {
@@ -95,7 +85,7 @@ struct extraActivityCardView: View {
                         .padding(.bottom, 4)
                         .font(.system(size: geo.size.width * 0.042))
                         .opacity(0.5)
-                    Text(languageManager.localizedString(forKey: date))
+                    Text(toDate(languageManager.localizedString(forKey: date)))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                         .fontWeight(.bold)
                 }
@@ -138,7 +128,8 @@ struct extraActivityCardView: View {
                         .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                         .padding(.bottom, 4)
                         .opacity(0.5)
-                    Text(languageManager.localizedString(forKey: overtimeType))
+//                    Text(languageManager.localizedString(forKey: String(overtimeType)))
+                    Text(String(overtimeType ? "Weekday" : "Weekend"))
                         .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                         .fontWeight(.semibold)
                 }

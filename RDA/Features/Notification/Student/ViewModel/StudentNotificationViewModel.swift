@@ -96,7 +96,6 @@ class StudentNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoading = false
             }
-            print("Error fetching notifications: \(error.localizedDescription)")
         }
     }
     
@@ -127,7 +126,6 @@ class StudentNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more all notifications: \(error.localizedDescription)")
         }
     }
     
@@ -158,7 +156,6 @@ class StudentNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more my request notifications: \(error.localizedDescription)")
         }
     }
     
@@ -189,7 +186,6 @@ class StudentNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more permission notifications: \(error.localizedDescription)")
         }
     }
     
@@ -220,7 +216,6 @@ class StudentNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more leave notifications: \(error.localizedDescription)")
         }
     }
     
@@ -251,7 +246,28 @@ class StudentNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more overtime notifications: \(error.localizedDescription)")
+        }
+    }
+    
+    // update notification status
+    func updateNotificationStatus(notificationID: String ) async {
+        do {
+            let reponse = try await NotificationService.shared.updateNotificationStatus(
+                notificationID: notificationID)
+            print("update notic reponse: ",reponse)
+        } catch {
+            self.errorMessage = error.localizedDescription
+            print(error)
+        }
+    }
+    
+    func updateNotificationStatusAll() async {
+        do {
+            let reponse = try await NotificationService.shared.updateNotificationStatusAll()
+            print("update notic reponse: ",reponse)
+        } catch {
+            self.errorMessage = error.localizedDescription
+            print(error)
         }
     }
 }

@@ -73,7 +73,7 @@ struct StaffGaugeChartView: View {
                     }
                 }
             }
-            .onAppear {
+            .onChange(of: value) {
                 withAnimation(.easeInOut(duration: 1.0)) {
                     animatedValue = value
                 }

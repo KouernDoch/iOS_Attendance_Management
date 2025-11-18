@@ -140,6 +140,8 @@
 "staff_info" = "Staff profile information is managed by school administration. Contact your school office for any updates needed.";
 // policy
 "policy" = "Policy";
+"are_you_sure_to_logout" = "Are you sure you want to log out?";
+"this_will_remove_all_your_cache_data" = "This will remove all your cached data.";
 
 
 "Check-In/Check-Out Rules" = "Check-In/Check-Out Rules";
@@ -316,7 +318,29 @@
 "set_new_pin" = "Set New PIN";
 "you_can_set_new_pin" = "You can set a new PIN";
 
+// export Excel
+"set_rule" = "Set rule";
+"sign_out" = "Sign out";
+"open_settings" = "Open Settings";
+"notifications_disabled" = "Notifications Disabled";
+"notifications_disabled_message" = "Notifications are disabled for this app. Please enable them in Settings to receive reminders.";
+"set_location" = "Set Location";
+"change_location" = "Change location";
+"export_as_excel" = "Export as Excel";
+"leave" = "Leave";
 
-
+// notification
+"mark_all_as_read" = "Mark All as Read";
+"recently" = "Recently";
+"all" = "All";
+"my_request" = "My Request";
+"permission" = "Permission";
+"leave" = "Leave";
+"overtime" = "Overtime";
+"seconds_ago" = "seconds ago";
+"minutes_ago" = "minutes ago";
+"hours_ago" = "hours ago";
+"days_ago" = "days ago";
+"weeks_ago" = "weeks ago";
 
 

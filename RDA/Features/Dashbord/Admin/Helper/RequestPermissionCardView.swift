@@ -13,6 +13,7 @@ struct requestPermissionCard: View {
     var shiftStatus: String
     var reason: String
     var colorScheme: ColorScheme
+    var categoryColor: Color
     var body: some View {
         VStack {
             HStack {
@@ -25,7 +26,7 @@ struct requestPermissionCard: View {
                     ),
                     style: .continuous
                 )
-                .fill(.red)
+                .fill(categoryColor)
                 .frame(width: geo.size.width * 0.015, height: geo.size.width * 0.13)
                 .offset(y: 9)
                 Image(profile)
@@ -51,14 +52,14 @@ struct requestPermissionCard: View {
                 
                 Text(languageManager.localizedString(forKey: status))
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
-                    .padding(.horizontal, geo.size.width * 0.07)
+                    .padding(.horizontal, geo.size.width * 0.03)
                     .padding(.vertical, geo.size.width * 0.022)
-                    .foregroundStyle(.red)
-                    .background(Color.red.opacity(0.15))
+                    .foregroundStyle(categoryColor)
+                    .background(categoryColor.opacity(0.15))
                     .cornerRadius(7)
                     .overlay(
                         RoundedRectangle(cornerRadius: 7)
-                            .stroke(Color.red, lineWidth: 1)
+                            .stroke(categoryColor, lineWidth: 1)
                     )
                     .padding()
             }
@@ -95,7 +96,7 @@ struct requestPermissionCard: View {
                             }
                         }
                         .frame(width: geo.size.width * 0.27)
-                        .offset(x: -14)
+                        .offset(x: -(geo.size.width * 0.19))
                         
                         GridRow {
                             VStack(alignment: .leading) {
@@ -108,7 +109,10 @@ struct requestPermissionCard: View {
                                         .foregroundColor(.blac)
                                 }
                                 .multilineTextAlignment(.leading)
+                                
+                                Spacer()
                             }
+                            .offset(x: -(geo.size.width * 0.17))
                         }
                     }
                 }
@@ -128,7 +132,7 @@ struct requestPermissionCard: View {
 }
 
 
-#Preview {
-    ContentView()
-        .environmentObject(LanguageManager.shared)
-}
+//#Preview {
+//    ContentView()
+//        .environmentObject(LanguageManager.shared)
+//}

@@ -15,7 +15,8 @@ struct ProfileContent: View {
                         role: role,
                         imageUrl: user?.userInfo?.imageURL ?? "",
                         name: user?.fullName ?? "",
-                        email: user!.email ?? ""
+                        email: user!.email ?? "",
+                        user: adminProfileViewModel.user?.userInfo
                     )
                 }
                 .padding()

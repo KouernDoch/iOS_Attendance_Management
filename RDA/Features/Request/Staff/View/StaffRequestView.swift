@@ -27,24 +27,26 @@ struct StaffRequestView : View {
     
     @StateObject var leaveViewModel: StaffLeaveRequestViewModel = StaffLeaveRequestViewModel()
 
-    private var mockDataViewModel = MockDataViewModel.shared
+    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
+
+    @StateObject var staffOvertimeViewModel: StaffOvertimeViewModel = StaffOvertimeViewModel()
     
     @State private var refreshID = UUID()
     
     func dateDifferenceInDays(start: String, end: String) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"  // adjust depending on your API
-        
+
         guard let startDate = formatter.date(from: start),
               let endDate = formatter.date(from: end) else {
             return "N/A"
         }
-        
+
         let diff = Calendar.current.dateComponents([.day], from: startDate, to: endDate).day ?? 0
         return "\(abs(diff)) days"
     }
 
-    
+
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -138,21 +140,30 @@ struct StaffRequestView : View {
                                     }
                                     
                                     if tabname == "Overtime" {
-                                        ForEach(mockDataViewModel.overtimeList, id: \.overtimeID) { item in
-                                            NavigationLink(
-                                                destination: OvertimeDetailRequestView(role: userRoles, overtimeId: item.overtimeID, mockDataViewModel: mockDataViewModel)
-                                            ) {
-                                                CustomRequestCard(
-                                                    title: "Overtime",
-                                                    desc: item.objective,
-                                                    date: item.requestTime,
-                                                    time: item.duration,
-                                                    status: .constant(item.status)
-                                                )
+                                        if let items = staffOvertimeViewModel.listStaffOvertime?.items{
+                                            if items.isEmpty {
+                                                Text("You don't have any overtime request")
+                                                    .foregroundStyle(.error)
+                                            }
+                                            ForEach(items, id: \.standbyInstructorId) { item in
+                                                NavigationLink(
+                                                    destination: StaffOvertimeDetailRequestView(
+                                                        role: item.instructor?.userInfo.role ?? "Unknown role",
+                                                        overtimeId: item.standbyInstructorId,
+                                                        staffOvertimeViewModel: staffOvertimeViewModel
+                                                    )
+                                                ) {
+                                                    CustomRequestCard(
+                                                        title: "Overtime",
+                                                        desc: item.objective,
+                                                        date: item.dutyDate.formattedDutyDate(),
+                                                        time: item.duration.formattedDuration(),
+                                                        status: .constant(item.status)
+                                                    )
+                                                }
                                             }
                                         }
                                     }
-                                    
                                 }
                                 .padding(.vertical)
                                 .id(tabname)
@@ -219,6 +230,9 @@ struct StaffRequestView : View {
                 //permissionViewModel.getRequestPermission(page: "1", size: "5")
                 leaveViewModel.getAllLeaveRequest()
             }
+            .task {
+                await staffOvertimeViewModel.getStaffOvertime()
+            }
         }
     }
 }
@@ -228,6 +242,4 @@ struct StaffRequestView : View {
     //ContentView()
     StaffRequestView()
         .environmentObject(LanguageManager.shared)
-        .environmentObject(MockDataViewModel.shared)
-    
 }

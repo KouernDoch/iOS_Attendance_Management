@@ -163,6 +163,8 @@
 "Warning in 1/3 subjects in the same month reduces allowance by 50%." = "한 달 동안 1/3 과목에서 경고를 받으면 수당이 50% 삭감됩니다.";
 "Warning in 2/3 subjects in the same month reduces allowance by 100%." = "한 달 동안 2/3 과목에서 경고를 받으면 수당이 100% 삭감됩니다.";
 "Warning in 3/3 subjects in the same month results in loss of scholarship." = "한 달 동안 3/3 과목에서 경고를 받으면 장학금이 취소됩니다.";
+"are_you_sure_to_logout" = "로그아웃하시겠습니까?";
+"this_will_remove_all_your_cache_data" = "캐시된 모든 데이터가 삭제됩니다.";
 
 // Login
 "login_here" = "여기에서 로그인하세요";
@@ -298,5 +300,28 @@
 "set_new_pin" = "새 PIN 설정";
 "you_can_set_new_pin" = "새 PIN을 설정할 수 있습니다";
 
+// Missing translations
+"set_rule" = "규칙 설정";
+"sign_out" = "로그아웃";
+"open_settings" = "설정 열기";
+"notifications_disabled" = "알림 비활성화됨";
+"notifications_disabled_message" = "이 앱의 알림이 비활성화되어 있습니다. 알림을 받으려면 설정에서 활성화하세요.";
+"set_location" = "위치 설정";
+"change_location" = "위치 변경";
+"export_as_excel" = "Excel로 내보내기";
+"leave" = "휴가";
 
+// notification
+"mark_all_as_read" = "모두 읽음으로 표시";
+"recently" = "최근에";
+"all" = "모두";
+"my_request" = "내 요청";
+"permission" = "허가";
+"leave" = "떠나다";
+"overtime" = "시간 외에";
+"seconds_ago" = "몇 초 전";
+"minutes_ago" = "몇 분 전";
+"hours_ago" = "몇 시간 전";
+"days_ago" = "며칠 전";
+"weeks_ago" = "몇 주일 전에";
 

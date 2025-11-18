@@ -11,47 +11,49 @@ struct OvertimeSheet: View {
     
     var geo: GeometryProxy
 //    var standbyInstructorItem: StandbyInstructorItem
+    var activity: StandbyInstructorItem
     var onJoinTap: () -> Void
     
     let grayColor: Color = Color(red: 0x9D/255, green: 0xB2/255, blue: 0xCE/255)
     
     var body: some View {
-        NavigationStack{
-//            RoundedRectangle(cornerRadius: geo.size.width * 0.3)
-//                .fill(grayColor)
-//                .frame(width: geo.size.width * 0.1, height: geo.size.width * 0.015)
-//                .padding(.vertical)
-            
-            HStack{
-                VStack (alignment: .leading){
-                    Text(languageManager.localizedString(forKey: "date"))
-                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+        VStack{
+//            Text("Test: \(standbyInstructorViewModel.standbyInstructorItem?.items.first?.dutyDate ?? "")")
 
-                    Text("Apr 23, 2026")
-                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+            NavigationStack{
+                                
+                HStack{
+                    VStack (alignment: .leading){
+                        Text(languageManager.localizedString(forKey: "date"))
+                            .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        
+                        Text(activity.dutyDate)
+                            .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                    }
+                    
+                    Spacer()
+                    
+                    Text(activity.status)
+                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        .padding(.vertical, geo.size.width * 0.019)
+                        .padding(.horizontal, geo.size.width * 0.08)
+                        .foregroundColor(.warning)
+                        .background(.warning.opacity(0.15))
+                        .cornerRadius(geo.size.width * 0.025)
+                }
+                .padding(.top, 20)
+                .task {
+                    await standbyInstructorViewModel.fetchInstuctorByID(instructorID: instructorID)
                 }
                 
-                Spacer()
-                
-                Text(languageManager.localizedString(forKey: "pending"))
-                    .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                    .padding(.vertical, geo.size.width * 0.019)
-                    .padding(.horizontal, geo.size.width * 0.08)
-                    .foregroundColor(.warning)
-                    .background(.warning.opacity(0.15))
-                    .cornerRadius(geo.size.width * 0.025)
-            }
-            .padding(.top, 20)
-            
-            // Attendee card
-//            LazyVStack(spacing: 12) {
+                // Attendee card
                 ScrollView{
                     LazyVStack(spacing: 16) {
                         if standbyInstructorViewModel.isLoading{
                             OvertimeCardSkeleton()
                         }else{
                             ForEach(standbyInstructorViewModel.instructorResponse, id: \.overtimeId) { standbyInstructorItem in
-                                //                            Text("\(standbyInstructorItem.startedTime ?? "")")
+//                                Text("Test2222 : \(standbyInstructorItem.currentUser?.fullName ?? "")")
                                 OvertimeCard(
                                     instructorName:  standbyInstructorItem.currentUser?.fullName ?? "Unknown",
                                     shift: "PVH",
@@ -73,23 +75,27 @@ struct OvertimeSheet: View {
                         await standbyInstructorViewModel.fetchInstuctorByID(instructorID: instructorID)
 //                        count = standbyInstructorViewModel.instructorResponse.count
                     }
-//                    "aa11cdcd-e347-46fc-b142-fe658f02df7c"
                     
-//                    .safeAreaInset(edge: .bottom) {
-                        Button(action: {
-                            onJoinTap()
-                        }) {
-                            Text(languageManager.localizedString(forKey: "join_overtime"))
-                                .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
-                                .background(.secon)
-                                .cornerRadius(geo.size.width * 0.03)
-                        }
-//                    }
+                }
+                
+                Spacer()
+                
+                Button(action: {
+                    onJoinTap()
+                }) {
+                    Text(languageManager.localizedString(forKey: "join_overtime"))
+                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+                        .background(.secon)
+                        .cornerRadius(geo.size.width * 0.03)
+                }
             }
+            .padding(.horizontal)
         }
-        .padding(.horizontal)
+        .task {
+            await standbyInstructorViewModel.fetchStandByInstructor()
+        }
     }
 }
 

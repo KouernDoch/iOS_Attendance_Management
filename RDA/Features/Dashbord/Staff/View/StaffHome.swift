@@ -38,6 +38,8 @@ struct StaffHome: View {
     @State var showingAlertCustom: Bool = false
     
     @StateObject var staffStatisticViewModel = StaffStatisticViewModel()
+    @StateObject var overViewModel : OvertimeRequestViewModel
+    
     
     
     var body: some View {
@@ -48,15 +50,6 @@ struct StaffHome: View {
             
             let _ = Double(calendar.component(.day, from: today))
             let totalDays = Double(calendar.daysInMonth(for: today))
-            
-//            let lateCount: Double = 1
-//            let absentCount: Double = 0
-//            
-//            let presentCount = max(0, currentDay - (lateCount + absentCount))
-            
-            let late = Double(staffStatisticViewModel.staffStatisticModelStaffStats?.late ?? 0)
-            let absent = Double(staffStatisticViewModel.staffStatisticModelStaffStats?.absent ?? 0)
-            let present = Double(staffStatisticViewModel.staffStatisticModelStaffStats?.present ?? 0)
             
             ZStack{
                 VStack(alignment: .center){
@@ -92,18 +85,18 @@ struct StaffHome: View {
                                 .fontWeight(.semibold)
                             //                            StaffMultiGaugeView()
                             //                                .frame(height: geo.size.width * 0.31)
+                                                        
                             HStack (spacing: 20){
                                 StaffGaugeChartView(
-                                    value: present,
+                                    value: Double(staffStatisticViewModel.staffStatisticModelStaffStats?.present ?? 0),
                                     maxValue: totalDays,
                                     backgroundColor: presentBGColor,
                                     foregroundColor: presentColor,
                                     valueColor: presentColor,
                                     statusLabel: languageManager.localizedString(forKey: "present")
                                 )
-                                
                                 StaffGaugeChartView(
-                                    value: late,
+                                    value: Double(staffStatisticViewModel.staffStatisticModelStaffStats?.late ?? 0),
                                     maxValue: totalDays,
                                     backgroundColor: lateBGColor,
                                     foregroundColor: lateColor,
@@ -112,7 +105,7 @@ struct StaffHome: View {
                                 )
                                 
                                 StaffGaugeChartView(
-                                    value: absent,
+                                    value: Double(staffStatisticViewModel.staffStatisticModelStaffStats?.absent ?? 0),
                                     maxValue: totalDays,
                                     backgroundColor: absentBGColor,
                                     foregroundColor: absentColor,
@@ -134,7 +127,7 @@ struct StaffHome: View {
                             Text(languageManager.localizedString(forKey: "extra_activity"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
-                            ExtraActivityCardView(geo: geo, id: "")
+                            ExtraActivityCardView(geo: geo, id: "", overViewModel: overViewModel)
                             
                         }
                         .padding(.horizontal)
@@ -159,6 +152,9 @@ struct StaffHome: View {
                         isUnlock = true
                         isClose = false
                     }
+                }
+                .task {
+                    await staffStatisticViewModel.fetchStaffStatistic()
                 }
                 
                 if showSuccessMessage {

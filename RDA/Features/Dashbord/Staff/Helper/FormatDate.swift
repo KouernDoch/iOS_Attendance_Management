@@ -14,6 +14,20 @@ func formatDateInCard(_ date: Date) -> String {
     return formatter.string(from: date)
 }
 
+func toDate(_ dateString: String) -> String {
+    let inputFormatter = DateFormatter()
+    inputFormatter.dateFormat = "dd-MM-yyyy"
+    
+    let outputFormatter = DateFormatter()
+    outputFormatter.dateFormat = "MMM dd, yyyy"
+    
+    if let date = inputFormatter.date(from: dateString){
+        return outputFormatter.string(from: date)
+    }else{
+        return dateString
+    }
+}
+
 extension Calendar {
     func daysInMonth(for date: Date) -> Int {
         return range(of: .day, in: .month, for: date)?.count ?? 30
