@@ -1,12 +1,5 @@
-//
-//  AttendanceViewModel.swift
-//  RDA
-//
-//  Created by sovanara on 15/10/25.
-//
-
-import Foundation
 import SwiftUI
+import Foundation
 
 @MainActor
 class AdminAttendanceViewModel: ObservableObject {
@@ -24,6 +17,8 @@ class AdminAttendanceViewModel: ObservableObject {
     @Published var isProcessingAction = false
     @Published var actionError: String?
     @Published var actionSuccessMessage: String?
+    
+    private let alertManager = NativeAlertManager.shared
     
     init() {}
     
@@ -67,33 +62,91 @@ class AdminAttendanceViewModel: ObservableObject {
         }
     }
     
-    func swipeForUpdateCheckIn(_ attendanceID: String) async {
+    func showCheckInConfirmation(userId: String, attendanceID: String) {
+        alertManager.showConfirmation(
+            title: "Confirm Check-In",
+            message: "Are you sure you want to mark this user as checked in?",
+            confirmTitle: "Yes, Check In",
+            cancelTitle: "Cancel",
+            confirmAction: {
+                Task {
+                    await self.swipeForUpdateCheckIn(userId, attendanceID)
+                }
+            },
+            cancelAction: {
+                print("Check-in cancelled")
+            }
+        )
+    }
+    
+    func showCheckOutConfirmation(userId: String, attendanceID: String) {
+        alertManager.showConfirmation(
+            title: "Confirm Check-Out",
+            message: "Are you sure you want to mark this user as checked out?",
+            confirmTitle: "Yes, Check Out",
+            cancelTitle: "Cancel",
+            confirmAction: {
+                Task {
+                    await self.swipeForUpdateCheckOut(userId, attendanceID)
+                }
+            },
+            cancelAction: {
+                print("Check-out cancelled")
+            }
+        )
+    }
+    
+    func swipeForUpdateCheckIn(_ userId : String, _ attendanceID: String) async {
         isProcessingAction = true
         actionError = nil
         actionSuccessMessage = nil
         
         do {
-            let response = try await AttendanceService.shared.swipeToUpdateCheckIn(attendanceID: attendanceID)
+            let response = try await AttendanceService.shared.swipeToUpdateCheckIn(userId: userId, attendanceID: attendanceID)
             actionSuccessMessage = response.error
+            
+            alertManager.showSuccess(
+                title: "Success",
+                message: response.error ?? "Check-in updated successfully",
+                buttonTitle: "OK"
+            )
+            
             await allAttendance()
         } catch {
             actionError = error.localizedDescription
+            alertManager.showError(
+                title: "Check-In Failed",
+                message: error.localizedDescription,
+                buttonTitle: "OK"
+            )
         }
         
         isProcessingAction = false
     }
     
-    func swipeForUpdateCheckOut(_ attendanceID: String) async {
+    func swipeForUpdateCheckOut(_ userId : String, _ attendanceID: String) async {
         isProcessingAction = true
         actionError = nil
         actionSuccessMessage = nil
         
         do {
-            let response = try await AttendanceService.shared.swipeToUpdateCheckOut(attendanceID: attendanceID)
+            let response = try await AttendanceService.shared.swipeToUpdateCheckOut(userId: userId, attendanceID: attendanceID)
             actionSuccessMessage = response.error
+            
+            alertManager.showSuccess(
+                title: "Success",
+                message: response.error ?? "Check-out updated successfully",
+                buttonTitle: "OK"
+            )
+            
             await allAttendance()
         } catch {
             actionError = error.localizedDescription
+            alertManager.showError(
+                title: "Check-Out Failed",
+                message: error.localizedDescription,
+                buttonTitle: "OK"
+            )
         }
         
         isProcessingAction = false
