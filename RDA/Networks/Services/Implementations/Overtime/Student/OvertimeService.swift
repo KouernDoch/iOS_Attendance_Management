@@ -7,7 +7,12 @@ class OvertimeService: OvertimeProtocol {
     init() {}
     
     func getMyOvertime() async throws -> OvertimeResponse {
-        let response = try await NetworkManager.shared.fetchData(from: RequestEndPoint.overtimeMyOvertime, method: .GET, type: OvertimeResponse.self,requiresAuth: true)
+        let response = try await NetworkManager.shared.fetchData(
+            from: RequestEndPoint.overtimeMyOvertime,
+            method: .GET,
+            type: OvertimeResponse.self,
+            requiresAuth: true
+        )
         return response
     }
     

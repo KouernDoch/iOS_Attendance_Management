@@ -58,7 +58,7 @@ class PinCodeViewModel : ObservableObject {
         isLoading = true
         do {
             let response = try await UserService.shared.createPIN(pin: pinCode, confirmPIN: pinCode)
-            print("Status code: \(response.status)")
+            print("Status code: \(response.status ?? "")")
             if response.status == "OK"{
                 print("Your create or update PIN success")
                 isVerified = true

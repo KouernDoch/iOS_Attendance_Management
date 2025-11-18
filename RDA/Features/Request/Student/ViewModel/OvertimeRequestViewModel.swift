@@ -64,15 +64,15 @@ class OvertimeRequestViewModel: ObservableObject{
         do {
             let response = try await OvertimeService.shared.createOvertime(requestBody: requestBody)
             if response.status == "CREATED" {
-                print("✅ Create overtime success")
+                print("Create overtime success")
                 self.createOvertimePayload = response
                 await getMyOvertime()
             } else {
-                print("❌ Backend returned error:", response.message)
+                print("Backend returned error:", response.message)
                 self.errorMessage = response.message
             }
         } catch {
-            print("❌ NETWORK ERROR:", error.localizedDescription)
+            print("NETWORK ERROR:", error.localizedDescription)
             self.errorMessage = error.localizedDescription
         }
     }
@@ -84,15 +84,15 @@ class OvertimeRequestViewModel: ObservableObject{
         do {
             let response = try await OvertimeService.shared.updateOvertime(requestBody: requestBody, overtimeId: overtimeId)
             if response.status == "OK" {
-                print("✅ Update overtime success")
+                print("Update overtime success")
                 self.updateOvertimePayload = response
                 await getMyOvertime()
             }else {
-                print("❌ Backend returned error:", response.message)
+                print("Backend returned error:", response.message)
                 self.errorMessage = response.message
             }
         }catch{
-            print("❌ NETWORK ERROR:", error.localizedDescription)
+            print("NETWORK ERROR:", error.localizedDescription)
             self.errorMessage = error.localizedDescription
         }
     }
@@ -104,14 +104,14 @@ class OvertimeRequestViewModel: ObservableObject{
         do{
             let response = try await OvertimeService.shared.deleteOvertime(overtimeId: overtimeId)
             if response.status == "OK" {
-                print("✅ Delete overtime success")
+                print("Delete overtime success")
                 self.deleteOvertimePayload = response
                 await getMyOvertime()
             }else{
                 self.errorMessage = response.message
             }
         }catch{
-            print("❌ NETWORK ERROR:", error.localizedDescription)
+            print("NETWORK ERROR:", error.localizedDescription)
             self.errorMessage = error.localizedDescription
         }
     }

@@ -15,7 +15,7 @@ struct StaffOvertimeDetailRequestView : View {
     
     var requestDetailType = "Overtime"
     var reasonType: String = "Objective"
-    var role: UserRoles
+    var role: String
     
     @State private var showPicker = false
     @State private var isEdit = false
@@ -78,12 +78,15 @@ struct StaffOvertimeDetailRequestView : View {
     }
 
     var overtimeId: String = ""
+    @ObservedObject var staffOvertimeViewModel: StaffOvertimeViewModel
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack() {
                     VStack(spacing: 20) {
-//                        CustomToolBarProfile(geometry: geometry, fullname: mockDataViewModel.overtimeDetail?.currentUser.fullName ?? "Unknown User", studentClass: mockDataViewModel.overtimeDetail?.currentUser.userInfo.university ?? "Unknown Class", status: mockDataViewModel.overtimeDetail?.status ?? .pending)
+                        CustomToolBarProfile(geometry: geometry, fullname: staffOvertimeViewModel.staffOvertimeDetailPayload?.instructor?.fullName ?? "Unknown User", studentClass: staffOvertimeViewModel.staffOvertimeDetailPayload?.instructor?.className ?? "Unknown Class", status: staffOvertimeViewModel.staffOvertimeDetailPayload?.status ?? .pending,
+                            imageUrl: staffOvertimeViewModel.staffOvertimeDetailPayload?.instructor?.userInfo.imageURL ?? "https://i.pinimg.com/736x/2f/28/02/2f2802ac78f91c507c6e9c4eab0aea9d.jpg"
+                        )
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Overtime Information"))
@@ -121,8 +124,8 @@ struct StaffOvertimeDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-//                                    DateView(label: "Start Time", selectedDate: mockDataViewModel.overtimeDetail?.startedTime.toString() ?? "--:--:--", iconUrl: "clock.arrow.circlepath")
-//                                    DateView(label: "End Time", selectedDate: mockDataViewModel.overtimeDetail?.endedTime.toString() ?? "--:--:--", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "Start Time", selectedDate: staffOvertimeViewModel.staffOvertimeDetailPayload?.startTime.formattedTime() ?? "--:--:--", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "End Time", selectedDate: staffOvertimeViewModel.staffOvertimeDetailPayload?.endTime.formattedTime() ?? "--:--:--", iconUrl: "clock.arrow.circlepath")
                                 }
                             }
                             
@@ -143,20 +146,33 @@ struct StaffOvertimeDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-//                                    DurationLabel(duration: mockDataViewModel.overtimeDetail?.duration ?? "--:--:--", isViewOnly: true)
-//                                    DateView(label: "Date", selectedDate: mockDataViewModel.overtimeDetail?.requestTime ?? "--:--:--", iconUrl: "calendar")
+                                    DurationLabel(duration: staffOvertimeViewModel.staffOvertimeDetailPayload?.duration.formattedDuration() ?? "--:--:--", isViewOnly: true)
+                                    DateView(label: "Date", selectedDate: staffOvertimeViewModel.staffOvertimeDetailPayload?.dutyDate.formattedDate() ?? "--:--:--", iconUrl: "calendar")
                                 }
                             }
                             if isEdit {
-//                                TextEditField(label: reasonType, briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $briefReason, isViewOnly: false)
+                                TextEditField(label: reasonType, briefReasonPlaceholder: staffOvertimeViewModel.staffOvertimeDetailPayload?.objective
+                                              ?? briefReasonPlaceholder, briefReason: $briefReason, isViewOnly: false)
                             } else {
-//                                TextEditField(label: reasonType, briefReasonPlaceholder: mockDataViewModel.overtimeDetail?.objective ?? briefReasonPlaceholder, briefReason: .constant(""), isViewOnly: true)
+                                TextEditField(label: reasonType, briefReasonPlaceholder: staffOvertimeViewModel.staffOvertimeDetailPayload?.objective ?? briefReasonPlaceholder, briefReason: .constant(""), isViewOnly: true)
                             }
                             
                             if isEdit{
                                 HStack{
                                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/) {
-                                        dismiss()
+                                        let request = UpdateStaffOvertimeRequest(
+                                            dutyDate: selectedDate.toRequestDateStringFormat(),
+                                            startTime: selectedStartTime.toRequestTimeString(),
+                                            endTime: selectedEndTime.toRequestTimeString(),
+                                            objective: briefReason
+                                        )
+                                        Task{
+                                            await staffOvertimeViewModel.updateStaffOvertime(
+                                                requestBody: request,
+                                                staffId: overtimeId
+                                            )
+                                            dismiss()
+                                        }
                                     }
                                 }
                             }
@@ -213,6 +229,24 @@ struct StaffOvertimeDetailRequestView : View {
                                         isEdit.toggle()
                                         isDelete = false
                                         showPicker = false
+                                        
+                                        if isEdit {
+                                            if let payload = staffOvertimeViewModel.staffOvertimeDetailPayload {
+                                                if let start = payload.startTime.toTimeDate(){
+                                                    selectedStartTime = start
+                                                    isStartTimeSelected = true
+                                                }
+                                                if let end = payload.endTime.toTimeDate(){
+                                                    selectedEndTime = end
+                                                    isEndTimeSelected = true
+                                                }
+                                                if let reqDate = payload.dutyDate.toRequestDutyDate(){
+                                                    selectedDate = reqDate
+                                                    showDatePicker = true
+                                                }
+                                                briefReason = payload.objective
+                                            }
+                                        }
                                     }){
                                         HStack{
                                             Image(systemName: "pencil.and.list.clipboard")
@@ -225,12 +259,14 @@ struct StaffOvertimeDetailRequestView : View {
                                         }
                                     }
                                     Button(action:{
-//                                        mockDataViewModel.deleteOvertime(by: overtimeId)
-//                                        isEdit = false
-//                                        isDelete = true
-//                                        showPicker = false
-//                                        mockDataViewModel.refreshAllLists()
-//                                        dismiss()
+                                        isEdit = false
+                                        isDelete = true
+                                        showPicker = false
+                                        
+                                        Task{
+                                            await staffOvertimeViewModel.deleteStaffOvertimeById(staffId: overtimeId)
+                                            dismiss()
+                                        }
                                     }){
                                         HStack{
                                             Image(systemName: "trash")
@@ -257,6 +293,9 @@ struct StaffOvertimeDetailRequestView : View {
             }
             .onAppear{
 //                mockDataViewModel.getOvertimeById(overtimeId)
+            }
+            .task {
+                await staffOvertimeViewModel.getStaffOvertimeById(staffId: overtimeId)
             }
         }
     }

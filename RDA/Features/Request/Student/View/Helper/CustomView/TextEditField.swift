@@ -35,13 +35,13 @@ struct TextEditField: View {
                             if colorScheme == .dark {
                                 Text(briefReasonPlaceholder)
                                     .foregroundStyle(.white)
-                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                                     .fontWeight(.medium)
                                     .frame(maxWidth: .infinity, maxHeight: 150, alignment: .topLeading)
                             } else {
                                 Text(briefReasonPlaceholder)
                                     .foregroundStyle(.gray)
-                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                                     .fontWeight(.medium)
                                     .frame(maxWidth: .infinity, maxHeight: 150, alignment: .topLeading)
                             }

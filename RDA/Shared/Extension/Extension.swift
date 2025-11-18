@@ -15,7 +15,8 @@ extension String {
             "yyyy-MM-dd",   // e.g. "2020-11-20"
             "dd MMMM yyyy", // e.g. "10 November 2025"
             "dd MMM yyyy",  // e.g. "10 Nov 2025"
-            "EEEE, dd MMMM yyyy" // eg Friday, 31 October 2025
+            "EEEE, dd MMMM yyyy", // eg Friday, 31 October 2025
+            "dd-MM-yyyy"
         ]
         
         let outputFormatter = DateFormatter()
@@ -51,25 +52,38 @@ extension String {
         
         return outputFormatter.string(from: date)
     }
-    
+    func formattedOnlyHourly() -> String {
+        let components = self.lowercased().components(separatedBy: " ")
+
+        if let hourIndex = components.firstIndex(where: { $0.contains("hour") }),
+           components.indices.contains(hourIndex - 1) {
+            let hours = components[hourIndex - 1]
+            return "\(hours) hours"
+        }
+
+        return "0 hours" // fallback if parsing fails
+    }
+
+
+
     func formattedDuration() -> String {
         // Extract numbers for hours and minutes
         let hourRegex = try! NSRegularExpression(pattern: "(\\d+)\\s*hour")
         let minuteRegex = try! NSRegularExpression(pattern: "(\\d+)\\s*minute")
-        
+
         var hours = ""
         var minutes = ""
-        
+
         if let match = hourRegex.firstMatch(in: self, range: NSRange(location: 0, length: self.count)),
            let range = Range(match.range(at: 1), in: self) {
             hours = String(self[range])
         }
-        
+
         if let match = minuteRegex.firstMatch(in: self, range: NSRange(location: 0, length: self.count)),
            let range = Range(match.range(at: 1), in: self) {
             minutes = String(self[range])
         }
-        
+
         if !hours.isEmpty && !minutes.isEmpty {
             return "\(hours)h \(minutes)mn"
         } else if !hours.isEmpty {
@@ -80,7 +94,7 @@ extension String {
             return self // fallback
         }
     }
-    
+
     func toTimeDate() -> Date? {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
@@ -93,6 +107,40 @@ extension String {
         formatter.dateFormat = "EEEE, dd MMMM yyyy" // matches backend format
         formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter.date(from: self)
+    }
+
+    func toRequestDutyDate() -> Date? {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "dd-MM-yyyy" // matches backend format
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter.date(from: self)
+    }
+
+    func formattedDutyDate() -> String {
+        let possibleFormats = [
+            "yyyy-MM-dd",   // e.g. "2020-11-20"
+            "dd MMMM yyyy", // e.g. "10 November 2025"
+            "dd MMM yyyy",  // e.g. "10 Nov 2025"
+            "EEEE, dd MMMM yyyy", // eg Friday, 31 October 2025
+            "dd-MM-yyyy"
+        ]
+
+        let outputFormatter = DateFormatter()
+        outputFormatter.dateFormat = "EEEE, dd MMMM yyyy" // → "Friday, 31 October 2025"
+        outputFormatter.locale = Locale(identifier: "en_US_POSIX")
+
+        for format in possibleFormats {
+            let inputFormatter = DateFormatter()
+            inputFormatter.dateFormat = format
+            inputFormatter.locale = Locale(identifier: "en_US_POSIX")
+
+            if let dateObject = inputFormatter.date(from: self) {
+                return outputFormatter.string(from: dateObject)
+            }
+        }
+
+        // fallback if none match
+        return self
     }
 
 }
@@ -127,7 +175,7 @@ extension Date {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter.string(from: self)
     }
-    
+
     func toRequestDateStringFormat() -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "dd-MM-yyyy" // your desired UI format
@@ -141,6 +189,14 @@ extension Date {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter.string(from: self)
     }
+
+    func toYMD() -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter.string(from: self)
+    }
+
 }
 
 extension Data {
@@ -150,4 +206,3 @@ extension Data {
         }
     }
 }
-

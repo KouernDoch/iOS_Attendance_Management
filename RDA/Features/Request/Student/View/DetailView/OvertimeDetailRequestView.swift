@@ -140,7 +140,7 @@ struct OvertimeDetailRequestView : View {
                             }
                             HStack{
                                 if isEdit{
-                                    DurationLabel(duration: overtimeViewModel.overtimeDetailPayload?.duration.formattedDuration()  ?? "--:--:--" )
+                                    DurationLabel(duration: duration)
                                     HStack{
                                         CalendaLabel( label: "Date", selectedDate:  $selectedDate, showDatePicker: $showDatePicker)
                                     }
@@ -179,8 +179,8 @@ struct OvertimeDetailRequestView : View {
                                                 requestBody: request,
                                                 overtimeId: overtimeId
                                             )
+                                            dismiss()
                                         }
-                                        dismiss()
                                     }
                                 }
                             }
