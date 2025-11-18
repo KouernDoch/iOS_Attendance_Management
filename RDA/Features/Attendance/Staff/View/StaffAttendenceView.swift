@@ -51,8 +51,7 @@ struct StaffAttendenceView: View {
                             .padding(.horizontal)
                             
                             if staffViewModel.isLoading {
-                                ProgressView()
-                                    .frame(maxWidth: .infinity, maxHeight: geometry.size.height * 0.5)
+                                StudentAttendanceCardSkreleton(geometry: geometry)
                             } else {
                                 LazyVStack(spacing: 12) {
                                     if !staffViewModel.filteredAttendanceData.isEmpty {

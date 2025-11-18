@@ -74,11 +74,11 @@ enum AttendanceEndPoints {
         return components.url?.absoluteString ?? "\(baseURL)/attendanceV2/admin/all"
     }
     
-    static var adminCheckin: String {
-            return "\(baseURL)/attendanceV2/checkin"
-        }
+    static func adminSwipeCheckIn (attendanceId : String) -> String {
+        return "\(baseURL)/admin/checkin/\(attendanceId)"
+    }
         
-    static var adminCheckout: String {
-            return "\(baseURL)/attendanceV2/checkout"
+    static func adminSwipeCheckOut (attendanceId : String) -> String {
+            return "\(baseURL)/admin/checkout/\(attendanceId)"
     }
 }

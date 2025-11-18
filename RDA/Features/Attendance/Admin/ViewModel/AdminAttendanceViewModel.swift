@@ -2,7 +2,7 @@
 //  AttendanceViewModel.swift
 //  RDA
 //
-//  Created by sovanara  on 15/10/25.
+//  Created by sovanara on 15/10/25.
 //
 
 import Foundation
@@ -33,10 +33,8 @@ class AdminAttendanceViewModel: ObservableObject {
             data = response
             adminPayload = response.payload
             applyLocalFilters()
-            print("All attendance loaded successfully")
         } catch {
             errorMessage = error.localizedDescription
-            print("Fetch error:", error.localizedDescription)
         }
     }
     
@@ -64,50 +62,41 @@ class AdminAttendanceViewModel: ObservableObject {
             data = response
             adminPayload = response.payload
             applyLocalFilters()
-            print("Filtered by month: \(month) (\(selectedMonth ?? ""))")
         } catch {
             errorMessage = error.localizedDescription
-            print("Month filter error:", error.localizedDescription)
         }
     }
     
-    
-    func performAdminCheckIn(attendanceID: String) async {
-        await performAdminAction(attendanceID: attendanceID, isCheckIn: true)
-    }
-    
-    func performAdminCheckOut(attendanceID: String) async {
-        await performAdminAction(attendanceID: attendanceID, isCheckIn: false)
-    }
-    
-    private func performAdminAction(attendanceID: String, isCheckIn: Bool) async {
+    func swipeForUpdateCheckIn(_ attendanceID: String) async {
         isProcessingAction = true
         actionError = nil
         actionSuccessMessage = nil
         
         do {
-            let response: AdminAttendanceResponse
-            
-            if isCheckIn {
-                response = try await AttendanceService.shared.adminCheckin(attendanceID: attendanceID)
-            } else {
-                response = try await AttendanceService.shared.adminCheckout(attendanceID: attendanceID)
-            }
-            
-            actionSuccessMessage =  response.error ?? (isCheckIn ? "Check-in successful" : "Check-out successful")
-            
+            let response = try await AttendanceService.shared.swipeToUpdateCheckIn(attendanceID: attendanceID)
+            actionSuccessMessage = response.error
             await allAttendance()
-            
-            isProcessingAction = false
-            
-            try? await Task.sleep(nanoseconds: 2_000_000_000)
-            actionSuccessMessage = nil
-            
         } catch {
-            isProcessingAction = false
             actionError = error.localizedDescription
-            print("Admin action error:", error.localizedDescription)
         }
+        
+        isProcessingAction = false
+    }
+    
+    func swipeForUpdateCheckOut(_ attendanceID: String) async {
+        isProcessingAction = true
+        actionError = nil
+        actionSuccessMessage = nil
+        
+        do {
+            let response = try await AttendanceService.shared.swipeToUpdateCheckOut(attendanceID: attendanceID)
+            actionSuccessMessage = response.error
+            await allAttendance()
+        } catch {
+            actionError = error.localizedDescription
+        }
+        
+        isProcessingAction = false
     }
     
     func applyFilters(
@@ -130,7 +119,6 @@ class AdminAttendanceViewModel: ObservableObject {
             applyLocalFilters()
         } catch {
             errorMessage = error.localizedDescription
-            print("Apply filters error:", error.localizedDescription)
         }
     }
     
