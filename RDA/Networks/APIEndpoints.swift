@@ -33,8 +33,8 @@ enum APIEndpoints {
     static var checkPINStatus: String{
         return "\(baseURL)/auths/get-pin"
     }
-    static func getAllRule()-> String{
-        return "\(baseURL)/rule?page=1&size=10&direction=ASC&ruleOf=STUDENT"
+    static func getAllRule(role: String)-> String{
+        return "\(baseURL)/rule?page=1&size=10&direction=ASC&ruleOf=\(role)"
     }
 
     // notification end-point
@@ -77,11 +77,16 @@ enum APIEndpoints {
     static var statistic: String{
         return "\(baseURL)/attendance/statistics"
     }
+    
+    // check in and checkout end point
     static var checkin: String{
         return "\(baseURL)/attendanceV2/checkin"
     }
     static var checkout: String{
         return "\(baseURL)/attendanceV2/checkout"
+    }
+    static var getAttendanceToday: String {
+        return "\(baseURL)/attendanceV2/today"
     }
     
 //     homescreen admin

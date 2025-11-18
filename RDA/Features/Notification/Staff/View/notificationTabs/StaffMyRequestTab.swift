@@ -13,7 +13,17 @@ struct StaffMyRequestTab: View {
 
     var body: some View {
         if notifications.isEmpty{
-            NoneNotification()
+            ScrollView {
+                VStack {
+                    Spacer(minLength: 150)
+                    NoneNotification()
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .refreshable {
+                await viewModel.fetchAll()
+            }
         }else{
             ScrollView(.vertical, showsIndicators: false){
                 VStack{

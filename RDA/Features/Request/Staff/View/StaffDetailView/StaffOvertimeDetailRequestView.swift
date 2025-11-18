@@ -36,6 +36,8 @@ struct StaffOvertimeDetailRequestView : View {
     var status : Status = .pending
     var briefReasonPlaceholder = "I kindly request to attend my thesis defense."
     
+    @StateObject private var alertManager = NativeAlertManager.shared
+    
     var duration: String {
         guard isStartTimeSelected && isEndTimeSelected else {
             return "--:--"
@@ -259,14 +261,15 @@ struct StaffOvertimeDetailRequestView : View {
                                         }
                                     }
                                     Button(action:{
-                                        isEdit = false
-                                        isDelete = true
-                                        showPicker = false
-                                        
-                                        Task{
-                                            await staffOvertimeViewModel.deleteStaffOvertimeById(staffId: overtimeId)
-                                            dismiss()
-                                        }
+                                        alertManager.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_delete_overtime"), message: LanguageManager.shared.localizedString(forKey: "this_will_delete_the_overtime_record"), confirmTitle: languageManager.localizedString(forKey: "ok"), cancelTitle: languageManager.localizedString(forKey: "cancel"), confirmAction: {
+                                            Task{
+                                                await staffOvertimeViewModel.deleteStaffOvertimeById(staffId: overtimeId)
+                                                dismiss()
+                                                isDelete = true
+                                                isEdit = false
+                                                showPicker = false
+                                            }
+                                        })
                                     }){
                                         HStack{
                                             Image(systemName: "trash")
@@ -297,6 +300,7 @@ struct StaffOvertimeDetailRequestView : View {
             .task {
                 await staffOvertimeViewModel.getStaffOvertimeById(staffId: overtimeId)
             }
+            .nativeAlert(alert: $alertManager.alert)
         }
     }
 }

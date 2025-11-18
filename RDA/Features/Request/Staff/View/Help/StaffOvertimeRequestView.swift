@@ -79,7 +79,7 @@ struct StaffOvertimeRequestView: View {
 
         return "\(hours)h \(minutes)mn"
     }
-    @ObservedObject var staffOvertimeViewModel: StaffOvertimeViewModel = StaffOvertimeViewModel()
+    @ObservedObject var staffOvertimeViewModel: StaffOvertimeViewModel
     var body: some View {
         ScrollView(){
             VStack(spacing: 20){
@@ -150,6 +150,7 @@ struct StaffOvertimeRequestView: View {
                     )
                     Task{
                         await staffOvertimeViewModel.createStaffOvertime(requestBody: request)
+                        await staffOvertimeViewModel.getStaffOvertime()
                         dismiss()
                     }
                 }

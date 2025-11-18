@@ -19,21 +19,33 @@ class StaffOvertimeViewModel: ObservableObject {
     // delete overtime staff response
     @Published var deleteStaffOvertimePayload: DeleteStaffOvertimeResponse?
     
+    // reload task
+    private var loadTask: Task<Void, Never>?
+    
     func getStaffOvertime() async {
-        isLoading = true
-        defer { isLoading = false }
+        loadTask?.cancel()
         
-        do {
-            let response = try await StaffOvertimeService.shared.getStaffOvertime()
-            self.staffOvertime = response
-            if response.status == "OK" {
-                self.listStaffOvertime = response.payload
-            }else{
-                self.errorMessage = response.message
+        loadTask = Task{
+            isLoading = true
+            defer { isLoading = false }
+            
+            do {
+                let response = try await StaffOvertimeService.shared.getStaffOvertime()
+                
+                guard !Task.isCancelled else { return }
+                
+                self.staffOvertime = response
+                if response.status == "OK" {
+                    self.listStaffOvertime = response.payload
+                }else{
+                    self.errorMessage = response.message
+                }
+            } catch {
+                guard !Task.isCancelled else { return }
+                self.errorMessage = error.localizedDescription
             }
-        } catch {
-            self.errorMessage = error.localizedDescription
         }
+        await loadTask?.value
     }
     
     func getStaffOvertimeById(staffId: String) async {
@@ -90,6 +102,11 @@ class StaffOvertimeViewModel: ObservableObject {
     }
     
     func deleteStaffOvertimeById(staffId: String) async {
+        loadTask?.cancel()
+        
+        loadTask = Task{
+            
+        }
         isLoading = true
         defer {isLoading = false}
         
@@ -106,6 +123,34 @@ class StaffOvertimeViewModel: ObservableObject {
             print("NETWORK ERROR:", error.localizedDescription)
             self.errorMessage = error.localizedDescription
         }
+    }
+
+    func loadAdminProfilesssssss() async {
+        loadTask?.cancel()
+        
+        loadTask = Task {
+            isLoading = true
+            errorMessage = nil
+            
+            do {
+                let response = try await UserService.shared.loadAdminProfile()
+                
+                guard !Task.isCancelled else { return }
+                
+                if response.status == "OK" {
+//                    user = response.payload
+                } else {
+                    errorMessage = "Failed to load profile"
+                }
+            } catch {
+                guard !Task.isCancelled else { return }
+                errorMessage = error.localizedDescription
+            }
+            
+            isLoading = false
+        }
+        
+        await loadTask?.value
     }
     
 }

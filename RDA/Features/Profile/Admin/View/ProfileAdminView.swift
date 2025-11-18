@@ -98,7 +98,7 @@ struct ProfileAdminView: View{
                 }
             }
         }
-        .nativeAlert(alert: $alert.alert)
+//        .nativeAlert(alert: $alert.alert)
         .navigationDestination(isPresented: $isShowSetRule) {
             SetRule()
         }

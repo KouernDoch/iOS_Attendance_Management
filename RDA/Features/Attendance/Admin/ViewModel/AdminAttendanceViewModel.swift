@@ -1,12 +1,5 @@
-//
-//  AttendanceViewModel.swift
-//  RDA
-//
-//  Created by sovanara  on 15/10/25.
-//
-
-import Foundation
 import SwiftUI
+import Foundation
 
 @MainActor
 class AdminAttendanceViewModel: ObservableObject {
@@ -18,9 +11,14 @@ class AdminAttendanceViewModel: ObservableObject {
     @Published var selectedMonth: String?
     @Published var isLoading: Bool = false
     
-    // Filtering state
     @Published var selectedFilters: Set<AttendanceStatus> = []
     @Published var filteredAttendanceData: [AdminAttendanceItem] = []
+    
+    @Published var isProcessingAction = false
+    @Published var actionError: String?
+    @Published var actionSuccessMessage: String?
+    
+    private let alertManager = NativeAlertManager.shared
     
     init() {}
     
@@ -30,10 +28,8 @@ class AdminAttendanceViewModel: ObservableObject {
             data = response
             adminPayload = response.payload
             applyLocalFilters()
-            print("All attendance loaded successfully")
         } catch {
             errorMessage = error.localizedDescription
-            print("Fetch error:", error.localizedDescription)
         }
     }
     
@@ -61,11 +57,99 @@ class AdminAttendanceViewModel: ObservableObject {
             data = response
             adminPayload = response.payload
             applyLocalFilters()
-            print("Filtered by month: \(month) (\(selectedMonth ?? ""))")
         } catch {
             errorMessage = error.localizedDescription
-            print("Month filter error:", error.localizedDescription)
         }
+    }
+    
+    func showCheckInConfirmation(userId: String, attendanceID: String) {
+        alertManager.showConfirmation(
+            title: "Confirm Check-In",
+            message: "Are you sure you want to mark this user as checked in?",
+            confirmTitle: "Yes, Check In",
+            cancelTitle: "Cancel",
+            confirmAction: {
+                Task {
+                    await self.swipeForUpdateCheckIn(userId, attendanceID)
+                }
+            },
+            cancelAction: {
+                print("Check-in cancelled")
+            }
+        )
+    }
+    
+    func showCheckOutConfirmation(userId: String, attendanceID: String) {
+        alertManager.showConfirmation(
+            title: "Confirm Check-Out",
+            message: "Are you sure you want to mark this user as checked out?",
+            confirmTitle: "Yes, Check Out",
+            cancelTitle: "Cancel",
+            confirmAction: {
+                Task {
+                    await self.swipeForUpdateCheckOut(userId, attendanceID)
+                }
+            },
+            cancelAction: {
+                print("Check-out cancelled")
+            }
+        )
+    }
+    
+    func swipeForUpdateCheckIn(_ userId : String, _ attendanceID: String) async {
+        isProcessingAction = true
+        actionError = nil
+        actionSuccessMessage = nil
+        
+        do {
+            let response = try await AttendanceService.shared.swipeToUpdateCheckIn(userId: userId, attendanceID: attendanceID)
+            actionSuccessMessage = response.error
+            
+            alertManager.showSuccess(
+                title: "Success",
+                message: response.error ?? "Check-in updated successfully",
+                buttonTitle: "OK"
+            )
+            
+            await allAttendance()
+        } catch {
+            actionError = error.localizedDescription
+            alertManager.showError(
+                title: "Check-In Failed",
+                message: error.localizedDescription,
+                buttonTitle: "OK"
+            )
+        }
+        
+        isProcessingAction = false
+    }
+    
+    func swipeForUpdateCheckOut(_ userId : String, _ attendanceID: String) async {
+        isProcessingAction = true
+        actionError = nil
+        actionSuccessMessage = nil
+        
+        do {
+            let response = try await AttendanceService.shared.swipeToUpdateCheckOut(userId: userId, attendanceID: attendanceID)
+            actionSuccessMessage = response.error
+            
+            alertManager.showSuccess(
+                title: "Success",
+                message: response.error ?? "Check-out updated successfully",
+                buttonTitle: "OK"
+            )
+            
+            await allAttendance()
+        } catch {
+            actionError = error.localizedDescription
+            alertManager.showError(
+                title: "Check-Out Failed",
+                message: error.localizedDescription,
+                buttonTitle: "OK"
+            )
+        }
+        
+        isProcessingAction = false
     }
     
     func applyFilters(
@@ -88,7 +172,6 @@ class AdminAttendanceViewModel: ObservableObject {
             applyLocalFilters()
         } catch {
             errorMessage = error.localizedDescription
-            print("Apply filters error:", error.localizedDescription)
         }
     }
     
@@ -126,58 +209,17 @@ class AdminAttendanceViewModel: ObservableObject {
         let studentKeywords = ["Class", "Student"]
         return studentKeywords.contains(where: { info.contains($0) })
     }
-    
-    func updateCheckInTime(for attendanceId: String, to time: String) {
-        guard var response = data,
-              var payload = response.payload,
-              var items = payload.items else {
-            return
-        }
-        
-        if let index = items.firstIndex(where: { $0.attendanceID == attendanceId }) {
-            var updatedItem = items[index]
-            updatedItem.checkIn = time
-            items[index] = updatedItem
-            
-            payload.items = items
-            response.payload = payload
-            data = response
-            adminPayload = payload
-            applyLocalFilters()
-        }
-    }
-
-    func updateCheckOutTime(for attendanceId: String, to time: String) {
-        guard var response = data,
-              var payload = response.payload,
-              var items = payload.items else {
-            return
-        }
-        
-        if let index = items.firstIndex(where: { $0.attendanceID == attendanceId }) {
-            var updatedItem = items[index]
-            updatedItem.checkOut = time
-            items[index] = updatedItem
-
-            payload.items = items
-            response.payload = payload
-            data = response
-            adminPayload = payload
-            applyLocalFilters()
-        }
-    }
 }
 
 extension AdminAttendanceViewModel {
     
-
     func formatDateSlash(_ dateString: String) -> String {
         let inputFormatter = DateFormatter()
         inputFormatter.locale = Locale(identifier: "en_US_POSIX")
         inputFormatter.dateFormat = "dd MMMM yyyy"
         
         let outputFormatter = DateFormatter()
-        outputFormatter.dateFormat = "dd/MM/yyyy"  
+        outputFormatter.dateFormat = "dd/MM/yyyy"
         
         if let date = inputFormatter.date(from: dateString) {
             return outputFormatter.string(from: date)
@@ -185,7 +227,6 @@ extension AdminAttendanceViewModel {
             return dateString
         }
     }
-
     
     func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()
