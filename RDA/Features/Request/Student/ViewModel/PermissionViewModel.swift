@@ -42,7 +42,7 @@ class PermissionViewModel : ObservableObject {
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] permissionResponse in
-                print("✅ Successfully fetched \(permissionResponse.payload.items.count) items")
+                
                 self?.permissionResponse = permissionResponse
                 self?.permissionResponseList = permissionResponse.payload.items
             })
@@ -60,7 +60,7 @@ class PermissionViewModel : ObservableObject {
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] permissionDetailResponse in
-                print("Successfully fetched \(permissionDetailResponse) items")
+                
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
             })

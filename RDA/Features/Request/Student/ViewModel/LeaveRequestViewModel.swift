@@ -11,11 +11,10 @@ class LeaveRequestViewModel: ObservableObject {
     
     //Get All Leave Respone
     @Published var leaveRequestResponse: StudentLeaveResponse?
-    @Published var leaveRequestListResponse: [LeavePayload] = []
+    @Published var leaveRequestListResponse: [StudentLeaveitem] = []
     
     //Get Leave By Id Response
-    @Published var leaveRequestDetailResponse: LeavePayload? = nil
-    
+    @Published var leaveRequestDetailResponse: StudentLeaveDetailPayload?
     //Message
     @Published var errorMessage: String?
     @Published var isLoading: Bool = false
@@ -41,7 +40,7 @@ class LeaveRequestViewModel: ObservableObject {
             }, receiveValue: { [weak self] leaveRequestResponse in
                 print("✅ Successfully leave request")
                 self?.leaveRequestResponse = leaveRequestResponse
-                self?.leaveRequestListResponse = leaveRequestResponse.payload
+                self?.leaveRequestListResponse = leaveRequestResponse.payload.items
             })
             .store(in: &cancellables)
     }
@@ -52,7 +51,7 @@ class LeaveRequestViewModel: ObservableObject {
             .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
-                    print("❌ Error fetching permissions: \(error)")
+                    print("❌ Error fetching Leave Request: \(error)")
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] leaveRequestResponse in

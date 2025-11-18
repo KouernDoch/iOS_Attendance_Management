@@ -130,7 +130,7 @@ struct StaffPermissionRequestView: View {
                         isFormValid: permissionViewModel.isFormValid()
                     ) {
                         let permissionRequest = StaffPermissionRequest(
-                            requestDate: permissionViewModel.selectedDate.toRequestDateString(),
+                            requestDate: permissionViewModel.selectedDate.toYMD(),
                             requestTime: permissionViewModel.selectedCheckInTime.toRequestTimeString(),
                             reason: permissionViewModel.briefReason
                         )
