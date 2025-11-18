@@ -77,13 +77,13 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 //        print("💡 Running on Simulator — using mock tokens")
 //
 //        // Simulated Device ID
-//        let simulatedDeviceId = "43e3714fb83d50967be27752d8c04647a606dc4f0b2f6e8bbbed729313f782db"
+//        let simulatedDeviceId = "123asd"
 //        KeychainWrapper.standard.set(simulatedDeviceId, forKey: Authentication.KeychainKey.deviceID.rawValue)
 //
 //        // staff : 43e3714fb83d50967be27752d8c04647a606dc4f0b2f6e8bbbed729313f782db
 //
 //        // Simulated FCM Token
-//        let simulatedFcmToken = "faxg2vGgcEgVssOYqOecvY:APA91bG3LIbVejHfdoXLH6uE9nt5vuvY1LgXCsB3DkbMtmfZFAoCpAOngf7071-FOaOzvqJQpPQo--4EZSn2GiXTFED1Mbd4OTyS5WZsYjBsjrDqiuHT4t4"
+//        let simulatedFcmToken = "123asd"
 //        KeychainWrapper.standard.set(simulatedFcmToken, forKey: Authentication.KeychainKey.fcmToken.rawValue)
 //
 //        // admin : 123asd
