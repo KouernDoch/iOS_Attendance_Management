@@ -10,6 +10,8 @@ struct AdminAttendenceView: View {
     @State private var isLoading = true
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     
+    @StateObject var alert = NativeAlertManager.shared
+    
     private func shouldDisplayUser(_ item: AdminAttendanceItem) -> Bool {
         return true
     }
@@ -153,9 +155,10 @@ struct AdminAttendenceView: View {
                                             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                                                 if checkInStatusText.contains("Miss") {
                                                     Button {
-                                                        Task {
-                                                            await adminViewModel.swipeForUpdateCheckIn( da.attendanceID)
-                                                        }
+                                                        adminViewModel.showCheckInConfirmation(
+                                                            userId: da.attendanceUserDTO?.userID ?? "",
+                                                            attendanceID: da.attendanceID
+                                                        )
                                                     } label: {
                                                         Text(languageManager.localizedString(forKey: "check_in"))
                                                     }
@@ -165,9 +168,10 @@ struct AdminAttendenceView: View {
                                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                                 if checkOutStatusText.contains("Miss") {
                                                     Button {
-                                                        Task {
-                                                            await adminViewModel.swipeForUpdateCheckOut(da.attendanceID)
-                                                        }
+                                                        adminViewModel.showCheckOutConfirmation(
+                                                            userId: da.attendanceUserDTO?.userID ?? "",
+                                                            attendanceID: da.attendanceID
+                                                        )
                                                     } label: {
                                                         Text(languageManager.localizedString(forKey: "check_out"))
                                                     }
@@ -242,13 +246,7 @@ struct AdminAttendenceView: View {
         .onTapGesture {
             self.hideKeyboard()
         }
-        .alert("Error", isPresented: .constant(adminViewModel.actionError != nil)) {
-            Button("OK") {
-                adminViewModel.actionError = nil
-            }
-        } message: {
-            Text("cannot update attendance. please try again later.")
-        }
+        .nativeAlert(alert: $alert.alert)
         .task {
             isLoading = true
             await adminViewModel.allAttendance()

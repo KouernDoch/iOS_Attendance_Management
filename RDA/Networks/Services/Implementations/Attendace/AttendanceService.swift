@@ -107,18 +107,18 @@ class AttendanceService: AttendanceServiceProtocol {
 //        return response
 //    }
     
-    func swipeToUpdateCheckIn(attendanceID: String) async throws -> AdminAttendanceResponse {
+    func swipeToUpdateCheckIn(userId : String, attendanceID: String) async throws -> AdminAttendanceResponse {
         return try await networkManager.putData(
-            to: AttendanceEndPoints.adminSwipeCheckIn(attendanceId: attendanceID),
+            to: AttendanceEndPoints.adminSwipeCheckIn(userId: userId , attendanceId: attendanceID),
             requiresAuth: true,
             type: AdminAttendanceResponse.self
         )
     }
     
-    func swipeToUpdateCheckOut(attendanceID: String) async throws -> AdminAttendanceResponse {
+    func swipeToUpdateCheckOut(userId : String, attendanceID: String) async throws -> AdminAttendanceResponse {
         return try await networkManager.putData(
-            to: AttendanceEndPoints.adminSwipeCheckOut(attendanceId: attendanceID),
-            requiresAuth: true,
+            to: AttendanceEndPoints.adminSwipeCheckOut(userId: userId, attendanceId: attendanceID),
+            requiresAuth:  true,
             type: AdminAttendanceResponse.self
         )
     }

@@ -3,8 +3,9 @@ import SwiftUI
 
 struct CheckInInfoView: View {
     var geo: GeometryProxy
-    var checkInTime: Date?
-    var checkOutTime: Date?
+    var checkInTime: String?
+    var checkOutTime: String?
+    var checkinOutStatus: String?
     
     @Environment(\.colorScheme) var colorScheme
 
@@ -15,6 +16,7 @@ struct CheckInInfoView: View {
                     icon: "Check-out",
                     title: "Check In",
                     time: checkInTime,
+                    checkinOutStatus: checkinOutStatus,
                     geo: geo,
                     colorScheme: colorScheme
                 )
