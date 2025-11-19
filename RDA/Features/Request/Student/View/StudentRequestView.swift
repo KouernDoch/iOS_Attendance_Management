@@ -143,7 +143,6 @@ struct StudentRequestView : View {
                     }
                 }
             }
-            .nativeAlert(alert: $alertManager.alert)
             .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
                 if newValue {
                     leaveViewModel.getAllLeaveRequest()
