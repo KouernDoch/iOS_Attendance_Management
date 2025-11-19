@@ -13,6 +13,7 @@ class StudentService {
     let baseURL = APIEndpoints.baseURL
     private let cancellables = Set<AnyCancellable>()
     let token = Authentication.shared.getAccessToken()
+    
     func getAllOwnPermission() -> AnyPublisher<PermissionResponse, Error> {
         let url = URL(string: "\(baseURL)/permission/my-permission?page=1&size=10")!
         var request = URLRequest(url: url)
@@ -70,16 +71,11 @@ class StudentService {
                 
                 guard (200...299).contains(response.statusCode) else {
                     
-//                    if let jsonString = String(data: result.data, encoding: .utf8) {
-//                        print("❌ Error response: \(jsonString)")
-//                    }
+                    if let jsonString = String(data: result.data, encoding: .utf8) {
+                        print("❌ Error response: \(jsonString)")
+                    }
                     throw URLError(.badServerResponse)
                 }
-                
-               
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
                 
                 return result.data
             }
@@ -137,14 +133,11 @@ class StudentService {
                 guard (200...299).contains(response.statusCode) else {
                     if let jsonString = String(data: result.data, encoding: .utf8) {
                         print("❌ Error response: \(jsonString)")
+                        NativeAlertManager.shared.showError(title: "Error", message: "Error response: \(jsonString)")
                     }
                     throw URLError(.badServerResponse)
                 }
-                
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
-                
+                                
                 return result.data
             }
             .decode(type: PermissionDetailResponse.self, decoder: decoder)
@@ -177,6 +170,7 @@ class StudentService {
                     
                     if let jsonString = String(data: result.data, encoding: .utf8) {
                         print("❌ Error response: \(jsonString)")
+                        NativeAlertManager.shared.showError(title: "Error", message: "Error response: \(jsonString)")
                     }
                     throw URLError(.badServerResponse)
                 }
@@ -241,13 +235,11 @@ class StudentService {
                 guard (200...299).contains(response.statusCode) else {
                     if let jsonString = String(data: result.data, encoding: .utf8) {
                         print("❌ Error response: \(jsonString)")
+                        NativeAlertManager.shared.showError(title: "Error", message: "Error response: \(jsonString)")
                     }
                     throw URLError(.badServerResponse)
                 }
                 
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
                 
                 return result.data
             }

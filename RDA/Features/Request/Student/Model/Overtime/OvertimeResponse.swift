@@ -15,12 +15,11 @@ struct OvertimeResponseItem: Codable {
     let objective, duration: String
     let status: Status
     let isWeekDay: Bool
-    let currentUser: OvertimeResponseCurrentUser
     let className, createdAt, updatedAt: String
 
     enum CodingKeys: String, CodingKey {
         case overtimeID = "overtimeId"
-        case requestTime, startedTime, endedTime, objective, duration, status, isWeekDay, currentUser, className, createdAt, updatedAt
+        case requestTime, startedTime, endedTime, objective, duration, status, isWeekDay,className, createdAt, updatedAt
     }
 }
 
@@ -39,4 +38,3 @@ struct OvertimeResponseCurrentUser: Codable {
 struct OvertimeResponsePagination: Codable {
     let totalElements, currentPage, pageSize, totalPages: Int
 }
-

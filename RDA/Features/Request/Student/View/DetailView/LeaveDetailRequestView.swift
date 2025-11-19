@@ -1,9 +1,4 @@
-//
-//  LeaveDetailRequestView.swift
-//  RDA
-//
-//  Created by Eang Kimlong on 10/16/25.
-//
+
 
 import SwiftUI
 
@@ -57,14 +52,14 @@ struct LeaveDetailRequestView: View {
     
     var leaveId: String = ""
     @ObservedObject var leaveViewModel: LeaveRequestViewModel
-    //@ObservedObject var mockDataViewModel: MockDataViewModel
+    
     @StateObject var adminProfileViewModel = ProfileAdminViewModel()
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(geometry: geometry, fullname: leaveViewModel.leaveRequestDetailResponse?.appUser.fullName ?? "", studentClass: leaveViewModel.leaveRequestDetailResponse?.appUser.userInfo.university ?? "", status: leaveViewModel.leaveRequestDetailResponse?.statusType ?? .pending, imageUrl: leaveViewModel.leaveRequestDetailResponse?.appUser.userInfo.imageURL ?? "")
+                        CustomToolBarProfile(geometry: geometry, fullname: adminProfileViewModel.user?.fullName ?? "", studentClass: adminProfileViewModel.user?.userInfo?.university ?? "", status: leaveViewModel.leaveRequestDetailResponse?.statusType ?? .pending, imageUrl: adminProfileViewModel.user?.userInfo?.imageURL ?? "")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Request Information"))
@@ -150,7 +145,7 @@ struct LeaveDetailRequestView: View {
                             if isEdit{
                                 HStack{
                                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/){
-                                        let leaveRequest = StudentLeaveRequest(startedDate: selectedStartDate.toRequestDateString(), endedDate: selectedEndDate.toRequestDateString(), reason: briefReason)
+                                        let leaveRequest = StudentLeaveRequest(startedDate: selectedStartDate.toRequestDateStringFormat(), endedDate: selectedEndDate.toRequestDateStringFormat(), reason: briefReason)
                                         leaveViewModel.updateLeaveRequest(leaveId: leaveId, shiftType: shiftType, leaveRequest: leaveRequest)
                                         dismiss()
                                     }

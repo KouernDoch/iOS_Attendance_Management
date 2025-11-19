@@ -25,6 +25,8 @@ struct OvertimeRequestView: View {
     @State private var briefReason : String = ""
     @State private var isStartTimeSelected: Bool = false
     @State private var isEndTimeSelected: Bool = false
+    
+    private let objectiveRegex = #"^[A-Za-z0-9 .,\-']+$"#
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     
     var calendar = Calendar.current
@@ -81,6 +83,7 @@ struct OvertimeRequestView: View {
     }
 
     @ObservedObject var overViewModel : OvertimeRequestViewModel
+    @StateObject var alert = NativeAlertManager.shared
     
     var body: some View {
         ScrollView(){
@@ -151,11 +154,13 @@ struct OvertimeRequestView: View {
                     )
                     Task{
                         await overViewModel.createOvertime(requestBody: request)
-                        dismiss()
+                        if overViewModel.isCreateSuccess?.status == "CREATED" {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                                dismiss()
+                            }
+                        }
                     }
                 }
-
-                
                 //Spacer()
             }
             .padding(.top, -15)
@@ -180,10 +185,32 @@ struct OvertimeRequestView: View {
     }
     
     private func isFormatValid() -> Bool {
-        return !briefReason.isEmpty
-//               selectedDate >= Date() &&
-//               selectedStartTime >= Date() &&
-//               selectedEndTime >= selectedStartTime
+        //  Objective must not be blank
+        let trimmed = briefReason.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return false }
+        
+        // Objective length must be 10–255
+        guard trimmed.count >= 10 && trimmed.count <= 255 else { return false }
+        
+        //Objective must match allowed regex (alphanumeric, spaces, commas, periods, hyphens, apostrophes)
+        guard trimmed.range(of: objectiveRegex, options: .regularExpression) != nil else { return false }
+        
+        //Duty date must not be in the past
+        let today = Calendar.current.startOfDay(for: Date())
+        let selectedDay = Calendar.current.startOfDay(for: selectedDate)
+        guard selectedDay >= today else { return false }
+        
+        //Start time must be selected
+        guard isStartTimeSelected else { return false }
+        
+        // End time must be selected
+        guard isEndTimeSelected else { return false }
+        
+        // End time must be after start time
+        guard selectedEndTime > selectedStartTime else { return false }
+        
+        // All validations passed
+        return true
     }
     
 }

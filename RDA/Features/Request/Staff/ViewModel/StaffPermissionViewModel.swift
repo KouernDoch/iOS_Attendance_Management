@@ -143,7 +143,6 @@ class StaffPermissionViewModel : ObservableObject {
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] permissionDetailResponse in
-                print("✅ Successfully fetched \(permissionDetailResponse) items")
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
             })
@@ -163,9 +162,10 @@ class StaffPermissionViewModel : ObservableObject {
                 }
             }, receiveValue: { [weak self] permissionDetailResponse in
                 print("✅ Successfully update permission")
-                self?.isPostSuccess = true
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
+                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(permissionDetailResponse.message)")
+                self?.isPostSuccess = true
             })
             .store(in: &cancellables)
     }
@@ -192,6 +192,7 @@ class StaffPermissionViewModel : ObservableObject {
                 
                 
                 self?.deleteSuccessMessage = response.message
+                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(response.message)")
                 self?.isDeleteSuccess = response.status == "OK"
             })
             .store(in: &cancellables)
@@ -212,9 +213,10 @@ class StaffPermissionViewModel : ObservableObject {
                 }
             }, receiveValue: { [weak self] permissionDetailResponse in
                 print("✅ Successfully post permission request")
-                self?.isPostSuccess = true
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
+                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(permissionDetailResponse.message)")
+                self?.isPostSuccess = true
             })
             .store(in: &cancellables)
     }

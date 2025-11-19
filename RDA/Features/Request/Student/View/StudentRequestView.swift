@@ -20,7 +20,7 @@ struct StudentRequestView : View {
     @State private var showLeaveRequest = false
     @State private var showPermissionRequest = false
     @State private var showFullScreen = false
-    var role: UserRoles = .student
+    var role = "student"
     @State private var userRoles: UserRoles = .student
     
     let columns = [
@@ -47,7 +47,7 @@ struct StudentRequestView : View {
         return "\(abs(diff)) days"
     }
 
-    
+    @StateObject private var alertManager = NativeAlertManager.shared
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -99,7 +99,7 @@ struct StudentRequestView : View {
                                     if tabname == "Overtime" {
                                         ForEach(overtimeViewModel.overtimeResponseList,id: \.overtimeID) { item in
                                             NavigationLink(
-                                                destination: OvertimeDetailRequestView(role: item.currentUser.userInfo.role ?? "Unknown user role", overtimeId: item.overtimeID, overtimeViewModel: overtimeViewModel)
+                                                destination: OvertimeDetailRequestView(role: role, overtimeId: item.overtimeID, overtimeViewModel: overtimeViewModel)
                                             ) {
                                                 CustomRequestCard(
                                                     title: "Overtime",
@@ -131,7 +131,7 @@ struct StudentRequestView : View {
                                 showOvertimeRequest: $showOvertimeRequest,
                                 showLeaveRequest: $showLeaveRequest,
                                 showPermissionRequest: $showPermissionRequest,
-                                role: role, permissionViewModel: permissionViewModel,
+                                role: userRoles, permissionViewModel: permissionViewModel,
                                 leaveViewModel: leaveViewModel,
                                 overtimeViewModel: overtimeViewModel
                             )
@@ -140,17 +140,33 @@ struct StudentRequestView : View {
                     }
                 }
             }
-//            .onReceive(permissionViewModel.$permissionResponseList){ newLeaveList in
-//                refreshID = UUID()
-//            }
-//            .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
-//                refreshID = UUID()
-//            }
+            .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
+                if newValue {
+                    leaveViewModel.getAllLeaveRequest()
+                    leaveViewModel.isPostSuccess = false
+                }
+            }
+            .onChange(of: permissionViewModel.isPostSuccess){ oldValue, newValue in
+                if newValue {
+                    permissionViewModel.getRequestPermission()
+                    permissionViewModel.isPostSuccess = false
+                }
+            }
             .onAppear {
-                permissionViewModel.getRequestPermission()
                 leaveViewModel.getAllLeaveRequest()
             }
+            .onChange(of: tabname){
+                if tabname == "Leave"{
+                    leaveViewModel.getAllLeaveRequest()
+                }
+                if tabname == "Permission"{
+                    permissionViewModel.getRequestPermission()
+                }
+            }
             .task{
+                await overtimeViewModel.getMyOvertime()
+            }
+            .refreshable {
                 await overtimeViewModel.getMyOvertime()
             }
         }
@@ -162,6 +178,4 @@ struct StudentRequestView : View {
     //ContentView()
     StudentRequestView()
         .environmentObject(LanguageManager.shared)
-        //.environmentObject(MockDataViewModel.shared)
-//        .preferredColorScheme(.dark)
 }
