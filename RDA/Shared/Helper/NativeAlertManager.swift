@@ -15,7 +15,9 @@ class NativeAlertManager: ObservableObject {
     func showSuccess(title: String, message: String, buttonTitle: String = "OK", action: (() -> Void)? = nil) {
         alert = .success(title: title, message: message, buttonTitle: buttonTitle, action: action)
     }
-    
+    func showSuccessMessage(title: String, message: String) {
+        alert = .success(title: title, message: message)
+    }
     func showError(title: String, message: String, buttonTitle: String = "OK", action: (() -> Void)? = nil) {
         alert = .error(title: title, message: message, buttonTitle: buttonTitle, action: action)
     }

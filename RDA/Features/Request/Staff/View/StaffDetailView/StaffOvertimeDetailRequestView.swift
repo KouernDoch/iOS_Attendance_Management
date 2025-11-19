@@ -34,7 +34,9 @@ struct StaffOvertimeDetailRequestView : View {
     @State private var isStartTimeSelected: Bool = false
     @State private var isEndTimeSelected: Bool = false
     var status : Status = .pending
-    var briefReasonPlaceholder = "I kindly request to attend my thesis defense."
+    
+    private let objectiveRegex = #"^[A-Za-z0-9 .,\-']+$"#
+    var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     
     @StateObject private var alertManager = NativeAlertManager.shared
     
@@ -161,7 +163,7 @@ struct StaffOvertimeDetailRequestView : View {
                             
                             if isEdit{
                                 HStack{
-                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/) {
+                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: isUpdateFormatValid()) {
                                         let request = UpdateStaffOvertimeRequest(
                                             dutyDate: selectedDate.toRequestDateStringFormat(),
                                             startTime: selectedStartTime.toRequestTimeString(),
@@ -173,9 +175,14 @@ struct StaffOvertimeDetailRequestView : View {
                                                 requestBody: request,
                                                 staffId: overtimeId
                                             )
-                                            dismiss()
+                                            if staffOvertimeViewModel.isUpdateSuccess?.status == "OK"{
+                                                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                                                    dismiss()
+                                                }
+                                            }
                                         }
                                     }
+                                    .nativeAlert(alert: $alertManager.alert)
                                 }
                             }
                         }
@@ -281,6 +288,7 @@ struct StaffOvertimeDetailRequestView : View {
                                             Spacer()
                                         }
                                     }
+                                    .nativeAlert(alert: $alertManager.alert)
                                 }
                                 .padding(.leading, 20)
                                 .padding()
@@ -300,8 +308,31 @@ struct StaffOvertimeDetailRequestView : View {
             .task {
                 await staffOvertimeViewModel.getStaffOvertimeById(staffId: overtimeId)
             }
-            .nativeAlert(alert: $alertManager.alert)
         }
+    }
+    private func isUpdateFormatValid() -> Bool {
+        //Objective must not be blank
+        let trimmed = briefReason.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return false }
+        
+        //Objective must match regex (same as backend @ValidObjective)
+        guard trimmed.range(of: objectiveRegex, options: .regularExpression) != nil else { return false }
+        
+        //Duty date must not be in the past
+        let today = Calendar.current.startOfDay(for: Date())
+        let selectedDay = Calendar.current.startOfDay(for: selectedDate)
+        guard selectedDay >= today else { return false }
+        
+        // Start time selected
+        guard isStartTimeSelected else { return false }
+        
+        // End time selected
+        guard isEndTimeSelected else { return false }
+        
+        // End must be after start
+        guard selectedEndTime > selectedStartTime else { return false }
+        
+        return true
     }
 }
 

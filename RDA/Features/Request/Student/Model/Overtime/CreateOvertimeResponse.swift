@@ -24,7 +24,7 @@ struct CreateOvertimeRequestResponse: Codable {
 }
 
 struct CreateOvertimeCurrentUser: Codable {
-    let fullName: String
+    let fullName,className: String
     let userInfo: UserInfo
 }
 
