@@ -69,7 +69,6 @@ struct ProfileAdminView: View{
                     }
                    
                     Button(role: .destructive, action: {
-//                        isLogout = true
                         alert.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_logout"), message: LanguageManager.shared.localizedString(forKey: "this_will_remove_all_your_cache_data"), confirmAction: {
                             Task {
                                 await authViewModel.logout()
@@ -98,7 +97,6 @@ struct ProfileAdminView: View{
                 }
             }
         }
-//        .nativeAlert(alert: $alert.alert)
         .navigationDestination(isPresented: $isShowSetRule) {
             SetRule()
         }

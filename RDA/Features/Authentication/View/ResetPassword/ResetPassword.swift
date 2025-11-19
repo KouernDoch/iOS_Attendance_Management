@@ -57,7 +57,7 @@ struct ResetPassword: View {
                             ErrorMessage(message: error)
                         }
                     }
-                    PrimaryButton(title: resetPasswordViewModel.isLoading ? "loading" : "update_password", action: {
+                    PrimaryButton(title: resetPasswordViewModel.isLoading ? "loading..." : "update_password", action: {
                         Task{
                             await resetPasswordViewModel.resetPassword()
                         }
