@@ -11,7 +11,7 @@ struct OvertimeDetailPayload: Codable {
     let objective, duration: String
     let status: Status
     let isWeekDay: Bool
-    let currentUser: OvertimeResponseCurrentUser
+    let currentUser: OvertimeResponseCurrentUser?
     let instructorStandbys: [InstructorStandby]
     let className, createdAt, updatedAt: String
 
@@ -25,12 +25,14 @@ struct InstructorStandby: Codable {
     let standbyInstructorID, dutyDate: String
     let instructor: InstructorStudentStandby
     let startTime, endTime: String
+    let isApproved: Bool
 
     enum CodingKeys: String, CodingKey {
         case standbyInstructorID = "standbyInstructorId"
-        case dutyDate, instructor, startTime, endTime
+        case dutyDate, instructor, startTime, endTime, isApproved
     }
 }
+
 
 struct InstructorStudentStandby: Codable {
     let fullName: String?
