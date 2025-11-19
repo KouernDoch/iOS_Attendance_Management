@@ -2,18 +2,18 @@ import SwiftUI
 struct ProfileAdminView: View{
     @Environment(\.colorScheme) var colorScheme
     
-    @StateObject var languageManager: LanguageManager = LanguageManager()
-    @StateObject var adminProfileViewModel = ProfileAdminViewModel()
-    @StateObject var  policyViewModel = PolicyViewModel()
+    @StateObject private var languageManager: LanguageManager = LanguageManager()
+    @StateObject private var adminProfileViewModel = ProfileAdminViewModel()
+    @StateObject private var  policyViewModel = PolicyViewModel()
     @StateObject private var auth = Authentication.shared
-    @StateObject var alert = NativeAlertManager.shared
-    @StateObject var authViewModel = AuthViewModel()
+    @StateObject private var alert = NativeAlertManager.shared
+    @StateObject private var authViewModel = AuthViewModel()
     
-    @State var isShowChangeLanguage: Bool = false
-    @State var expandedPolicyId: UUID? = nil
-    @State var isShowSetRule: Bool = false
-    @State var isLogout: Bool = false
-    @State var hint: String = "Select"
+    @State private var isShowChangeLanguage: Bool = false
+    @State private var expandedPolicyId: UUID? = nil
+    @State private var isShowSetRule: Bool = false
+    @State private var isLogout: Bool = false
+    @State private var hint: String = "Select"
     
     var role: UserRoles = .admin
     
