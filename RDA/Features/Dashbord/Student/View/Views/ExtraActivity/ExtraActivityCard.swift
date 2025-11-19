@@ -19,42 +19,50 @@ struct ExtraActivityCardView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 15){
-                ForEach(standByInstructorViewModel.standbyInstructorItem?.items ?? [], id: \.standbyInstructorId) { activity in
-                    extraActivityCardView(
-                        date: activity.dutyDate,
-                        instructorName: activity.instructor.fullName ?? "Unknown",
-                        attendee: activity.totalStudentOvertimes,
-                        overtimeType: activity.isWeekday,
-                        geo: geo,
-                        colorScheme: colorScheme
-                    )
-                    .onTapGesture {
-                        standByInstructorViewModel.instructorID = activity.standbyInstructorId
-                        id = activity.standbyInstructorId
-                        isSelectedActivity = activity
-                        showButton = true
+                if standByInstructorViewModel.isLoading{
+                    ForEach(0..<5) { index in
+                        SkeletonExtraActivityCardView()
                     }
-                }
-                .sheet(item: $isSelectedActivity, onDismiss: {
-                    if navigateToOvertimeRequest {
-                        navigateToOvertimeRequest = true
-                    }else{
-                        showButton = false
-                    }
-                }) { activity in
-                    NavigationStack{
-                        OvertimeSheet(
-                            instructorID: $id,
+                }else if let item = standByInstructorViewModel.standbyInstructorItem?.items{
+                    ForEach(item, id: \.standbyInstructorId) { activity in
+                        extraActivityCardView(
+                            date: activity.dutyDate,
+                            instructorName: activity.instructor.fullName ?? "Unknown",
+                            attendee: activity.totalStudentOvertimes,
+                            overtimeType: activity.isWeekday,
                             geo: geo,
-                            activity: activity,
-                            onJoinTap: {
-                                navigateToOvertimeRequest = true
-                                isSelectedActivity = nil
-                            }
+                            colorScheme: colorScheme
                         )
-                        .presentationDetents([.fraction(0.85)])
-                        .presentationDragIndicator(.visible)
+                        .onTapGesture {
+                            standByInstructorViewModel.instructorID = activity.standbyInstructorId
+                            id = activity.standbyInstructorId
+                            isSelectedActivity = activity
+                            showButton = true
+                        }
                     }
+                    .sheet(item: $isSelectedActivity, onDismiss: {
+                        if navigateToOvertimeRequest {
+                            navigateToOvertimeRequest = true
+                        }else{
+                            showButton = false
+                        }
+                    }) { activity in
+                        NavigationStack{
+                            OvertimeSheet(
+                                instructorID: $id,
+                                geo: geo,
+                                activity: activity,
+                                onJoinTap: {
+                                    navigateToOvertimeRequest = true
+                                    isSelectedActivity = nil
+                                }
+                            )
+                            .presentationDetents([.fraction(0.85)])
+                            .presentationDragIndicator(.visible)
+                        }
+                    }
+                }else if let error = standByInstructorViewModel.errorMessage{
+                    Text("Error \(error)")
                 }
             }
             .navigationDestination(isPresented: $navigateToOvertimeRequest) {
@@ -150,3 +158,58 @@ struct extraActivityCardView: View {
     ContentView()
         .environmentObject(LanguageManager.shared)
 }
+
+
+struct SkeletonExtraActivityCardView: View {
+    @EnvironmentObject var languageManager: LanguageManager
+    
+    var body: some View {
+        VStack{
+            HStack{
+                VStack(alignment: .leading){
+                    SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                        .frame(height: 20)
+                    SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                        .frame(height: 20)
+                }
+                Spacer()
+                SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                    .frame(height: 20)
+            }
+            
+            Divider()
+                .padding(.vertical, 8)
+            
+            HStack(spacing: 0){
+                VStack(alignment: .leading){
+                    SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                        .frame(height: 20)
+                    SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                        .frame(height: 20)
+                }
+                Spacer()
+                VStack(alignment: .leading){
+                    SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                        .frame(height: 20)
+                    SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                        .frame(height: 20)
+                }
+                Spacer()
+                VStack(alignment: .leading){
+                    SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                        .frame(height: 20)
+                    SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                        .frame(height: 20)
+                }
+            }
+        }
+        .padding(20)
+        .background(.whi)
+        .cornerRadius(22)
+        .overlay {
+            RoundedRectangle(cornerRadius: 22)
+                .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+        }
+    }
+}
+
