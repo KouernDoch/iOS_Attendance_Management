@@ -28,9 +28,10 @@ class StaffLeaveRequestViewModel: ObservableObject {
     @Published var briefReason: String = ""
     @Published var category: String = ""
     
-    func getAllLeaveRequest() {
+    
+    func getAllLeaveRequest(month: String?) {
         isLoading = true
-        service.getAllOwnLeaveRequest()
+        service.getAllOwnLeaveRequest(page: 1, size: 10, month: month)
             .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {

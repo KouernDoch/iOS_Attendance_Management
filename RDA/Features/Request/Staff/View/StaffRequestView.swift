@@ -32,7 +32,6 @@ struct StaffRequestView : View {
     @StateObject var staffOvertimeViewModel: StaffOvertimeViewModel = StaffOvertimeViewModel()
     
     @State private var refreshID = UUID()
-    
     func dateDifferenceInDays(start: String, end: String) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"  // adjust depending on your API
@@ -47,7 +46,7 @@ struct StaffRequestView : View {
     }
 
     @StateObject private var alertManager = NativeAlertManager.shared
-
+    @State private var selectedFilterMonth : Int?
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -60,7 +59,10 @@ struct StaffRequestView : View {
                             HeaderComponentView(userRoles: $userRoles, geometry: geo)
                             VStack {
                                 DateSelect { selectedMonth in
+                                    selectedFilterMonth = selectedMonth
                                     print("Filtering by month: \(selectedMonth)")
+                                    leaveViewModel.getAllLeaveRequest(month: String(selectedMonth))
+                                    permissionViewModel.getRequestPermission(month: String(selectedMonth))
                                 }
                             }
                         }
@@ -86,7 +88,7 @@ struct StaffRequestView : View {
                                             NavigationLink(
                                                 destination: StaffLeaveDetailRequestView(role: role, status: item.statusType, leaveId: item.leaveID, leaveViewModel: leaveViewModel)
                                             ){
-                                                CustomRequestCard(title: item.leaveType,desc: item.reason,date: item.startedDate,time: dateDifferenceInDays(start: item.startedDate, end: item.endedDate), status: .constant(item.statusType))
+                                                CustomRequestCard(title: item.leaveType.toReadableTitle(),desc: item.reason,date: item.startedDate,time: dateDifferenceInDays(start: item.startedDate, end: item.endedDate), status: .constant(item.statusType))
                                             }
                                         }
                                     }
@@ -107,7 +109,7 @@ struct StaffRequestView : View {
                                                 )
                                             ) {
                                                 CustomRequestCard(
-                                                    title: item.categoryType,
+                                                    title: item.categoryType.toReadableTitle(),
                                                     desc: item.reason,
                                                     date: item.requestDate,
                                                     time: item.requestTime ?? "2-hour",
@@ -115,7 +117,7 @@ struct StaffRequestView : View {
                                                 )
                                             }
                                             .onAppear {
-                                                permissionViewModel.loadMoreIfNeeded(currentItem: item)
+                                                permissionViewModel.loadMoreIfNeeded(currentItem: item, month: String(selectedFilterMonth ?? 0))
                                             }
                                         }
                                         
@@ -194,7 +196,7 @@ struct StaffRequestView : View {
                                 }
                                 .onAppear {
                                     if permissionViewModel.permissionResponseList.isEmpty {
-                                        permissionViewModel.getRequestPermission()
+                                        permissionViewModel.getRequestPermission(month: "")
                                     }
                                 }
                                 
@@ -249,25 +251,25 @@ struct StaffRequestView : View {
             }
             .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
                 if newValue {
-                    leaveViewModel.getAllLeaveRequest()
+                    leaveViewModel.getAllLeaveRequest(month: "")
                     leaveViewModel.resetPostSuccess()
                 }
             }
             .onChange(of: permissionViewModel.isPostSuccess){ oldValue, newValue in
                 if newValue {
-                    permissionViewModel.getRequestPermission()
+                    permissionViewModel.getRequestPermission(month: "")
                     permissionViewModel.isPostSuccess = false
                 }
             }
             .onAppear {
-                leaveViewModel.getAllLeaveRequest()
+                leaveViewModel.getAllLeaveRequest(month: "")
             }
             .onChange(of: tabname){ 
                 if tabname == "Leave"{
-                    leaveViewModel.getAllLeaveRequest()
+                    leaveViewModel.getAllLeaveRequest(month: "")
                 }
                 if tabname == "Permission"{
-                    permissionViewModel.getRequestPermission()
+                    permissionViewModel.getRequestPermission(month: "")
                 }
             }
             .task {

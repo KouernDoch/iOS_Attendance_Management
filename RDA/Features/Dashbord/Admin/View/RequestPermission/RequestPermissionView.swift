@@ -5,23 +5,30 @@ struct RequestPermissionCardView: View {
     
     @Environment(\.colorScheme) var colorScheme
     
-    @StateObject var todayRequestPerViewModel = TodayRequestPerViewModel()
+//    @StateObject var todayRequestPerViewModel = TodayRequestPerViewModel()
     
-//    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
-    @StateObject var viewModel = RequestPermissionViewModel()
-    @StateObject var adminPermissionViewModel: AdminPermissionViewModel = AdminPermissionViewModel()
+////    @StateObject var mockDataViewModel: MockDataViewModel = MockDataViewModel()
+//    @StateObject var viewModel = RequestPermissionViewModel()
+//    @StateObject var adminPermissionViewModel: AdminPermissionViewModel = AdminPermissionViewModel()
     var geo: GeometryProxy
     var role: UserRoles
     
+    let permission: TodayRequestPerModelItem
+    
     var body: some View {
         VStack{
-            ForEach(todayRequestPerViewModel.todayRequestPerModelItem) { permission in
-                NavigationLink(
-                    destination: PermissionDetailView(role: UserRoles.admin, adminPermissionViewModel: adminPermissionViewModel)
-                ){
+//            ForEach(todayRequestPerViewModel.todayRequestPerModelItem) { permission in
+//                NavigationLink(
+//                    destination: PermissionDetailView(
+//                        role: UserRoles.admin,
+//                        permissionId: permission.permissionId,
+//                        adminPermissionViewModel: adminPermissionViewModel
+//                    )
+//                ){
+            
                     requestPermissionCard(
                         geo: geo,
-                        profile: permission.appUser.fullName,
+                        profile: permission.appUser.userInfo.imageUrl ?? "profile_avatar",
                         name: permission.appUser.fullName,
                         className: permission.appUser.email,
                         status: permission.categoryType.rawValue,
@@ -31,12 +38,15 @@ struct RequestPermissionCardView: View {
                         colorScheme: colorScheme,
                         categoryColor: permission.categoryType.color
                     )
-                }
-            }
+//                }
+//            }
         }
-        .task {
-            await todayRequestPerViewModel.fetchTodayRequestPermission(page: 1, size: 10)
-        }
+//        .task {
+//            await todayRequestPerViewModel.fetchTodayRequestPermission(page: 1, size: 10)
+//        }
+        
+
+        
 
 //        VStack{
 //            Text("Test: \(todayRequestPerViewModel.todayRequestPerModelItem.first?.appUser.fullName ?? "Unknown")")

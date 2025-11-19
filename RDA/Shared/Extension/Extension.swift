@@ -158,6 +158,13 @@ extension String {
         
         return outputFormatter.string(from: date)
     }
+    
+    func toReadableTitle() -> String {
+        return self
+            .lowercased()                   // "go_outside"
+            .replacingOccurrences(of: "_", with: " ") // "go outside"
+            .capitalized                    // "Go Outside"
+    }
 
 }
 

@@ -5,18 +5,18 @@ struct ProfileStudentView: View{
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     
-    @StateObject var  policyViewModel = PolicyViewModel()
+    @StateObject private var  policyViewModel = PolicyViewModel()
     @StateObject private var auth = Authentication.shared
-    @StateObject var authViewModel = AuthViewModel()
-    @StateObject var alert = NativeAlertManager.shared
+    @StateObject private var authViewModel = AuthViewModel()
+    @StateObject private var alert = NativeAlertManager.shared
     @StateObject private var adminProfileViewModel = ProfileAdminViewModel()
     
-    @State var isShowChangeLanguage: Bool = false
-    @State var isPushNotification: Bool = true
-    @State var expandedPolicyId: UUID? = nil
-    @State var hint: String = "Select"
+    @State private var isShowChangeLanguage: Bool = false
+    @State private var isPushNotification: Bool = true
+    @State private var expandedPolicyId: UUID? = nil
+    @State private var hint: String = "Select"
     var role: UserRoles = .student
-    @State var isPush: Bool = false 
+    
     var body: some View {
         NavigationStack{
             ScrollView{

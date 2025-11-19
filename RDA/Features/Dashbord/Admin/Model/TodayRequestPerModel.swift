@@ -112,13 +112,21 @@ struct TodayRequestPerModelAppUser: Codable {
 // MARK: - UserInfo
 struct TodayRequestPerModelUserInfo: Codable {
     let role: String
-    let additionalProp1: TodayRequestPerModelAdditionalProp
-    let additionalProp2: TodayRequestPerModelAdditionalProp
-    let additionalProp3: TodayRequestPerModelAdditionalProp
+    let imageUrl: String?
+    let university: String?
+//    let additionalProp1: TodayRequestPerModelAdditionalProp
+//    let additionalProp2: TodayRequestPerModelAdditionalProp
+//    let additionalProp3: TodayRequestPerModelAdditionalProp
+    
+    enum CodingKeys: String, CodingKey {
+        case role
+        case imageUrl = "image_url"
+        case university
+    }
 }
 
 // Empty objects
-struct TodayRequestPerModelAdditionalProp: Codable { }
+//struct TodayRequestPerModelAdditionalProp: Codable { }
 
 // MARK: - Pagination
 struct TodayRequestPerModelPagination: Codable {

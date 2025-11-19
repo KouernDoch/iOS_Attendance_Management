@@ -28,13 +28,19 @@ struct requestPermissionCard: View {
                 )
                 .fill(categoryColor)
                 .frame(width: geo.size.width * 0.015, height: geo.size.width * 0.13)
-                .offset(y: 9)
+                .offset(y: geo.size.width * 0.02)
+                
                 Image(profile)
                     .resizable()
                     .frame(width: geo.size.width * 0.12, height: geo.size.width * 0.12)
                     .clipShape(Circle())
-                    .padding(.leading, 5)
-                    .padding(.top)
+                    .overlay(content: {
+                        Circle()
+                            .stroke(Color.gray, lineWidth: 1)
+                    })
+                    .padding(.leading, geo.size.width * 0.01)
+//                    .padding(.top)
+                    .offset(y: geo.size.width * 0.02)
                 
                 VStack(alignment: .leading) {
                     Text(languageManager.localizedString(forKey: name))
@@ -96,7 +102,7 @@ struct requestPermissionCard: View {
                             }
                         }
                         .frame(width: geo.size.width * 0.27)
-                        .offset(x: -(geo.size.width * 0.19))
+                        .offset(x: -(geo.size.width * 0.08))
                         
                         GridRow {
                             VStack(alignment: .leading) {
@@ -112,7 +118,7 @@ struct requestPermissionCard: View {
                                 
                                 Spacer()
                             }
-                            .offset(x: -(geo.size.width * 0.17))
+                            .offset(x: -(geo.size.width * 0.06))
                         }
                     }
                 }

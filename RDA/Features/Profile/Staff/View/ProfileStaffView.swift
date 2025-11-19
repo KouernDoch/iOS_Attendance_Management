@@ -5,15 +5,16 @@ struct ProfileStaffView: View{
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
 
-    @StateObject var authViewModel = AuthViewModel()
-    @StateObject var  policyViewModel = PolicyViewModel()
+    @StateObject private var authViewModel = AuthViewModel()
+    @StateObject private var  policyViewModel = PolicyViewModel()
     @StateObject private var auth = Authentication.shared
-    @StateObject var alert = NativeAlertManager.shared
+    @StateObject private var alert = NativeAlertManager.shared
     @StateObject private var adminProfileViewModel = ProfileAdminViewModel()
     
-    @State var isShowChangeLanguage: Bool = false
-    @State var expandedPolicyId: UUID? = nil
-    @State var hint: String = "Select"
+    @State private var isShowChangeLanguage: Bool = false
+    @State private var expandedPolicyId: UUID? = nil
+    @State private var hint: String = "Select"
+    
     var role: UserRoles = .staff
     var body: some View {
         NavigationStack{
@@ -22,7 +23,6 @@ struct ProfileStaffView: View{
                     VStack(alignment: .leading){
                         ProfileContent(adminProfileViewModel: adminProfileViewModel, role: .staff)
                         SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
-                        
                         PolicySection(policyViewModel: policyViewModel)
                         PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
                             alert.showConfirmation(title: "are_you_sure_to_logout", message: "this_will_remove_all_your_cache_data", confirmAction: {

@@ -39,6 +39,7 @@ struct CustomOvertimeCard : View {
     }
     var overtimeID : String
     @ObservedObject var adminOvertimeViewModel: AdminOvertimeViewModel
+    var isApproved : Bool = false
     var body: some View {
         HStack(spacing: 20){
             Rectangle()
@@ -132,13 +133,24 @@ struct CustomOvertimeCard : View {
                 VStack(spacing: 12) {
                     // Approve Button
                     Button(action: {
-                        if status == .approved {
-                            let responseDialog = AdminPermissionRequest(responseDialog: "")
-                            adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeID, status: .pending, responseDialog: responseDialog)
+                        if isApproved {
+                            if status == .approved {
+                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeID, status: .pending, responseDialog: responseDialog)
+                            } else {
+                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeID, status: .approved, responseDialog: responseDialog)
+                            }
                         } else {
-                            let responseDialog = AdminPermissionRequest(responseDialog: "")
-                            adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeID, status: .approved, responseDialog: responseDialog)
+                            if status == .approved {
+                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeID, status: .pending, responseDialog: responseDialog)
+                            } else {
+                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeID, status: .approved, responseDialog: responseDialog)
+                            }
                         }
+                        
                         showStatusPopup = false
                     }) {
                         HStack {
@@ -155,13 +167,24 @@ struct CustomOvertimeCard : View {
                     
                     // Reject Button
                     Button(action: {
-                        if status == .rejected {
-                            let responseDialog = AdminPermissionRequest(responseDialog: "")
-                            adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeID, status: .pending, responseDialog: responseDialog)
+                        if isApproved {
+                            if status == .rejected {
+                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeID, status: .pending, responseDialog: responseDialog)
+                            } else {
+                                let responseDialog = AdminPermissionRequest(responseDialog: "Just accect it")
+                                adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeID, status: .rejected, responseDialog: responseDialog)
+                            }
                         } else {
-                            let responseDialog = AdminPermissionRequest(responseDialog: "Just accect it")
-                            adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeID, status: .rejected, responseDialog: responseDialog)
+                            if status == .rejected {
+                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeID, status: .pending, responseDialog: responseDialog)
+                            } else {
+                                let responseDialog = AdminPermissionRequest(responseDialog: "Just accect it")
+                                adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeID, status: .rejected, responseDialog: responseDialog)
+                            }
                         }
+                        
                         showStatusPopup = false
                     }) {
                         HStack {
