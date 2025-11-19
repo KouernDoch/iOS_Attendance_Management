@@ -246,7 +246,6 @@ struct AdminAttendenceView: View {
         .onTapGesture {
             self.hideKeyboard()
         }
-        .nativeAlert(alert: $alert.alert)
         .task {
             isLoading = true
             await adminViewModel.allAttendance()
