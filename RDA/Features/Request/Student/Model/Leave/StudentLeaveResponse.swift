@@ -9,27 +9,32 @@ import Foundation
 
 struct StudentLeaveResponse: Codable {
     let message, status, requestedTime: String
-    let payload: [LeavePayload]
+    let payload: StudentLeavePayload
 }
 
-struct StudentLeaveResponseDetail: Codable {
-    let message, status, requestedTime: String
-    let payload: LeavePayload
+
+
+struct StudentLeavePayload: Codable {
+    let items: [StudentLeaveitem]
+    let pagination: Pagination
 }
 
-struct LeavePayload: Codable {
-    let leaveID, startedDate, endedDate: String
+struct StudentLeaveitem: Codable {
+    let leaveID: String
+    let leaveType: String?
+    let startedDate, endedDate: String
     let shiftType: ShiftType
     let reason: String
     let statusType: Status
-    let appUser: AppUser
-    let createdAt, updatedAt: String
+    let createdAt: String?
+    let updatedAt: String
 
-        enum CodingKeys: String, CodingKey {
-            case leaveID = "leaveId"
-            case startedDate, endedDate, shiftType, reason, statusType, appUser, createdAt, updatedAt
-        }
+    enum CodingKeys: String, CodingKey {
+        case leaveID = "leaveId"
+        case leaveType, startedDate, endedDate, shiftType, reason, statusType, createdAt, updatedAt
+    }
 }
+
 
 struct DeleteResponse: Codable {
     let message, status, requestedTime: String

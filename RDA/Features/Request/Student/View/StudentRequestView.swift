@@ -47,7 +47,7 @@ struct StudentRequestView : View {
         return "\(abs(diff)) days"
     }
 
-    
+    @StateObject private var alertManager = NativeAlertManager.shared
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -140,15 +140,29 @@ struct StudentRequestView : View {
                     }
                 }
             }
-//            .onReceive(permissionViewModel.$permissionResponseList){ newLeaveList in
-//                refreshID = UUID()
-//            }
-//            .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
-//                refreshID = UUID()
-//            }
+            .nativeAlert(alert: $alertManager.alert)
+            .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
+                if newValue {
+                    leaveViewModel.getAllLeaveRequest()
+                    leaveViewModel.isPostSuccess = false
+                }
+            }
+            .onChange(of: permissionViewModel.isPostSuccess){ oldValue, newValue in
+                if newValue {
+                    permissionViewModel.getRequestPermission()
+                    permissionViewModel.isPostSuccess = false
+                }
+            }
             .onAppear {
-                permissionViewModel.getRequestPermission()
                 leaveViewModel.getAllLeaveRequest()
+            }
+            .onChange(of: tabname){
+                if tabname == "Leave"{
+                    leaveViewModel.getAllLeaveRequest()
+                }
+                if tabname == "Permission"{
+                    permissionViewModel.getRequestPermission()
+                }
             }
             .task{
                 await overtimeViewModel.getMyOvertime()
@@ -165,6 +179,4 @@ struct StudentRequestView : View {
     //ContentView()
     StudentRequestView()
         .environmentObject(LanguageManager.shared)
-        //.environmentObject(MockDataViewModel.shared)
-//        .preferredColorScheme(.dark)
 }

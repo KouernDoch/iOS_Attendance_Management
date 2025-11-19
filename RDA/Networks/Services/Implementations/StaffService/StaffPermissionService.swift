@@ -117,9 +117,7 @@ class StaffPermissionService {
                 }
                 
                
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
+
                 
                 return result.data
             }
@@ -177,6 +175,7 @@ class StaffPermissionService {
                 guard (200...299).contains(response.statusCode) else {
                     if let jsonString = String(data: result.data, encoding: .utf8) {
                         print("❌ Error response: \(jsonString)")
+                        NativeAlertManager.shared.showError(title: "Error", message: "\(jsonString)")
                     }
                     throw URLError(.badServerResponse)
                 }
@@ -214,13 +213,9 @@ class StaffPermissionService {
                     
                     if let jsonString = String(data: result.data, encoding: .utf8) {
                         print("❌ Error response: \(jsonString)")
+                        NativeAlertManager.shared.showError(title: "Error", message: "\(jsonString)")
                     }
                     throw URLError(.badServerResponse)
-                }
-                
-               
-                if let jsonString = String(data: result.data, encoding: .utf8) {
-                    print("✅ Response data: \(jsonString)")
                 }
                 
                 return result.data
@@ -278,6 +273,7 @@ class StaffPermissionService {
                 guard (200...299).contains(response.statusCode) else {
                     if let jsonString = String(data: result.data, encoding: .utf8) {
                         print("❌ Error response: \(jsonString)")
+                        NativeAlertManager.shared.showError(title: "Error", message: "\(jsonString)")
                     }
                     throw URLError(.badServerResponse)
                 }

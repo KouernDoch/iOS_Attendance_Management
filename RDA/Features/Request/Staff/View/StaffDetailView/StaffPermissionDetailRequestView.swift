@@ -105,9 +105,9 @@ struct StaffPermissionDetailRequestView : View {
                     VStack(spacing: 18) {
                         CustomToolBarProfile(
                             geometry: geometry,
-                            fullname: permissionViewModel.permissionDetail?.appUser.fullName ?? "",
-                            studentClass: permissionViewModel.permissionDetail?.appUser.userInfo.university ?? "",
-                            status: permissionViewModel.permissionDetail?.status ?? .pending, imageUrl: permissionViewModel.permissionDetail?.appUser.userInfo.imageURL ?? "")
+                            fullname: permissionViewModel.permissionDetail?.appUser?.fullName ?? "",
+                            studentClass: permissionViewModel.permissionDetail?.appUser?.userInfo.university ?? "",
+                            status: permissionViewModel.permissionDetail?.status ?? .pending, imageUrl: permissionViewModel.permissionDetail?.appUser?.userInfo.imageURL ?? "")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Request Information"))
@@ -192,7 +192,7 @@ struct StaffPermissionDetailRequestView : View {
                                 HStack{
                                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: permissionViewModel.isFormValid()){
                                         let permissionRequest = StaffPermissionRequest(
-                                            requestDate: permissionViewModel.selectedDate.toRequestDateString(),
+                                            requestDate: permissionViewModel.selectedDate.toYMD(),
                                             requestTime: permissionViewModel.selectedCheckInTime.toRequestTimeString(),
                                             reason: permissionViewModel.briefReason
                                         )

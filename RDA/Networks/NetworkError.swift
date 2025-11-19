@@ -4,6 +4,7 @@ enum NetworkError: Error, LocalizedError {
     case invalidResponse
     case unauthorized
     case decodingError
+    case noInternetConnection
     case custom(String)
 
     var errorDescription: String? {
@@ -16,6 +17,8 @@ enum NetworkError: Error, LocalizedError {
             return "Unauthorized access."
         case .decodingError:
             return "Failed to decode data."
+        case .noInternetConnection:
+            return "No internet connection. Please check your network settings and try again."
         case .custom(let message):
             return message
         }

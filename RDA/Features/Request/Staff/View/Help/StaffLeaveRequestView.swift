@@ -127,8 +127,8 @@ struct StaffLeaveRequestView: View {
                     
                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: isFormatValid()){
                         let leaveRequest = StaffLeaveRequest(
-                            startedDate: selectedStartDate.toRequestDateString(),
-                            endedDate: selectedEndDate.toRequestDateString(),
+                            startedDate: selectedStartDate.toRequestDateStringFormat(),
+                            endedDate: selectedEndDate.toRequestDateStringFormat(),
                             reason: briefReason)
                         leaveViewModel.postLeaveRequest(categoryType: category, shiftType: shiftType, leaveRequest: leaveRequest)
                         dismiss()

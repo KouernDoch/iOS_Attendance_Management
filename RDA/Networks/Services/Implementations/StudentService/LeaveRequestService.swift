@@ -82,10 +82,6 @@ class LeaveRequestService {
                 }
                 
                 
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
-                
                 return result.data
             }
             .decode(type: StudentLeaveResponseDetail.self, decoder: decoder)
@@ -139,13 +135,10 @@ class LeaveRequestService {
                 guard (200...299).contains(response.statusCode) else {
                     if let jsonString = String(data: result.data, encoding: .utf8) {
                         print("❌ Error response: \(jsonString)")
+                        NativeAlertManager.shared.showError(title: "Error", message: "Error response: \(jsonString)")
                     }
                     throw URLError(.badServerResponse)
                 }
-                
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
                 
                 return result.data
             }
@@ -200,13 +193,10 @@ class LeaveRequestService {
                 guard (200...299).contains(response.statusCode) else {
                     if let jsonString = String(data: result.data, encoding: .utf8) {
                         print("❌ Error response: \(jsonString)")
+                        NativeAlertManager.shared.showError(title: "Error", message: "Error response: \(jsonString)")
                     }
                     throw URLError(.badServerResponse)
                 }
-                
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
                 
                 return result.data
             }
@@ -239,14 +229,10 @@ class LeaveRequestService {
                     // Print response for debugging
                     if let jsonString = String(data: result.data, encoding: .utf8) {
                         print("❌ Error response: \(jsonString)")
+                        NativeAlertManager.shared.showError(title: "Error", message: "Error response: \(jsonString)")
                     }
                     throw URLError(.badServerResponse)
                 }
-                
-                
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
                 
                 return result.data
             }

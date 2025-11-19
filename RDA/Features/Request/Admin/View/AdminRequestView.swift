@@ -160,19 +160,7 @@ struct AdminRequestView : View {
                     }
                 }
             }
-//            .onReceive(adminPermissionViewModel.$adminPermissionListResponse) { newLeaveList in
-//                adminPermissionViewModel.getRequestPermission()
-//                //refreshID = UUID()
-//            }
-//            .onChange(of: isApplyFilter) { newValue in
-//                if newValue {
-//                    adminPermissionViewModel.temporaryFilter(
-//                        role: filterRole.rawValue,
-//                        status: selectedStatus,
-//                        date: selectedDate?.toRequestDateString() ?? ""
-//                    )
-//                }
-//            }
+
             .onChange(of: adminLeaveViewModel.isUpdateSuccess) { oldValue, newValue in
                 if newValue {
                     adminLeaveViewModel.getAllRequestLeave(

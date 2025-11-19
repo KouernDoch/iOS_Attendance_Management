@@ -57,12 +57,13 @@ struct StaffLeaveDetailRequestView: View {
     
     var leaveId: String = ""
     @ObservedObject var leaveViewModel: StaffLeaveRequestViewModel
+    @StateObject var adminProfileViewModel: ProfileAdminViewModel = ProfileAdminViewModel()
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(geometry: geometry, fullname: leaveViewModel.leaveRequestDetailResponse?.appUser.fullName ?? "", studentClass: leaveViewModel.leaveRequestDetailResponse?.appUser.userInfo.university ?? "", status: leaveViewModel.leaveRequestDetailResponse?.statusType ?? .pending, imageUrl: leaveViewModel.leaveRequestDetailResponse?.appUser.userInfo.imageURL ?? "")
+                        CustomToolBarProfile(geometry: geometry, fullname: adminProfileViewModel.user?.fullName ?? "" , studentClass:adminProfileViewModel.user?.userInfo?.university ?? "" , status: leaveViewModel.leaveRequestDetailResponse?.statusType ?? .pending, imageUrl: adminProfileViewModel.user?.userInfo?.imageURL ?? "")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Request Information"))
@@ -147,7 +148,7 @@ struct StaffLeaveDetailRequestView: View {
                             if isEdit{
                                 HStack{
                                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/){
-                                        let leaveRequest = StaffLeaveRequest(startedDate: selectedStartDate.toRequestDateString(), endedDate: selectedEndDate.toRequestDateString(), reason: briefReason)
+                                        let leaveRequest = StaffLeaveRequest(startedDate: selectedStartDate.toRequestDateStringFormat(), endedDate: selectedEndDate.toRequestDateStringFormat(), reason: briefReason)
                                         leaveViewModel.updateLeaveRequest(leaveId: leaveId,categoryType: category, shiftType: shiftType, leaveRequest: leaveRequest)
                                         dismiss()
                                     }
@@ -251,6 +252,9 @@ struct StaffLeaveDetailRequestView: View {
             }
             .onAppear{
                 leaveViewModel.getLeaveRequestById(leaveId: leaveId)
+            }
+            .task {
+                await adminProfileViewModel.loadAdminProfile()
             }
         }
         

@@ -46,6 +46,7 @@ struct StaffRequestView : View {
         return "\(abs(diff)) days"
     }
 
+    @StateObject private var alertManager = NativeAlertManager.shared
 
     var body: some View {
         GeometryReader { geo in
@@ -91,7 +92,7 @@ struct StaffRequestView : View {
                                     }
                                     
                                     if(tabname == "Permission"){
-                                        if(permissionViewModel.permissionResponse?.status != "OK"){
+                                        if(permissionViewModel.permissionResponseList.isEmpty){
                                             Text("You don't have any permission request")
                                                 .foregroundStyle(.primary)
                                         }
@@ -169,7 +170,6 @@ struct StaffRequestView : View {
                                 .id(tabname)
                                 .id(refreshID)
                                 .overlay {
-                                    
                                     if permissionViewModel.isLoading {
                                         ZStack {
                                             Color.black.opacity(0.2)
@@ -223,13 +223,53 @@ struct StaffRequestView : View {
                     }
                 }
             }
+            .overlay(alignment: .center){
+                if leaveViewModel.isLoading {
+                    ZStack {
+                        Color.black.opacity(0.2)
+                            .ignoresSafeArea()
+                        
+                        VStack(spacing: 12) {
+                            ProgressView()
+                                .scaleEffect(1.5)
+                            Text("Loading leave requests...")
+                                .font(.headline)
+                        }
+                        .padding(24)
+                        .background(Color(.systemBackground))
+                        .cornerRadius(12)
+                        .shadow(radius: 10)
+                    }
+                }
+            }
+            .nativeAlert(alert: $alertManager.alert)
+
             .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
                 //                leaveViewModel.getAllLeaveRequest()
                 //                refreshID = UUID()
             }
+            .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
+                if newValue {
+                    leaveViewModel.getAllLeaveRequest()
+                    leaveViewModel.resetPostSuccess()
+                }
+            }
+            .onChange(of: permissionViewModel.isPostSuccess){ oldValue, newValue in
+                if newValue {
+                    permissionViewModel.getRequestPermission()
+                    permissionViewModel.isPostSuccess = false
+                }
+            }
             .onAppear {
-                //permissionViewModel.getRequestPermission(page: "1", size: "5")
                 leaveViewModel.getAllLeaveRequest()
+            }
+            .onChange(of: tabname){ 
+                if tabname == "Leave"{
+                    leaveViewModel.getAllLeaveRequest()
+                }
+                if tabname == "Permission"{
+                    permissionViewModel.getRequestPermission()
+                }
             }
             .task {
                 await staffOvertimeViewModel.getStaffOvertime()

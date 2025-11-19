@@ -60,7 +60,6 @@ struct ProfileStudentView: View{
                 
             }
         }
-        .nativeAlert(alert: $alert.alert)
         .navigationTitle(languageManager.localizedString(forKey:  "profile"))
     }
 }
