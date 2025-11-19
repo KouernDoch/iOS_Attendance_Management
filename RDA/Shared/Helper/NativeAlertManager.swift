@@ -11,6 +11,15 @@ class NativeAlertManager: ObservableObject {
         self.alert = alert
     }
     
+    func showSuccessMessage(title: String, message: String, buttonTitle: String = "OK", action: (() -> Void)? = nil) {
+        alert = .success(
+            title: LanguageManager.shared.localizedString(forKey: title),
+            message: LanguageManager.shared.localizedString(forKey: message),
+            buttonTitle: LanguageManager.shared.localizedString(forKey: buttonTitle),
+            action: action
+        )
+    }
+    
     func showSuccess(title: String, message: String, buttonTitle: String = "OK", action: (() -> Void)? = nil) {
         alert = .success(
             title: LanguageManager.shared.localizedString(forKey: title),
