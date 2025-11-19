@@ -267,15 +267,18 @@ struct StaffOvertimeDetailRequestView : View {
                                         }
                                     }
                                     Button(action:{
-                                        alertManager.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_delete_overtime"), message: LanguageManager.shared.localizedString(forKey: "this_will_delete_the_overtime_record"), confirmTitle: languageManager.localizedString(forKey: "ok"), cancelTitle: languageManager.localizedString(forKey: "cancel"), confirmAction: {
-                                            Task{
-                                                await staffOvertimeViewModel.deleteStaffOvertimeById(staffId: overtimeId)
-                                                dismiss()
-                                                isDelete = true
-                                                isEdit = false
-                                                showPicker = false
-                                            }
-                                        })
+                                        showPicker = false
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                                            alertManager.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_delete_overtime"), message: LanguageManager.shared.localizedString(forKey: "this_will_delete_the_overtime_record"), confirmTitle: languageManager.localizedString(forKey: "ok"), cancelTitle: languageManager.localizedString(forKey: "cancel"), confirmAction: {
+                                                Task{
+                                                    await staffOvertimeViewModel.deleteStaffOvertimeById(staffId: overtimeId)
+                                                    dismiss()
+                                                    isDelete = true
+                                                    isEdit = false
+                                                    showPicker = false
+                                                }
+                                            })
+                                        }
                                     }){
                                         HStack{
                                             Image(systemName: "trash")
