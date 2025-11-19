@@ -16,7 +16,6 @@ struct ProfileStudentView: View{
     @State private var expandedPolicyId: UUID? = nil
     @State private var hint: String = "Select"
     var role: UserRoles = .student
-    @State var isPush: Bool = false
     
     var body: some View {
         NavigationStack{
