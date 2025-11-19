@@ -122,7 +122,7 @@ struct StaffLeaveRequestView: View {
                         let leaveRequest = StaffLeaveRequest(
                             startedDate: leaveViewModel.startDate.toRequestDateStringFormat(),
                             endedDate: leaveViewModel.endDate.toRequestDateStringFormat(),
-                            reason: briefReason)
+                            reason: leaveViewModel.briefReason)
                         leaveViewModel.postLeaveRequest(categoryType: leaveViewModel.category, shiftType: leaveViewModel.shiftType, leaveRequest: leaveRequest)
                         dismiss()
                     }
