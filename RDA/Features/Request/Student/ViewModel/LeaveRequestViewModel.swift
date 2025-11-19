@@ -11,11 +11,10 @@ class LeaveRequestViewModel: ObservableObject {
     
     //Get All Leave Respone
     @Published var leaveRequestResponse: StudentLeaveResponse?
-    @Published var leaveRequestListResponse: [LeavePayload] = []
+    @Published var leaveRequestListResponse: [StudentLeaveitem] = []
     
     //Get Leave By Id Response
-    @Published var leaveRequestDetailResponse: LeavePayload? = nil
-    
+    @Published var leaveRequestDetailResponse: StudentLeaveDetailPayload?
     //Message
     @Published var errorMessage: String?
     @Published var isLoading: Bool = false
@@ -29,6 +28,11 @@ class LeaveRequestViewModel: ObservableObject {
     private let service = LeaveRequestService()
     private var cancellables = Set<AnyCancellable>()
     
+    @Published var startDate  = Date()
+    @Published var endDate = Date()
+    @Published var shiftType: ShiftType = .defaultValue
+    @Published var briefReason: String = ""
+    
     func getAllLeaveRequest() {
         isLoading = true
         service.getAllOwnLeaveRequest()
@@ -41,7 +45,7 @@ class LeaveRequestViewModel: ObservableObject {
             }, receiveValue: { [weak self] leaveRequestResponse in
                 print("✅ Successfully leave request")
                 self?.leaveRequestResponse = leaveRequestResponse
-                self?.leaveRequestListResponse = leaveRequestResponse.payload
+                self?.leaveRequestListResponse = leaveRequestResponse.payload.items
             })
             .store(in: &cancellables)
     }
@@ -52,7 +56,7 @@ class LeaveRequestViewModel: ObservableObject {
             .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
-                    print("❌ Error fetching permissions: \(error)")
+                    print("❌ Error fetching Leave Request: \(error)")
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] leaveRequestResponse in
@@ -119,6 +123,25 @@ class LeaveRequestViewModel: ObservableObject {
     }
     
     
-    //func isValidText
+    //Validation
+    
+    
+    
+    var isValid: Bool {
+        return isStartBeforeOrEqualEnd &&
+        !isWeekend(startDate) &&
+        !isWeekend(endDate) &&
+        (!briefReason.isEmpty && (briefReason.count >= 10 && briefReason.count <= 250)) &&
+        shiftType != .defaultValue
+    }
+
+    var isStartBeforeOrEqualEnd: Bool {
+        startDate <= endDate
+    }
+
+    func isWeekend(_ date: Date) -> Bool {
+        let weekday = Calendar.current.component(.weekday, from: date)
+        return weekday == 1 || weekday == 7
+    }
 }
 

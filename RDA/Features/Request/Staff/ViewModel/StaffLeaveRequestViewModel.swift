@@ -9,8 +9,8 @@ import Foundation
 import Combine
 class StaffLeaveRequestViewModel: ObservableObject {
     @Published var leaveRequestResponse: StaffLeaveResponse?
-    @Published var leaveRequestListResponse: [StaffLeavePayload] = []
-    @Published var leaveRequestDetailResponse: StaffLeavePayload? = nil
+    @Published var leaveRequestListResponse: [StaffLeaveitem] = []
+    @Published var leaveRequestDetailResponse: StaffLeaveDetailPayload?
     
     @Published var errorMessage: String?
     @Published var isLoading: Bool = false
@@ -22,6 +22,11 @@ class StaffLeaveRequestViewModel: ObservableObject {
     private let service = StaffLeaveRequestService()
     private var cancellables = Set<AnyCancellable>()
     
+    @Published var startDate  = Date()
+    @Published var endDate = Date()
+    @Published var shiftType: ShiftType = .defaultValue
+    @Published var briefReason: String = ""
+    @Published var category: String = ""
     
     func getAllLeaveRequest() {
         isLoading = true
@@ -33,9 +38,9 @@ class StaffLeaveRequestViewModel: ObservableObject {
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] leaveRequestResponse in
-                print("✅ Successfully fetched \(leaveRequestResponse.payload.count) items")
+                print("✅ Successfully fetched leave request items")
                 self?.leaveRequestResponse = leaveRequestResponse
-                self?.leaveRequestListResponse = leaveRequestResponse.payload
+                self?.leaveRequestListResponse = leaveRequestResponse.payload.items
             })
             .store(in: &cancellables)
     }
@@ -67,11 +72,14 @@ class StaffLeaveRequestViewModel: ObservableObject {
                 if case let .failure(error) = completion {
                     print("Error updating permission: \(error)")
                     self?.errorMessage = error.localizedDescription
+                    
                 }
             }, receiveValue: { [weak self] leaveDetailResponse in
                 print("\(leaveDetailResponse.message)")
                 self?.leaveRequestDetailResponse = leaveDetailResponse.payload
+                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(leaveDetailResponse.message)")
                 self?.isPostSuccess = true
+               
             })
             .store(in: &cancellables)
     }
@@ -85,13 +93,17 @@ class StaffLeaveRequestViewModel: ObservableObject {
                 [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
-                    print("Error updating permission: \(error)")
+                    print("Error updating Leave: \(error)")
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] leaveDetailResponse in
                 print("\(leaveDetailResponse.message)")
                 self?.leaveRequestDetailResponse = leaveDetailResponse.payload
+                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(leaveDetailResponse.message)")
                 self?.isPostSuccess = true
+                
+
+                
             })
             .store(in: &cancellables)
     }
@@ -102,14 +114,40 @@ class StaffLeaveRequestViewModel: ObservableObject {
             .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
-                    print("❌ Error fetching permissions: \(error)")
+                    print("❌ Error delete Leave: \(error)")
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] deleteResponse in
                 print("\(deleteResponse.message)")
                 self?.deleteSuccessMessage = deleteResponse
+                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(deleteResponse.message)")
+                self?.isDeleteSuccess = true
+               
             })
             .store(in: &cancellables)
     }
     
+    func resetPostSuccess() {
+        isPostSuccess = false
+    }
+    
+    //Validation
+    
+    var isValid: Bool {
+        return isStartBeforeOrEqualEnd &&
+        !isWeekend(startDate) &&
+        !isWeekend(endDate) &&
+        (!briefReason.isEmpty && (briefReason.count >= 10 && briefReason.count <= 250)) &&
+        shiftType != .defaultValue &&
+        !category.isEmpty
+    }
+
+    var isStartBeforeOrEqualEnd: Bool {
+        startDate <= endDate
+    }
+
+    func isWeekend(_ date: Date) -> Bool {
+        let weekday = Calendar.current.component(.weekday, from: date)
+        return weekday == 1 || weekday == 7
+    }
 }

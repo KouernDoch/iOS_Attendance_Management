@@ -40,7 +40,7 @@ struct PermissionRequestView: View {
         switch permissionViewModel.category {
         case "":
             return "Time"
-        case "Late Check-In":
+        case "Late":
             return "Check-in Time"
         case "Leave Early":
             return "Leave Time"
@@ -64,6 +64,11 @@ struct PermissionRequestView: View {
                     }
                     VStack(alignment: .leading){
                         CalendaLabel(label: "Date", selectedDate: $permissionViewModel.selectedDate, showDatePicker: $showDatePicker)
+                        if !permissionViewModel.isValidDate(permissionViewModel.selectedDate) {
+                            Text("Permission in Morning Must Be Today")
+                                .foregroundColor(.red)
+                                .font(.caption)
+                        }
                     }
                     .popover(isPresented: $showDatePicker, attachmentAnchor: .point(.bottom)) {
                         VStack{
@@ -77,6 +82,21 @@ struct PermissionRequestView: View {
                     }
                     VStack{
                         TimePickerLabel(labelName: timeLabel, selectedCheckInTime: $permissionViewModel.selectedCheckInTime, isSelectedTime: $isSelectedTime, showTimePicker: $showTimePicker)
+                       
+                        if permissionViewModel.shiftType == .morning &&
+                            !permissionViewModel.isValidTimeMorning(permissionViewModel.selectedCheckInTime) {
+                            Text("Permission in Morning Must Be 2 hours Before 12 PM")
+                                .foregroundColor(.red)
+                                .font(.caption)
+                        }
+                                        
+                        if permissionViewModel.shiftType == .afternoon &&
+                            !permissionViewModel.isValidTimeAfterNoon(permissionViewModel.selectedCheckInTime) {
+                            Text("Permission in Afternoon Must Be 2 hours Before 5 PM")
+                                .foregroundColor(.red)
+                                .font(.caption)
+                        }
+                        
                     }
                     .popover(isPresented: $showTimePicker, attachmentAnchor: .point(.top)) {
                         VStack{
@@ -106,9 +126,9 @@ struct PermissionRequestView: View {
                     TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $permissionViewModel.briefReason)
                     Spacer()
                     
-                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: permissionViewModel.isFormValid()){
+                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: true){
                         let permissionRequest = PermissionRequest(
-                            requestDate: permissionViewModel.selectedDate.toRequestDateString(),
+                            requestDate: permissionViewModel.selectedDate.toYMD(),
                             requestTime: permissionViewModel.selectedCheckInTime.toRequestTimeString(),
                             reason: permissionViewModel.briefReason
                         )

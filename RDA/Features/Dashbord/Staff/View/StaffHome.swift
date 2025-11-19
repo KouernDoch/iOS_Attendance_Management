@@ -5,7 +5,6 @@ import SwiftUI
 
 struct StaffHome: View {
     @EnvironmentObject var languageManager: LanguageManager
-    
     @State private var isVerified = false
     @State private var showSuccessMessage = false
     @AppStorage("check") private var currentAction: ActionType = .checkIn
@@ -14,8 +13,8 @@ struct StaffHome: View {
     @StateObject var attendanceStaffViewModel = StaffAttendaceViewModel()
     @StateObject var checkinCheckoutViewModel = CheckinCheckoutViewModel()
 
-    @State private var checkInTime: Date? = nil
-    @State private var checkOutTime: Date? = nil
+    @State private var checkInTime: String? = nil
+    @State private var checkOutTime: String? = nil
     @State var role: UserRoles = .student
     
     @StateObject private var alertManager = NativeAlertManager.shared
@@ -39,9 +38,7 @@ struct StaffHome: View {
     
     @StateObject var staffStatisticViewModel = StaffStatisticViewModel()
     @StateObject var overViewModel : OvertimeRequestViewModel
-    
-    
-    
+        
     var body: some View {
         GeometryReader { geo in
             
@@ -68,13 +65,15 @@ struct StaffHome: View {
                                         GridRow {
                                             CheckInInfoView(
                                                 geo: geo,
-                                                checkInTime: checkInTime
+                                                checkInTime: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn,
+                                                checkinOutStatus: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkInStatus
                                             )
                                         }
                                         GridRow {
                                             CheckOutInfoView(
                                                 geo: geo,
-                                                checkOutTime: checkOutTime
+                                                checkInTime: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkOut,
+                                                checkinOutStatus: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkOutStatus
                                             )
                                         }
                                     }
@@ -85,7 +84,6 @@ struct StaffHome: View {
                                 .fontWeight(.semibold)
                             //                            StaffMultiGaugeView()
                             //                                .frame(height: geo.size.width * 0.31)
-                                                        
                             HStack (spacing: 20){
                                 StaffGaugeChartView(
                                     value: Double(staffStatisticViewModel.staffStatisticModelStaffStats?.present ?? 0),
@@ -133,15 +131,25 @@ struct StaffHome: View {
                         .padding(.horizontal)
                         .padding(.bottom)
                     }
-                    VStack{
+                    VStack {
                         if (isUnlock && !showSuccessMessage) {
-                            if !isClose{
+                            if !isClose {
                                 SwipeButtonView(
                                     currentAction: currentAction,
                                     swipeOffset: $swipeOffset,
                                     onComplete: performAction
                                 )
                             }
+                        }
+                    }
+                    .animation(.bouncy, value: isUnlock)
+                    .onChange(of: isUnlock){ oldValue, newValue in
+                        if newValue == true {
+                            DispatchQueue.main
+                                .asyncAfter(deadline: .now() + 5){
+                                    isUnlock = false
+                                    isClose = true
+                                }
                         }
                     }
                     .background(.clear)
@@ -161,7 +169,11 @@ struct StaffHome: View {
                     SuccessView(currentAction: currentAction, onDone: handleDone)
                 }
             }
-            .nativeAlert(alert: $alertManager.alert)
+            .onAppear {
+                Task{
+                    await checkinCheckoutViewModel.getAttendanceToday()
+                }
+            }
             .onChange(of: currentAction){
                 currentAction = currentAction == .checkIn ? .checkOut : .checkOut
             }

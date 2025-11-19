@@ -35,13 +35,15 @@ struct Item: Codable {
 }
 
 struct AppUser: Codable {
-    let userID, fullName, email: String
+    let userID, fullName: String
+    let className: String?
+    let email: String
     let userInfo: UserInfor
 //    let createdAt, updatedAt: String
 
     enum CodingKeys: String, CodingKey {
         case userID = "userId"
-        case fullName, email, userInfo /*createdAt, updatedAt*/
+        case fullName, className, email, userInfo /*createdAt, updatedAt*/
     }
 }
 
@@ -51,8 +53,8 @@ struct AdminResponseDTO: Codable {
 
 struct UserInfor: Codable {
     let role: String
-    let imageURL: String
-    let university: String
+    let imageURL: String?
+    let university: String?
     
     enum CodingKeys: String, CodingKey {
         case role

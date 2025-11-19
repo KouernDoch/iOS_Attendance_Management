@@ -15,30 +15,44 @@ class OvertimeRequestViewModel: ObservableObject{
     @Published var overtimeDetailPayload: OvertimeDetailPayload?
     
     // create overtime response
-    @Published var createOvertimePayload: CreateOvertimeResponse?
+    @Published var createOvertimePayload: CreateOvertimePayload?
+    @Published var isCreateSuccess: CreateOvertimeResponse?
     
     // update overtime response
-    @Published var updateOvertimePayload: UpdateOvertimeResponse?
+    @Published var updateOvertimePayload: UpdateOvertimePayload?
+    @Published var isUpdateSuccess: UpdateOvertimeResponse?
     
     // delete overtime response
     @Published var deleteOvertimePayload: DeleteOvertimeResponse?
     
+    // reload task
+    private var loadTask: Task<Void, Never>?
+    
     func getMyOvertime() async {
-        isLoading = true
-        defer { isLoading = false }  // ensures it resets at the end
+        loadTask?.cancel()
+        
+        loadTask = Task{
+            isLoading = true
+            defer { isLoading = false }  // ensures it resets at the end
 
-        do {
-            let response = try await OvertimeService.shared.getMyOvertime()
-            self.overtime = response
-            if response.status == "OK" {
-                self.overtimeResponsePayload = response.payload
-                self.overtimeResponseList = response.payload.items
-            } else {
-                self.errorMessage = response.message
+            do {
+                let response = try await OvertimeService.shared.getMyOvertime()
+                
+                guard !Task.isCancelled else { return }
+                
+                self.overtime = response
+                if response.status == "OK" {
+                    self.overtimeResponsePayload = response.payload
+                    self.overtimeResponseList = response.payload.items
+                } else {
+                    self.errorMessage = response.message
+                }
+            } catch {
+                guard !Task.isCancelled else { return }
+                self.errorMessage = error.localizedDescription
             }
-        } catch {
-            self.errorMessage = error.localizedDescription
         }
+        await loadTask?.value
     }
     
     func getOvertimeById(overtimeId: String) async {
@@ -60,12 +74,16 @@ class OvertimeRequestViewModel: ObservableObject{
     func createOvertime(requestBody: CreateOvertimeRequestResponse) async {
         isLoading = true
         defer { isLoading = false }
-
+        
+        self.isCreateSuccess = nil
+        
         do {
             let response = try await OvertimeService.shared.createOvertime(requestBody: requestBody)
+            self.isCreateSuccess = response
             if response.status == "CREATED" {
                 print("Create overtime success")
-                self.createOvertimePayload = response
+                self.createOvertimePayload = response.payload
+                NativeAlertManager.shared.showSuccessMessage(title: "created overtime successfully",message: "Your overtime request has been created.")
                 await getMyOvertime()
             } else {
                 print("Backend returned error:", response.message)
@@ -74,6 +92,7 @@ class OvertimeRequestViewModel: ObservableObject{
         } catch {
             print("NETWORK ERROR:", error.localizedDescription)
             self.errorMessage = error.localizedDescription
+            NativeAlertManager.shared.showError(title: "warning create overtime", message: error.localizedDescription)
         }
     }
     
@@ -81,11 +100,15 @@ class OvertimeRequestViewModel: ObservableObject{
         isLoading = true
         defer { isLoading = false }
         
+        self.isUpdateSuccess = nil
+        
         do {
             let response = try await OvertimeService.shared.updateOvertime(requestBody: requestBody, overtimeId: overtimeId)
+            self.isUpdateSuccess = response
             if response.status == "OK" {
                 print("Update overtime success")
-                self.updateOvertimePayload = response
+                self.updateOvertimePayload = response.payload
+                NativeAlertManager.shared.showSuccessMessage(title: "updated overtime successfully",message: "Your overtime request has been updated.")
                 await getMyOvertime()
             }else {
                 print("Backend returned error:", response.message)
@@ -94,6 +117,7 @@ class OvertimeRequestViewModel: ObservableObject{
         }catch{
             print("NETWORK ERROR:", error.localizedDescription)
             self.errorMessage = error.localizedDescription
+            NativeAlertManager.shared.showError(title: "warning update overtime", message: error.localizedDescription)
         }
     }
     

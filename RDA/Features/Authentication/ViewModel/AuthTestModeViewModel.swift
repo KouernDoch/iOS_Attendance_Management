@@ -88,7 +88,7 @@ final class AuthTestModeViewModel: ObservableObject {
         do {
             var deviceID: String{
                 if email == "staff@example.com"{
-                    return "f9e8d7c6-b5a4-3210-fedc-ba9876543210"
+                    return "f9e8d7c6-v7a4-3210-fedc-ba9876543210"
                 }else if email == "student@example.com"{
                     return "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
                 }

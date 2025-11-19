@@ -22,6 +22,8 @@ class StaffAttendaceViewModel: ObservableObject {
     @Published var selectedMonth: Int?
     @Published var selectedYear: Int?
     
+    private var loadTask: Task<Void, Never>?
+    
     let filterOptions: [AttendanceStatus] = [.checkIn, .lateCheckIn, .permission, .missCheckIn]
     
     private let pageSize = 100
@@ -31,76 +33,80 @@ class StaffAttendaceViewModel: ObservableObject {
     init() { }
     
     func fetchAttendance() async {
-        isLoading = true
-        errorMessage = nil
-        defer { isLoading = false }
-        
-        do {
-            let monthParam = buildMonthParameter()
+        loadTask?.cancel()
+        loadTask = Task {
+            isLoading = true
+            errorMessage = nil
+            defer { isLoading = false }
             
-            if selectedFilters.isEmpty {
-                let response = try await AttendanceService.shared.getOwnStaffAttendance(
-                    page: currentPage,
-                    size: pageSize,
-                    month: monthParam,
-                    attendanceFilter: nil
-                )
+            do {
+                let monthParam = buildMonthParameter()
                 
-                data = response
-                staffPayload = response.payload
-                allFetchedData = response.payload?.items ?? []
-                filteredAttendanceData = allFetchedData
-                
-                print("Fetched all staff attendance: \(filteredAttendanceData.count) items")
-            } else {
-                var combinedItems: [StaffItem] = []
-                var seenIDs = Set<String>()
-                
-                print("Fetching staff data for \(selectedFilters.count) filters: \(selectedFilters.map { $0.text })")
-                
-                for filter in selectedFilters {
-                    let filterParam = mapFilterToAPI(filter)
-                    print("   → Fetching filter: \(filter.text) (API: \(filterParam))")
-                    
+                if selectedFilters.isEmpty {
                     let response = try await AttendanceService.shared.getOwnStaffAttendance(
-                        page: 1,
+                        page: currentPage,
                         size: pageSize,
                         month: monthParam,
-                        attendanceFilter: filterParam
+                        attendanceFilter: nil
                     )
                     
-                    let itemCount = response.payload?.items?.count ?? 0
-                    print("   ✓ Got \(itemCount) items for \(filter.text)")
+                    data = response
+                    staffPayload = response.payload
+                    allFetchedData = response.payload?.items ?? []
+                    filteredAttendanceData = allFetchedData
                     
-                    if let items = response.payload?.items {
-                        for item in items {
-                            if let id = item.attendanceID, !seenIDs.contains(id) {
-                                combinedItems.append(item)
-                                seenIDs.insert(id)
+                    print("Fetched all staff attendance: \(filteredAttendanceData.count) items")
+                } else {
+                    var combinedItems: [StaffItem] = []
+                    var seenIDs = Set<String>()
+                    
+                    print("Fetching staff data for \(selectedFilters.count) filters: \(selectedFilters.map { $0.text })")
+                    
+                    for filter in selectedFilters {
+                        let filterParam = mapFilterToAPI(filter)
+                        print("   → Fetching filter: \(filter.text) (API: \(filterParam))")
+                        
+                        let response = try await AttendanceService.shared.getOwnStaffAttendance(
+                            page: 1,
+                            size: pageSize,
+                            month: monthParam,
+                            attendanceFilter: filterParam
+                        )
+                        
+                        let itemCount = response.payload?.items?.count ?? 0
+                        print("   ✓ Got \(itemCount) items for \(filter.text)")
+                        
+                        if let items = response.payload?.items {
+                            for item in items {
+                                if let id = item.attendanceID, !seenIDs.contains(id) {
+                                    combinedItems.append(item)
+                                    seenIDs.insert(id)
+                                }
                             }
                         }
                     }
+                    
+                    combinedItems.sort { item1, item2 in
+                        guard let date1 = item1.createAt, let date2 = item2.createAt else { return false }
+                        return date1 > date2
+                    }
+                    
+                    allFetchedData = combinedItems
+                    filteredAttendanceData = combinedItems
+                    
+                    print("Combined result: \(filteredAttendanceData.count) unique items")
+                    if filteredAttendanceData.isEmpty {
+                        print("No data found for any of the selected filters")
+                    }
                 }
                 
-                combinedItems.sort { item1, item2 in
-                    guard let date1 = item1.createAt, let date2 = item2.createAt else { return false }
-                    return date1 > date2
-                }
-                
-                allFetchedData = combinedItems
-                filteredAttendanceData = combinedItems
-                
-                print("Combined result: \(filteredAttendanceData.count) unique items")
-                if filteredAttendanceData.isEmpty {
-                    print("No data found for any of the selected filters")
-                }
+            } catch {
+                guard !Task.isCancelled else { return }
+                errorMessage = error.localizedDescription
             }
-            
-        } catch {
-            errorMessage = error.localizedDescription
-            filteredAttendanceData = []
-            print("Error fetching staff attendance: \(error)")
+            isLoading = false
         }
+        await loadTask?.value
     }
     
     // Keep backward compatibility with existing code

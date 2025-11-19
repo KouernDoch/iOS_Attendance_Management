@@ -28,12 +28,13 @@ struct AdminLeaveRequestPayload: Codable {
 }
 struct AdminAppUser: Codable {
     let userID, fullName, email: String
+    let className: String?
     let userInfo: AdminUserInfo
     let createdAt, updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case userID = "userId"
-        case fullName, email, userInfo, createdAt, updatedAt
+        case fullName, email, className, userInfo, createdAt, updatedAt
     }
 }
 

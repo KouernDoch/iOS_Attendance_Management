@@ -1,9 +1,4 @@
-//
-//  LeaveDetailRequestView.swift
-//  RDA
-//
-//  Created by Eang Kimlong on 10/16/25.
-//
+
 
 import SwiftUI
 
@@ -57,14 +52,14 @@ struct LeaveDetailRequestView: View {
     
     var leaveId: String = ""
     @ObservedObject var leaveViewModel: LeaveRequestViewModel
-    //@ObservedObject var mockDataViewModel: MockDataViewModel
+    
     @StateObject var adminProfileViewModel = ProfileAdminViewModel()
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(geometry: geometry, fullname: leaveViewModel.leaveRequestDetailResponse?.appUser.fullName ?? "", studentClass: leaveViewModel.leaveRequestDetailResponse?.appUser.userInfo.university ?? "", status: leaveViewModel.leaveRequestDetailResponse?.statusType ?? .pending, imageUrl: leaveViewModel.leaveRequestDetailResponse?.appUser.userInfo.imageURL ?? "")
+                        CustomToolBarProfile(geometry: geometry, fullname: adminProfileViewModel.user?.fullName ?? "", studentClass: adminProfileViewModel.user?.userInfo?.university ?? "", status: leaveViewModel.leaveRequestDetailResponse?.statusType ?? .pending, imageUrl: adminProfileViewModel.user?.userInfo?.imageURL ?? "")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Request Information"))
@@ -81,30 +76,43 @@ struct LeaveDetailRequestView: View {
                                 }
                                 HStack{
                                     VStack{
-                                        CalendaLabel( label: "Start Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
+                                        CalendaLabel( label: "Start Date", selectedDate: $leaveViewModel.startDate, showDatePicker: $showStartDatePicker)
                                     }
                                     .popover(isPresented: $showStartDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
                                         VStack{
                                             DatePickerPopup(
                                                 isPresented: $showStartDatePicker,
-                                                selectedDate: $selectedStartDate
+                                                selectedDate: $leaveViewModel.startDate
                                             )
                                         }
                                         .frame(minWidth: 300)
                                         .presentationCompactAdaptation(.popover)
                                     }
                                     VStack{
-                                        CalendaLabel( label: "End Date", selectedDate: $selectedEndDate, showDatePicker: $showEndDatePicker)
+                                        CalendaLabel( label: "End Date", selectedDate: $leaveViewModel.endDate, showDatePicker: $showEndDatePicker)
                                     }
                                     .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
                                         VStack{
                                             DatePickerPopup(
                                                 isPresented: $showEndDatePicker,
-                                                selectedDate: $selectedEndDate
+                                                selectedDate: $leaveViewModel.endDate
                                             )
                                         }
                                         .frame(minWidth: 300)
                                         .presentationCompactAdaptation(.popover)
+                                    }
+                                    
+                                    VStack(alignment: .leading){
+                                        if leaveViewModel.isWeekend(leaveViewModel.startDate) || leaveViewModel.isWeekend(leaveViewModel.endDate) {
+                                            Text("Can not request leave on weekend")
+                                                .foregroundColor(.red)
+                                                .font(.caption)
+                                        }
+                                        if !leaveViewModel.isStartBeforeOrEqualEnd{
+                                            Text("Start date must be before or Equal end date")
+                                                .foregroundColor(.red)
+                                                .font(.caption)
+                                        }
                                     }
                                 }
                             } else {
@@ -123,9 +131,9 @@ struct LeaveDetailRequestView: View {
                                         Text(languageManager.localizedString(forKey: "Shift"))
                                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                         HStack() {
-                                            TickLabelView(shiftType: $shiftType, label: ShiftType.morning)
-                                            TickLabelView(shiftType: $shiftType, label: ShiftType.afternoon)
-                                            TickLabelView(shiftType: $shiftType, label: ShiftType.fullday)
+                                            TickLabelView(shiftType: $leaveViewModel.shiftType, label: ShiftType.morning)
+                                            TickLabelView(shiftType: $leaveViewModel.shiftType, label: ShiftType.afternoon)
+                                            TickLabelView(shiftType: $leaveViewModel.shiftType, label: ShiftType.fullday)
                                         }
                                     }
                                 } else {
@@ -142,16 +150,16 @@ struct LeaveDetailRequestView: View {
                 
                             HStack{
                                 if isEdit{
-                                    TextEditField(label: reasonType, briefReasonPlaceholder: leaveViewModel.leaveRequestDetailResponse?.reason ?? "", briefReason: $briefReason, isViewOnly: false, height: 180)
+                                    TextEditField(label: reasonType, briefReasonPlaceholder: leaveViewModel.leaveRequestDetailResponse?.reason ?? "", briefReason: $leaveViewModel.briefReason, isViewOnly: false, height: 180)
                                 } else {
                                     TextEditField(label: reasonType, briefReasonPlaceholder: leaveViewModel.leaveRequestDetailResponse?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 180)
                                 }
                             }
                             if isEdit{
                                 HStack{
-                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/){
-                                        let leaveRequest = StudentLeaveRequest(startedDate: selectedStartDate.toRequestDateString(), endedDate: selectedEndDate.toRequestDateString(), reason: briefReason)
-                                        leaveViewModel.updateLeaveRequest(leaveId: leaveId, shiftType: shiftType, leaveRequest: leaveRequest)
+                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: leaveViewModel.isValid){
+                                        let leaveRequest = StudentLeaveRequest(startedDate: leaveViewModel.startDate.toRequestDateStringFormat(), endedDate: leaveViewModel.endDate.toRequestDateStringFormat(), reason: leaveViewModel.briefReason)
+                                        leaveViewModel.updateLeaveRequest(leaveId: leaveId, shiftType: leaveViewModel.shiftType, leaveRequest: leaveRequest)
                                         dismiss()
                                     }
                                 }

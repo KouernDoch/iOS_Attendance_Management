@@ -12,11 +12,13 @@ class AdminLeaveRequestViewModel : ObservableObject, AllowedAdminViewModel {
     @Published var adminLeaveRequestResponse: AdminLeaveRequestResponse?
     @Published var adminLeaveRequestListResponse: [AdminLeaveRequestPayload] = []
 //    @Published var adminPermissionDetailResponse: AdminPermissionDetail?
+    @Published var adminLeaveDetailResponse: AdminLeaveDetailPayload?
     @Published var errorMessage: String?
     @Published var isLoading: Bool = false
         
     @Published var deleteSuccessMessage: String?
     @Published var isDeleteSuccess = false
+    @Published var isUpdateSuccess: Bool = false
     
     private let service = AdminLeaveRequestService()
     private var cancellables = Set<AnyCancellable>()
@@ -40,23 +42,23 @@ class AdminLeaveRequestViewModel : ObservableObject, AllowedAdminViewModel {
             })
             .store(in: &cancellables)
     }
-//    func getRequestPermissionByID(perimissionID: String) {
-//        isLoading = true
-//        errorMessage = nil
-//        
-//        service.getPermissionByID(permissionID: perimissionID)
-//            .sink(receiveCompletion: { [weak self] completion in
-//                self?.isLoading = false
-//                if case let .failure(error) = completion {
-//                    print("❌ Error fetching permissions: \(error)")
-//                    self?.errorMessage = error.localizedDescription
-//                }
-//            }, receiveValue: { [weak self] permissionDetailResponse in
-//                print("✅ Successfully fetched \(permissionDetailResponse) items")
-//                self?.adminPermissionDetailResponse = permissionDetailResponse.payload
-//            })
-//            .store(in: &cancellables)
-//    }
+    func getRequestLeaveByID(leaveID: String) {
+        isLoading = true
+        errorMessage = nil
+        
+        service.getLeaveRequestByID(leaveID: leaveID)
+            .sink(receiveCompletion: { [weak self] completion in
+                self?.isLoading = false
+                if case let .failure(error) = completion {
+                    print("❌ Error fetching Leave request: \(error)")
+                    self?.errorMessage = error.localizedDescription
+                }
+            }, receiveValue: { [weak self] leaveDetailResponse in
+                print("✅ Successfully fetched \(leaveDetailResponse) items")
+                self?.adminLeaveDetailResponse = leaveDetailResponse.payload
+            })
+            .store(in: &cancellables)
+    }
     
     func updateStatus(permissionId: String, statusType: Status, responseDialog: AdminPermissionRequest){
         isLoading = true
@@ -71,10 +73,16 @@ class AdminLeaveRequestViewModel : ObservableObject, AllowedAdminViewModel {
                 }
             }, receiveValue: { permissionResponse in
                 print("✅ Successfully  \(permissionResponse.message)")
-                //self?.adminPermissionDetailResponse = permissionResponse.payload
+                if(permissionResponse.status == "OK"){
+                    self.isUpdateSuccess = true
+                }
+                self.adminLeaveDetailResponse = permissionResponse.payload
             })
             .store(in: &cancellables)
     }
     
+    func resetUpdateSuccess() {
+        isUpdateSuccess = false
+    }
     
 }

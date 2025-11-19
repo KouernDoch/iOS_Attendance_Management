@@ -26,13 +26,28 @@ struct StaffRequestView : View {
     @StateObject var permissionViewModel : StaffPermissionViewModel = StaffPermissionViewModel()
     
     @StateObject var leaveViewModel: StaffLeaveRequestViewModel = StaffLeaveRequestViewModel()
-    
+
     @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
-    
+
     @StateObject var staffOvertimeViewModel: StaffOvertimeViewModel = StaffOvertimeViewModel()
     
     @State private var refreshID = UUID()
     
+    func dateDifferenceInDays(start: String, end: String) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"  // adjust depending on your API
+
+        guard let startDate = formatter.date(from: start),
+              let endDate = formatter.date(from: end) else {
+            return "N/A"
+        }
+
+        let diff = Calendar.current.dateComponents([.day], from: startDate, to: endDate).day ?? 0
+        return "\(abs(diff)) days"
+    }
+
+    @StateObject private var alertManager = NativeAlertManager.shared
+
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -71,13 +86,13 @@ struct StaffRequestView : View {
                                             NavigationLink(
                                                 destination: StaffLeaveDetailRequestView(role: role, status: item.statusType, leaveId: item.leaveID, leaveViewModel: leaveViewModel)
                                             ){
-                                                CustomRequestCard(title: item.leaveType,desc: item.reason,date: item.startedDate,time: item.endedDate, status: .constant(item.statusType), iconUrl: "calendar")
+                                                CustomRequestCard(title: item.leaveType,desc: item.reason,date: item.startedDate,time: dateDifferenceInDays(start: item.startedDate, end: item.endedDate), status: .constant(item.statusType))
                                             }
                                         }
                                     }
                                     
                                     if(tabname == "Permission"){
-                                        if(permissionViewModel.permissionResponse?.status != "OK"){
+                                        if(permissionViewModel.permissionResponseList.isEmpty){
                                             Text("You don't have any permission request")
                                                 .foregroundStyle(.primary)
                                         }
@@ -155,7 +170,6 @@ struct StaffRequestView : View {
                                 .id(tabname)
                                 .id(refreshID)
                                 .overlay {
-                                    
                                     if permissionViewModel.isLoading {
                                         ZStack {
                                             Color.black.opacity(0.2)
@@ -201,10 +215,30 @@ struct StaffRequestView : View {
                                 showLeaveRequest: $showLeaveRequest,
                                 showPermissionRequest: $showPermissionRequest,
                                 role: role, permissionViewModel: permissionViewModel,
-                                leaveViewModel: leaveViewModel
+                                leaveViewModel: leaveViewModel,
+                                overtimeViewModel: staffOvertimeViewModel
                             )
                             .offset(y: 35)
                         }
+                    }
+                }
+            }
+            .overlay(alignment: .center){
+                if leaveViewModel.isLoading {
+                    ZStack {
+                        Color.black.opacity(0.2)
+                            .ignoresSafeArea()
+                        
+                        VStack(spacing: 12) {
+                            ProgressView()
+                                .scaleEffect(1.5)
+                            Text("Loading leave requests...")
+                                .font(.headline)
+                        }
+                        .padding(24)
+                        .background(Color(.systemBackground))
+                        .cornerRadius(12)
+                        .shadow(radius: 10)
                     }
                 }
             }
@@ -212,11 +246,33 @@ struct StaffRequestView : View {
                 //                leaveViewModel.getAllLeaveRequest()
                 //                refreshID = UUID()
             }
+            .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
+                if newValue {
+                    leaveViewModel.getAllLeaveRequest()
+                    leaveViewModel.resetPostSuccess()
+                }
+            }
+            .onChange(of: permissionViewModel.isPostSuccess){ oldValue, newValue in
+                if newValue {
+                    permissionViewModel.getRequestPermission()
+                    permissionViewModel.isPostSuccess = false
+                }
+            }
             .onAppear {
-                //permissionViewModel.getRequestPermission(page: "1", size: "5")
                 leaveViewModel.getAllLeaveRequest()
             }
+            .onChange(of: tabname){ 
+                if tabname == "Leave"{
+                    leaveViewModel.getAllLeaveRequest()
+                }
+                if tabname == "Permission"{
+                    permissionViewModel.getRequestPermission()
+                }
+            }
             .task {
+                await staffOvertimeViewModel.getStaffOvertime()
+            }
+            .refreshable {
                 await staffOvertimeViewModel.getStaffOvertime()
             }
         }

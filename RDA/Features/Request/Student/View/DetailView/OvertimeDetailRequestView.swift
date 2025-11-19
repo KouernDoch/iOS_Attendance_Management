@@ -34,7 +34,9 @@ struct OvertimeDetailRequestView : View {
     @State private var isEndTimeSelected: Bool = false
     @State private var showDeleteAlert = false
     var status : Status = .pending
-    var briefReasonPlaceholder = "I kindly request to attend my thesis defense."
+    
+    private let objectiveRegex = #"^[A-Za-z0-9 .,\-']+$"#
+    var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     
     var duration: String {
         guard isStartTimeSelected && isEndTimeSelected else {
@@ -91,12 +93,14 @@ struct OvertimeDetailRequestView : View {
 
     var overtimeId: String = ""
     @ObservedObject var overtimeViewModel: OvertimeRequestViewModel
+    @StateObject var alert = NativeAlertManager.shared
+    
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack() {
                     VStack(spacing: 20) {
-                        CustomToolBarProfile(geometry: geometry, fullname: overtimeViewModel.overtimeDetailPayload?.currentUser.fullName ?? "Unknown User", studentClass: overtimeViewModel.overtimeDetailPayload?.className ?? "Unknown Class", status: overtimeViewModel.overtimeDetailPayload?.status ?? .pending,imageUrl: overtimeViewModel.overtimeDetailPayload?.currentUser.userInfo.imageURL ?? "https://i.pinimg.com/736x/75/0e/ca/750ecacc96fb4eeef7aaa03e7d7d3c2f.jpg")
+                        CustomToolBarProfile(geometry: geometry, fullname: overtimeViewModel.overtimeDetailPayload?.currentUser?.fullName ?? "Unknown User", studentClass: overtimeViewModel.overtimeDetailPayload?.className ?? "Unknown Class", status: overtimeViewModel.overtimeDetailPayload?.status ?? .pending,imageUrl: overtimeViewModel.overtimeDetailPayload?.currentUser?.userInfo.imageURL ?? "https://i.pinimg.com/736x/75/0e/ca/750ecacc96fb4eeef7aaa03e7d7d3c2f.jpg")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Overtime Information"))
@@ -167,7 +171,7 @@ struct OvertimeDetailRequestView : View {
                             
                             if isEdit{
                                 HStack{
-                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", /*isFormValid: isFormatValid()*/) {
+                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: isFormatValid()) {
                                         let request = UpdateOvertimeRequest(
                                             requestDate: selectedDate.toRequestDateStringFormat(),
                                             startedTime: selectedStartTime.toRequestTimeString(),
@@ -179,6 +183,11 @@ struct OvertimeDetailRequestView : View {
                                                 requestBody: request,
                                                 overtimeId: overtimeId
                                             )
+                                            if overtimeViewModel.isUpdateSuccess?.status == "OK"{
+                                                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                                                    dismiss()
+                                                }
+                                            }
                                             dismiss()
                                         }
                                     }
@@ -267,14 +276,15 @@ struct OvertimeDetailRequestView : View {
                                         }
                                     }
                                     Button(action:{
-                                        isEdit = false
-                                        isDelete = true
-                                        showPicker = false
-                                        
-                                        Task{
-                                            await overtimeViewModel.deleteOvertime(overtimeId: overtimeId)
-                                            dismiss()
-                                        }
+                                        alert.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_delete_overtime"), message: LanguageManager.shared.localizedString(forKey: "this_will_delete_the_overtime_record"), confirmTitle: languageManager.localizedString(forKey: "ok"), cancelTitle: languageManager.localizedString(forKey: "cancel"), confirmAction: {
+                                            Task{
+                                                await overtimeViewModel.deleteOvertime(overtimeId: overtimeId)
+                                                dismiss()
+                                                isDelete = true
+                                                isEdit = false
+                                                showPicker = false
+                                            }
+                                        })
                                     }){
                                         HStack{
                                             Image(systemName: "trash")
@@ -302,9 +312,37 @@ struct OvertimeDetailRequestView : View {
             .task {
                 await overtimeViewModel.getOvertimeById(overtimeId: overtimeId)
             }
-
         }
     }
+    private func isFormatValid() -> Bool {
+        //  Objective must not be blank
+        let trimmed = briefReason.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return false }
+        
+        // Objective length must be 10–255
+        guard trimmed.count >= 10 && trimmed.count <= 255 else { return false }
+        
+        //Objective must match allowed regex (alphanumeric, spaces, commas, periods, hyphens, apostrophes)
+        guard trimmed.range(of: objectiveRegex, options: .regularExpression) != nil else { return false }
+        
+        //Duty date must not be in the past
+        let today = Calendar.current.startOfDay(for: Date())
+        let selectedDay = Calendar.current.startOfDay(for: selectedDate)
+        guard selectedDay >= today else { return false }
+        
+        //Start time must be selected
+        guard isStartTimeSelected else { return false }
+        
+        // End time must be selected
+        guard isEndTimeSelected else { return false }
+        
+        // End time must be after start time
+        guard selectedEndTime > selectedStartTime else { return false }
+        
+        // All validations passed
+        return true
+    }
+
 }
 
 

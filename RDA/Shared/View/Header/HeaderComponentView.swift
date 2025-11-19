@@ -2,7 +2,8 @@ import Foundation
 import SwiftUI
 
 struct HeaderComponentView: View {
-    
+    @StateObject private var networkMonitor = NetworkMonitor.shared
+    @State private var showNoInternetSheet = false
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     
@@ -13,6 +14,7 @@ struct HeaderComponentView: View {
     @State var adminSubtitle = "attendance_management_dashboard"
     @StateObject var profile = ProfileAdminViewModel()
     @State var showProfile: Bool = false
+    
     var body: some View {
         HStack {
             HStack {
@@ -63,7 +65,17 @@ struct HeaderComponentView: View {
                 }
             })
             .task {
+                if !networkMonitor.isConnected {
+                            showNoInternetSheet = true
+                            return
+                        }
                 await profile.loadAdminProfile()
+            }
+            .sheet(isPresented: $showNoInternetSheet) {
+                NoInternetSheetView(
+                    networkMonitor: networkMonitor,
+                    isPresented: $showNoInternetSheet
+                )
             }
             
             Spacer()
@@ -82,6 +94,13 @@ struct HeaderComponentView: View {
                     .scaledToFit()
                     .frame(width: geometry.size.width * 0.07,
                            height: geometry.size.width * 0.07)
+//                    .overlay(alignment: .topTrailing) {
+//                        if true {
+//                            Circle()
+//                                .fill(Color.red)
+//                                .frame(width: 12, height: 12)
+//                        }
+//                }
             }
         }
         .padding(.horizontal)

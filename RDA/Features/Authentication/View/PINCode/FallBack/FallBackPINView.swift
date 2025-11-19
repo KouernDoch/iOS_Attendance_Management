@@ -62,6 +62,5 @@ struct FallBackPINView: View {
                 showPin = false
             }
         }
-        .nativeAlert(alert: $alertManager.alert)
     }
 }

@@ -25,6 +25,9 @@ struct StaffOvertimeRequestView: View {
     @State private var briefReason : String = ""
     @State private var isStartTimeSelected: Bool = false
     @State private var isEndTimeSelected: Bool = false
+
+    
+    private let objectiveRegex = #"^[A-Za-z0-9 .,\-']+$"#
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     
     var calendar = Calendar.current
@@ -79,7 +82,10 @@ struct StaffOvertimeRequestView: View {
 
         return "\(hours)h \(minutes)mn"
     }
-    @ObservedObject var staffOvertimeViewModel: StaffOvertimeViewModel = StaffOvertimeViewModel()
+    
+    @ObservedObject var staffOvertimeViewModel: StaffOvertimeViewModel
+    @StateObject var alert = NativeAlertManager.shared
+
     var body: some View {
         ScrollView(){
             VStack(spacing: 20){
@@ -140,19 +146,29 @@ struct StaffOvertimeRequestView: View {
                 TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $briefReason)
                 Spacer()
                 
-                CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: isFormatValid()) {
-                    
+                CustomSubmitRequestButton(
+                    iconUrl: "paperplane.fill",
+                    title: "Submit Request",
+                    isFormValid: isFormatValid()
+                ) {
                     let request = CreateStaffOvertimeRequest(
                         dutyDate: selectedDate.toRequestDateStringFormat(),
                         startTime: selectedStartTime.toRequestTimeString(),
                         endTime: selectedEndTime.toRequestTimeString(),
-                        objective: briefReason
+                        objective: briefReason.trimmingCharacters(in: .whitespaces)
                     )
-                    Task{
+                    
+                    Task {
                         await staffOvertimeViewModel.createStaffOvertime(requestBody: request)
-                        dismiss()
+
+                        if staffOvertimeViewModel.isCreateSuccess?.status == "CREATED" {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                                dismiss()
+                            }
+                        }
                     }
                 }
+                
                 //Spacer()
             }
             .padding(.top, -15)
@@ -177,12 +193,29 @@ struct StaffOvertimeRequestView: View {
     }
     
     private func isFormatValid() -> Bool {
-        return !briefReason.isEmpty
-//               selectedDate >= Date() &&
-//               selectedStartTime >= Date() &&
-//               selectedEndTime >= selectedStartTime
+        //Objective must not be blank
+        let trimmed = briefReason.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return false }
+        
+        //Objective must match regex (same as backend @ValidObjective)
+        guard trimmed.range(of: objectiveRegex, options: .regularExpression) != nil else { return false }
+        
+        //Duty date must not be in the past
+        let today = Calendar.current.startOfDay(for: Date())
+        let selectedDay = Calendar.current.startOfDay(for: selectedDate)
+        guard selectedDay >= today else { return false }
+        
+        // Start time selected
+        guard isStartTimeSelected else { return false }
+        
+        // End time selected
+        guard isEndTimeSelected else { return false }
+        
+        // End must be after start
+        guard selectedEndTime > selectedStartTime else { return false }
+        
+        return true
     }
-    
 }
 
 //#Preview {

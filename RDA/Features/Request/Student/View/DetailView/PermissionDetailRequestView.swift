@@ -38,8 +38,8 @@ struct PermissionDetailRequestView : View {
         switch permissionViewModel.category {
         case "":
             return "Time"
-        case "Late Check-In":
-            return "Check-in Time"
+        case "Late":
+            return "Checked In Time"
         case "Leave Early":
             return "Leave Time"
         case "Go outside":
@@ -50,51 +50,7 @@ struct PermissionDetailRequestView : View {
     }
     
     
-//    var dateDuration: String {
-//        let calendar = Calendar.current
-//        let daysBetween = calendar.dateComponents([.day], from: selectedStartDate, to: selectedEndDate).day ?? 0
-//        
-//        if daysBetween == 0 {
-//            return "0 day"
-//        } else if daysBetween == 1 {
-//            return "\(daysBetween) day"
-//        } else if daysBetween > 1 {
-//            return "\(daysBetween) days"
-//        } else {
-//            return ""
-//        }
-//    }
-    
-//    var duration: String {
-//        guard isStartTimeSelected && isEndTimeSelected else {
-//            return "--:--"
-//        }
-//        
-//        let calendar = Calendar.current
-//        let startComponents = calendar.dateComponents([.hour, .minute], from: selectedStartTime)
-//        let endComponents = calendar.dateComponents([.hour, .minute], from: selectedEndTime)
-//        
-//        guard let startHour = startComponents.hour,
-//              let startMinute = startComponents.minute,
-//              let endHour = endComponents.hour,
-//              let endMinute = endComponents.minute else {
-//            return "--:--"
-//        }
-//        
-//        let startTotalMinutes = startHour * 60 + startMinute
-//        let endTotalMinutes = endHour * 60 + endMinute
-//        
-//        var durationMinutes = endTotalMinutes - startTotalMinutes
-//        
-//        if durationMinutes < 0 {
-//            durationMinutes += 24 * 60
-//        }
-//        
-//        let hours = durationMinutes / 60
-//        let minutes = durationMinutes % 60
-//        
-//        return String(format: "%02d:%02d", hours, minutes)
-//    }
+
     
     var status : Status = .pending
     var permissionId: String = ""
@@ -108,7 +64,7 @@ struct PermissionDetailRequestView : View {
                         CustomToolBarProfile(
                             geometry: geometry,
                             fullname: permissionViewModel.permissionDetail?.appUser.fullName ?? "",
-                            studentClass: permissionViewModel.permissionDetail?.appUser.userInfo.university ?? "",
+                            studentClass: permissionViewModel.permissionDetail?.appUser.className ?? "",
                             status: permissionViewModel.permissionDetail?.status ?? .pending, imageUrl: permissionViewModel.permissionDetail?.appUser.userInfo.imageURL ?? "")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
@@ -120,6 +76,11 @@ struct PermissionDetailRequestView : View {
                                 if isEdit {
                                     VStack{
                                         CalendaLabel( label: "Date", selectedDate: $permissionViewModel.selectedDate, showDatePicker: $showEndDatePicker)
+                                        if !permissionViewModel.isValidDate(permissionViewModel.selectedDate) {
+                                            Text("Permission in Morning Must Be Today")
+                                                .foregroundColor(.red)
+                                                .font(.caption)
+                                        }
                                     }
                                     .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomLeading)) {
                                         VStack{
@@ -133,6 +94,19 @@ struct PermissionDetailRequestView : View {
                                     }
                                     VStack{
                                         TimePickerLabel(labelName: "Time", selectedCheckInTime: $permissionViewModel.selectedCheckInTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
+                                        if permissionViewModel.shiftType == .morning &&
+                                            !permissionViewModel.isValidTimeMorning(permissionViewModel.selectedCheckInTime) {
+                                            Text("Permission in Morning Must Be 2 hours Before 12 PM")
+                                                .foregroundColor(.red)
+                                                .font(.caption)
+                                        }
+                                                        
+                                        if permissionViewModel.shiftType == .afternoon &&
+                                            !permissionViewModel.isValidTimeAfterNoon(permissionViewModel.selectedCheckInTime) {
+                                            Text("Permission in Afternoon Must Be 2 hours Before 5 PM")
+                                                .foregroundColor(.red)
+                                                .font(.caption)
+                                        }
                                     }
                                     .popover(isPresented: $showStartTimePicker, attachmentAnchor: .point(.bottomTrailing)) {
                                         VStack{
@@ -194,7 +168,7 @@ struct PermissionDetailRequestView : View {
                                 HStack{
                                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: permissionViewModel.isFormValid()){
                                         let permissionRequest = PermissionRequest(
-                                            requestDate: permissionViewModel.selectedDate.toRequestDateString(),
+                                            requestDate: permissionViewModel.selectedDate.toYMD(),
                                             requestTime: permissionViewModel.selectedCheckInTime.toRequestTimeString(),
                                             reason: permissionViewModel.briefReason
                                         )

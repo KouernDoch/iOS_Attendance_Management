@@ -75,21 +75,26 @@ struct StaffPermissionRequestView: View {
                     }
                     VStack{
                         TimePickerLabel(labelName: timeLabel, selectedCheckInTime: $permissionViewModel.selectedCheckInTime, isSelectedTime: $isSelectedTime, showTimePicker: $showTimePicker)
-                        if permissionViewModel.shiftType == .morning &&
-                            !permissionViewModel.isValidTimeMorning(permissionViewModel.selectedCheckInTime) {
-                            Text("Permission in Morning Must Be 2 hours Before 12 PM")
+                        
+                        if !permissionViewModel.isValidTimeMorning(permissionViewModel.selectedCheckInTime) && permissionViewModel.shiftType == .defaultValue {
+                            Text("Permission in Morning Must Be before current time")
                                 .foregroundColor(.red)
                                 .font(.caption)
+                        } else {
+                            if permissionViewModel.shiftType == .morning &&
+                                !permissionViewModel.isValidTimeMorning(permissionViewModel.selectedCheckInTime) {
+                                Text("Permission in Morning Must Be 2 hours Before 12 PM")
+                                    .foregroundColor(.red)
+                                    .font(.caption)
+                            }
+                                            
+                            if permissionViewModel.shiftType == .afternoon &&
+                                !permissionViewModel.isValidTimeAfterNoon(permissionViewModel.selectedCheckInTime) {
+                                Text("Permission in Afternoon Must Be 2 hours Before 5 PM")
+                                    .foregroundColor(.red)
+                                    .font(.caption)
+                            }
                         }
-                                        
-                        if permissionViewModel.shiftType == .afternoon &&
-                            !permissionViewModel.isValidTimeAfterNoon(permissionViewModel.selectedCheckInTime) {
-                            Text("Permission in Afternoon Must Be 2 hours Before 5 PM")
-                                .foregroundColor(.red)
-                                .font(.caption)
-                        }
-                      
-
                     }
                     .popover(isPresented: $showTimePicker, attachmentAnchor: .point(.top)) {
                         VStack{
@@ -125,7 +130,7 @@ struct StaffPermissionRequestView: View {
                         isFormValid: permissionViewModel.isFormValid()
                     ) {
                         let permissionRequest = StaffPermissionRequest(
-                            requestDate: permissionViewModel.selectedDate.toRequestDateString(),
+                            requestDate: permissionViewModel.selectedDate.toYMD(),
                             requestTime: permissionViewModel.selectedCheckInTime.toRequestTimeString(),
                             reason: permissionViewModel.briefReason
                         )

@@ -70,8 +70,8 @@ class AdminLeaveRequestService {
             .eraseToAnyPublisher()
     }
     
-    func getPermissionByID(permissionID: String) -> AnyPublisher<AdminPermissionDetailResponse, Error>  {
-        let url = URL(string: "\(APIEndpoints.baseURL)/permission/\(permissionID)")!
+    func getLeaveRequestByID(leaveID: String) -> AnyPublisher<AdminLeaveDetailResponse, Error>  {
+        let url = URL(string: "\(APIEndpoints.baseURL)/leave/\(leaveID)")!
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "accept")
@@ -105,7 +105,7 @@ class AdminLeaveRequestService {
                 
                 return result.data
             }
-            .decode(type: AdminPermissionDetailResponse.self, decoder: decoder)
+            .decode(type: AdminLeaveDetailResponse.self, decoder: decoder)
             .receive(on: DispatchQueue.main)
             .eraseToAnyPublisher()
     }
@@ -114,9 +114,9 @@ class AdminLeaveRequestService {
         permissionId: String,
         statusType: Status,
         responseDialog: AdminPermissionRequest
-    ) -> AnyPublisher<AdminPermissionDetailResponse, Error> {
+    ) -> AnyPublisher<AdminLeaveDetailResponse, Error> {
         // ✅ Build URL with query param
-        guard let url = URL(string: "\(baseURL)/admin/permission/\(permissionId)/status?statusType=\(statusType.rawValue)") else {
+        guard let url = URL(string: "\(baseURL)/admin/leave/\(permissionId)/status?statusType=\(statusType.rawValue)") else {
             return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
         }
         
@@ -162,14 +162,9 @@ class AdminLeaveRequestService {
                 
                 return result.data
             }
-            .decode(type: AdminPermissionDetailResponse.self, decoder: decoder)
+            .decode(type: AdminLeaveDetailResponse.self, decoder: decoder)
             .receive(on: DispatchQueue.main)
             .eraseToAnyPublisher()
     }
 
-    
-    
-    
-    
-    
 }

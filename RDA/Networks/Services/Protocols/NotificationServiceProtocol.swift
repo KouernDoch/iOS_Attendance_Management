@@ -27,9 +27,3 @@ protocol NotificationServiceProtocol{
     
 }
 
-struct NotificationStatusResponse: Codable {
-    let message: String
-    let status: String
-    let requestedTime: String
-}
-

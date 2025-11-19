@@ -1,18 +1,17 @@
 import SwiftUI
 struct PolicySection: View {
     @EnvironmentObject var languageManager: LanguageManager
-    var policies: [PolicyModel]
+    @ObservedObject var policyViewModel: PolicyViewModel
+    
     @State var expandedPolicyId: String? = nil
     @State var hint: String = "Select"
-    
-    @StateObject var policyViewModel = PolicyViewModel()
     var body: some View {
         Section {
-            if let error = policyViewModel.errorMessage{
-                ErrorMessage(message: error)
-            }
-            
-            if let items = policyViewModel.ruleModelPayload?.items, !items.isEmpty {
+            if policyViewModel.isLoading{
+                ForEach(0...4, id: \.self){ index in
+                    SkeletonPolicyView()
+                }
+            }else if let items = policyViewModel.ruleModelPayload?.items, !items.isEmpty {
                 
                 ForEach(items, id: \.ruleID) { policy in
                     if let ruleInfo = policy.ruleInfo,
@@ -46,6 +45,10 @@ struct PolicySection: View {
                                 .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 15))
+                    }else{
+                        if let error = policyViewModel.errorMessage{
+                            ErrorMessage(message: error)
+                        }
                     }
                 }
             }
@@ -55,14 +58,29 @@ struct PolicySection: View {
                               size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
         }
         .textCase(nil)
-        .onAppear{
-            Task{
-                await policyViewModel.getAllRule()
-            }
-        }
     }
 }
 #Preview{
     ContentView()
         .environmentObject(LanguageManager.shared)
+}
+struct SkeletonPolicyView: View {
+    var body: some View {
+        HStack{
+            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                .frame(width: 42, height: 42)
+            VStack{
+                SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+            }
+        }
+        .padding()
+        .frame(height: 82)
+        .background(Color.whi)
+        .overlay {
+            RoundedRectangle(cornerRadius: 15)
+                .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 15))
+    }
 }

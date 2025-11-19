@@ -40,11 +40,6 @@ class StaffLeaveRequestService {
                     throw URLError(.badServerResponse)
                 }
                 
-                
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
-                
                 return result.data
             }
             .decode(type: StaffLeaveResponse.self, decoder: decoder)
@@ -80,10 +75,6 @@ class StaffLeaveRequestService {
                     throw URLError(.badServerResponse)
                 }
                 
-                
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
                 
                 return result.data
             }
@@ -139,6 +130,7 @@ class StaffLeaveRequestService {
                 guard (200...299).contains(response.statusCode) else {
                     if let jsonString = String(data: result.data, encoding: .utf8) {
                         print("❌ Error response: \(jsonString)")
+                        NativeAlertManager.shared.showError(title: "Error", message: "\(jsonString)")
                     }
                     throw URLError(.badServerResponse)
                 }
@@ -201,6 +193,7 @@ class StaffLeaveRequestService {
                 guard (200...299).contains(response.statusCode) else {
                     if let jsonString = String(data: result.data, encoding: .utf8) {
                         print("❌ Error response: \(jsonString)")
+                        NativeAlertManager.shared.showError(title: "Error", message: "\(jsonString)")
                     }
                     throw URLError(.badServerResponse)
                 }
@@ -240,6 +233,7 @@ class StaffLeaveRequestService {
                     // Print response for debugging
                     if let jsonString = String(data: result.data, encoding: .utf8) {
                         print("❌ Error response: \(jsonString)")
+                        NativeAlertManager.shared.showError(title: "Error", message: "\(jsonString)")
                     }
                     throw URLError(.badServerResponse)
                 }

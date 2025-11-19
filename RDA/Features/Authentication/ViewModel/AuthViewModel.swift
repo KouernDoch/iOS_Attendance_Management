@@ -116,6 +116,7 @@ final class AuthViewModel: ObservableObject {
         } catch {
             errorMessage = error.localizedDescription
             print(" Logout error:", errorMessage ?? "")
+            NativeAlertManager.shared.showError(title: "can't_logout", message: error.localizedDescription)
             isLoading = false
         }
         isLoading = false

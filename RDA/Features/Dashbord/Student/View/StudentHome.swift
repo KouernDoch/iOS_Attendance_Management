@@ -8,7 +8,7 @@ struct StudentHome: View {
     @StateObject var checkinCheckoutViewModel = CheckinCheckoutViewModel()
     @StateObject private var alertManager = NativeAlertManager.shared
     
-    @AppStorage("check_student") private var currentAction: ActionType = .checkIn
+    @State private var currentAction: ActionType = .checkIn
     @State private var showSuccessMessage = false
     @State var showingCustomAlert: Bool = false
     @State private var swipeOffset: CGFloat = 0
@@ -18,8 +18,8 @@ struct StudentHome: View {
         
     @State var isClose: Bool = false
     @Binding var isUnlocked: Bool
-    
     @StateObject var overViewModel : OvertimeRequestViewModel
+    
     var body: some View {
         GeometryReader { geo in
             ZStack{
@@ -39,13 +39,15 @@ struct StudentHome: View {
                                         GridRow {
                                             CheckInInfoView(
                                                 geo: geo,
-                                                checkInTime: attendanceStudentViewModel.checkInTime
+                                                checkInTime: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn,
+                                                checkinOutStatus: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkInStatus
                                             )
                                         }
                                         GridRow {
                                             CheckOutInfoView(
                                                 geo: geo,
-                                                checkOutTime:  attendanceStudentViewModel.checkOutTime
+                                                checkInTime: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkOut,
+                                                checkinOutStatus: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkOutStatus
                                             )
                                         }
                                     }
@@ -65,10 +67,10 @@ struct StudentHome: View {
                         .padding(.horizontal)
                         .padding(.bottom)
                     }
-
-                    VStack{
+                    
+                    VStack {
                         if (isUnlock && !showSuccessMessage) {
-                            if !isClose{
+                            if !isClose {
                                 SwipeButtonView(
                                     currentAction: currentAction,
                                     swipeOffset: $swipeOffset,
@@ -77,13 +79,23 @@ struct StudentHome: View {
                             }
                         }
                     }
+                    .animation(.bouncy, value: isUnlock)
+                    .onChange(of: isUnlock){ oldValue, newValue in
+                        if newValue == true {
+                            DispatchQueue.main
+                                .asyncAfter(deadline: .now() + 5){
+                                    isUnlock = false
+                                    isClose = true
+                                }
+                        }
+                    }
                     .background(.clear)
                     
                 }
                 .scrollIndicators(.hidden)
-                if showSuccessMessage {
-                    SuccessView(currentAction: currentAction, onDone: handleDone)
-                }
+//                if showSuccessMessage {
+//                    SuccessView(currentAction: currentAction, onDone: handleDone)
+//                }
             }
             .onChange(of: isUnlocked) { oldValue, newValue in
                 if newValue == true {
@@ -91,11 +103,20 @@ struct StudentHome: View {
                     isClose = false
                 }
             }
+            .onAppear {
+                Task{
+                    await checkinCheckoutViewModel.getAttendanceToday()
+                    if ((checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn) != nil) {
+                        currentAction = .checkOut
+                    } else {
+                        currentAction = .checkIn
+                    }
+                }
+            }
         }
-        .nativeAlert(alert: $alertManager.alert)
-        .onChange(of: currentAction){
-            currentAction = currentAction == .checkIn ? .checkOut : .checkOut
-        }
+//        .onChange(of: currentAction){
+//            currentAction = currentAction == .checkIn ? .checkOut : .checkOut
+//        }
     }
     private func performAction() {
         withAnimation(.spring()) {

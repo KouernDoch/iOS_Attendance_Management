@@ -27,8 +27,19 @@ struct ApiErrorResponse: Decodable, Error {
 }
 final class NetworkManager {
     static let shared = NetworkManager()
-    private init() {}
+    private let networkMonitor = NetworkMonitor.shared
 
+    
+    private let timeout: TimeInterval = 30
+
+    private init() {}
+    
+    private func checkInternetConnection() throws {
+        guard networkMonitor.isConnected else {
+            throw NetworkError.noInternetConnection
+        }
+    }
+    
     func fetchData<T: Decodable>(
         from urlString: String,
         method: HTTPMethod?,
@@ -36,6 +47,10 @@ final class NetworkManager {
         requiresAuth: Bool = false,
         body: Encodable? = nil
     ) async throws -> T {
+        
+        try checkInternetConnection()
+        
+        
         guard let url = URL(string: urlString) else {
             throw NetworkError.invalidURL
         }
@@ -52,44 +67,59 @@ final class NetworkManager {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
 
-        let (data, response) = try await URLSession.shared.data(for: request)
-
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw NetworkError.invalidResponse
-        }
-
-        switch httpResponse.statusCode {
-        case 200..<300:
-            if data.isEmpty {
-                if let empty = EmptyResponse() as? T {
-                    return empty
-                }
+        do {
+            
+            
+            let (data, response) = try await URLSession.shared.data(for: request)
+            
+            guard let httpResponse = response as? HTTPURLResponse else {
                 throw NetworkError.invalidResponse
             }
-            do {
-                return try JSONDecoder().decode(T.self, from: data)
-            }catch let error as DecodingError {
-                switch error {
-                case .typeMismatch(let type, let context):
-                    print("Type mismatch for \(type):", context.debugDescription)
-                case .keyNotFound(let key, let context):
-                    print("Missing key \(key):", context.debugDescription)
-                case .valueNotFound(let value, let context):
-                    print("Missing value \(value):", context.debugDescription)
-                default:
-                    print("Decoding error:", error.localizedDescription)
+            
+            switch httpResponse.statusCode {
+            case 200..<300:
+                if data.isEmpty {
+                    if let empty = EmptyResponse() as? T {
+                        return empty
+                    }
+                    throw NetworkError.invalidResponse
                 }
-                throw NetworkError.decodingError
+                do {
+                    return try JSONDecoder().decode(T.self, from: data)
+                }catch let error as DecodingError {
+                    switch error {
+                    case .typeMismatch(let type, let context):
+                        print("Type mismatch for \(type):", context.debugDescription)
+                    case .keyNotFound(let key, let context):
+                        print("Missing key \(key):", context.debugDescription)
+                    case .valueNotFound(let value, let context):
+                        print("Missing value \(value):", context.debugDescription)
+                    default:
+                        print("Decoding error:", error.localizedDescription)
+                    }
+                    throw NetworkError.decodingError
+                }
+            case 401:
+                throw NetworkError.unauthorized
+                
+            default:
+                // Try decode custom API error
+                if let apiError = try? JSONDecoder().decode(ApiErrorResponse.self, from: data) {
+                    throw NetworkError.custom(apiError.localizedDescription)
+                } else {
+                    throw NetworkError.invalidResponse
+                }
             }
-        case 401:
-            throw NetworkError.unauthorized
-
-        default:
-            // Try decode custom API error
-            if let apiError = try? JSONDecoder().decode(ApiErrorResponse.self, from: data) {
-                throw NetworkError.custom(apiError.localizedDescription)
-            } else {
-                throw NetworkError.invalidResponse
+        }catch let error as URLError {
+            switch error.code {
+            case .notConnectedToInternet, .networkConnectionLost:
+                throw NetworkError.noInternetConnection
+            case .timedOut:
+                throw NetworkError.custom("Request timed out. Please try again.")
+            case .cannotFindHost, .cannotConnectToHost:
+                throw NetworkError.custom("Unable to connect to server.")
+            default:
+                throw NetworkError.custom(error.localizedDescription)
             }
         }
     }
@@ -188,3 +218,51 @@ final class NetworkManager {
 
 // MARK: - Helper EmptyResponse (for endpoints returning no content)
 //struct EmptyResponse: Decodable {}
+import Network
+
+class NetworkMonitor: ObservableObject {
+    static let shared = NetworkMonitor()
+    
+    private let monitor = NWPathMonitor()
+    private let queue = DispatchQueue(label: "NetworkMonitor")
+    
+    @Published var isConnected: Bool = true
+    @Published var connectionType: ConnectionType = .unknown
+    
+    enum ConnectionType {
+        case wifi
+        case cellular
+        case ethernet
+        case unknown
+    }
+    
+    private init() {
+        startMonitoring()
+    }
+    
+    func startMonitoring() {
+        monitor.pathUpdateHandler = { [weak self] path in
+            DispatchQueue.main.async {
+                self?.isConnected = path.status == .satisfied
+                self?.connectionType = self?.getConnectionType(path) ?? .unknown
+            }
+        }
+        monitor.start(queue: queue)
+    }
+    
+    func stopMonitoring() {
+        monitor.cancel()
+    }
+    
+    private func getConnectionType(_ path: NWPath) -> ConnectionType {
+        if path.usesInterfaceType(.wifi) {
+            return .wifi
+        } else if path.usesInterfaceType(.cellular) {
+            return .cellular
+        } else if path.usesInterfaceType(.wiredEthernet) {
+            return .ethernet
+        }
+        return .unknown
+    }
+}
+

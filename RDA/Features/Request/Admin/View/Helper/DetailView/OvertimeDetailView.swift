@@ -33,7 +33,7 @@ struct OvertimeDetailView : View {
         }
     }
     var overtimeId: String
-    @ObservedObject var adminMockDataViewModel: AdminMockDataViewModel
+    @ObservedObject var adminOvertimeViewModel: AdminOvertimeViewModel
     var body: some View {
         GeometryReader { geometry in
             ZStack{
@@ -47,38 +47,48 @@ struct OvertimeDetailView : View {
                                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                         .foregroundStyle(.prime)
                                     Spacer()
-                                    Button(action:{
+                                    Button(action: {
                                         
-                                    }){
-                                        Text(languageManager.localizedString(forKey: (adminMockDataViewModel.overtimeDetail?.status ?? .pending).rawValue))
+                                    }) {
+                                        let statusText = (adminOvertimeViewModel.overtimeDetailResponse?.status ?? .pending).rawValue
+
+                                        Text(languageManager.localizedString(forKey: statusText))
                                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
                                             .foregroundStyle(color)
                                             .bold()
                                             .padding(5)
-                                            .padding(.horizontal,3)
-                                            .overlay{
+                                            .padding(.horizontal, 3)
+                                            .overlay {
                                                 RoundedRectangle(cornerRadius: 10)
                                                     .fill(color.opacity(0.1))
                                                     .stroke(Color(color), lineWidth: 1)
                                             }
                                     }
+
                                 }
                                 Divider()
                                 HStack{
-                                    DateView(label: "Stand By Instructor", selectedDate: adminMockDataViewModel.overtimeDetail?.instructorStandbys
-                                        .compactMap { standby in
-                                            standby.instructor.name
-                                        }
-                                        .joined(separator: ", ") ?? "", iconUrl: "person")
-                                    DateView(label: "Date", selectedDate: adminMockDataViewModel.overtimeDetail?.requestTime ?? "")
+                                    DateView(label: "Stand By Instructor", selectedDate: adminOvertimeViewModel.overtimeDetailResponse?.instructor.map { $0.fullName }.joined(separator: ", ") ?? "")
+                                    DateView(label: "Date", selectedDate: adminOvertimeViewModel.overtimeDetailResponse?.dutyDate.formattedDate() ?? "")
                                 }
                                 HStack{
-                                    DateView(label: "Start At", selectedDate: adminMockDataViewModel.overtimeDetail?.startedTime ?? "", iconUrl: "clock.arrow.circlepath")
-                                    DateView(label: "End At", selectedDate: adminMockDataViewModel.overtimeDetail?.endedTime ?? "", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "Start At", selectedDate: adminOvertimeViewModel.overtimeDetailResponse?.startTime ?? "", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "End At", selectedDate: adminOvertimeViewModel.overtimeDetailResponse?.endTime ?? "", iconUrl: "clock.arrow.circlepath")
                                 }
                                 HStack{
-                                    DurationLabel(duration: adminMockDataViewModel.overtimeDetail?.duration ?? "", isViewOnly: true)
-//                                    DurationLabel(duration: "Leave Early", isViewOnly: true, labelName: "Type", iconUrl: "circle.grid.2x2")
+                                    DurationLabel(
+                                        duration: calculateDuration(start: adminOvertimeViewModel.overtimeDetailResponse?.startTime ?? "10:00",
+                                                                    end: adminOvertimeViewModel.overtimeDetailResponse?.endTime ?? "12:00"),
+                                                  isViewOnly: true)
+                                    DurationLabel(
+                                        duration: (adminOvertimeViewModel.overtimeDetailResponse?.isWeekday ?? false)
+                                            ? "Week Day"
+                                            : "Weekend",
+                                        isViewOnly: true,
+                                        labelName: "Type",
+                                        iconUrl: "circle.grid.2x2"
+                                    )
+
                                 }
                             }
                             .padding()
@@ -107,14 +117,16 @@ struct OvertimeDetailView : View {
                                         columns: [GridItem(.flexible())],
                                         spacing: 16
                                     ) {
-                                        ForEach(adminMockDataViewModel.overtimeList, id: \.overtimeID) { item in
+                                        ForEach(adminOvertimeViewModel.overtimeDetailResponse?.studentsWithOvertime ?? [], id: \.overtimeID) { item in
                                             CustomOvertimeRequestCard(
                                                 name: item.currentUser.fullName,
                                                 decs: item.objective,
-                                                time: item.startedTime,
-                                                date: item.requestTime,
+                                                imageProfile: item.currentUser.userInfo.imageURL ?? "",
+                                                time: item.duration.formattedOnlyHourly(),
+                                                date: item.requestTime.formattedDate()
                                             )
                                         }
+
                                     }
                                 }
                                 .frame(height: 450)
@@ -126,11 +138,13 @@ struct OvertimeDetailView : View {
                             
                             HStack{
                                 CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-                                    adminMockDataViewModel.updateRejectStatus(id: overtimeId)
+                                    let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
+                                    adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeId, status: .rejected, responseDialog: responseDialog)
                                     dismiss()
                                 }
                                 CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
-                                    adminMockDataViewModel.updateApproveStatus(id: overtimeId)
+                                    let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                    adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeId, status: .approved, responseDialog: responseDialog)
                                     dismiss()
                                 }
                             }
@@ -168,15 +182,39 @@ struct OvertimeDetailView : View {
                 }
             }
             .onAppear {
-                adminMockDataViewModel.getByOvertimeId(overtimeId)
+                adminOvertimeViewModel.getOvertimeByID(overtimeID: overtimeId)
             }
+        }
+        
+    }
+    
+    private func calculateDuration(start: String, end: String) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        
+        guard let startDate = formatter.date(from: start),
+              let endDate = formatter.date(from: end) else {
+            return "Invalid time"
+        }
+        
+        let diff = Calendar.current.dateComponents([.hour, .minute], from: startDate, to: endDate)
+        let hours = diff.hour ?? 0
+        let minutes = diff.minute ?? 0
+        
+        if hours == 0 {
+            return "\(minutes)m"
+        } else if minutes == 0 {
+            return "\(hours)h"
+        } else {
+            return "\(hours)h \(minutes)m"
         }
     }
 }
 
 #Preview {
     NavigationView{
-        OvertimeDetailView(role: UserRoles.admin,overtimeId: "1223333", adminMockDataViewModel: AdminMockDataViewModel())
+        OvertimeDetailView(role: UserRoles.admin,overtimeId: "1223333", adminOvertimeViewModel: AdminOvertimeViewModel())
             .environmentObject(LanguageManager.shared)
     }
 }

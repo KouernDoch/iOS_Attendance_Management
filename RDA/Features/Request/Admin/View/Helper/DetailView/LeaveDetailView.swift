@@ -33,14 +33,37 @@ struct LeaveDetailView : View {
             return .warning
         }
     }
-    var permissionId: String = ""
+    var leaveId: String = ""
     @ObservedObject var adminLeaveViewModel: AdminLeaveRequestViewModel
+    
+    var durationText: String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "dd MMMM yyyy"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        
+        guard let start = formatter.date(from: adminLeaveViewModel.adminLeaveDetailResponse?.startedDate ?? ""),
+              let end = formatter.date(from: adminLeaveViewModel.adminLeaveDetailResponse?.endedDate ?? "") else {
+            return "Invalid"
+        }
+        
+        let calendar = Calendar.current
+        let diff = calendar.dateComponents([.day, .hour], from: start, to: end)
+        
+        if let days = diff.day, days > 0 {
+            return "\(days) day\(days == 1 ? "" : "s")"
+        } else if let hours = diff.hour, hours > 0 {
+            return "\(hours) hour\(hours == 1 ? "" : "s")"
+        } else {
+            return "2 Hours"
+        }
+    }
+    
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-//                        CustomToolBarProfile(geometry: geometry, fullname: mockLeaveDetailData.leaveDetail?.appUser.fullName ?? "", studentClass: mockLeaveDetailData.leaveDetail?.appUser.userInfo.university ?? "", status: mockLeaveDetailData.leaveDetail?.status ?? .pending, imageUrl: "student1")
+                        CustomToolBarProfile(geometry: geometry, fullname: adminLeaveViewModel.adminLeaveDetailResponse?.appUser.fullName ?? "NANI", studentClass: adminLeaveViewModel.adminLeaveDetailResponse?.appUser.userInfo.university ?? "PVH", status: adminLeaveViewModel.adminLeaveDetailResponse?.statusType ?? .pending, imageUrl : adminLeaveViewModel.adminLeaveDetailResponse?.appUser.userInfo.imageURL ?? "https://i.pinimg.com/736x/75/29/93/7529939a5645116bfbd9044ed049ff37.jpg")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             HStack{
@@ -51,17 +74,18 @@ struct LeaveDetailView : View {
                             }
                             Divider()
                             
-//                            HStack{
-//                                DateView(label: "Date", selectedDate: mockLeaveDetailData.leaveDetail?.requestDate ?? "", iconUrl: "calendar")
-//                                DateView(label: "Time", selectedDate: mockLeaveDetailData.leaveDetail?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
-//                                
-//                            }
-//                            HStack{
-//                                DurationLabel(duration: "2 hours", isViewOnly: true)
-//                                FieldView(labelName: "Shift", text: mockLeaveDetailData.leaveDetail?.shift ?? "")
-//                            }
+                            HStack{
+                                DateView(label: "Start Date", selectedDate: adminLeaveViewModel.adminLeaveDetailResponse?.startedDate ?? "", iconUrl: "calendar")
+                                DateView(label: "End Date", selectedDate: adminLeaveViewModel.adminLeaveDetailResponse?.endedDate ?? "", iconUrl: "calendar")
+//                                DateView(label: "Time", selectedDate: adminLeaveViewModel.adminLeaveDetailResponse?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
+                                
+                            }
+                            HStack{
+                                DurationLabel(duration: durationText, isViewOnly: true)
+                                FieldView(labelName: "Shift", text:adminLeaveViewModel.adminLeaveDetailResponse?.shiftType ?? "")
+                            }
 //                            DurationLabel(duration: mockLeaveDetailData.leaveDetail?.categoryType ?? "", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
-//                            TextEditField(label: "Reason", briefReasonPlaceholder: mockLeaveDetailData.leaveDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 170)
+                            TextEditField(label: "Reason", briefReasonPlaceholder: adminLeaveViewModel.adminLeaveDetailResponse?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 170)
                         }
                         .padding()
                         .padding(.top, 20)
@@ -70,11 +94,13 @@ struct LeaveDetailView : View {
                         
                         HStack{
                             CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-//                                mockLeaveDetailData.rejectLeave(id: permissionId)
+                                let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
+                                adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .rejected, responseDialog: responseDialog)
                                 dismiss()
                             }
                             CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
-//                                mockLeaveDetailData.approveLeave(id: permissionId)
+                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .approved, responseDialog: responseDialog)
                                 dismiss()
                             }
                         }
@@ -110,7 +136,7 @@ struct LeaveDetailView : View {
                 }
             }
             .onAppear{
-                
+                adminLeaveViewModel.getRequestLeaveByID(leaveID: leaveId)
             }
         }
     }

@@ -16,6 +16,7 @@ struct RDA: App {
             }
         }
     @State private var isSplash: Bool = true
+    @StateObject var alert = NativeAlertManager.shared
     var body: some Scene {
         WindowGroup {
             Group {
@@ -29,6 +30,7 @@ struct RDA: App {
                         .onAppear {
                             UNUserNotificationCenter.current().delegate = appDelegate
                         }
+                        .nativeAlert(alert: $alert.alert)
                 } else {
                     WelcomeScreen()
                 }

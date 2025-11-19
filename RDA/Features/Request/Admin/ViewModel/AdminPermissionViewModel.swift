@@ -17,6 +17,7 @@ class AdminPermissionViewModel : ObservableObject, AllowedAdminViewModel {
         
     @Published var deleteSuccessMessage: String?
     @Published var isDeleteSuccess = false
+    @Published var isUpdateStatusSuccess: Bool = false
     
     private let service = AdminPermissionService()
     private var cancellables = Set<AnyCancellable>()
@@ -71,10 +72,15 @@ class AdminPermissionViewModel : ObservableObject, AllowedAdminViewModel {
                 }
             }, receiveValue: { [weak self] permissionResponse in
                 print("✅ Successfully  \(permissionResponse.message)")
+                if(permissionResponse.status == "OK"){
+                    self?.isUpdateStatusSuccess = true
+                }
                 self?.adminPermissionDetailResponse = permissionResponse.payload
             })
             .store(in: &cancellables)
     }
-    
+    func resetUpdateSuccess() {
+        isUpdateStatusSuccess = false
+    }
     
 }

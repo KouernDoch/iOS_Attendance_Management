@@ -14,7 +14,7 @@ struct StaffPermissionDetailResponse: Codable {
 
 struct StaffPermissionDetail: Codable {
     let permissionID: String
-    let appUser: AppUser
+    let appUser: AppUser?
     let categoryType, requestDate, requestTime, shift: String
     let reason: String
     var status: Status

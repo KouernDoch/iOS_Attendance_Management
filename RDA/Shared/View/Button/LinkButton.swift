@@ -19,8 +19,3 @@ struct LinkButton: View {
         .buttonStyle(CustomButtonStyle())
     }
 }
-#Preview {
-    VerifyOTP()
-        .environmentObject(LanguageManager.shared)
-}
-

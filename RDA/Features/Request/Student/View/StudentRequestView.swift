@@ -20,7 +20,7 @@ struct StudentRequestView : View {
     @State private var showLeaveRequest = false
     @State private var showPermissionRequest = false
     @State private var showFullScreen = false
-    var role: UserRoles = .student
+    var role = "student"
     @State private var userRoles: UserRoles = .student
     
     let columns = [
@@ -34,6 +34,23 @@ struct StudentRequestView : View {
    
     @State private var refreshID = UUID()
     
+    func dateDifferenceInDays(start: String, end: String) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "dd MMMM yyyy"
+        
+        guard let startDate = formatter.date(from: start),
+              let endDate = formatter.date(from: end) else {
+            return "N/A"
+        }
+        
+        let diff = Calendar.current.dateComponents([.day], from: startDate, to: endDate).day ?? 0
+        let totalDays = diff + 1
+        
+        return "\(totalDays) day" + (totalDays > 1 ? "s" : "")
+    }
+
+
+    @StateObject private var alertManager = NativeAlertManager.shared
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -68,7 +85,7 @@ struct StudentRequestView : View {
                                             NavigationLink(
                                                 destination: LeaveDetailRequestView(role: userRoles, status: item.statusType, leaveId: item.leaveID, leaveViewModel: leaveViewModel)
                                             ){
-                                                CustomRequestCard(title: "Leave Request",desc: item.reason,date: item.startedDate,time: item.endedDate, status: .constant(item.statusType), iconUrl: "calendar")
+                                                CustomRequestCard(title: "Leave Request",desc: item.reason,date: item.startedDate,time: dateDifferenceInDays(start: item.startedDate, end: item.endedDate), status: .constant(item.statusType))
                                             }
                                         }
                                     }
@@ -78,14 +95,14 @@ struct StudentRequestView : View {
                                             NavigationLink(
                                                 destination: PermissionDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, permissionViewModel: permissionViewModel)
                                             ){
-                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.requestTime ?? "2-hour", status: .constant(item.status))
+                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.requestTime?.toAMPM() ?? "2-hour", status: .constant(item.status))
                                             }
                                         }
                                     }
                                     if tabname == "Overtime" {
                                         ForEach(overtimeViewModel.overtimeResponseList,id: \.overtimeID) { item in
                                             NavigationLink(
-                                                destination: OvertimeDetailRequestView(role: item.currentUser.userInfo.role ?? "Unknown user role", overtimeId: item.overtimeID, overtimeViewModel: overtimeViewModel)
+                                                destination: OvertimeDetailRequestView(role: role, overtimeId: item.overtimeID, overtimeViewModel: overtimeViewModel)
                                             ) {
                                                 CustomRequestCard(
                                                     title: "Overtime",
@@ -117,7 +134,7 @@ struct StudentRequestView : View {
                                 showOvertimeRequest: $showOvertimeRequest,
                                 showLeaveRequest: $showLeaveRequest,
                                 showPermissionRequest: $showPermissionRequest,
-                                role: role, permissionViewModel: permissionViewModel,
+                                role: userRoles, permissionViewModel: permissionViewModel,
                                 leaveViewModel: leaveViewModel,
                                 overtimeViewModel: overtimeViewModel
                             )
@@ -126,17 +143,33 @@ struct StudentRequestView : View {
                     }
                 }
             }
-//            .onReceive(permissionViewModel.$permissionResponseList){ newLeaveList in
-//                refreshID = UUID()
-//            }
-//            .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
-//                refreshID = UUID()
-//            }
+            .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
+                if newValue {
+                    leaveViewModel.getAllLeaveRequest()
+                    leaveViewModel.isPostSuccess = false
+                }
+            }
+            .onChange(of: permissionViewModel.isPostSuccess){ oldValue, newValue in
+                if newValue {
+                    permissionViewModel.getRequestPermission()
+                    permissionViewModel.isPostSuccess = false
+                }
+            }
             .onAppear {
-                permissionViewModel.getRequestPermission()
                 leaveViewModel.getAllLeaveRequest()
             }
+            .onChange(of: tabname){
+                if tabname == "Leave"{
+                    leaveViewModel.getAllLeaveRequest()
+                }
+                if tabname == "Permission"{
+                    permissionViewModel.getRequestPermission()
+                }
+            }
             .task{
+                await overtimeViewModel.getMyOvertime()
+            }
+            .refreshable {
                 await overtimeViewModel.getMyOvertime()
             }
         }
@@ -148,6 +181,4 @@ struct StudentRequestView : View {
     //ContentView()
     StudentRequestView()
         .environmentObject(LanguageManager.shared)
-        //.environmentObject(MockDataViewModel.shared)
-//        .preferredColorScheme(.dark)
 }

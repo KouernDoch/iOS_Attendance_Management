@@ -6,6 +6,8 @@
 import Foundation
 
 class AttendanceService: AttendanceServiceProtocol {
+    
+    
     static let shared = AttendanceService()
     private let networkManager = NetworkManager.shared
     
@@ -85,5 +87,39 @@ class AttendanceService: AttendanceServiceProtocol {
     
     func getRoleFilterAttendance(role: String) async throws -> AdminAttendanceResponse {
         return try await getAllAttendance(role: role)
+    }
+
+//    func adminCheckin(attendanceID: String) async throws -> AdminAttendanceResponse {
+//        let response = try await NetworkManager.shared.postData(
+//            to: AttendanceEndPoints.adminCheckin,
+//            requiresAuth: true,
+//            type: AdminAttendanceResponse.self
+//        )
+//        return response
+//    }
+//        
+//    func adminCheckout(attendanceID: String) async throws -> AdminAttendanceResponse {
+//        let response = try await NetworkManager.shared.postData(
+//            to: AttendanceEndPoints.adminCheckout,
+//            requiresAuth: true,
+//            type: AdminAttendanceResponse.self
+//        )
+//        return response
+//    }
+    
+    func swipeToUpdateCheckIn(userId : String, attendanceID: String) async throws -> AdminAttendanceResponse {
+        return try await networkManager.putData(
+            to: AttendanceEndPoints.adminSwipeCheckIn(userId: userId , attendanceId: attendanceID),
+            requiresAuth: true,
+            type: AdminAttendanceResponse.self
+        )
+    }
+    
+    func swipeToUpdateCheckOut(userId : String, attendanceID: String) async throws -> AdminAttendanceResponse {
+        return try await networkManager.putData(
+            to: AttendanceEndPoints.adminSwipeCheckOut(userId: userId, attendanceId: attendanceID),
+            requiresAuth:  true,
+            type: AdminAttendanceResponse.self
+        )
     }
 }
