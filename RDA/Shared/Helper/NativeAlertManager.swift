@@ -1,4 +1,3 @@
-
 import SwiftUI
 
 class NativeAlertManager: ObservableObject {
@@ -13,29 +12,64 @@ class NativeAlertManager: ObservableObject {
     }
     
     func showSuccess(title: String, message: String, buttonTitle: String = "OK", action: (() -> Void)? = nil) {
-        alert = .success(title: title, message: message, buttonTitle: buttonTitle, action: action)
+        alert = .success(
+            title: LanguageManager.shared.localizedString(forKey: title),
+            message: LanguageManager.shared.localizedString(forKey: message),
+            buttonTitle: LanguageManager.shared.localizedString(forKey: buttonTitle),
+            action: action
+        )
     }
-    func showSuccessMessage(title: String, message: String) {
-        alert = .success(title: title, message: message)
-    }
+    
     func showError(title: String, message: String, buttonTitle: String = "OK", action: (() -> Void)? = nil) {
-        alert = .error(title: title, message: message, buttonTitle: buttonTitle, action: action)
+        alert = .error(
+            title: LanguageManager.shared.localizedString(forKey: title),
+            message: LanguageManager.shared.localizedString(forKey: message),
+            buttonTitle: LanguageManager.shared.localizedString(forKey: buttonTitle),
+            action: action
+        )
     }
     
     func showWarning(title: String, message: String, primaryTitle: String = "Continue", secondaryTitle: String = "Cancel", primaryAction: @escaping () -> Void, secondaryAction: (() -> Void)? = nil) {
-        alert = .warning(title: title, message: message, primaryTitle: primaryTitle, secondaryTitle: secondaryTitle, primaryAction: primaryAction, secondaryAction: secondaryAction)
+        alert = .warning(
+            title: LanguageManager.shared.localizedString(forKey: title),
+            message: LanguageManager.shared.localizedString(forKey: message),
+            primaryTitle: LanguageManager.shared.localizedString(forKey: primaryTitle),
+            secondaryTitle: LanguageManager.shared.localizedString(forKey: secondaryTitle),
+            primaryAction: primaryAction,
+            secondaryAction: secondaryAction
+        )
     }
     
     func showConfirmation(title: String, message: String, confirmTitle: String = "Confirm", cancelTitle: String = "Cancel", confirmAction: @escaping () -> Void, cancelAction: (() -> Void)? = nil) {
-        alert = .confirmation(title: title, message: message, confirmTitle: confirmTitle, cancelTitle: cancelTitle, confirmAction: confirmAction, cancelAction: cancelAction)
+        alert = .confirmation(
+            title: LanguageManager.shared.localizedString(forKey: title),
+            message: LanguageManager.shared.localizedString(forKey: message),
+            confirmTitle: LanguageManager.shared.localizedString(forKey: confirmTitle),
+            cancelTitle: LanguageManager.shared.localizedString(forKey: cancelTitle),
+            confirmAction: confirmAction,
+            cancelAction: cancelAction
+        )
     }
     
     func showDestructive(title: String, message: String, destructiveTitle: String = "Delete", cancelTitle: String = "Cancel", destructiveAction: @escaping () -> Void) {
-        alert = .destructive(title: title, message: message, destructiveTitle: destructiveTitle, cancelTitle: cancelTitle, destructiveAction: destructiveAction)
+        alert = .destructive(
+            title: LanguageManager.shared.localizedString(forKey: title),
+            message: LanguageManager.shared.localizedString(forKey: message),
+            destructiveTitle: LanguageManager.shared.localizedString(forKey: destructiveTitle),
+            cancelTitle: LanguageManager.shared.localizedString(forKey: cancelTitle),
+            destructiveAction: destructiveAction
+        )
     }
     
     func showTextField(title: String, message: String, placeholder: String = "Enter text", confirmTitle: String = "Submit", cancelTitle: String = "Cancel", onSubmit: @escaping (String) -> Void) {
-        alert = .textField(title: title, message: message, placeholder: placeholder, confirmTitle: confirmTitle, cancelTitle: cancelTitle, onSubmit: onSubmit)
+        alert = .textField(
+            title: LanguageManager.shared.localizedString(forKey: title),
+            message: LanguageManager.shared.localizedString(forKey: message),
+            placeholder: LanguageManager.shared.localizedString(forKey: placeholder),
+            confirmTitle: LanguageManager.shared.localizedString(forKey: confirmTitle),
+            cancelTitle: LanguageManager.shared.localizedString(forKey: cancelTitle),
+            onSubmit: onSubmit
+        )
     }
     
     func dismiss() {
@@ -74,7 +108,6 @@ struct NativeAlertConfig: Identifiable {
         }
     }
     
-    // MARK: - Convenience Initializers
     static func success(title: String, message: String, buttonTitle: String = "OK", action: (() -> Void)? = nil) -> NativeAlertConfig {
         NativeAlertConfig(
             title: title,
@@ -152,7 +185,6 @@ struct NativeAlertConfig: Identifiable {
     }
 }
 
-// MARK: - Native Alert Modifier
 struct NativeAlertModifier: ViewModifier {
     @Binding var alert: NativeAlertConfig?
     @State private var textFieldInput: String = ""
@@ -207,14 +239,12 @@ struct NativeAlertModifier: ViewModifier {
     }
 }
 
-// MARK: - View Extension
 extension View {
     func nativeAlert(alert: Binding<NativeAlertConfig?>) -> some View {
         modifier(NativeAlertModifier(alert: alert))
     }
 }
 
-// MARK: - Usage Example
 struct NativeAlertExampleView: View {
     @StateObject private var alertManager = NativeAlertManager.shared
     @State private var showingTextField = false
@@ -224,7 +254,7 @@ struct NativeAlertExampleView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     // Success Alert
-                    Button("Show Success Alert") {
+                    Button(LanguageManager.shared.localizedString(forKey: "Show Success Alert")) {
                         alertManager.showSuccess(
                             title: "Success!",
                             message: "Your data has been saved successfully."
@@ -234,7 +264,7 @@ struct NativeAlertExampleView: View {
                     .tint(.green)
                     
                     // Error Alert
-                    Button("Show Error Alert") {
+                    Button(LanguageManager.shared.localizedString(forKey: "Show Error Alert")) {
                         alertManager.showError(
                             title: "Error Occurred",
                             message: "Unable to connect to the server. Please try again."
@@ -244,7 +274,7 @@ struct NativeAlertExampleView: View {
                     .tint(.red)
                     
                     // Warning Alert
-                    Button("Show Warning Alert") {
+                    Button(LanguageManager.shared.localizedString(forKey: "Show Warning Alert")) {
                         alertManager.showWarning(
                             title: "Are you sure?",
                             message: "This action may affect your data.",
@@ -259,7 +289,7 @@ struct NativeAlertExampleView: View {
                     .tint(.orange)
                     
                     // Confirmation Alert
-                    Button("Show Confirmation") {
+                    Button(LanguageManager.shared.localizedString(forKey: "Show Confirmation")) {
                         alertManager.showConfirmation(
                             title: "Confirm Action",
                             message: "Do you want to proceed with this action?",
@@ -274,7 +304,7 @@ struct NativeAlertExampleView: View {
                     .tint(.blue)
                     
                     // Destructive Alert
-                    Button("Show Destructive Alert") {
+                    Button(LanguageManager.shared.localizedString(forKey: "Show Destructive Alert")) {
                         alertManager.showDestructive(
                             title: "Delete Account",
                             message: "This action cannot be undone. All your data will be permanently deleted.",
@@ -289,40 +319,42 @@ struct NativeAlertExampleView: View {
                     .tint(.purple)
                     
                     // Text Field Alert
-                    Button("Show Text Field Alert") {
+                    Button(LanguageManager.shared.localizedString(forKey: "Show Text Field Alert")) {
                         showingTextField = true
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.indigo)
-                    .alert("Enter Your Name", isPresented: $showingTextField) {
-                        TextField("Name", text: .constant(""))
-                        Button("Submit") {
+                    .alert(
+                        LanguageManager.shared.localizedString(forKey: "Enter Your Name"),
+                        isPresented: $showingTextField
+                    ) {
+                        TextField(LanguageManager.shared.localizedString(forKey: "Name"), text: .constant(""))
+                        Button(LanguageManager.shared.localizedString(forKey: "Submit")) {
                             print("Name submitted")
                         }
-                        Button("Cancel", role: .cancel) {}
+                        Button(LanguageManager.shared.localizedString(forKey: "Cancel"), role: .cancel) {}
                     } message: {
-                        Text("Please enter your full name below.")
+                        Text(LanguageManager.shared.localizedString(forKey: "Please enter your full name below."))
                     }
                     
                     Divider()
                         .padding(.vertical)
                     
-                    // Custom Configuration
-                    Button("Custom Alert Configuration") {
+                    Button(LanguageManager.shared.localizedString(forKey: "Custom Alert Configuration")) {
                         alertManager.show(
                             NativeAlertConfig(
-                                title: "Custom Alert",
-                                message: "This is a fully customized alert with multiple options.",
+                                title: LanguageManager.shared.localizedString(forKey: "Custom Alert"),
+                                message: LanguageManager.shared.localizedString(forKey: "This is a fully customized alert with multiple options."),
                                 style: .standard,
                                 textFieldPlaceholder: nil,
                                 buttons: [
-                                    .init(title: "Option 1", style: .default) {
+                                    .init(title: LanguageManager.shared.localizedString(forKey: "Option 1"), style: .default) {
                                         print("Option 1")
                                     },
-                                    .init(title: "Option 2", style: .default) {
+                                    .init(title: LanguageManager.shared.localizedString(forKey: "Option 2"), style: .default) {
                                         print("Option 2")
                                     },
-                                    .init(title: "Cancel", style: .cancel) {}
+                                    .init(title: LanguageManager.shared.localizedString(forKey: "Cancel"), style: .cancel) {}
                                 ]
                             )
                         )
@@ -331,8 +363,9 @@ struct NativeAlertExampleView: View {
                 }
                 .padding()
             }
-            .navigationTitle("Native Alerts")
+            .navigationTitle(LanguageManager.shared.localizedString(forKey: "Native Alerts"))
         }
         .nativeAlert(alert: $alertManager.alert)
     }
 }
+
