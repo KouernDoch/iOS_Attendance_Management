@@ -1,15 +1,20 @@
 import SwiftUI
 
 struct VerifyOTP: View {
-    @StateObject private var otpViewModel: VerifyOTPViewModel = VerifyOTPViewModel()
     @EnvironmentObject var languageManager: LanguageManager
-    @Environment(\.colorScheme) var colorScheme
-    @State var isResetPassword: Bool = false
     
-//    @State var otpText: String = ""
-    @FocusState var isKeyboardShowing: Bool
+    @Environment(\.colorScheme) var colorScheme
+    
+    @StateObject private var otpViewModel = VerifyOTPViewModel()
     
     @ObservedObject var forgotPasswordViewModel: ForgotPasswordViewModel
+    
+    @FocusState var isKeyboardShowing: Bool
+    
+    @State var isResetPassword: Bool = false
+    @State var remainTime: Int = 180
+    @State var timerActive: Bool = false
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 16){
             VStack(alignment: .leading, spacing: 12){
@@ -49,7 +54,7 @@ struct VerifyOTP: View {
                     }
                 }
             }
-            PrimaryButton(title: otpViewModel.isLoading ? "loading" : "reset_password", action: {
+            PrimaryButton(title: otpViewModel.isLoading ? "loading..." : "reset_password", action: {
                 Task{
                  await otpViewModel.verifyOTP()
                     if otpViewModel.isVerified == true{
@@ -62,11 +67,20 @@ struct VerifyOTP: View {
                 Text(languageManager.localizedString(forKey:  "Haven’t got the email yet?"))       .font(.custom(languageManager.getFont(),
                                                                                                                  size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                 .opacity(0.4)
+                Text("\(formatTime(remainTime))")
+                    .foregroundColor(remainTime > 0 ? .blue : .red)
+                    .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                Spacer()
                 LinkButton(title: "Resend OTP"){
                     Task{
+                        remainTime = 180
+                        timerActive = true
                         await forgotPasswordViewModel.forgotPassword()
                     }
                 }
+                .buttonStyle(ScaleButtonStyle())
+                .opacity(remainTime > 0 ? 0.3 : 1)
+                .disabled(remainTime > 0)
             }
             Spacer()
         }
@@ -86,7 +100,27 @@ struct VerifyOTP: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
+        .onAppear {
+            timerActive = true
+        }
+        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
+            if timerActive && remainTime > 0 {
+                remainTime -= 1
+            } else if remainTime == 0 {
+                timerActive = false
+            }
+        }
     }
+    
+    
+    func formatTime(_ seconds: Int) -> String{
+        let mininutes = seconds / 60
+        let second = seconds % 60
+        return String(format: "%02d:%02d", mininutes, second)
+        
+    }
+    
+    
     @ViewBuilder
     func OTPBox(_ index: Int)-> some View{
         ZStack{
@@ -121,4 +155,9 @@ extension String {
             self = String(prefix(length))
         }
     }
+}
+
+#Preview{
+    VerifyOTP(forgotPasswordViewModel: ForgotPasswordViewModel())
+        .environmentObject(LanguageManager.shared)
 }

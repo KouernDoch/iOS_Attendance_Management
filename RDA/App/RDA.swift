@@ -27,10 +27,10 @@ struct RDA: App {
                         .environmentObject(languageManager)
                         .environment(\.locale, languageManager.currentLocale)
                         .preferredColorScheme(colorScheme)
-                        .nativeAlert(alert: $alert.alert)
                         .onAppear {
                             UNUserNotificationCenter.current().delegate = appDelegate
                         }
+                        .nativeAlert(alert: $alert.alert)
                 } else {
                     WelcomeScreen()
                 }
