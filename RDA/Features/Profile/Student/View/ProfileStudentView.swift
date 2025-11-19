@@ -16,7 +16,7 @@ struct ProfileStudentView: View{
     @State var expandedPolicyId: UUID? = nil
     @State var hint: String = "Select"
     var role: UserRoles = .student
-    @State var isPush: Bool = false
+    @State var isPush: Bool = false 
     var body: some View {
         NavigationStack{
             ScrollView{
