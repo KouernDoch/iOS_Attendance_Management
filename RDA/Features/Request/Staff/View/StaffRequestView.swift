@@ -242,8 +242,6 @@ struct StaffRequestView : View {
                     }
                 }
             }
-            .nativeAlert(alert: $alertManager.alert)
-
             .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
                 //                leaveViewModel.getAllLeaveRequest()
                 //                refreshID = UUID()

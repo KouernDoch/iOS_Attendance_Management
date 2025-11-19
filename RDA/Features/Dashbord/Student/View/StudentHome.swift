@@ -114,7 +114,6 @@ struct StudentHome: View {
                 }
             }
         }
-        .nativeAlert(alert: $alertManager.alert)
 //        .onChange(of: currentAction){
 //            currentAction = currentAction == .checkIn ? .checkOut : .checkOut
 //        }

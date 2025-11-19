@@ -182,7 +182,6 @@ struct StaffOvertimeDetailRequestView : View {
                                             }
                                         }
                                     }
-                                    .nativeAlert(alert: $alertManager.alert)
                                 }
                             }
                         }
@@ -288,7 +287,6 @@ struct StaffOvertimeDetailRequestView : View {
                                             Spacer()
                                         }
                                     }
-                                    .nativeAlert(alert: $alertManager.alert)
                                 }
                                 .padding(.leading, 20)
                                 .padding()
