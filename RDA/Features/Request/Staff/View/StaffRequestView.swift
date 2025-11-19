@@ -88,7 +88,7 @@ struct StaffRequestView : View {
                                             NavigationLink(
                                                 destination: StaffLeaveDetailRequestView(role: role, status: item.statusType, leaveId: item.leaveID, leaveViewModel: leaveViewModel)
                                             ){
-                                                CustomRequestCard(title: item.leaveType,desc: item.reason,date: item.startedDate,time: dateDifferenceInDays(start: item.startedDate, end: item.endedDate), status: .constant(item.statusType))
+                                                CustomRequestCard(title: item.leaveType.toReadableTitle(),desc: item.reason,date: item.startedDate,time: dateDifferenceInDays(start: item.startedDate, end: item.endedDate), status: .constant(item.statusType))
                                             }
                                         }
                                     }
@@ -109,7 +109,7 @@ struct StaffRequestView : View {
                                                 )
                                             ) {
                                                 CustomRequestCard(
-                                                    title: item.categoryType,
+                                                    title: item.categoryType.toReadableTitle(),
                                                     desc: item.reason,
                                                     date: item.requestDate,
                                                     time: item.requestTime ?? "2-hour",

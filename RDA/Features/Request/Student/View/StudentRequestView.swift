@@ -95,7 +95,7 @@ struct StudentRequestView : View {
                                             NavigationLink(
                                                 destination: PermissionDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, permissionViewModel: permissionViewModel)
                                             ){
-                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.requestTime?.toAMPM() ?? "2-hour", status: .constant(item.status))
+                                                CustomRequestCard(title: item.categoryType.toReadableTitle(),desc: item.reason,date: item.requestDate,time: item.requestTime?.toAMPM() ?? "2-hour", status: .constant(item.status))
                                             }
                                         }
                                     }

@@ -81,7 +81,7 @@ struct AdminRequestView : View {
                                             ){
                                                 CustomAdminRequestCard(
                                                     name: item.appUser.fullName,
-                                                    title: item.leaveType?.rawValue ?? "Leave Request",
+                                                    title: (item.leaveType?.rawValue ?? "Leave Request").toReadableTitle(),
                                                     decs: item.reason,
                                                     imageProfile: item.appUser.userInfo.imageURL ?? "",
                                                     time: item.endedDate ,
@@ -101,7 +101,7 @@ struct AdminRequestView : View {
                                             NavigationLink(
                                                 destination: PermissionDetailView(role: UserRoles.admin, permissionId: item.permissionID, adminPermissionViewModel: adminPermissionViewModel)
                                             ){
-                                                CustomAdminRequestCard( name: item.appUser.fullName, title: item.categoryType, decs: item.reason, imageProfile: item.appUser.userInfo.imageURL ?? "", time: item.requestTime.toAMPM(), date: item.requestDate, role: item.appUser.userInfo.role, status: .constant(item.status), permissionID: item.permissionID , adminPermissionViewModel: adminPermissionViewModel,
+                                                CustomAdminRequestCard( name: item.appUser.fullName, title: item.categoryType.toReadableTitle(), decs: item.reason, imageProfile: item.appUser.userInfo.imageURL ?? "", time: item.requestTime.toAMPM(), date: item.requestDate, role: item.appUser.userInfo.role, status: .constant(item.status), permissionID: item.permissionID , adminPermissionViewModel: adminPermissionViewModel,
                                                 isChangeStatus: $isChangeStatus)
                                             }
                                         }
