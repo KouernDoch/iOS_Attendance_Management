@@ -14,6 +14,7 @@ struct HomeView: View {
 //    let filterOptions: [String] = ["PVH", "KPS", "BTB", "PP", "SR"]
     @State var selectedFilters: Set<String> = []
     
+    
     var body: some View {
         GeometryReader{ geo in
             NavigationStack {
@@ -64,25 +65,26 @@ struct HomeView: View {
                                 })
                             }
                             .padding(.top)
-                            
+
                             AdminMultiGaugeView(geo: geo)
                             
+                            // today staff attendance
                             VStack (alignment: .leading){
                                 Text(languageManager.localizedString(forKey: "today_staff_attendance"))
                                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                     .padding(.leading)
                                 Grid (alignment: .topLeading, horizontalSpacing: 16){
                                     GridRow{
+                                        // today staff attendance attitute
                                         StaffAttendanceView(geo: geo)
                                             .overlay(
                                                 RoundedRectangle(cornerRadius: 10)
                                                     .stroke(Color.gray.opacity(0.3), lineWidth: 1)
                                             )
                                         
+                                        // today staff attendance progress bar
                                         Grid (alignment: .topLeading, verticalSpacing: 16){
                                             GridRow{
-//                                                StaffLateView(geo: geo)
-                                                
                                                 StaffProgressBarView(
                                                     title: languageManager.localizedString(forKey: "late"),
                                                     maxCount: adminStatisticViewModel.adminStatisticModelAdminStats?.totalStaff ?? 0,
@@ -96,11 +98,6 @@ struct HomeView: View {
                                             }
                                             
                                             GridRow{
-//                                                StaffAbsentView(geo: geo)
-//                                                    .overlay(
-//                                                        RoundedRectangle(cornerRadius: 10)
-//                                                            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-//                                                    )
                                                 StaffProgressBarView(
                                                     title: languageManager.localizedString(forKey: "absent"),
                                                     maxCount: adminStatisticViewModel.adminStatisticModelAdminStats?.totalStaff ?? 0,
@@ -119,7 +116,7 @@ struct HomeView: View {
                                     }
                                 }
                             }
-                            
+                            // today request permission
                             VStack (alignment: .leading){
                                 Text(languageManager.localizedString(forKey: "today_request_permission"))
                                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
@@ -141,7 +138,7 @@ struct HomeView: View {
 }
 
 #Preview {
-//    HomeView(isUnlocked: .constant(true))
-    ContentView()
+    HomeView(isUnlocked: .constant(true))
+//    ContentView()
         .environmentObject(LanguageManager.shared)
 }
