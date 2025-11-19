@@ -68,7 +68,7 @@ struct OvertimeDetailView : View {
                                 }
                                 Divider()
                                 HStack{
-                                    DateView(label: "Stand By Instructor", selectedDate: adminOvertimeViewModel.overtimeDetailResponse?.instructor.fullName ?? "")
+                                    DateView(label: "Stand By Instructor", selectedDate: adminOvertimeViewModel.overtimeDetailResponse?.instructor.map { $0.fullName }.joined(separator: ", ") ?? "")
                                     DateView(label: "Date", selectedDate: adminOvertimeViewModel.overtimeDetailResponse?.dutyDate.formattedDate() ?? "")
                                 }
                                 HStack{

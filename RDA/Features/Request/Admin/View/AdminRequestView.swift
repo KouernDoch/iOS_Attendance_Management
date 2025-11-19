@@ -101,7 +101,7 @@ struct AdminRequestView : View {
                                             NavigationLink(
                                                 destination: PermissionDetailView(role: UserRoles.admin, permissionId: item.permissionID, adminPermissionViewModel: adminPermissionViewModel)
                                             ){
-                                                CustomAdminRequestCard( name: item.appUser.fullName, title: item.categoryType, decs: item.reason, imageProfile: item.appUser.userInfo.imageURL ?? "", time: item.requestTime, date: item.requestDate, role: item.appUser.userInfo.role, status: .constant(item.status), permissionID: item.permissionID , adminPermissionViewModel: adminPermissionViewModel,
+                                                CustomAdminRequestCard( name: item.appUser.fullName, title: item.categoryType, decs: item.reason, imageProfile: item.appUser.userInfo.imageURL ?? "", time: item.requestTime.toAMPM(), date: item.requestDate, role: item.appUser.userInfo.role, status: .constant(item.status), permissionID: item.permissionID , adminPermissionViewModel: adminPermissionViewModel,
                                                 isChangeStatus: $isChangeStatus)
                                             }
                                         }
@@ -115,7 +115,7 @@ struct AdminRequestView : View {
                                                 destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.standbyInstructorID, adminOvertimeViewModel: adminOTViewModel)
                                             ){
                                                 CustomOvertimeCard(
-                                                    name: item.instructor.fullName,
+                                                    name: item.instructor.map { $0.fullName }.joined(separator: ", "),
                                                     startTime: item.startTime.formattedTime(),
                                                     endTime: item.endTime.formattedTime(),
                                                     date: item.dutyDate.formattedDate(),
@@ -193,7 +193,8 @@ struct AdminRequestView : View {
                     adminLeaveViewModel.getAllRequestLeave(roleType: selectedRole ?? "".uppercased(), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
                 }
                 if tabname == "Overtime" {
-                    adminOTViewModel.getAllOTRequest()
+                    //adminOTViewModel.getAllOTRequest()
+                    adminOTViewModel.getAllStaffOTRequest()
                 }
             }
             .onAppear{

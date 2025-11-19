@@ -38,8 +38,8 @@ struct PermissionDetailRequestView : View {
         switch permissionViewModel.category {
         case "":
             return "Time"
-        case "Late Check-In":
-            return "Check-in Time"
+        case "Late":
+            return "Checked In Time"
         case "Leave Early":
             return "Leave Time"
         case "Go outside":
@@ -76,6 +76,11 @@ struct PermissionDetailRequestView : View {
                                 if isEdit {
                                     VStack{
                                         CalendaLabel( label: "Date", selectedDate: $permissionViewModel.selectedDate, showDatePicker: $showEndDatePicker)
+                                        if !permissionViewModel.isValidDate(permissionViewModel.selectedDate) {
+                                            Text("Permission in Morning Must Be Today")
+                                                .foregroundColor(.red)
+                                                .font(.caption)
+                                        }
                                     }
                                     .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomLeading)) {
                                         VStack{
@@ -89,6 +94,19 @@ struct PermissionDetailRequestView : View {
                                     }
                                     VStack{
                                         TimePickerLabel(labelName: "Time", selectedCheckInTime: $permissionViewModel.selectedCheckInTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
+                                        if permissionViewModel.shiftType == .morning &&
+                                            !permissionViewModel.isValidTimeMorning(permissionViewModel.selectedCheckInTime) {
+                                            Text("Permission in Morning Must Be 2 hours Before 12 PM")
+                                                .foregroundColor(.red)
+                                                .font(.caption)
+                                        }
+                                                        
+                                        if permissionViewModel.shiftType == .afternoon &&
+                                            !permissionViewModel.isValidTimeAfterNoon(permissionViewModel.selectedCheckInTime) {
+                                            Text("Permission in Afternoon Must Be 2 hours Before 5 PM")
+                                                .foregroundColor(.red)
+                                                .font(.caption)
+                                        }
                                     }
                                     .popover(isPresented: $showStartTimePicker, attachmentAnchor: .point(.bottomTrailing)) {
                                         VStack{

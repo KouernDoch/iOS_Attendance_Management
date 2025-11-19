@@ -29,12 +29,6 @@ struct StaffLeaveRequestView: View {
     @State private var isStartTimeSelected: Bool = false
     @State private var isEndTimeSelected: Bool = false
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
-    
-//    let formatter = DateFormatter()
-//    formatter.dateFormat = "HH:mm"
-//    // formatter.dateFormat = "hh:mm a" // 12-hour format with AM/PM
-//    let timeString = formatter.string(from: selectedStartTime)
-//    let timeString = selectedStartTime.formatted(.dateTime.hour().minute())
 
     var duration: String {
         let calendar = Calendar.current
@@ -63,74 +57,73 @@ struct StaffLeaveRequestView: View {
                     VStack(alignment: .leading){
                         Text(languageManager.localizedString(forKey: "Category"))
                             .foregroundStyle(.blac)
-                        CategorySelectionPopup(selectedCategory: $category, geometry: geo, typeRequest: "Leave Request")
+                        CategorySelectionPopup(selectedCategory: $leaveViewModel.category, geometry: geo, typeRequest: "Leave Request")
                     }
                     HStack{
                         VStack{
-                            CalendaLabel( label: "Start Date", selectedDate: $selectedStartDate, showDatePicker: $showStartDatePicker)
+                            CalendaLabel( label: "Start Date", selectedDate: $leaveViewModel.startDate, showDatePicker: $showStartDatePicker)
                         }
                         .popover(isPresented: $showStartDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
                             VStack{
                                 DatePickerPopup(
                                     isPresented: $showStartDatePicker,
-                                    selectedDate: $selectedStartDate
+                                    selectedDate: $leaveViewModel.startDate
                                 )
                             }
                             .frame(minWidth: 300)
                             .presentationCompactAdaptation(.popover)
                         }
                         VStack{
-                            CalendaLabel( label: "End Date", selectedDate: $selectedEndDate, showDatePicker: $showEndDatePicker)
+                            CalendaLabel( label: "End Date", selectedDate: $leaveViewModel.endDate, showDatePicker: $showEndDatePicker)
                         }
                         .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
                             VStack{
                                 DatePickerPopup(
                                     isPresented: $showEndDatePicker,
-                                    selectedDate: $selectedEndDate
+                                    selectedDate: $leaveViewModel.endDate
                                 )
                             }
                             .frame(minWidth: 300)
                             .presentationCompactAdaptation(.popover)
                         }
-//                        VStack{
-//                            TimePickerLabel(labelName: "Time", selectedCheckInTime: $selectedStartTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
-//                        }
-//                        .popover(isPresented: $showStartTimePicker, attachmentAnchor: .point(.bottomTrailing)) {
-//                            VStack{
-//                                TimePickerPopup(
-//                                    isPresented: $showStartTimePicker,
-//                                    selectedTime: $selectedStartTime,
-//                                    isSelectedTime: $isStartTimeSelected
-//                                )
-//                            }
-//                            .frame(minWidth: 300)
-//                            .presentationCompactAdaptation(.popover)
-//                        }
+
+                    }
+                    VStack(alignment: .leading){
+                        if leaveViewModel.isWeekend(leaveViewModel.startDate) || leaveViewModel.isWeekend(leaveViewModel.endDate) {
+                            Text("Can not request leave on weekend")
+                                .foregroundColor(.red)
+                                .font(.caption)
+                        }
+                        if !leaveViewModel.isStartBeforeOrEqualEnd{
+                            Text("Start date must be before or Equal end date")
+                                .foregroundColor(.red)
+                                .font(.caption)
+                        }
                     }
                     
                     VStack(alignment: .leading){
                         Text(languageManager.localizedString(forKey: "Shift"))
                         HStack() {
-                            TickLabelView(shiftType: $shiftType, label: ShiftType.morning)
+                            TickLabelView(shiftType: $leaveViewModel.shiftType, label: ShiftType.morning)
                             Spacer()
-                            TickLabelView(shiftType: $shiftType, label: ShiftType.afternoon)
+                            TickLabelView(shiftType: $leaveViewModel.shiftType, label: ShiftType.afternoon)
                             Spacer()
-                            TickLabelView(shiftType: $shiftType, label: ShiftType.fullday)
+                            TickLabelView(shiftType: $leaveViewModel.shiftType, label: ShiftType.fullday)
                         }
                         .frame(maxWidth: .infinity)
                     }
                     
 //                    DurationLabel(duration: duration)
                     
-                    TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $briefReason)
+                    TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $leaveViewModel.briefReason)
                     Spacer()
                     
-                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: isFormatValid()){
+                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: leaveViewModel.isValid){
                         let leaveRequest = StaffLeaveRequest(
-                            startedDate: selectedStartDate.toRequestDateStringFormat(),
-                            endedDate: selectedEndDate.toRequestDateStringFormat(),
-                            reason: briefReason)
-                        leaveViewModel.postLeaveRequest(categoryType: category, shiftType: shiftType, leaveRequest: leaveRequest)
+                            startedDate: leaveViewModel.startDate.toRequestDateStringFormat(),
+                            endedDate: leaveViewModel.endDate.toRequestDateStringFormat(),
+                            reason: leaveViewModel.briefReason)
+                        leaveViewModel.postLeaveRequest(categoryType: leaveViewModel.category, shiftType: leaveViewModel.shiftType, leaveRequest: leaveRequest)
                         dismiss()
                     }
                     
@@ -158,14 +151,6 @@ struct StaffLeaveRequestView: View {
         }
     }
     
-    private func isFormatValid() -> Bool {
-        return
-               !briefReason.isEmpty &&
-//               selectedStartDate >= Date() &&
-//               selectedStartTime >= Date() &&
-               shiftType.rawValue != "" &&
-               !category.isEmpty
-    }
 }
 
 #Preview {
