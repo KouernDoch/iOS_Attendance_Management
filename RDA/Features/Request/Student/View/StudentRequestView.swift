@@ -36,7 +36,7 @@ struct StudentRequestView : View {
     
     func dateDifferenceInDays(start: String, end: String) -> String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"  // adjust depending on your API
+        formatter.dateFormat = "dd MMMM yyyy"
         
         guard let startDate = formatter.date(from: start),
               let endDate = formatter.date(from: end) else {
@@ -44,8 +44,11 @@ struct StudentRequestView : View {
         }
         
         let diff = Calendar.current.dateComponents([.day], from: startDate, to: endDate).day ?? 0
-        return "\(abs(diff)) days"
+        let totalDays = diff + 1
+        
+        return "\(totalDays) day" + (totalDays > 1 ? "s" : "")
     }
+
 
     @StateObject private var alertManager = NativeAlertManager.shared
     var body: some View {
@@ -92,7 +95,7 @@ struct StudentRequestView : View {
                                             NavigationLink(
                                                 destination: PermissionDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, permissionViewModel: permissionViewModel)
                                             ){
-                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.requestTime ?? "2-hour", status: .constant(item.status))
+                                                CustomRequestCard(title: item.categoryType,desc: item.reason,date: item.requestDate,time: item.requestTime?.toAMPM() ?? "2-hour", status: .constant(item.status))
                                             }
                                         }
                                     }

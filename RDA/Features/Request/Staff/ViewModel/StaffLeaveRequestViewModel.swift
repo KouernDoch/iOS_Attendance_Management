@@ -22,7 +22,11 @@ class StaffLeaveRequestViewModel: ObservableObject {
     private let service = StaffLeaveRequestService()
     private var cancellables = Set<AnyCancellable>()
     
-    
+    @Published var startDate  = Date()
+    @Published var endDate = Date()
+    @Published var shiftType: ShiftType = .defaultValue
+    @Published var briefReason: String = ""
+    @Published var category: String = ""
     
     func getAllLeaveRequest() {
         isLoading = true
@@ -125,5 +129,25 @@ class StaffLeaveRequestViewModel: ObservableObject {
     
     func resetPostSuccess() {
         isPostSuccess = false
+    }
+    
+    //Validation
+    
+    var isValid: Bool {
+        return isStartBeforeOrEqualEnd &&
+        !isWeekend(startDate) &&
+        !isWeekend(endDate) &&
+        (!briefReason.isEmpty && (briefReason.count >= 10 && briefReason.count <= 250)) &&
+        shiftType != .defaultValue &&
+        !category.isEmpty
+    }
+
+    var isStartBeforeOrEqualEnd: Bool {
+        startDate <= endDate
+    }
+
+    func isWeekend(_ date: Date) -> Bool {
+        let weekday = Calendar.current.component(.weekday, from: date)
+        return weekday == 1 || weekday == 7
     }
 }

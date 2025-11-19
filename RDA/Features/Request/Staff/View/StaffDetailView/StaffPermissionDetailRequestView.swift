@@ -36,7 +36,7 @@ struct StaffPermissionDetailRequestView : View {
         switch permissionViewModel.category {
         case "":
             return "Time"
-        case "Late Check-In":
+        case "Late":
             return "Check-in Time"
         case "Leave Early":
             return "Leave Time"
