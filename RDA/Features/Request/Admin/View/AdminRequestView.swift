@@ -111,6 +111,7 @@ struct AdminRequestView : View {
                                     
                                     if(tabname == "Overtime"){
                                         ForEach(adminOTViewModel.overtimeResponseList, id:\.standbyInstructorID){ item in
+                                            
                                             NavigationLink(
                                                 destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.standbyInstructorID, adminOvertimeViewModel: adminOTViewModel)
                                             ){
@@ -122,14 +123,36 @@ struct AdminRequestView : View {
                                                     member: String(item.totalStudentOvertimes),
                                                     status: .constant(item.status),
                                                     overtimeID: item.standbyInstructorID,
-                                                    adminOvertimeViewModel: adminOTViewModel
+                                                    adminOvertimeViewModel: adminOTViewModel,
+                                                    isApproved: item.isApproved
                                                 )
-
                                             }
-
                                         }
+                                        
+                                        ForEach(adminOTViewModel.overtimeStaffResponseList, id:\.standbyInstructorID){ item in
+                                            if(item.isApproved == false){
+                                                NavigationLink(
+                                                    destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.standbyInstructorID, adminOvertimeViewModel: adminOTViewModel)
+                                                ){
+                                                    CustomOvertimeCard(
+                                                        name: item.instructor.map { $0.fullName }.joined(separator: ", "),
+                                                        startTime: item.startTime.formattedTime(),
+                                                        endTime: item.endTime.formattedTime(),
+                                                        date: item.dutyDate.formattedDate(),
+                                                        member: String(item.totalStudentOvertimes),
+                                                        status: .constant(item.status),
+                                                        overtimeID: item.standbyInstructorID,
+                                                        adminOvertimeViewModel: adminOTViewModel,
+                                                        isApproved: item.isApproved,
+                                                    )
+                                                }
+                                            }
+                                            
+                                        }
+                                        
                                     }
                                 }
+                                
                                 .padding(.vertical)
                             }
                             //.id(refreshID)
@@ -193,7 +216,7 @@ struct AdminRequestView : View {
                     adminLeaveViewModel.getAllRequestLeave(roleType: selectedRole ?? "".uppercased(), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
                 }
                 if tabname == "Overtime" {
-                    //adminOTViewModel.getAllOTRequest()
+                    adminOTViewModel.getAllOTRequest()
                     adminOTViewModel.getAllStaffOTRequest()
                 }
             }

@@ -4,6 +4,7 @@ class AdminOvertimeViewModel: ObservableObject {
     
     @Published var overtimeResponse: AdminOvertimeResponse?
     @Published var overtimeResponseList: [AdminOTPayload] = []
+    @Published var overtimeStaffResponseList: [AdminOTPayload] = []
     
     @Published var overtimeDetailResponse: AdminOTPayload?
     
@@ -65,10 +66,10 @@ class AdminOvertimeViewModel: ObservableObject {
             }
         }, receiveValue: { [weak self] overtimeResponse in
             guard let self = self else { return }
-            print("✅ Successfully fetched Overtime Requests: \(overtimeResponse.payload.count) items")
+            print("✅ Successfully fetched Overtime Requests: items")
             
-            self.overtimeResponse = overtimeResponse
-            self.overtimeResponseList = overtimeResponse.payload
+            //self.overtimeResponse = overtimeResponse
+            self.overtimeStaffResponseList = overtimeResponse.payload.items
             self.isLoading = false
         })
         .store(in: &cancellables)
@@ -95,6 +96,29 @@ class AdminOvertimeViewModel: ObservableObject {
     }
     
     func updateOvertimeStatus(overtimeID: String, status: Status,responseDialog: AdminPermissionRequest){
+        isLoading = true
+        
+        service.updateOvertimeStatus(overtimeID: overtimeID, status: status, responseDialog: responseDialog)
+            .sink(receiveCompletion: { [weak self] completion in
+                self?.isLoading = false
+                if case let .failure(error) = completion {
+                    print("❌ Error fetching permissions: \(error)")
+                    self?.errorMessage = error.localizedDescription
+                }
+            }, receiveValue: { [weak self] overtimeResponse in
+                
+                
+                self?.overtimeDetailResponse = overtimeResponse.payload
+                print("Successfully update status \(overtimeResponse.message)")
+                if(overtimeResponse.status == "OK"){
+                    self?.isUpdateStatusSuccess = true
+                }
+                self?.isLoading = false
+            })
+            .store(in: &cancellables)
+    }
+    
+    func updateStaffOvertimeStatus(overtimeID: String, status: Status,responseDialog: AdminPermissionRequest){
         isLoading = true
         
         service.updateOvertimeStatus(overtimeID: overtimeID, status: status, responseDialog: responseDialog)
