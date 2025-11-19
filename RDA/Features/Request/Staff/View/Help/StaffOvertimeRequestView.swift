@@ -168,7 +168,6 @@ struct StaffOvertimeRequestView: View {
                         }
                     }
                 }
-                .nativeAlert(alert: $alert.alert)
                 
                 //Spacer()
             }

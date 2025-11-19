@@ -174,7 +174,6 @@ struct StaffHome: View {
                     await checkinCheckoutViewModel.getAttendanceToday()
                 }
             }
-            .nativeAlert(alert: $alertManager.alert)
             .onChange(of: currentAction){
                 currentAction = currentAction == .checkIn ? .checkOut : .checkOut
             }

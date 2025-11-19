@@ -11,7 +11,7 @@ class NativeAlertManager: ObservableObject {
         self.alert = alert
     }
     
-    func showSuccessMessage(title: String, message: String, buttonTitle: String = "OK", action: (() -> Void)? = nil) {
+    func showSuccessMessage(title: String, message: String, buttonTitle: String = "ok", action: (() -> Void)? = nil) {
         alert = .success(
             title: LanguageManager.shared.localizedString(forKey: title),
             message: LanguageManager.shared.localizedString(forKey: message),
@@ -20,7 +20,7 @@ class NativeAlertManager: ObservableObject {
         )
     }
     
-    func showSuccess(title: String, message: String, buttonTitle: String = "OK", action: (() -> Void)? = nil) {
+    func showSuccess(title: String, message: String, buttonTitle: String = "ok", action: (() -> Void)? = nil) {
         alert = .success(
             title: LanguageManager.shared.localizedString(forKey: title),
             message: LanguageManager.shared.localizedString(forKey: message),
@@ -29,7 +29,7 @@ class NativeAlertManager: ObservableObject {
         )
     }
     
-    func showError(title: String, message: String, buttonTitle: String = "OK", action: (() -> Void)? = nil) {
+    func showError(title: String, message: String, buttonTitle: String = "ok", action: (() -> Void)? = nil) {
         alert = .error(
             title: LanguageManager.shared.localizedString(forKey: title),
             message: LanguageManager.shared.localizedString(forKey: message),
@@ -38,7 +38,7 @@ class NativeAlertManager: ObservableObject {
         )
     }
     
-    func showWarning(title: String, message: String, primaryTitle: String = "Continue", secondaryTitle: String = "Cancel", primaryAction: @escaping () -> Void, secondaryAction: (() -> Void)? = nil) {
+    func showWarning(title: String, message: String, primaryTitle: String = "continue", secondaryTitle: String = "cancel", primaryAction: @escaping () -> Void, secondaryAction: (() -> Void)? = nil) {
         alert = .warning(
             title: LanguageManager.shared.localizedString(forKey: title),
             message: LanguageManager.shared.localizedString(forKey: message),
@@ -49,7 +49,7 @@ class NativeAlertManager: ObservableObject {
         )
     }
     
-    func showConfirmation(title: String, message: String, confirmTitle: String = "Confirm", cancelTitle: String = "Cancel", confirmAction: @escaping () -> Void, cancelAction: (() -> Void)? = nil) {
+    func showConfirmation(title: String, message: String, confirmTitle: String = "confirm", cancelTitle: String = "cancel", confirmAction: @escaping () -> Void, cancelAction: (() -> Void)? = nil) {
         alert = .confirmation(
             title: LanguageManager.shared.localizedString(forKey: title),
             message: LanguageManager.shared.localizedString(forKey: message),
@@ -60,7 +60,7 @@ class NativeAlertManager: ObservableObject {
         )
     }
     
-    func showDestructive(title: String, message: String, destructiveTitle: String = "Delete", cancelTitle: String = "Cancel", destructiveAction: @escaping () -> Void) {
+    func showDestructive(title: String, message: String, destructiveTitle: String = "delete", cancelTitle: String = "cancel", destructiveAction: @escaping () -> Void) {
         alert = .destructive(
             title: LanguageManager.shared.localizedString(forKey: title),
             message: LanguageManager.shared.localizedString(forKey: message),
@@ -70,7 +70,7 @@ class NativeAlertManager: ObservableObject {
         )
     }
     
-    func showTextField(title: String, message: String, placeholder: String = "Enter text", confirmTitle: String = "Submit", cancelTitle: String = "Cancel", onSubmit: @escaping (String) -> Void) {
+    func showTextField(title: String, message: String, placeholder: String = "Enter text", confirmTitle: String = "submit", cancelTitle: String = "cancel", onSubmit: @escaping (String) -> Void) {
         alert = .textField(
             title: LanguageManager.shared.localizedString(forKey: title),
             message: LanguageManager.shared.localizedString(forKey: message),
@@ -117,7 +117,7 @@ struct NativeAlertConfig: Identifiable {
         }
     }
     
-    static func success(title: String, message: String, buttonTitle: String = "OK", action: (() -> Void)? = nil) -> NativeAlertConfig {
+    static func success(title: String, message: String, buttonTitle: String = "ok", action: (() -> Void)? = nil) -> NativeAlertConfig {
         NativeAlertConfig(
             title: title,
             message: message,
@@ -129,7 +129,7 @@ struct NativeAlertConfig: Identifiable {
         )
     }
     
-    static func error(title: String, message: String, buttonTitle: String = "OK", action: (() -> Void)? = nil) -> NativeAlertConfig {
+    static func error(title: String, message: String, buttonTitle: String = "ok", action: (() -> Void)? = nil) -> NativeAlertConfig {
         NativeAlertConfig(
             title: title,
             message: message,
@@ -374,7 +374,6 @@ struct NativeAlertExampleView: View {
             }
             .navigationTitle(LanguageManager.shared.localizedString(forKey: "Native Alerts"))
         }
-        .nativeAlert(alert: $alertManager.alert)
     }
 }
 

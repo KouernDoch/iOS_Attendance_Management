@@ -191,7 +191,6 @@ struct OvertimeDetailRequestView : View {
                                             dismiss()
                                         }
                                     }
-                                    .nativeAlert(alert: $alert.alert)
                                 }
                             }
                         }
@@ -297,7 +296,6 @@ struct OvertimeDetailRequestView : View {
                                             Spacer()
                                         }
                                     }
-                                    .nativeAlert(alert: $alert.alert)
                                 }
                                 .padding(.leading, 20)
                                 .padding()

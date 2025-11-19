@@ -161,7 +161,6 @@ struct OvertimeRequestView: View {
                         }
                     }
                 }
-                .nativeAlert(alert: $alert.alert)
                 //Spacer()
             }
             .padding(.top, -15)
