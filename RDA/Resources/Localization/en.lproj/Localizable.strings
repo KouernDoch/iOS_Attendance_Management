@@ -344,3 +344,14 @@
 "weeks_ago" = "weeks ago";
 
 
+"confirm_check_in" = "Confirm Check-In";
+"confirm_mark_checked_in" = "Are you sure you want to mark this user as checked in?";
+"yes_check_in" = "Yes, Check In";
+"confirm_check_out" = "Confirm Check-Out";
+"confirm_mark_checked_out" = "Are you sure you want to mark this user as checked out?";
+"yes_check_out" = "Yes, Check Out";
+"check_in_updated_successfully" = "Check-in updated successfully";
+"check_out_failed" = "Check-Out Failed";
+"check_out_updated_successfully" = "Check-out updated successfully";
+
+"check_in_failed" = "Check-In Failed";
