@@ -142,6 +142,22 @@ extension String {
         // fallback if none match
         return self
     }
+    
+    func toAMPM() -> String {
+        let inputFormatter = DateFormatter()
+        inputFormatter.dateFormat = "HH:mm:ss"
+        inputFormatter.locale = Locale(identifier: "en_US_POSIX")
+        
+        let outputFormatter = DateFormatter()
+        outputFormatter.dateFormat = "hh:mm a"
+        outputFormatter.locale = Locale(identifier: "en_US_POSIX")
+        
+        guard let date = inputFormatter.date(from: self) else {
+            return self
+        }
+        
+        return outputFormatter.string(from: date)
+    }
 
 }
 

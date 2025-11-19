@@ -28,6 +28,11 @@ class LeaveRequestViewModel: ObservableObject {
     private let service = LeaveRequestService()
     private var cancellables = Set<AnyCancellable>()
     
+    @Published var startDate  = Date()
+    @Published var endDate = Date()
+    @Published var shiftType: ShiftType = .defaultValue
+    @Published var briefReason: String = ""
+    
     func getAllLeaveRequest() {
         isLoading = true
         service.getAllOwnLeaveRequest()
@@ -118,6 +123,25 @@ class LeaveRequestViewModel: ObservableObject {
     }
     
     
-    //func isValidText
+    //Validation
+    
+    
+    
+    var isValid: Bool {
+        return isStartBeforeOrEqualEnd &&
+        !isWeekend(startDate) &&
+        !isWeekend(endDate) &&
+        (!briefReason.isEmpty && (briefReason.count >= 10 && briefReason.count <= 250)) &&
+        shiftType != .defaultValue
+    }
+
+    var isStartBeforeOrEqualEnd: Bool {
+        startDate <= endDate
+    }
+
+    func isWeekend(_ date: Date) -> Bool {
+        let weekday = Calendar.current.component(.weekday, from: date)
+        return weekday == 1 || weekday == 7
+    }
 }
 

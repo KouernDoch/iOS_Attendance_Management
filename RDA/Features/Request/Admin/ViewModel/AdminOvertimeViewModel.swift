@@ -35,6 +35,45 @@ class AdminOvertimeViewModel: ObservableObject {
             })
             .store(in: &cancellables)
     }
+    
+    func getAllStaffOTRequest(
+        month: Int? = 11,
+        year: Int? = 2025,
+        startDate: String? = nil,
+        endDate: String? = nil,
+        status: String? = nil,
+        isWeekday: Bool? = nil
+    ) {
+        self.isLoading = true
+        
+        service.getAllStaffOvertimeRequest(
+            month: month,
+            year: year,
+            startDate: startDate,
+            endDate: endDate,
+            status: status,
+            isWeekday: isWeekday,
+            page: 1,
+            size: 10
+        )
+        .sink(receiveCompletion: { [weak self] completion in
+            guard let self = self else { return }
+            self.isLoading = false
+            if case let .failure(error) = completion {
+                print("❌ Error fetching overtime: \(error)")
+                self.errorMessage = error.localizedDescription
+            }
+        }, receiveValue: { [weak self] overtimeResponse in
+            guard let self = self else { return }
+            print("✅ Successfully fetched Overtime Requests: \(overtimeResponse.payload.count) items")
+            
+            self.overtimeResponse = overtimeResponse
+            self.overtimeResponseList = overtimeResponse.payload
+            self.isLoading = false
+        })
+        .store(in: &cancellables)
+    }
+
         
     func getOvertimeByID(overtimeID: String){
         isLoading = true

@@ -35,7 +35,9 @@ struct Item: Codable {
 }
 
 struct AppUser: Codable {
-    let userID, fullName, className, email: String
+    let userID, fullName: String
+    let className: String?
+    let email: String
     let userInfo: UserInfor
 //    let createdAt, updatedAt: String
 

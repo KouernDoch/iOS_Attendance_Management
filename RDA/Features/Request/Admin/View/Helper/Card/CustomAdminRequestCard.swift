@@ -129,7 +129,7 @@ struct CustomAdminRequestCard<T: AllowedAdminViewModel>: View {
                     HStack{
                         Image(systemName: "gauge.with.needle")
                             .foregroundStyle(.secon)
-                        Text(languageManager.localizedString(forKey: durationText))
+                        Text(languageManager.localizedString(forKey: leaveID == "" ? time : durationText))
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                             .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     }
