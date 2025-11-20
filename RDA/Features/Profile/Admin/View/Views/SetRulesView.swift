@@ -89,7 +89,14 @@ struct RuleEditorScreen: View {
                     }
                 }
                 PrimaryButton(title: "Save rule", action: {
-                    
+//                    print("snc\(title)")
+//                    if title == "Permission Rule" {
+//                        print("Permission")
+//                    }else if title == "Attendance Rule"{
+//                        print("Attendace")
+//                    }else if title == "Overtime Rule"{
+//                        print("Overtime")
+//                    }
                 })
             }
             .padding()

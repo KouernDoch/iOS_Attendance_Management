@@ -63,9 +63,9 @@ struct PermissionDetailRequestView : View {
                     VStack(spacing: 18) {
                         CustomToolBarProfile(
                             geometry: geometry,
-                            fullname: permissionViewModel.permissionDetail?.appUser.fullName ?? "",
-                            studentClass: permissionViewModel.permissionDetail?.appUser.className ?? "",
-                            status: permissionViewModel.permissionDetail?.status ?? .pending, imageUrl: permissionViewModel.permissionDetail?.appUser.userInfo.imageURL ?? "")
+                            fullname: permissionViewModel.permissionDetail?.appUser?.fullName ?? "",
+                            studentClass: permissionViewModel.permissionDetail?.appUser?.className ?? "",
+                            status: permissionViewModel.permissionDetail?.status ?? .pending, imageUrl: permissionViewModel.permissionDetail?.appUser?.userInfo.imageURL ?? "")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Request Information"))

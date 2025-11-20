@@ -340,3 +340,14 @@
 "hours_ago" = "ម៉ោងមុន";
 "days_ago" = "ថ្ងៃមុន";
 "weeks_ago" = "សប្តាហ៍មុន";
+
+"confirm_check_in" = "បញ្ជាក់ការស្កេនចូល";
+"confirm_mark_checked_in" = "តើអ្នកប្រាកដថាចង់ផ្លាស់ប្តូរ Status អ្នកប្រើនេះថាបានស្កេនចូលរួចរាល់ហើយឬ?";
+"yes_check_in" = "បាទ/ចាស ចូល";
+"confirm_check_out" = "បញ្ជាក់ការចេញ";
+"confirm_mark_checked_out" = "តើអ្នកប្រាកដថាចង់ផ្លាស់ប្តូរ Status អ្នកប្រើនេះថាបានស្កេនចេញរួចរាល់ហើយឬ?";
+"yes_check_out" = "បាទ/ចាស ស្កេនចេញ";
+"check_in_updated_successfully" = "ការផ្លាស់ប្តូរ Status ថាបានស្កេនចូលដោយជោគជ័យ";
+"check_out_failed" = "ការផ្លាស់ប្តូរ Status ទៅជាបានស្កេនចេញបានបរាជ័យ";
+"check_out_updated_successfully" = "ការផ្លាស់ប្តូរ Status ថាបានស្កេនចេញដោយជោគជ័យ";
+"check_in_failed" = "ការផ្លាស់ប្តូរ Status ទៅជាបានស្កេនចូលបានបរាជ័យ";

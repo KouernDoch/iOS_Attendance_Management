@@ -21,9 +21,9 @@ final class UserService: UserServiceProtocol {
             type: AuthModel.self
         )
         Authentication.shared.setCredentials(
-            accessToken: response.payload.accessToken,
-            refreshToken: response.payload.refreshToken,
-            role: response.payload.role,
+            accessToken: response.payload?.accessToken,
+            refreshToken: response.payload?.refreshToken,
+            role: response.payload?.role,
             deviceID: deviceID,
             fcmToken: fcmToken
         )
@@ -49,12 +49,23 @@ final class UserService: UserServiceProtocol {
         )
     
         Authentication.shared.setCredentials(
-            accessToken: response.payload.accessToken,
-            refreshToken: response.payload.refreshToken,
-            role: response.payload.role,
+            accessToken: response.payload?.accessToken,
+            refreshToken: response.payload?.refreshToken,
+            role: response.payload?.role,
             deviceID: deviceID,
             fcmToken: fcmToken
         )
+        return response
+    }
+    
+    func refreshToken(refreshToken: String) async throws -> AuthModel{
+        let request = LogoutRequest(refreshToken: refreshToken)
+        let response = try await NetworkManager.shared.postData(
+            to: APIEndpoints.refreshToken,
+            body: request,
+            type: AuthModel.self
+        )
+        Authentication.shared.refreshToken(accessToken: response.payload?.accessToken ?? "", refreshToken: response.payload?.refreshToken ?? "")
         return response
     }
     

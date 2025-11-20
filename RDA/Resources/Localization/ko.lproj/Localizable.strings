@@ -325,3 +325,16 @@
 "days_ago" = "며칠 전";
 "weeks_ago" = "몇 주일 전에";
 
+
+"confirm_check_in" = "체크인 확인";
+
+"confirm_mark_checked_in" = "이 사용자를 체크인으로 표시하시겠습니까?";
+"yes_check_in" = "예, 체크인";
+"confirm_check_out" = "체크아웃 확인";
+"confirm_mark_checked_out" = "이 사용자를 체크아웃으로 표시하시겠습니까?";
+"yes_check_out" = "예, 체크아웃";
+"check_in_updated_successfully" = "체크인이 성공적으로 업데이트되었습니다";
+"check_out_failed" = "체크아웃 실패";
+"check_out_updated_successfully" = "체크아웃이 성공적으로 업데이트되었습니다";
+"check_in_failed" = "체크인 실패";
+
