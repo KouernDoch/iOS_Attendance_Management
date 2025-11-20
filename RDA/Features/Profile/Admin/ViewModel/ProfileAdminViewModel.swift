@@ -14,19 +14,30 @@ class ProfileAdminViewModel: ObservableObject {
         loadTask = Task {
             isLoading = true
             errorMessage = nil
+            user = nil
             
             do {
-                let response = try await UserService.shared.loadAdminProfile()
+                async let profileTask = UserService.shared.loadAdminProfile()
+                async let delayTask: () = Task.sleep(nanoseconds: 1_000_000_000)
                 
-                guard !Task.isCancelled else { return }
+                let (response, _) = try await (profileTask, delayTask)
+                
+                guard !Task.isCancelled else {
+                    isLoading = false
+                    return
+                }
                 
                 if response.status == "OK" {
                     user = response.payload
+                    errorMessage = nil
                 } else {
-                    errorMessage = "Failed to load profile"
+                    errorMessage = response.message ?? "Failed to load profile"
                 }
             } catch {
-                guard !Task.isCancelled else { return }
+                guard !Task.isCancelled else {
+                    isLoading = false
+                    return
+                }
                 errorMessage = error.localizedDescription
             }
             
@@ -34,5 +45,9 @@ class ProfileAdminViewModel: ObservableObject {
         }
         
         await loadTask?.value
+    }
+    func cancelLoading() {
+        loadTask?.cancel()
+        isLoading = false
     }
 }

@@ -92,6 +92,7 @@ struct EditorView: View {
                         choosingPhoto = false
                     }
                     await updateProfileViewModel.uploadProfileImage(image)
+                    await profileViewModel.loadAdminProfile()
                     if let errorMessage = updateProfileViewModel.errorMessage{
                         print("erorr: \(errorMessage)")
                     }
