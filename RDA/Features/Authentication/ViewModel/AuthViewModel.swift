@@ -102,8 +102,8 @@ final class AuthViewModel: ObservableObject {
             isLoading = true
             let response = try await UserService.shared.logout()
             if response?.status == "OK"{
-                Authentication.shared.clearCredentials()
                 UserService.shared.refreshFCMToken()
+                Authentication.shared.clearCredentials()
                 isLoading = false
                 isAuthenticated = false
                 currentUser = nil
@@ -112,12 +112,17 @@ final class AuthViewModel: ObservableObject {
                 errorMessage = nil
                 print("Logged out successfully")
                 print(" Logout successful")
+                UserService.shared.refreshFCMToken()
             }
         } catch {
             errorMessage = error.localizedDescription
             print(" Logout error:", errorMessage ?? "")
             NativeAlertManager.shared.showError(title: "can't_logout", message: error.localizedDescription)
             isLoading = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                Authentication.shared.clearCredentials()
+                UserService.shared.refreshFCMToken()
+            }
         }
         isLoading = false
     }

@@ -15,7 +15,7 @@ struct StaffOvertimePayload: Codable {
 struct StandbyInstructorOvertime: Codable {
     let standbyInstructorId: String
     let dutyDate: String
-    let instructor: OvertimeResponseCurrentUser?
+    let instructor: [StaffOvertimeDetailCurrentUser]?
     let startTime: String
     let endTime: String
     let objective,duration: String
@@ -24,8 +24,8 @@ struct StandbyInstructorOvertime: Codable {
     let isApproved: Bool
     let totalStudentOvertimes: Int
     let studentsWithOvertime: [StudentOvertime]
-    let createdAt: String
-    let updatedAt: String
+    let createdAt: String?
+    let updatedAt: String?
 }
 
 struct StudentOvertime: Codable {
@@ -38,8 +38,8 @@ struct StudentOvertime: Codable {
     let status: Status
     let isWeekday: Bool
     let currentUser: OvertimeResponseCurrentUser?
-    let createdAt: String
-    let updatedAt: String
+    let createdAt: String?
+    let updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case overtimeId, requestTime, startedTime, endedTime, objective, duration, status

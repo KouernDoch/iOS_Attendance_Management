@@ -139,9 +139,10 @@ class LocalNotificationManager {
     
     func scheduleReminders() {
         cancelNotifications()
-        
-        sentReminderCheckinNotification()
-        sentReminderCheckoutNotification()
+        if Authentication.shared.getRole() != "admin"{
+            sentReminderCheckinNotification()
+            sentReminderCheckoutNotification()
+        }
         print("📅 Reminders scheduled successfully!")
     }
     

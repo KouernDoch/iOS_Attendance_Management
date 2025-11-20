@@ -15,7 +15,7 @@ struct AdminProfilepayload: Codable {
 struct UserInfo: Codable {
     let role: String?
     let imageURL: String?
-    let phoneNumber, location, joined,university: String?
+    let phoneNumber, location, joined, university: String?
     
     enum CodingKeys: String, CodingKey {
         case role
@@ -24,5 +24,16 @@ struct UserInfo: Codable {
         case location
         case joined = "Joined"
         case university
+    }
+    
+    // Custom init to handle additional unknown properties gracefully
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        role = try container.decodeIfPresent(String.self, forKey: .role)
+        imageURL = try container.decodeIfPresent(String.self, forKey: .imageURL)
+        phoneNumber = try container.decodeIfPresent(String.self, forKey: .phoneNumber)
+        location = try container.decodeIfPresent(String.self, forKey: .location)
+        joined = try container.decodeIfPresent(String.self, forKey: .joined)
+        university = try container.decodeIfPresent(String.self, forKey: .university)
     }
 }

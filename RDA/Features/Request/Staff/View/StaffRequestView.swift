@@ -154,7 +154,7 @@ struct StaffRequestView : View {
                                             ForEach(items, id: \.standbyInstructorId) { item in
                                                 NavigationLink(
                                                     destination: StaffOvertimeDetailRequestView(
-                                                        role: item.instructor?.userInfo.role ?? "Unknown role",
+                                                        role: item.instructor?.first?.userInfo.role ?? "Unknown role",
                                                         overtimeId: item.standbyInstructorId,
                                                         staffOvertimeViewModel: staffOvertimeViewModel
                                                     )

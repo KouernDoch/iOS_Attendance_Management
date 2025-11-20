@@ -83,13 +83,18 @@ struct StaffOvertimeDetailRequestView : View {
 
     var overtimeId: String = ""
     @ObservedObject var staffOvertimeViewModel: StaffOvertimeViewModel
+    @StateObject var currentUserViewModel = ProfileAdminViewModel()
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack() {
                     VStack(spacing: 20) {
-                        CustomToolBarProfile(geometry: geometry, fullname: staffOvertimeViewModel.staffOvertimeDetailPayload?.instructor?.fullName ?? "Unknown User", studentClass: staffOvertimeViewModel.staffOvertimeDetailPayload?.instructor?.className ?? "Unknown Class", status: staffOvertimeViewModel.staffOvertimeDetailPayload?.status ?? .pending,
-                            imageUrl: staffOvertimeViewModel.staffOvertimeDetailPayload?.instructor?.userInfo.imageURL ?? "https://i.pinimg.com/736x/2f/28/02/2f2802ac78f91c507c6e9c4eab0aea9d.jpg"
+                        CustomToolBarProfile(
+                            geometry: geometry,
+                            fullname: currentUserViewModel.user?.fullName ?? "Unknown Username",
+                            studentClass: currentUserViewModel.user?.userInfo?.university ?? "Unknown Class",
+                            status: staffOvertimeViewModel.staffOvertimeDetailPayload?.status ?? .pending,
+                            imageUrl: currentUserViewModel.user?.userInfo?.imageURL ?? "https://i.pinimg.com/736x/75/0e/ca/750ecacc96fb4eeef7aaa03e7d7d3c2f.jpg"
                         )
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
@@ -168,7 +173,7 @@ struct StaffOvertimeDetailRequestView : View {
                                             dutyDate: selectedDate.toRequestDateStringFormat(),
                                             startTime: selectedStartTime.toRequestTimeString(),
                                             endTime: selectedEndTime.toRequestTimeString(),
-                                            objective: briefReason
+                                            objective: briefReason.trimmingCharacters(in: .whitespaces)
                                         )
                                         Task{
                                             await staffOvertimeViewModel.updateStaffOvertime(
@@ -176,7 +181,7 @@ struct StaffOvertimeDetailRequestView : View {
                                                 staffId: overtimeId
                                             )
                                             if staffOvertimeViewModel.isUpdateSuccess?.status == "OK"{
-                                                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                                                     dismiss()
                                                 }
                                             }
@@ -308,6 +313,7 @@ struct StaffOvertimeDetailRequestView : View {
             }
             .task {
                 await staffOvertimeViewModel.getStaffOvertimeById(staffId: overtimeId)
+                await currentUserViewModel.loadAdminProfile()
             }
         }
     }

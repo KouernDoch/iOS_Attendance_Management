@@ -123,18 +123,28 @@ struct StudentRequestView : View {
                                         }
                                     }
                                     if tabname == "Overtime" {
-                                        ForEach(overtimeViewModel.overtimeResponseList,id: \.overtimeID) { item in
-                                            NavigationLink(
-                                                destination: OvertimeDetailRequestView(role: role, overtimeId: item.overtimeID, overtimeViewModel: overtimeViewModel)
-                                            ) {
-                                                CustomRequestCard(
-                                                    title: "Overtime",
-                                                    desc: item.objective,
-                                                    date: item.requestTime,
-                                                    time: item.duration.formattedDuration(),
-                                                    status: .constant(item.status),
-                                                    isLoadingContent: overtimeViewModel.isLoading
-                                                )
+                                        if let items = overtimeViewModel.overtimeResponsePayload?.items {
+                                            if items.isEmpty {
+                                                Text("You don't have any overtime request")
+                                                    .foregroundStyle(.error)
+                                            }
+                                            ForEach(items,id: \.overtimeID) { item in
+                                                NavigationLink(
+                                                    destination: OvertimeDetailRequestView(
+                                                        role: role,
+                                                        overtimeId: item.overtimeID,
+                                                        overtimeViewModel: overtimeViewModel)
+                                                    
+                                                ) {
+                                                    CustomRequestCard(
+                                                        title: "Overtime",
+                                                        desc: item.objective,
+                                                        date: item.requestTime,
+                                                        time: item.duration.formattedDuration(),
+                                                        status: .constant(item.status),
+                                                        isLoadingContent: overtimeViewModel.isLoading
+                                                    )
+                                                }
                                             }
                                         }
                                     }

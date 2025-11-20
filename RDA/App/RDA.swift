@@ -17,6 +17,8 @@ struct RDA: App {
         }
     @State private var isSplash: Bool = true
     @StateObject var alert = NativeAlertManager.shared
+    
+    @Environment(\.scenePhase) var scenePhase
     var body: some Scene {
         WindowGroup {
             Group {
@@ -31,6 +33,13 @@ struct RDA: App {
                             UNUserNotificationCenter.current().delegate = appDelegate
                         }
                         .nativeAlert(alert: $alert.alert)
+                        .onChange(of: scenePhase){ oldPhase, newPhase in
+                            if newPhase == .active{
+                                Task{
+                                    await Authentication.shared.checkAndRefreshIfNeeded()
+                                }
+                            }
+                        }
                 } else {
                     WelcomeScreen()
                 }
