@@ -89,7 +89,7 @@ struct StudentAllTab: View {
                     case "LEAVE":
                         LeaveDetailRequestView(
                             role: UserRoles.student,
-                            leaveId: notification.notificationID,
+                            leaveId: notification.relatedEntityId,
                             leaveViewModel: leaveViewModel
                         )
                     case "PERMISSION":
