@@ -82,6 +82,7 @@ class PermissionViewModel : ObservableObject {
                 print("✅ Successfully get Permission data")
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
+                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(permissionDetailResponse.message)")
                 self?.isPostSuccess = true
             })
             .store(in: &cancellables)
@@ -131,6 +132,7 @@ class PermissionViewModel : ObservableObject {
                 print("✅ Successfully fetched \(permissionDetailResponse) items")
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
+                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(permissionDetailResponse.message)")
                 self?.isPostSuccess = true
             })
             .store(in: &cancellables)

@@ -21,13 +21,14 @@ struct FieldView: View {
                 HStack() {
                     Text(text)
                         .foregroundColor(.gra)
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                         Spacer()
                 }
                 .frame(maxWidth: .infinity)
-                .padding()
+                .padding(.vertical,16)
+                .padding(.horizontal)
                 .background(.thinMaterial)
-                .cornerRadius(15)
+                .cornerRadius(10)
                 
             }
         }

@@ -171,25 +171,7 @@ struct StaffRequestView : View {
                                 .padding(.vertical)
                                 .id(tabname)
                                 .id(refreshID)
-                                .overlay {
-                                    if permissionViewModel.isLoading {
-                                        ZStack {
-                                            Color.black.opacity(0.2)
-                                                .ignoresSafeArea()
-                                            
-                                            VStack(spacing: 12) {
-                                                ProgressView()
-                                                    .scaleEffect(1.5)
-                                                Text("Loading permissions...")
-                                                    .font(.headline)
-                                            }
-                                            .padding(24)
-                                            .background(Color(.systemBackground))
-                                            .cornerRadius(12)
-                                            .shadow(radius: 10)
-                                        }
-                                    }
-                                }
+                                
                                 .refreshable {
                                     permissionViewModel.refresh()
                                 }
@@ -225,25 +207,7 @@ struct StaffRequestView : View {
                     }
                 }
             }
-            .overlay(alignment: .center){
-                if leaveViewModel.isLoading {
-                    ZStack {
-                        Color.black.opacity(0.2)
-                            .ignoresSafeArea()
-                        
-                        VStack(spacing: 12) {
-                            ProgressView()
-                                .scaleEffect(1.5)
-                            Text("Loading leave requests...")
-                                .font(.headline)
-                        }
-                        .padding(24)
-                        .background(Color(.systemBackground))
-                        .cornerRadius(12)
-                        .shadow(radius: 10)
-                    }
-                }
-            }
+            
             .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
                 //                leaveViewModel.getAllLeaveRequest()
                 //                refreshID = UUID()

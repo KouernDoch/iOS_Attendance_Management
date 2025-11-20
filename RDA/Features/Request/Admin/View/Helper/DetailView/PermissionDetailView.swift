@@ -51,9 +51,9 @@ struct PermissionDetailView : View {
                             }
                             HStack{
                                 DurationLabel(duration: adminPermissionViewModel.adminPermissionDetailResponse?.categoryType ?? "", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
-//                                DateView(label: "Time", selectedDate: adminPermissionViewModel.adminPermissionDetailResponse?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
-                                FieldView(labelName: "Shift", text: adminPermissionViewModel.adminPermissionDetailResponse?.shift ?? "")
                             }
+                            FieldView(labelName: "Shift", text: adminPermissionViewModel.adminPermissionDetailResponse?.shift ?? "")
+                            
                             TextEditField(label: "Reason", briefReasonPlaceholder: adminPermissionViewModel.adminPermissionDetailResponse?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 170)
                         }
                         .padding()
