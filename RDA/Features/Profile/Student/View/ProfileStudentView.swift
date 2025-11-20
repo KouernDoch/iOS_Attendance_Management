@@ -9,7 +9,7 @@ struct ProfileStudentView: View{
     @StateObject private var auth = Authentication.shared
     @StateObject private var authViewModel = AuthViewModel()
     @StateObject private var alert = NativeAlertManager.shared
-    @StateObject private var adminProfileViewModel = ProfileAdminViewModel()
+    @EnvironmentObject private var profileViewModel: ProfileAdminViewModel
     
     @State private var isShowChangeLanguage: Bool = false
     @State private var isPushNotification: Bool = true
@@ -22,7 +22,8 @@ struct ProfileStudentView: View{
             ScrollView{
                 ZStack{
                     VStack(alignment: .leading){
-                        ProfileContent(adminProfileViewModel: adminProfileViewModel, role: .student)
+                        ProfileContent(role: .student)
+                            .environmentObject(profileViewModel)
                         SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
                         PolicySection(policyViewModel: policyViewModel)
                         PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
@@ -39,11 +40,10 @@ struct ProfileStudentView: View{
                 }
                 .scrollIndicators(.hidden)
                 .task {
-                    await adminProfileViewModel.loadAdminProfile()
                     await policyViewModel.getAllRule(role: "STUDENT")
                 }
                 .refreshable {
-                    await adminProfileViewModel.loadAdminProfile()
+                    await profileViewModel.loadAdminProfile()
                     await policyViewModel.getAllRule(role: "STUDENT")
                 }
                 if authViewModel.isLoading{

@@ -12,14 +12,14 @@ struct HeaderComponentView: View {
     
     @State var adminTitle = "welcom_back_admin"
     @State var adminSubtitle = "attendance_management_dashboard"
-    @StateObject var profile = ProfileAdminViewModel()
+    @EnvironmentObject var profileViewModel: ProfileAdminViewModel
     @State var showProfile: Bool = false
     
     @State var hasLoad = false
     var body: some View {
         HStack {
             HStack {
-                if profile.isLoading{
+                if profileViewModel.isLoading{
                     HStack{
                         SkeletonView(shape: Circle())
                             .frame(width: geometry.size.width * 0.13)
@@ -32,7 +32,7 @@ struct HeaderComponentView: View {
                                 .padding(.trailing, 120)
                         }
                     }
-                }else if let profile = profile.user{
+                }else if let profile = profileViewModel.user{
                     KFImageView(imageUrl: profile.userInfo?.imageURL ?? "", size: geometry.size.width * 0.13)
                         .onTapGesture {
                             showProfile = true
@@ -49,7 +49,7 @@ struct HeaderComponentView: View {
                                       size: geometry.size.width * 0.035))
                     }
                 }else{
-                    if let error = profile.errorMessage{
+                    if let error = profileViewModel.errorMessage{
                         Text("\(error)")
                     }
                 }
@@ -58,21 +58,26 @@ struct HeaderComponentView: View {
                 Group{
                     if userRoles == . admin {
                         ProfileAdminView()
+                        
                     }else if userRoles == .staff{
                         ProfileStaffView()
+                            .environmentObject(profileViewModel)
                     }else{
                         ProfileStudentView()
+                            .environmentObject(profileViewModel)
                     }
                 }
             })
-            .task {
-                if !networkMonitor.isConnected {
-                            showNoInternetSheet = true
-                            return
-                        }
-                if  !hasLoad{
-                    await profile.loadAdminProfile()
-                    hasLoad = true
+            .onAppear{
+                Task{
+                    if !networkMonitor.isConnected {
+                                showNoInternetSheet = true
+                                return
+                            }
+                    if  !profileViewModel.hasLoad{
+                        await profileViewModel.loadAdminProfile()
+                        profileViewModel.hasLoad = true
+                    }
                 }
             }
             .sheet(isPresented: $showNoInternetSheet) {

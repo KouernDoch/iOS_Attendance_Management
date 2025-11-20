@@ -3,7 +3,7 @@ struct ProfileAdminView: View{
     @Environment(\.colorScheme) var colorScheme
     
     @StateObject private var languageManager: LanguageManager = LanguageManager()
-    @StateObject private var adminProfileViewModel = ProfileAdminViewModel()
+    @EnvironmentObject var adminProfileViewModel: ProfileAdminViewModel
     @StateObject private var  policyViewModel = PolicyViewModel()
     @StateObject private var auth = Authentication.shared
     @StateObject private var alert = NativeAlertManager.shared
@@ -22,7 +22,8 @@ struct ProfileAdminView: View{
             ZStack{
                 ScrollView{
                     VStack(alignment: .leading){
-                        ProfileContent(adminProfileViewModel: adminProfileViewModel, role: .admin)
+                        ProfileContent(role: .admin)
+                            .environmentObject(adminProfileViewModel)
                         SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
                         FormDownloadExcell()
                             .padding(.bottom)

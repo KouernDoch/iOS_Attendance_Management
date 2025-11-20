@@ -4,6 +4,7 @@ struct CheckScreenWithRole: View {
     @Binding var selectedTab: Int
     @Binding var isUnlockBio: Bool
     @StateObject var overViewModel : OvertimeRequestViewModel
+    @EnvironmentObject var profileViewMode: ProfileAdminViewModel
     var role: UserRoles
     var body: some View {
         switch selectedTab {
@@ -18,6 +19,7 @@ struct CheckScreenWithRole: View {
         case 1:
             if role == .admin{
                 AdminAttendenceView()
+                    .environmentObject(profileViewMode)
             }else if(role == .student) {
                 StudentAttendenceView()
             } else {
@@ -34,10 +36,13 @@ struct CheckScreenWithRole: View {
         case 4:
             if role == . admin {
                 ProfileAdminView()
+                    .environmentObject(profileViewMode)
             }else if role == .staff{
                 ProfileStaffView()
+                    .environmentObject(profileViewMode)
             }else{
                 ProfileStudentView()
+                    .environmentObject(profileViewMode)
             }
         default:
             HomeView(isUnlocked: $isUnlockBio)
@@ -45,6 +50,6 @@ struct CheckScreenWithRole: View {
     }
 }
 #Preview{
-    ContentView()
+    ContentView(profileViewModel: ProfileAdminViewModel())
         .environmentObject(LanguageManager.shared)
 }

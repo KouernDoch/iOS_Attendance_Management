@@ -1,6 +1,6 @@
 import SwiftUI
 struct ProfileContent: View {
-    @ObservedObject var adminProfileViewModel: ProfileAdminViewModel
+    @EnvironmentObject var adminProfileViewModel: ProfileAdminViewModel
     var role: UserRoles
     var body: some View {
         VStack(alignment: .leading) {

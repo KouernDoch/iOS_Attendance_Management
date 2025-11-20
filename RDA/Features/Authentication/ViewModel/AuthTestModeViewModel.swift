@@ -106,7 +106,7 @@ final class AuthTestModeViewModel: ObservableObject {
 
             
             let user = try await UserService.shared.loginWithTestMode(email: email, password: password, deviceID: deviceID, fcmToken: FCMToken)
-            print("user: \(user.message)")
+//            print("user: \(user.message)")
             self.currentUser = user
             self.isAuthenticated = true
             self.errorMessage = nil
