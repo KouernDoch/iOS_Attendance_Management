@@ -69,19 +69,17 @@ final class NetworkManager {
 
         do {
             
-            
             let (data, response) = try await URLSession.shared.data(for: request)
             
             guard let httpResponse = response as? HTTPURLResponse else {
                 throw NetworkError.invalidResponse
             }
             
+            print("Status Code: \(httpResponse.statusCode)")
+            
             switch httpResponse.statusCode {
             case 200..<300:
                 if data.isEmpty {
-                    if let empty = EmptyResponse() as? T {
-                        return empty
-                    }
                     throw NetworkError.invalidResponse
                 }
                 do {
@@ -101,9 +99,12 @@ final class NetworkManager {
                 }
             case 401:
                 throw NetworkError.unauthorized
-                
+            case 409...:
+                NativeAlertManager.shared.showError(title: "Server Update.", message: "Our server is currently being updated. This may take a short moment. Thank you for your patience.")
+                throw NetworkError.custom("Server update.")
             default:
                 // Try decode custom API error
+                print("Status Code: \(httpResponse.statusCode)")
                 if let apiError = try? JSONDecoder().decode(ApiErrorResponse.self, from: data) {
                     throw NetworkError.custom(apiError.localizedDescription)
                 } else {
