@@ -15,16 +15,19 @@ class StandByInstructorViewModel: ObservableObject {
     
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
+    
     func fetchStandByInstructor() async {
         do{
             isLoading = true
-            let response = try await DashboardService.shared.getStandByInstructor()
-            standByInstructor = response
+            let response = try await DashboardService.shared.getAttendanceToday()
+//            let response = try await DashboardService.shared.getStandByInstructor()
+//            standByInstructor = response
             if response.status == "OK"{
-                standbyInstructorItem = response.payload
-                standbyInstructorItemWithStdent = response.payload.items.flatMap{
-                    $0.studentsWithOvertime
-                }
+//                standbyInstructorItem = response.payload
+//                standbyInstructorItemWithStdent = response.payload.items.flatMap{
+//                    $0.studentsWithOvertime
+//                }
+                print("Stand by instructor success")
                 isLoading = false
                 print(
                     "fetch standby instructor: ",

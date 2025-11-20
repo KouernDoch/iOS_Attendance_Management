@@ -1,87 +1,3 @@
-//import Foundation
-//import SwiftKeychainWrapper
-//
-//class Authentication: ObservableObject {
-//    
-//    struct Credentials {
-//        var accessToken: String?
-//        var refreshToken: String?
-//        var role: String?
-//        var deviceID: String?
-//        var fcmToken: String?
-//    }
-//    
-//    enum KeychainKey: String {
-//        case accessToken
-//        case refreshToken
-//        case role
-//        case deviceID
-//        case fcmToken
-//    }
-//    
-//    static let shared: Authentication = Authentication()
-//    private let keychain: KeychainWrapper = KeychainWrapper.standard
-//    
-//    @Published var loggedIn: Bool = false
-//    
-//    private init() {
-//        loggedIn = hasAccessToken()
-//    }
-//    
-//    func getCredentials() -> Credentials {
-//        return Credentials(
-//            accessToken: keychain.string(forKey: KeychainKey.accessToken.rawValue),
-//            refreshToken: keychain.string(forKey: KeychainKey.refreshToken.rawValue),
-//            role: keychain.string(forKey: KeychainKey.role.rawValue),
-//            deviceID: keychain.string(forKey: KeychainKey.deviceID.rawValue),
-//            fcmToken: keychain.string(forKey: KeychainKey.fcmToken.rawValue)
-//        )
-//    }
-//    
-//    func setCredentials(accessToken: String, refreshToken: String, role: String, deviceID: String, fcmToken: String) {
-//        keychain.set(accessToken, forKey: KeychainKey.accessToken.rawValue)
-//        keychain.set(refreshToken, forKey: KeychainKey.refreshToken.rawValue)
-//        keychain.set(role, forKey: KeychainKey.role.rawValue)
-//        keychain.set(deviceID, forKey: KeychainKey.role.rawValue)
-//        
-//        DispatchQueue.main.async {
-//            self.loggedIn = true
-//        }
-//    }
-//    
-//    func hasAccessToken() -> Bool {
-//        return getCredentials().accessToken != nil
-//    }
-//    
-//    func getAccessToken() -> String? {
-//        return getCredentials().accessToken
-//    }
-//
-//    func getRefreshToken() -> String? {
-//        return getCredentials().refreshToken
-//    }
-//    
-//    func getRole()-> String?{
-//        return getCredentials().role
-//    }
-//
-//    func logout() {
-//        KeychainWrapper.standard.removeObject(forKey: KeychainKey.accessToken.rawValue)
-//        KeychainWrapper.standard.removeObject(forKey: KeychainKey.refreshToken.rawValue)
-//        KeychainWrapper.standard.removeObject(forKey: KeychainKey.role.rawValue)
-//        KeychainWrapper.standard.removeObject(forKey: KeychainKey.deviceID.rawValue)
-//        KeychainWrapper.standard.removeObject(forKey: KeychainKey.fcmToken.rawValue)
-//        
-//        DispatchQueue.main.async {
-//            self.loggedIn = false
-//        }
-//    }
-//    
-//    func clearCredentials() {
-//        logout()
-//    }
-//    
-//}
 import Foundation
 import SwiftKeychainWrapper
 
@@ -109,7 +25,9 @@ class Authentication: ObservableObject {
     private var refreshTimer: Timer?
 
     @Published var loggedIn: Bool = false
-    private let tokenExpirationDays: Double = 0.000694444
+    
+    // Change this to 2 days (2880 minutes)
+    private let tokenExpirationMinutes: Double = 2 * 24 * 60 // 2 days = 2880 minutes
     
     private init() {
         loggedIn = hasAccessToken()
@@ -150,6 +68,7 @@ class Authentication: ObservableObject {
         if let fcmToken = fcmToken {
             keychain.set(fcmToken, forKey: KeychainKey.fcmToken.rawValue)
         }
+        
         setTokenExpirationDate()
                 
         DispatchQueue.main.async {
@@ -158,30 +77,56 @@ class Authentication: ObservableObject {
         }
     }
     
-    func refreshToken(accessToken: String, refreshToken: String){
-        KeychainWrapper.standard.set(accessToken, forKey: KeychainKey.accessToken.rawValue)
-        KeychainWrapper.standard.set(refreshToken, forKey: KeychainKey.refreshToken.rawValue)
+    func refreshToken(accessToken: String, refreshToken: String) {
+        keychain.set(accessToken, forKey: KeychainKey.accessToken.rawValue)
+        keychain.set(refreshToken, forKey: KeychainKey.refreshToken.rawValue)
+        setTokenExpirationDate() // IMPORTANT: Reset expiration to 1 minute from now
+        print("Tokens updated. Next refresh in \(tokenExpirationMinutes) minute(s)")
     }
     
     private func setTokenExpirationDate() {
-        let expirationDate = Date().addingTimeInterval(tokenExpirationDays * 24 * 60 * 60)
+        let expirationDate = Date().addingTimeInterval(tokenExpirationMinutes * 60)
         UserDefaults.standard.set(expirationDate, forKey: KeychainKey.tokenExpirationDate.rawValue)
+        print("Token will expire at: \(expirationDate)")
     }
     
     private func getTokenExpirationDate() -> Date? {
         return UserDefaults.standard.object(forKey: KeychainKey.tokenExpirationDate.rawValue) as? Date
     }
+    
+    // For 2 days: Check if token will expire within 1 hour
     func shouldRefreshToken() -> Bool {
         guard let expirationDate = getTokenExpirationDate() else {
+            print("No expiration date found, should refresh")
             return true
         }
         
         let timeUntilExpiration = expirationDate.timeIntervalSinceNow
-        let oneDayInSeconds: TimeInterval = 24 * 60 * 60
+        let bufferSeconds: TimeInterval = 60 * 60 // Refresh 1 hour before expiry
         
-        return timeUntilExpiration <= oneDayInSeconds
+        let shouldRefresh = timeUntilExpiration <= bufferSeconds
+        
+        print("Time until expiration: \(Int(timeUntilExpiration/3600))h, Buffer: \(Int(bufferSeconds/3600))h, Should refresh: \(shouldRefresh)")
+        
+        if shouldRefresh {
+            print("Token expires in \(Int(timeUntilExpiration/3600)) hours, WILL REFRESH NOW!")
+        } else {
+            print("Token is still valid for \(Int(timeUntilExpiration/3600)) more hours")
+        }
+        
+        return shouldRefresh
     }
+    
+    // FIXED: Return seconds until expiration for better testing visibility
+    func secondsUntilExpiration() -> Int? {
+        guard let expirationDate = getTokenExpirationDate() else {
+            return nil
+        }
         
+        let timeInterval = expirationDate.timeIntervalSinceNow
+        return Int(timeInterval)
+    }
+    
     func daysUntilExpiration() -> Int? {
         guard let expirationDate = getTokenExpirationDate() else {
             return nil
@@ -191,17 +136,25 @@ class Authentication: ObservableObject {
         return Int(timeInterval / (24 * 60 * 60))
     }
     
+    // FIXED: Check every 10 seconds (instead of 24 hours) for testing
     private func setupAutoRefresh() {
         refreshTimer?.invalidate()
         
+        print("Setting up auto-refresh...")
+        
+        // Check immediately if refresh is needed
         if shouldRefreshToken() {
             Task {
                 try? await refreshAccessToken()
             }
         }
         
-        refreshTimer = Timer.scheduledTimer(withTimeInterval: 24 * 60 * 60, repeats: true) { [weak self] _ in
+        // FIXED: Check every 10 seconds (for testing with 1 minute expiration)
+        // For production with 7 days, use: 24 * 60 * 60 (daily check)
+        refreshTimer = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in
             guard let self = self else { return }
+            
+            print("⏱️ Timer check: Should refresh? \(self.shouldRefreshToken())")
             
             if self.shouldRefreshToken() {
                 Task {
@@ -209,22 +162,29 @@ class Authentication: ObservableObject {
                 }
             }
         }
+        
+        print("Auto-refresh timer started (checking every 10 seconds)")
     }
     
     func refreshAccessToken() async throws {
         guard let currentRefreshToken = getRefreshToken() else {
+            print("No refresh token available")
             throw AuthenticationError.noRefreshToken
         }
         
+        print("🔄 Attempting to refresh token...")
+        
         do {
             let response = try await UserService.shared.refreshToken(refreshToken: currentRefreshToken)
-            if response.message == "OK"{
+            if response.message == "OK" {
                 print("Token refreshed successfully via service")
             }
         } catch {
+            print("Token refresh failed: \(error.localizedDescription)")
             if (error as NSError).code == 401 {
-                DispatchQueue.main.async { [self] in
-                    logout()
+                print("Refresh token expired, logging out...")
+                DispatchQueue.main.async {
+                    self.logout()
                 }
             }
             throw error
@@ -241,8 +201,6 @@ class Authentication: ObservableObject {
             }
         }
     }
-
-    
     
     func hasAccessToken() -> Bool {
         getCredentials().accessToken != nil
@@ -261,11 +219,18 @@ class Authentication: ObservableObject {
     }
 
     func logout() {
+        print("Logging out and clearing all credentials...")
+        
+        // clean time
+        refreshTimer?.invalidate()
+        refreshTimer = nil
+        
         KeychainWrapper.standard.removeObject(forKey: KeychainKey.accessToken.rawValue)
         KeychainWrapper.standard.removeObject(forKey: KeychainKey.refreshToken.rawValue)
         KeychainWrapper.standard.removeObject(forKey: KeychainKey.role.rawValue)
         KeychainWrapper.standard.removeObject(forKey: KeychainKey.deviceID.rawValue)
         KeychainWrapper.standard.removeObject(forKey: KeychainKey.fcmToken.rawValue)
+        UserDefaults.standard.removeObject(forKey: KeychainKey.tokenExpirationDate.rawValue)
         
         DispatchQueue.main.async {
             self.loggedIn = false
@@ -276,7 +241,6 @@ class Authentication: ObservableObject {
         logout()
     }
 }
-
 
 enum AuthenticationError: LocalizedError {
     case noRefreshToken
@@ -303,4 +267,5 @@ enum AuthenticationError: LocalizedError {
         }
     }
 }
+
 extension Authentication: @unchecked Sendable {}

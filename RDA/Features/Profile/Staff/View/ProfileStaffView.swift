@@ -33,11 +33,6 @@ struct ProfileStaffView: View{
                         })
                         .padding(.bottom)
                         .padding(.top, 8)
-                        Button("refresh token"){
-                            Task {
-                                try? await auth.refreshAccessToken()
-                            }
-                        }
                     }
                     .padding(.horizontal)
                 }
