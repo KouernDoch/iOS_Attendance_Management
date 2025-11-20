@@ -31,7 +31,7 @@ class StandByInstructorViewModel: ObservableObject {
                 isLoading = false
                 print(
                     "fetch standby instructor: ",
-                    response.payload.items[28].studentsWithOvertime
+//                    response.payload.items[28].studentsWithOvertime
                 )
             }
         }catch{
