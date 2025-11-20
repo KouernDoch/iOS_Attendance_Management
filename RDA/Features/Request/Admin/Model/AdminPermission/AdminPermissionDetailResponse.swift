@@ -16,7 +16,7 @@ struct AdminPermissionDetail: Codable {
     let categoryType, requestDate, requestTime, shift: String
     let reason: String
     var status: Status
-    let createdAt, updatedAt: String
+    let createdAt, updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case permissionID = "permissionId"

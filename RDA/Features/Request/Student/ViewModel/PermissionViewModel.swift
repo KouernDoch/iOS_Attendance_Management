@@ -30,11 +30,11 @@ class PermissionViewModel : ObservableObject {
     @Published var shiftType: ShiftType = .defaultValue
     @Published var briefReason: String = ""
 
-    func getRequestPermission() {
+    func getRequestPermission(month: String?) {
         isLoading = true
         errorMessage = nil
         
-        service.getAllOwnPermission()
+        service.getAllOwnPermission(page: 1, size: 10, month: month)
             .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {

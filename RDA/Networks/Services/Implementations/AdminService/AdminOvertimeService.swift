@@ -182,9 +182,26 @@ class AdminOvertimeService {
                 print("📡 Response status code: \(response.statusCode)")
                 
                 guard (200...299).contains(response.statusCode) else {
-                    if let jsonString = String(data: result.data, encoding: .utf8) {
-                        print("❌ Error response: \(jsonString)")
+                    // Try to decode the error JSON
+                    do {
+                        let decoder = JSONDecoder()
+                        let errorResp = try decoder.decode(ErrorResponse.self, from: result.data)
+                        // Extract just the user-friendly message
+                        let message = errorResp.errors.errorMessage
+                        
+                        print("❌ Error message: \(message)")
+                        NativeAlertManager.shared.showError(title: "Error", message: message)
+                        
+                    } catch {
+                        // If decoding fails, fallback to showing the full JSON for debugging
+                        if let jsonString = String(data: result.data, encoding: .utf8) {
+                            print("❌ Error response (undecodable): \(jsonString)")
+                            NativeAlertManager.shared.showError(title: "Error", message: jsonString)
+                        } else {
+                            NativeAlertManager.shared.showError(title: "Error", message: "Unknown error")
+                        }
                     }
+                    
                     throw URLError(.badServerResponse)
                 }
                 
@@ -238,9 +255,26 @@ class AdminOvertimeService {
                 print("📡 Response status code: \(response.statusCode)")
                 
                 guard (200...299).contains(response.statusCode) else {
-                    if let jsonString = String(data: result.data, encoding: .utf8) {
-                        print("❌ Error response: \(jsonString)")
+                    // Try to decode the error JSON
+                    do {
+                        let decoder = JSONDecoder()
+                        let errorResp = try decoder.decode(ErrorResponse.self, from: result.data)
+                        // Extract just the user-friendly message
+                        let message = errorResp.errors.errorMessage
+                        
+                        print("❌ Error message: \(message)")
+                        NativeAlertManager.shared.showError(title: "Error", message: message)
+                        
+                    } catch {
+                        // If decoding fails, fallback to showing the full JSON for debugging
+                        if let jsonString = String(data: result.data, encoding: .utf8) {
+                            print("❌ Error response (undecodable): \(jsonString)")
+                            NativeAlertManager.shared.showError(title: "Error", message: jsonString)
+                        } else {
+                            NativeAlertManager.shared.showError(title: "Error", message: "Unknown error")
+                        }
                     }
+                    
                     throw URLError(.badServerResponse)
                 }
                 

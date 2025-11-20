@@ -125,7 +125,7 @@ struct PermissionDetailRequestView : View {
                                     DateView(label: "Time", selectedDate: permissionViewModel.permissionDetail?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
                                 }
                             }
-                            
+                            DurationLabel(duration: permissionViewModel.permissionDetail?.categoryType ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
                             HStack{
                                 if isEdit {
                                     VStack(alignment: .leading){
@@ -143,7 +143,7 @@ struct PermissionDetailRequestView : View {
                                 } else {
                                     FieldView(labelName: "Shift", text: permissionViewModel.permissionDetail?.shift ?? "")
 //                                    DateView(label: "Time", selectedDate: permissionViewModel.permissionDetail?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
-                                    DurationLabel(duration: permissionViewModel.permissionDetail?.categoryType ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
+                                    
                                 }
                             }
                             HStack{

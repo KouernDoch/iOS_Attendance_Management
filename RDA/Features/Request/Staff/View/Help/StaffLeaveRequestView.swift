@@ -124,7 +124,9 @@ struct StaffLeaveRequestView: View {
                             endedDate: leaveViewModel.endDate.toRequestDateStringFormat(),
                             reason: leaveViewModel.briefReason)
                         leaveViewModel.postLeaveRequest(categoryType: leaveViewModel.category, shiftType: leaveViewModel.shiftType, leaveRequest: leaveRequest)
-                        dismiss()
+                        if leaveViewModel.leaveRequestResponse?.status == ""{
+                            dismiss()
+                        }
                     }
                     
                     Spacer()

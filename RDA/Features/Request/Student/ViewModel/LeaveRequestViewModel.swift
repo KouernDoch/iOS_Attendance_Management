@@ -33,9 +33,9 @@ class LeaveRequestViewModel: ObservableObject {
     @Published var shiftType: ShiftType = .defaultValue
     @Published var briefReason: String = ""
     
-    func getAllLeaveRequest() {
+    func getAllLeaveRequest(month: String?) {
         isLoading = true
-        service.getAllOwnLeaveRequest()
+        service.getAllOwnLeaveRequest(page: 1, size: 2, month: month)
             .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
@@ -103,7 +103,9 @@ class LeaveRequestViewModel: ObservableObject {
             }, receiveValue: { [weak self] leaveDetailResponse in
                 print("\(leaveDetailResponse.message)")
                 self?.leaveRequestDetailResponse = leaveDetailResponse.payload
-                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(leaveDetailResponse.message)")
+                if leaveDetailResponse.status == "201" {
+                    NativeAlertManager.shared.showSuccess(title: "Success", message: "\(leaveDetailResponse.message)")
+                }
                 self?.isPostSuccess = true
             })
             .store(in: &cancellables)
