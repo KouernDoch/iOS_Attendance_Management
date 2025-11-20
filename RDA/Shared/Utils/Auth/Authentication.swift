@@ -150,6 +150,11 @@ class Authentication: ObservableObject {
         }
     }
     
+    func refreshToken(accessToken: String, refreshToken: String){
+        KeychainWrapper.standard.set(accessToken, forKey: KeychainKey.accessToken.rawValue)
+        KeychainWrapper.standard.set(refreshToken, forKey: KeychainKey.refreshToken.rawValue)
+    }
+    
     func hasAccessToken() -> Bool {
         getCredentials().accessToken != nil
     }

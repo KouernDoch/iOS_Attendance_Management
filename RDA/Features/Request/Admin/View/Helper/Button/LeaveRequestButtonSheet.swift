@@ -315,7 +315,7 @@ struct LeaveRequestButtonSheet: View {
                 )
                 
                 Button(action: {
-                    adminLeaveViewModel.getAllRequestLeave(roleType: (selectedRole?.rawValue.uppercased() ?? ""), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
+                    adminLeaveViewModel.getAllRequestLeave(roleType: (selectedRole?.rawValue.uppercased() ?? ""), startDate: selectedStartDate?.toRequestDateStringFormat(), endDate: selectedEndDate?.toRequestDateStringFormat(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
                     dismiss()
                 }) {
                     Text(languageManager.localizedString(forKey: "apply_filters"))

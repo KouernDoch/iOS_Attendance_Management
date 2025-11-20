@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import PhotosUI
 import UIKit
 
@@ -49,7 +50,7 @@ struct EditorView: View {
         }
         .shadow(radius: 2)
         .fullScreenCover(isPresented: $isSeePicture){
-            PreviewProfilePicture(imageURL: imageUrl)
+            PreviewProfilePicture(imageURL: imageUrl, updateProfileViewModel: updateProfileViewModel)
         }
         .sheet(isPresented: $choosingPhoto){
             VStack(alignment: .leading, spacing: 16){
@@ -101,10 +102,6 @@ struct EditorView: View {
         }
     }
 }
-#Preview{
-    PreviewProfilePicture()
-        .environmentObject(LanguageManager.shared)
-}
 
 
 struct PreviewProfilePicture: View {
@@ -119,6 +116,8 @@ struct PreviewProfilePicture: View {
     
     private let minScale: CGFloat = 1.0
     private let maxScale: CGFloat = 4.0
+    
+    @ObservedObject  var updateProfileViewModel: UploadFileImageViewModel
     
     var body: some View {
         VStack{
@@ -140,10 +139,11 @@ struct PreviewProfilePicture: View {
             .animation(.easeInOut(duration: 0.2), value: scale)
             
             Spacer()
+
             
             HStack{
                 KFImageView(
-                    imageUrl: imageURL == "" ? "http://96.9.81.187:9091/api/v1/files/preview-file/670f6152-05ea-49bd-a4e8-af4282c22cd7.jpg" : imageURL,
+                    imageUrl: (updateProfileViewModel.urlImage != nil ? updateProfileViewModel.urlImage : imageURL) ?? "http://96.9.81.187:9091/api/v1/files/preview-file/670f6152-05ea-49bd-a4e8-af4282c22cd7.jpg",
                     cornerRadius: 0,
                     fillContainer: true
                 )
