@@ -10,6 +10,14 @@ struct StandbyInstructorResponse: Codable {
 
 struct StandbyInstructorResponsePayload: Codable {
     let items: [StandbyInstructorItem]
+    let pagination: PaginationInfo?
+}
+
+struct PaginationInfo: Codable {
+    let totalElements: Int
+    let currentPage: Int
+    let pageSize: Int
+    let totalPages: Int
 }
 
 // MARK: - Standby Instructor Item
@@ -18,11 +26,12 @@ struct StandbyInstructorItem: Codable, Identifiable {
     
     let standbyInstructorId: String
     let dutyDate: String
-    let instructor: StandbyInstructorResponseInstructor
+    let instructor: [StandbyInstructorResponseInstructor]
     let startTime: String
     let endTime: String
     let isWeekday: Bool
     let status: String
+    let isApproved: Bool
     let totalStudentOvertimes: Int
     let studentsWithOvertime: [StandbyInstructorResponseStudentOvertime]
     let createdAt: String
@@ -34,7 +43,10 @@ struct StandbyInstructorResponseInstructor: Codable {
     let userId: String
     let fullName: String?
     let email: String
+    let className: String?
     let userInfo: UserInfo
+    let createdAt: String
+    let updatedAt: String
 }
 
 // MARK: - Student Overtime
