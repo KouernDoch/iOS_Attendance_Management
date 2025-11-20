@@ -109,7 +109,8 @@ struct StudentRequestView : View {
                                                     desc: item.objective,
                                                     date: item.requestTime,
                                                     time: item.duration.formattedDuration(),
-                                                    status: .constant(item.status)
+                                                    status: .constant(item.status),
+                                                    isLoadingContent: overtimeViewModel.isLoading
                                                 )
                                             }
                                         }
@@ -165,9 +166,9 @@ struct StudentRequestView : View {
                 if tabname == "Permission"{
                     permissionViewModel.getRequestPermission()
                 }
-            }
-            .task{
-                await overtimeViewModel.getMyOvertime()
+                if tabname == "Overtime"{
+                    Task { await overtimeViewModel.getMyOvertime() }
+                }
             }
             .refreshable {
                 await overtimeViewModel.getMyOvertime()

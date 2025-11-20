@@ -19,6 +19,7 @@ class AdminAttendanceViewModel: ObservableObject {
     @Published var actionSuccessMessage: String?
     
     private let alertManager = NativeAlertManager.shared
+
     
     init() {}
     
@@ -64,10 +65,10 @@ class AdminAttendanceViewModel: ObservableObject {
     
     func showCheckInConfirmation(userId: String, attendanceID: String) {
         alertManager.showConfirmation(
-            title: "Confirm Check-In",
-            message: "Are you sure you want to mark this user as checked in?",
-            confirmTitle: "Yes, Check In",
-            cancelTitle: "Cancel",
+            title: "confirm_check_in",
+            message:  "confirm_mark_checked_in",
+            confirmTitle: "yes_check_in",
+            cancelTitle: "cancel",
             confirmAction: {
                 Task {
                     await self.swipeForUpdateCheckIn(userId, attendanceID)
@@ -81,10 +82,10 @@ class AdminAttendanceViewModel: ObservableObject {
     
     func showCheckOutConfirmation(userId: String, attendanceID: String) {
         alertManager.showConfirmation(
-            title: "Confirm Check-Out",
-            message: "Are you sure you want to mark this user as checked out?",
-            confirmTitle: "Yes, Check Out",
-            cancelTitle: "Cancel",
+            title: "confirm_check_out",
+            message: "confirm_mark_checked_out",
+            confirmTitle: "yes_check_out",
+            cancelTitle: "cancel",
             confirmAction: {
                 Task {
                     await self.swipeForUpdateCheckOut(userId, attendanceID)
@@ -106,18 +107,18 @@ class AdminAttendanceViewModel: ObservableObject {
             actionSuccessMessage = response.error
             
             alertManager.showSuccess(
-                title: "Success",
-                message: response.error ?? "Check-in updated successfully",
-                buttonTitle: "OK"
+                title: "success",
+                message: response.error ?? "check_in_updated_successfully",
+                buttonTitle: "ok"
             )
             
             await allAttendance()
         } catch {
             actionError = error.localizedDescription
             alertManager.showError(
-                title: "Check-In Failed",
+                title: "check_in_failed",
                 message: error.localizedDescription,
-                buttonTitle: "OK"
+                buttonTitle: "ok"
             )
         }
         
@@ -134,16 +135,16 @@ class AdminAttendanceViewModel: ObservableObject {
             actionSuccessMessage = response.error
             
             alertManager.showSuccess(
-                title: "Success",
-                message: response.error ?? "Check-out updated successfully",
-                buttonTitle: "OK"
+                title: "success",
+                message: response.error ?? "check_out_updated_successfully",
+                buttonTitle: "ok"
             )
             
             await allAttendance()
         } catch {
             actionError = error.localizedDescription
             alertManager.showError(
-                title: "Check-Out Failed",
+                title: "check_out_failed",
                 message: error.localizedDescription,
                 buttonTitle: "OK"
             )

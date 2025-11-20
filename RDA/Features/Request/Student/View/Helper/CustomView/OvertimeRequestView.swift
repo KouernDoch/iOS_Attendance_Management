@@ -155,9 +155,7 @@ struct OvertimeRequestView: View {
                     Task{
                         await overViewModel.createOvertime(requestBody: request)
                         if overViewModel.isCreateSuccess?.status == "CREATED" {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                                dismiss()
-                            }
+                            dismiss()
                         }
                     }
                 }

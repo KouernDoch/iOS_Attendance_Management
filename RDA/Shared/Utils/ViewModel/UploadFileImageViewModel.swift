@@ -6,6 +6,7 @@ final class UploadFileImageViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var successMessage: String?
     @Published var user: AdminProfileModel?
+    @Published var urlImage: String?
 
     func uploadProfileImage(_ image: UIImage) async {
         isLoading = true
@@ -33,6 +34,7 @@ final class UploadFileImageViewModel: ObservableObject {
             )
             
             self.user = response
+            self.urlImage = response.payload?.userInfo?.imageURL
             self.successMessage = "Profile updated successfully!"
             print("Profile updated with image URL: \(imageUrl)")
             
