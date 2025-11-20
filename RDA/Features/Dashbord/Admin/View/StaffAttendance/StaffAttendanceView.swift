@@ -7,8 +7,8 @@ struct StaffAttendanceView: View {
     @StateObject var adminStatisticViewModel = AdminStatisticViewModel()
     
 //    @State private var staffCount: Int = 23
-    
-//    var maxStaff: Int = 23
+
+//    var maxStaff: Int = 23 
     var progressColor: Color = Color(red: 123/255, green: 221/255, blue: 123/255)
     
     var geo: GeometryProxy
@@ -56,10 +56,11 @@ struct StaffAttendanceView: View {
 }
 
 #Preview {
-    ContentView()
-        .environmentObject(LanguageManager.shared)
+//    ContentView()
+//        .environmentObject(LanguageManager.shared)
     
-//    GeometryReader {geo in
-//        StaffAttendanceView(geo: geo)
-//    }
+    GeometryReader {geo in
+        StaffAttendanceView(geo: geo)
+            .environmentObject(LanguageManager.shared)
+    }
 }

@@ -96,7 +96,7 @@ struct StaffAllTab: View {
                     case "LEAVE":
                         LeaveDetailRequestView(
                             role: UserRoles.staff,
-                            leaveId: notification.notificationID,
+                            leaveId: notification.relatedEntityId,
                             leaveViewModel: leaveViewModel
                         )
                     case "PERMISSION":

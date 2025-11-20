@@ -27,7 +27,7 @@ struct ExtraActivityCardView: View {
                     ForEach(item, id: \.standbyInstructorId) { activity in
                         extraActivityCardView(
                             date: activity.dutyDate,
-                            instructorName: activity.instructor.fullName ?? "Unknown",
+                            instructorName: activity.instructor.first?.fullName ?? "Unknown",
                             attendee: activity.totalStudentOvertimes,
                             overtimeType: activity.isWeekday,
                             geo: geo,

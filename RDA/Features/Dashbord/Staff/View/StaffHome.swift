@@ -7,12 +7,13 @@ struct StaffHome: View {
     @EnvironmentObject var languageManager: LanguageManager
     @State private var isVerified = false
     @State private var showSuccessMessage = false
-    @AppStorage("check") private var currentAction: ActionType = .checkIn
+    @State private var currentAction: ActionType = .checkIn
     @State private var swipeOffset: CGFloat = 0
     
     @StateObject var attendanceStaffViewModel = StaffAttendaceViewModel()
     @StateObject var checkinCheckoutViewModel = CheckinCheckoutViewModel()
-
+    @StateObject var attendanceStudentViewModel = AttenanceStudentViewModel()
+    
     @State private var checkInTime: String? = nil
     @State private var checkOutTime: String? = nil
     @State var role: UserRoles = .student
@@ -169,14 +170,25 @@ struct StaffHome: View {
                     SuccessView(currentAction: currentAction, onDone: handleDone)
                 }
             }
+            .onChange(of: isUnlocked) { oldValue, newValue in
+                if newValue == true {
+                    isUnlock = true
+                    isClose = false
+                }
+            }
             .onAppear {
                 Task{
                     await checkinCheckoutViewModel.getAttendanceToday()
+                    if ((checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn) != nil) {
+                        currentAction = .checkOut
+                    } else {
+                        currentAction = .checkIn
+                    }
                 }
             }
-            .onChange(of: currentAction){
-                currentAction = currentAction == .checkIn ? .checkOut : .checkOut
-            }
+//            .onChange(of: currentAction){
+//                currentAction = currentAction == .checkIn ? .checkOut : .checkOut
+//            }
         }
     }
             
@@ -185,29 +197,31 @@ struct StaffHome: View {
                 swipeOffset = 250
                 if showSuccessMessage == false {
                     swipeOffset = 0
+                    isClose = true
                 }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                withAnimation {
-                    if currentAction == .checkIn {
-                        Task{
-                            await checkinCheckoutViewModel.checkin()
-                        }
-                        if checkinCheckoutViewModel.isSuccess{
-                            showSuccessMessage = true
-//                            attendanceStaffViewModel.checkOutTime = Date()
-                        }
-                    } else {
-                        Task{
-                            await checkinCheckoutViewModel.checkout()
-                        }
-                        if checkinCheckoutViewModel.isSuccess{
-                            showSuccessMessage = true
-//                            attendanceStaffViewModel.checkOutTime = Date()
-                        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            withAnimation {
+                if currentAction == .checkIn {
+                    Task{
+                        await checkinCheckoutViewModel.checkin()
+                    }
+                    if checkinCheckoutViewModel.isSuccess{
+                        showSuccessMessage = true
+                        attendanceStudentViewModel.checkInTime = Date()
+                    }
+                } else {
+                    Task{
+                        await checkinCheckoutViewModel.checkout()
+                    }
+                    if checkinCheckoutViewModel.isSuccess{
+                        showSuccessMessage = true
+                        attendanceStudentViewModel.checkOutTime = Date()
                     }
                 }
             }
+        }
+
         }
         private func handleDone() {
             withAnimation {

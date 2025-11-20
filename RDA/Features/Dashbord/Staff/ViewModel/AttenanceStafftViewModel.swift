@@ -1,0 +1,5 @@
+import Foundation
+class AttenanceStafftViewModel: ObservableObject{
+    @Published var checkInTime: Date? = nil
+    @Published var checkOutTime: Date? = nil
+}
