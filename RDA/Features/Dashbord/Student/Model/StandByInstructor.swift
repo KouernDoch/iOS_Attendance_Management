@@ -45,8 +45,8 @@ struct StandbyInstructorResponseInstructor: Codable {
     let email: String
     let className: String?
     let userInfo: UserInfo
-    let createdAt: String
-    let updatedAt: String
+    let createdAt: String?
+    let updatedAt: String?
 }
 
 // MARK: - Student Overtime
@@ -70,8 +70,8 @@ struct StandbyInstructorResponseCurrentUser: Codable {
     let fullName: String
     let email: String
     let userInfo: UserInfo
-    let createdAt: String
-    let updatedAt: String
+    let createdAt: String?
+    let updatedAt: String?
 }
 
 
@@ -90,7 +90,7 @@ struct InstructorResponsePayload: Codable {
     let status: String
     let totalStudentOvertimes: Int
     let studentsWithOvertime: [StandbyInstructorResponseStudentOvertime]
-    let createdAt, updatedAt: String
+    let createdAt, updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case standbyInstructorID = "standbyInstructorId"

@@ -26,6 +26,10 @@ class StandByInstructorViewModel: ObservableObject {
                     $0.studentsWithOvertime
                 }
                 isLoading = false
+                print(
+                    "fetch standby instructor: ",
+                    response.payload.items[28].studentsWithOvertime
+                )
             }
         }catch{
             errorMessage = error.localizedDescription
