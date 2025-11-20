@@ -87,7 +87,9 @@ enum AttendanceStatus: String, CaseIterable, Codable, Hashable {
         let normalizedStatus = status.uppercased().trimmingCharacters(in: .whitespaces)
         
         switch normalizedStatus {
-        case "ON_TIME", "CHECK_IN", "CHECKIN", "ON TIME":
+        case "ON_TIME" :
+            self = isCheckOut ? .checkOut : .checkIn
+        case "CHECK_IN", "CHECKIN", "ON TIME":
             self = .checkIn
         case "LATE", "LATE_CHECK_IN", "LATECHECKIN", "LATE CHECK IN":
             self = .lateCheckIn
