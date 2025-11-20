@@ -35,7 +35,7 @@ class StaffPermissionViewModel : ObservableObject {
     @Published var shiftType: ShiftType = .defaultValue
     @Published var briefReason: String = ""
     
-    func getRequestPermission() {
+    func getRequestPermission(month: String?) {
         currentPage = 1
         permissionResponseList = []
         canLoadMore = true
@@ -44,7 +44,7 @@ class StaffPermissionViewModel : ObservableObject {
         isLoading = true
         errorMessage = nil
         
-        service.getAllOwnPermission(page: currentPage, size: pageSize)
+        service.getAllOwnPermission(page: currentPage, size: pageSize, month: month)
             .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
@@ -68,7 +68,7 @@ class StaffPermissionViewModel : ObservableObject {
     }
         
       
-    func loadMoreIfNeeded(currentItem item: Item) {
+    func loadMoreIfNeeded(currentItem item: Item, month: String?) {
         
         guard !isCurrentlyLoadingMore else { return }
         
@@ -82,10 +82,10 @@ class StaffPermissionViewModel : ObservableObject {
             return
         }
         
-        loadMore()
+        loadMore(month: month)
     }
         
-    private func loadMore() {
+    private func loadMore(month: String?) {
         
         guard !isLoadingMore && !isCurrentlyLoadingMore && canLoadMore else {
             print("⚠️ Cannot load more: isLoadingMore=\(isLoadingMore), isCurrentlyLoadingMore=\(isCurrentlyLoadingMore), canLoadMore=\(canLoadMore)")
@@ -98,7 +98,7 @@ class StaffPermissionViewModel : ObservableObject {
         
         print("📥 Loading page \(currentPage)...")
         
-        service.getAllOwnPermission(page: currentPage, size: pageSize)
+        service.getAllOwnPermission(page: currentPage, size: pageSize, month: month)
             .delay(for: .milliseconds(1000), scheduler: DispatchQueue.main)
             .sink(receiveCompletion: { [weak self] completion in
                 
@@ -127,7 +127,7 @@ class StaffPermissionViewModel : ObservableObject {
     }
         
     func refresh() {
-        getRequestPermission()
+        getRequestPermission(month: "")
     }
 
     

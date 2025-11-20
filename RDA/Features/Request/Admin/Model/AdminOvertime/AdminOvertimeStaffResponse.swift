@@ -1,7 +1,12 @@
-//
-//  AdminOvertimeStaffResponse.swift
-//  RDA
-//
-//  Created by Eang Kimlong on 11/19/25.
-//
 
+
+import Foundation
+struct AdminOvertimeStaffResponse: Codable {
+    let message, status, requestedTime: String
+    let payload: AdminOvertimeStaffPayload
+}
+
+struct AdminOvertimeStaffPayload: Codable {
+    let items: [AdminOTPayload]
+    let pagination: Pagination
+}

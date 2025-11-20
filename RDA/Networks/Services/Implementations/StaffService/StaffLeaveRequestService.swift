@@ -12,8 +12,8 @@ class StaffLeaveRequestService {
     private let cancellables = Set<AnyCancellable>()
     let token = Authentication.shared.getAccessToken()
     
-    func getAllOwnLeaveRequest() -> AnyPublisher<StaffLeaveResponse, Error> {
-        let url = URL(string: "\(baseURL)/leave/my-leave-request")!
+    func getAllOwnLeaveRequest(page: Int?, size: Int?, month: String?) -> AnyPublisher<StaffLeaveResponse, Error> {
+        let url = URL(string: "\(baseURL)/leave/my-leave-request?page=\(page ?? 1)&size=\(size ?? 10)&month=\(month ?? "")")!
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "accept")

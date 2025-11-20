@@ -44,7 +44,11 @@ struct StaffProgressBarView: View {
                 
                 Capsule()
                     .fill(progressColor)
-                    .frame(width: geo.size.width * progress, height: geo.size.width * 0.02)
+                    .frame(
+                        width: count > 0 ? geo.size.width / CGFloat(count) : 0,
+//                        width: geo.size.width * progress,
+                        height: geo.size.width * 0.02
+                    )
                     .animation(.easeInOut(duration: 0.8), value: count)
             }
         }

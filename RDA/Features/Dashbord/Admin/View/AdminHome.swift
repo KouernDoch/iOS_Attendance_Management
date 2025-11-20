@@ -10,10 +10,11 @@ struct HomeView: View {
     @State var isSelected: Bool = false
     
     @StateObject var adminStatisticViewModel = AdminStatisticViewModel()
+    @StateObject var todayRequestPerViewModel = TodayRequestPerViewModel()
+    @StateObject var adminPermissionViewModel: AdminPermissionViewModel = AdminPermissionViewModel()
     
 //    let filterOptions: [String] = ["PVH", "KPS", "BTB", "PP", "SR"]
     @State var selectedFilters: Set<String> = []
-    
     
     var body: some View {
         GeometryReader{ geo in
@@ -24,6 +25,7 @@ struct HomeView: View {
                         Color(colorScheme == .light ? Color.background : Color.clear)
                             .ignoresSafeArea(.all)
                         
+// ------------------------- MARK: - Today Student Attendance -------------------------
                         VStack(alignment: .leading, spacing: 16){
                             HStack{
                                 Text(LanguageManager.shared.localizedString(forKey: "today_students_attendance"))
@@ -32,16 +34,6 @@ struct HomeView: View {
                                 
                                 Menu(content: {
                                     ForEach(adminStatisticViewModel.classes, id: \.self) { classs in
-//                                        Button(action: {
-//                                            if selectedFilters.contains(classs) {
-//                                                selectedFilters.remove(classs)
-//                                            } else {
-//                                                selectedFilters.insert(classs)
-//                                            }
-//                                        }, label: {
-//                                            Image(systemName: selectedFilters.contains(item) ? "checkmark.square.fill" : "square")
-//                                            Text(item)
-//                                        })
                                         Button(action: {
                                             if selectedFilters.contains(classs) {
                                                 selectedFilters.remove(classs)
@@ -52,9 +44,6 @@ struct HomeView: View {
                                             Image(systemName: selectedFilters.contains(classs) ? "checkmark.square.fill" : "square")
                                             Text(classs)
                                         })
-//                                        Button(classs) {
-//                                            adminStatisticViewModel.selectedClass = classs
-//                                        }
                                     }
                                 }, label: {
                                     Image(systemName: "slider.horizontal.3")
@@ -65,26 +54,26 @@ struct HomeView: View {
                                 })
                             }
                             .padding(.top)
-
+                            
                             AdminMultiGaugeView(geo: geo)
                             
-                            // today staff attendance
+// ------------------------- MARK: - Today Staff Attendance -------------------------
                             VStack (alignment: .leading){
                                 Text(languageManager.localizedString(forKey: "today_staff_attendance"))
                                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                     .padding(.leading)
                                 Grid (alignment: .topLeading, horizontalSpacing: 16){
                                     GridRow{
-                                        // today staff attendance attitute
                                         StaffAttendanceView(geo: geo)
                                             .overlay(
                                                 RoundedRectangle(cornerRadius: 10)
                                                     .stroke(Color.gray.opacity(0.3), lineWidth: 1)
                                             )
                                         
-                                        // today staff attendance progress bar
                                         Grid (alignment: .topLeading, verticalSpacing: 16){
                                             GridRow{
+//                                                StaffLateView(geo: geo)
+                                                
                                                 StaffProgressBarView(
                                                     title: languageManager.localizedString(forKey: "late"),
                                                     maxCount: adminStatisticViewModel.adminStatisticModelAdminStats?.totalStaff ?? 0,
@@ -116,12 +105,34 @@ struct HomeView: View {
                                     }
                                 }
                             }
-                            // today request permission
+                            
+// ------------------------- MARK: - Today Request Permision -------------------------
                             VStack (alignment: .leading){
                                 Text(languageManager.localizedString(forKey: "today_request_permission"))
                                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 VStack (spacing: 15){
-                                    RequestPermissionCardView(geo: geo, role: .admin)
+                                    ForEach(todayRequestPerViewModel.todayRequestPerModelItem, id: \.permissionId){ permission in
+                                        VStack{                                            
+                                            NavigationLink(
+                                                destination: PermissionDetailView(
+                                                    role: .admin,
+                                                    permissionId: permission.permissionId,
+                                                    adminPermissionViewModel: adminPermissionViewModel
+                                                )
+                                            ) {
+                                                RequestPermissionCardView(
+                                                    geo: geo,
+                                                    role: .admin,
+                                                    permission: permission
+                                                )
+//                                    ExtraActivityCardView(geo: geo, id: "",overViewModel: overViewModel)
+                                            }
+                                        }
+                                    }
+                                }
+                                .padding(.bottom)
+                                .task {
+                                    await todayRequestPerViewModel.fetchTodayRequestPermission(page: 1, size: 10)
                                 }
                                 
                             }
@@ -138,7 +149,7 @@ struct HomeView: View {
 }
 
 #Preview {
-    HomeView(isUnlocked: .constant(true))
-//    ContentView()
+//    HomeView(isUnlocked: .constant(true))
+    ContentView()
         .environmentObject(LanguageManager.shared)
 }

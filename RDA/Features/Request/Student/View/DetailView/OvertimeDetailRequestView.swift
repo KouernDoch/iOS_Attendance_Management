@@ -183,12 +183,9 @@ struct OvertimeDetailRequestView : View {
                                                 requestBody: request,
                                                 overtimeId: overtimeId
                                             )
-                                            if overtimeViewModel.isUpdateSuccess?.status == "OK"{
-                                                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                                                    dismiss()
-                                                }
+                                            if overtimeViewModel.isUpdateSuccess?.status == "OK" {
+                                                dismiss()
                                             }
-                                            dismiss()
                                         }
                                     }
                                 }

@@ -3,7 +3,7 @@ import Foundation
 
 struct OvertimeDetailResponse: Codable {
     let message, status, requestedTime: String
-    let payload: OvertimeDetailPayload
+    let payload: OvertimeDetailPayload?
 }
 
 struct OvertimeDetailPayload: Codable {
@@ -23,7 +23,7 @@ struct OvertimeDetailPayload: Codable {
 
 struct InstructorStandby: Codable {
     let standbyInstructorID, dutyDate: String
-    let instructor: InstructorStudentStandby
+    let instructor: [InstructorStudentStandby]
     let startTime, endTime: String
     let isApproved: Bool
 
@@ -35,5 +35,5 @@ struct InstructorStandby: Codable {
 
 
 struct InstructorStudentStandby: Codable {
-    let fullName: String?
+    let fullName,className: String?
 }
