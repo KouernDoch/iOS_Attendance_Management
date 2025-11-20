@@ -58,6 +58,17 @@ final class UserService: UserServiceProtocol {
         return response
     }
     
+    func refreshToken(refreshToken: String) async throws -> AuthModel{
+        let request = LogoutRequest(refreshToken: refreshToken)
+        let response = try await NetworkManager.shared.postData(
+            to: APIEndpoints.refreshToken,
+            body: request,
+            type: AuthModel.self
+        )
+        Authentication.shared.refreshToken(accessToken: response.payload.accessToken, refreshToken: response.payload.refreshToken)
+        return response
+    }
+    
     func logout() async throws -> LogoutModel? {
         let refreshToken = Authentication.shared.getCredentials().refreshToken ?? ""
         let logoutRequest = LogoutRequest(refreshToken: refreshToken)
