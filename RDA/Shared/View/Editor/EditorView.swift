@@ -50,7 +50,8 @@ struct EditorView: View {
         }
         .shadow(radius: 2)
         .fullScreenCover(isPresented: $isSeePicture){
-            PreviewProfilePicture(imageURL: imageUrl, updateProfileViewModel: updateProfileViewModel)
+            PreviewProfilePicture(imageURL: imageUrl)
+                .environmentObject(updateProfileViewModel)
         }
         .sheet(isPresented: $choosingPhoto){
             VStack(alignment: .leading, spacing: 16){
@@ -59,6 +60,7 @@ struct EditorView: View {
                 }
                 .fullScreenCover(isPresented: $showingCamera, content: {
                     CameraView(image: $selectImage)
+                        .environmentObject(updateProfileViewModel)
                         .onDisappear {
                             choosingPhoto = false
                         }
@@ -117,7 +119,7 @@ struct PreviewProfilePicture: View {
     private let minScale: CGFloat = 1.0
     private let maxScale: CGFloat = 4.0
     
-    @ObservedObject  var updateProfileViewModel: UploadFileImageViewModel
+    @EnvironmentObject  var updateProfileViewModel: UploadFileImageViewModel
     
     var body: some View {
         VStack{
@@ -222,7 +224,7 @@ struct PreviewProfilePicture: View {
 }
 
 struct CameraView: UIViewControllerRepresentable {
-    @StateObject var updateProfileViewModel: UploadFileImageViewModel = UploadFileImageViewModel()
+    @EnvironmentObject var updateProfileViewModel: UploadFileImageViewModel
     @Binding var image: UIImage?
     @Environment(\.presentationMode) var presentationMode
 
