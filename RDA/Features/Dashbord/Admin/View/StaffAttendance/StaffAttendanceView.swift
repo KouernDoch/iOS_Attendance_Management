@@ -43,7 +43,7 @@ struct StaffAttendanceView: View {
         .padding(.horizontal, geo.size.width * 0.06)
         .foregroundColor(progressColor)
         .offset(y: geo.size.width * 0.02)
-        .frame(maxWidth: .infinity, maxHeight: geo.size.width * 0.45)
+        .frame(maxWidth: .infinity, maxHeight: geo.size.width * 0.46)
         .background(
             RoundedRectangle(cornerRadius: 12)
                 .fill(Color.whi)
