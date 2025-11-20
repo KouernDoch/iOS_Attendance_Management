@@ -15,7 +15,7 @@ struct AdminOvertimeResponse: Codable {
 
 struct AdminOTPayload: Codable {
     let standbyInstructorID, dutyDate: String
-    let instructor: AdminOTInstructor
+    let instructor: [AdminOTInstructor]
     let startTime, endTime: String
     let isWeekday: Bool
     let status: Status
@@ -32,7 +32,8 @@ struct AdminOTPayload: Codable {
 
 
 struct AdminOTInstructor: Codable {
-    let userID, fullName, email, className: String
+    let userID, fullName, email: String
+    let className: String?
     let userInfo: AdminOTInstructorUserInfo
     let createdAt, updatedAt: String
 

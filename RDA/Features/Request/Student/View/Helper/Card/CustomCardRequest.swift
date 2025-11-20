@@ -21,6 +21,7 @@ struct CustomRequestCard: View {
     var date: String = "10 Dec 2025"
     var time: String = "2-hours"
     @Binding var status : Status
+    var isLoadingContent: Bool = false
     @State private var showStatusPopup = false
     var color: Color {
         switch status {
@@ -77,57 +78,86 @@ struct CustomRequestCard: View {
         HStack(spacing: 0){
             VStack(alignment: .leading, spacing: 15){
                 VStack(alignment: .leading, spacing: 15){
-                    HStack(alignment: .top){
-                        Text(languageManager.localizedString(forKey: title))
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                            .foregroundStyle(.blac)
-                            .bold()
-                        Spacer()
-                        Button(action:{
-//                            if(status == .pending) {
-//                                showStatusPopup = true
-//                            }
-                        }){
-                            Text(languageManager.localizedString(forKey: status.rawValue))
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                                .foregroundStyle(color)
-                                .padding(5)
-                                .padding(.horizontal,3)
-                                .overlay{
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .fill(color.opacity(0.1))
-                                        .stroke(Color(color), lineWidth: 1)
-                                }
-                        }
+                    if isLoadingContent {
+                        SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
+                            .frame(height: 18)
                         
+                        SkeletonView(shape: RoundedRectangle(cornerRadius: 10))
+                            .frame(width: 90, height: 24)
+                            .padding(.top, 4)
+                    } else {
+                        HStack(alignment: .top){
+                            Text(languageManager.localizedString(forKey: title))
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundStyle(.blac)
+                                .bold()
+                            Spacer()
+                            Button(action:{
+    //                            if(status == .pending) {
+    //                                showStatusPopup = true
+    //                            }
+                            }){
+                                Text(languageManager.localizedString(forKey: status.rawValue))
+                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                    .foregroundStyle(color)
+                                    .padding(5)
+                                    .padding(.horizontal,3)
+                                    .overlay{
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .fill(color.opacity(0.1))
+                                            .stroke(Color(color), lineWidth: 1)
+                                    }
+                            }
+                            
+                        }
                     }
                     
-                    Text(languageManager.localizedString(forKey: desc))
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                        .foregroundStyle(colorScheme == .dark ? .white : .gray)
-                        .lineLimit(1)
-                }
-                HStack{
-                    HStack{
-                        Image(systemName: "calendar")
-                            .foregroundStyle(.secon)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                            .fontWeight(.medium)
-                        Text(languageManager.localizedString(forKey: formattedDate(from: date)))
+                    if isLoadingContent {
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
+                                .frame(height: 14)
+                                .padding(.top, 10)
+                    } else {
+                        Text(languageManager.localizedString(forKey: desc))
+                            .font(.custom(languageManager.getFont(),
+                                          size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                             .foregroundStyle(colorScheme == .dark ? .white : .gray)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                    }
-                    HStack{
-                        Image(systemName: iconUrl)
-                            .foregroundStyle(.secon)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                            .fontWeight(.medium)
-                        Text(languageManager.localizedString(forKey: (iconUrl == "calendar") ? formattedDate(from: time): formattedTime))
-                            .foregroundStyle(colorScheme == .dark ? .white : .gray)
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                            .lineLimit(1)
                     }
                 }
-                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
+                
+                if isLoadingContent {
+                        HStack(spacing: 12) {
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
+                                .frame(width: 100, height: 12)
+
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
+                                .frame(width: 80, height: 12)
+                        }
+                        .padding(.top, 5)
+                } else {
+                    HStack{
+                        HStack{
+                            Image(systemName: "calendar")
+                                .foregroundStyle(.secon)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                .fontWeight(.medium)
+                            Text(languageManager.localizedString(forKey: formattedDate(from: date)))
+                                .foregroundStyle(colorScheme == .dark ? .white : .gray)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        }
+                        HStack{
+                            Image(systemName: iconUrl)
+                                .foregroundStyle(.secon)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                .fontWeight(.medium)
+                            Text(languageManager.localizedString(forKey: (iconUrl == "calendar") ? formattedDate(from: time): formattedTime))
+                                .foregroundStyle(colorScheme == .dark ? .white : .gray)
+                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        }
+                    }
+                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
+                }
+
             }
             .padding()
             .padding(.leading, 10)
@@ -136,10 +166,16 @@ struct CustomRequestCard: View {
                 ZStack(alignment: .leading){
                     RoundedRectangle(cornerRadius: 14)
                         .fill(Color(colorScheme == .dark ? .black : .white))
-                    Rectangle()
-                        .fill(color)
-                        .frame(width: 14)
-                        .clipShape(.rect(topLeadingRadius: 14, bottomLeadingRadius: 14))
+                    if isLoadingContent {
+                        SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
+                            .frame(width: 14)
+                            .clipShape(.rect(topLeadingRadius: 14, bottomLeadingRadius: 14))
+                    }else {
+                        Rectangle()
+                            .fill(color)
+                            .frame(width: 14)
+                            .clipShape(.rect(topLeadingRadius: 14, bottomLeadingRadius: 14))
+                    }
                 }
             )
             .clipShape(RoundedRectangle(cornerRadius: 14))

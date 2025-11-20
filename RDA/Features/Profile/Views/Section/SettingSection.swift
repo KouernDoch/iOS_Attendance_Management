@@ -19,8 +19,9 @@ struct SettingSection: View {
             languageButton
             changePasswordLink
             appearanceButton
-            pinCodeLink
-            
+            if Authentication.shared.getRole() != "admin"{
+                pinCodeLink
+            }
             if authViewModel.getUserRole() == .admin {
                 locationLink
             }

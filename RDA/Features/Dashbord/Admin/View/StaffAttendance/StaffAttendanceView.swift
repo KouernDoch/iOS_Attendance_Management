@@ -40,9 +40,10 @@ struct StaffAttendanceView: View {
                 .font(.custom(languageManager.getFont(), size: geo.size.width * 0.05))
                 .padding(.top, geo.size.width * 0.21)
         }
-        .padding(.horizontal)
+        .padding(.horizontal, geo.size.width * 0.06)
         .foregroundColor(progressColor)
-        .frame(maxWidth: .infinity, maxHeight: geo.size.width * 0.49)
+        .offset(y: geo.size.width * 0.02)
+        .frame(maxWidth: .infinity, maxHeight: geo.size.width * 0.45)
         .background(
             RoundedRectangle(cornerRadius: 12)
                 .fill(Color.whi)

@@ -57,8 +57,8 @@ class StaffPermissionService {
 //            .eraseToAnyPublisher()
 //    }
     
-    func getAllOwnPermission(page: Int, size: Int) -> AnyPublisher<StaffPermissionResponse, Error> {
-        let url = URL(string: "\(APIEndpoints.baseURL)/permission/my-permission?page=\(page)&size=\(size)")!
+    func getAllOwnPermission(page: Int, size: Int, month: String?) -> AnyPublisher<StaffPermissionResponse, Error> {
+        let url = URL(string: "\(APIEndpoints.baseURL)/permission/my-permission?page=\(page)&size=\(size)&month=\(month ?? "")")!
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "accept")
