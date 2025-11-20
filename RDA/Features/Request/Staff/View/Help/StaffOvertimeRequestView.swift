@@ -160,9 +160,8 @@ struct StaffOvertimeRequestView: View {
                     
                     Task {
                         await staffOvertimeViewModel.createStaffOvertime(requestBody: request)
-
                         if staffOvertimeViewModel.isCreateSuccess?.status == "CREATED" {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                                 dismiss()
                             }
                         }

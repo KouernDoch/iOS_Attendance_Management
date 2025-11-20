@@ -15,6 +15,7 @@ struct HeaderComponentView: View {
     @StateObject var profile = ProfileAdminViewModel()
     @State var showProfile: Bool = false
     
+    @State var hasLoad = false
     var body: some View {
         HStack {
             HStack {
@@ -69,7 +70,10 @@ struct HeaderComponentView: View {
                             showNoInternetSheet = true
                             return
                         }
-                await profile.loadAdminProfile()
+                if  !hasLoad{
+                    await profile.loadAdminProfile()
+                    hasLoad = true
+                }
             }
             .sheet(isPresented: $showNoInternetSheet) {
                 NoInternetSheetView(

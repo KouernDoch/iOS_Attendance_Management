@@ -71,7 +71,8 @@ class AdminPermissionViewModel : ObservableObject, AllowedAdminViewModel {
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] permissionResponse in
-                print("✅ Successfully  \(permissionResponse.message)")
+                //print("✅ Successfully  \(permissionResponse.message)")
+                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(permissionResponse.message)")
                 if(permissionResponse.status == "OK"){
                     self?.isUpdateStatusSuccess = true
                 }

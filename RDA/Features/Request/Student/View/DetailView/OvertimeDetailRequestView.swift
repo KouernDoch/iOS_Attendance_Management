@@ -93,7 +93,7 @@ struct OvertimeDetailRequestView : View {
 
     var overtimeId: String = ""
     @ObservedObject var overtimeViewModel: OvertimeRequestViewModel
-    @StateObject var alert = NativeAlertManager.shared
+    @StateObject var alertManager = NativeAlertManager.shared
     
     var body: some View {
         GeometryReader { geometry in
@@ -176,7 +176,7 @@ struct OvertimeDetailRequestView : View {
                                             requestDate: selectedDate.toRequestDateStringFormat(),
                                             startedTime: selectedStartTime.toRequestTimeString(),
                                             endedTime: selectedEndTime.toRequestTimeString(),
-                                            objective: briefReason
+                                            objective: briefReason.trimmingCharacters(in: .whitespaces)
                                         )
                                         Task{
                                             await overtimeViewModel.updateOvertime(
@@ -184,7 +184,9 @@ struct OvertimeDetailRequestView : View {
                                                 overtimeId: overtimeId
                                             )
                                             if overtimeViewModel.isUpdateSuccess?.status == "OK" {
-                                                dismiss()
+                                                DispatchQueue.main.asyncAfter(wallDeadline: .now() + 0.5){
+                                                    dismiss()
+                                                }
                                             }
                                         }
                                     }
@@ -273,15 +275,18 @@ struct OvertimeDetailRequestView : View {
                                         }
                                     }
                                     Button(action:{
-                                        alert.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_delete_overtime"), message: LanguageManager.shared.localizedString(forKey: "this_will_delete_the_overtime_record"), confirmTitle: languageManager.localizedString(forKey: "ok"), cancelTitle: languageManager.localizedString(forKey: "cancel"), confirmAction: {
-                                            Task{
-                                                await overtimeViewModel.deleteOvertime(overtimeId: overtimeId)
-                                                dismiss()
-                                                isDelete = true
-                                                isEdit = false
-                                                showPicker = false
-                                            }
-                                        })
+                                        showPicker = false
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                                            alertManager.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_delete_overtime"), message: LanguageManager.shared.localizedString(forKey: "this_will_delete_the_overtime_record"), confirmTitle: languageManager.localizedString(forKey: "ok"), cancelTitle: languageManager.localizedString(forKey: "cancel"), confirmAction: {
+                                                Task{
+                                                    await overtimeViewModel.deleteOvertime(overtimeId: overtimeId)
+                                                    dismiss()
+                                                    isDelete = true
+                                                    isEdit = false
+                                                    showPicker = false
+                                                }
+                                            })
+                                        }
                                     }){
                                         HStack{
                                             Image(systemName: "trash")

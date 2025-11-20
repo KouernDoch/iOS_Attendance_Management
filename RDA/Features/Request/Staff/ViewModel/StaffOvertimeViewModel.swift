@@ -68,7 +68,9 @@ class StaffOvertimeViewModel: ObservableObject {
     func createStaffOvertime(requestBody: CreateStaffOvertimeRequest) async {
         isLoading = true
         defer {isLoading = false}
+        
         self.isCreateSuccess = nil
+        
         do{
             let response = try await StaffOvertimeService.shared.createStaffOvertime(requestBody: requestBody)
             self.isCreateSuccess = response
@@ -92,6 +94,7 @@ class StaffOvertimeViewModel: ObservableObject {
         defer {isLoading = false}
         
         self.isUpdateSuccess = nil
+        
         do{
             let response = try await StaffOvertimeService.shared.updateStaffOvertime(requestBody: requestBody, staffId: staffId)
             self.isUpdateSuccess = response

@@ -27,7 +27,7 @@ struct OvertimeResponseCurrentUser: Codable {
     let userID, fullName, email: String
     let className: String?
     let userInfo: UserInfo
-    let createdAt, updatedAt: String
+    let createdAt, updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case userID = "userId"

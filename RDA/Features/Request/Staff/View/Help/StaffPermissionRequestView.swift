@@ -140,7 +140,6 @@ struct StaffPermissionRequestView: View {
                             shiftType: permissionViewModel.shiftType,
                             permissionRequest: permissionRequest
                         )
-                        dismiss()
                     }
                 }
                 .padding(.top, -15)

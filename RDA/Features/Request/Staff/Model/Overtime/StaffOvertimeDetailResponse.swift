@@ -7,7 +7,7 @@ struct StaffOvertimeDetailResponse: Codable {
 
 struct StaffOvertimeDetailPayload: Codable {
     let standbyInstructorID, dutyDate: String
-    let instructor: OvertimeResponseCurrentUser?
+    let instructor: [StaffOvertimeDetailCurrentUser]?
     let startTime, endTime: String
     let isWeekday: Bool
     let status: Status
@@ -21,6 +21,31 @@ struct StaffOvertimeDetailPayload: Codable {
         case standbyInstructorID = "standbyInstructorId"
         case dutyDate, instructor, startTime, endTime, status, isApproved, duration, objective, totalStudentOvertimes, studentsWithOvertime, createdAt, updatedAt
         case isWeekday = "isWeekday"
+    }
+}
+
+struct StaffOvertimeDetailCurrentUser: Codable{
+    let userID, fullName, email: String
+    let className: String?
+    let userInfo: StaffOvertimeDetailUserInfo
+    let createdAt, updatedAt: String?
+
+    enum CodingKeys: String, CodingKey {
+        case userID = "userId"
+        case fullName, email, className, userInfo ,createdAt, updatedAt
+    }
+    
+}
+
+struct StaffOvertimeDetailUserInfo: Codable {
+    let role: String?
+    let imageURL: String?
+    let university: String?
+
+    enum CodingKeys: String, CodingKey {
+        case role
+        case imageURL = "image_url"
+        case university
     }
 }
 

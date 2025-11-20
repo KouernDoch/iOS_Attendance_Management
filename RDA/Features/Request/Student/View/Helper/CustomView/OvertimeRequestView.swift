@@ -150,12 +150,14 @@ struct OvertimeRequestView: View {
                         requestDate: selectedDate.toRequestDateStringFormat(),
                         startedTime: selectedStartTime.toRequestTimeString(),
                         endedTime: selectedEndTime.toRequestTimeString(),
-                        objective: briefReason
+                        objective: briefReason.trimmingCharacters(in: .whitespaces)
                     )
                     Task{
                         await overViewModel.createOvertime(requestBody: request)
                         if overViewModel.isCreateSuccess?.status == "CREATED" {
-                            dismiss()
+                            DispatchQueue.main.asyncAfter(wallDeadline: .now() + 0.5) {
+                                dismiss()
+                            }
                         }
                     }
                 }

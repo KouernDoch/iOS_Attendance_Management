@@ -36,7 +36,7 @@ class AdminLeaveRequestViewModel : ObservableObject, AllowedAdminViewModel {
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] permissionResponse in
-                print("✅ Successfully fetched \(permissionResponse.payload.count) items")
+               
                 self?.adminLeaveRequestResponse = permissionResponse
                 self?.adminLeaveRequestListResponse = permissionResponse.payload
             })
@@ -54,7 +54,7 @@ class AdminLeaveRequestViewModel : ObservableObject, AllowedAdminViewModel {
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] leaveDetailResponse in
-                print("✅ Successfully fetched \(leaveDetailResponse) items")
+               
                 self?.adminLeaveDetailResponse = leaveDetailResponse.payload
             })
             .store(in: &cancellables)
@@ -73,6 +73,7 @@ class AdminLeaveRequestViewModel : ObservableObject, AllowedAdminViewModel {
                 }
             }, receiveValue: { permissionResponse in
                 print("✅ Successfully  \(permissionResponse.message)")
+                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(permissionResponse.message)")
                 if(permissionResponse.status == "OK"){
                     self.isUpdateSuccess = true
                 }
