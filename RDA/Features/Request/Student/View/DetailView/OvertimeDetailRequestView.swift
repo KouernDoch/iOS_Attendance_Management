@@ -176,7 +176,7 @@ struct OvertimeDetailRequestView : View {
                                             requestDate: selectedDate.toRequestDateStringFormat(),
                                             startedTime: selectedStartTime.toRequestTimeString(),
                                             endedTime: selectedEndTime.toRequestTimeString(),
-                                            objective: briefReason
+                                            objective: briefReason.trimmingCharacters(in: .whitespaces)
                                         )
                                         Task{
                                             await overtimeViewModel.updateOvertime(
@@ -184,7 +184,9 @@ struct OvertimeDetailRequestView : View {
                                                 overtimeId: overtimeId
                                             )
                                             if overtimeViewModel.isUpdateSuccess?.status == "OK" {
-                                                dismiss()
+                                                DispatchQueue.main.asyncAfter(wallDeadline: .now() + 0.5){
+                                                    dismiss()
+                                                }
                                             }
                                         }
                                     }

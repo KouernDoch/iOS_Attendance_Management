@@ -14,7 +14,7 @@ struct CreateStaffOvertimeResponse: Codable {
 
 struct CreateStaffOvertimePayload: Codable {
     let standbyInstructorID, dutyDate: String
-    let instructor: OvertimeResponseCurrentUser?
+    let instructor: [StaffOvertimeDetailCurrentUser]?
     let startTime, endTime: String
     let isWeekday: Bool
     let status: Status

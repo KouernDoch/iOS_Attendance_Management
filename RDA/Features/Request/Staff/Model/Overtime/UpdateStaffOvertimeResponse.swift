@@ -13,14 +13,14 @@ struct UpdateStaffOvertimeResponse: Codable {
 
 struct UpdateStaffOvertimePayload: Codable {
     let standbyInstructorID, dutyDate: String
-    let instructor: OvertimeResponseCurrentUser?
+    let instructor: [StaffOvertimeDetailCurrentUser]?
     let startTime, endTime: String
     let isWeekday: Bool
     let status: Status
     let isApproved: Bool
     let duration, objective: String
     let totalStudentOvertimes: Int
-    let studentsWithOvertime: [StudentOvertime?]
+    let studentsWithOvertime: [StudentOvertime]?
     let createdAt, updatedAt: String
 
     enum CodingKeys: String, CodingKey {

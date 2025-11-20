@@ -74,7 +74,9 @@ class OvertimeRequestViewModel: ObservableObject{
     func createOvertime(requestBody: CreateOvertimeRequestResponse) async {
         isLoading = true
         defer { isLoading = false }
+        
         self.isCreateSuccess = nil
+        
         do {
             let response = try await OvertimeService.shared.createOvertime(requestBody: requestBody)
             self.isCreateSuccess = response
