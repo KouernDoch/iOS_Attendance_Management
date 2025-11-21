@@ -46,8 +46,7 @@ struct ProfileAdminView: View{
                                     Image(systemName: "figure.run")
                                     Text("Please wait..")
                                 }
-                                .foregroundStyle(Color.prime)
-                            }
+                    }
                     .controlSize(.regular)
                     .tint(Color.prime)
                 }
