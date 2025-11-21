@@ -55,7 +55,7 @@ struct PermissionDetailRequestView : View {
     var status : Status = .pending
     var permissionId: String = ""
     @ObservedObject var permissionViewModel: PermissionViewModel
-    var isNotication: Bool = false
+    var isNotification: Bool = false
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
@@ -212,7 +212,7 @@ struct PermissionDetailRequestView : View {
                             .font(.headline)
                             .foregroundStyle(.black)
                     }
-                    if(!isNotication){
+                    if(!isNotification){
                         if(status == .pending){
                             ToolbarItem(placement: .navigationBarTrailing) {
                                 VStack{

@@ -35,7 +35,7 @@ struct StaffLeaveDetailRequestView: View {
     
     var leaveId: String = ""
     @ObservedObject var leaveViewModel: StaffLeaveRequestViewModel
-    var isNotication: Bool = false
+    var isNotification: Bool = false
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
@@ -177,7 +177,7 @@ struct StaffLeaveDetailRequestView: View {
                             .foregroundStyle(.black)
                     }
                     
-                    if (!isNotication){
+                    if (!isNotification){
                         
                         
                         if(status == .pending){
