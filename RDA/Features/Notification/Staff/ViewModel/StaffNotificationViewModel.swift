@@ -31,11 +31,21 @@ class StaffNotificationViewModel: ObservableObject {
             }
         }
         
-        async let allResponse = NotificationService.shared.getAllStaffNotifications(page: 1)
-        async let myRequestResponse = NotificationService.shared.getMyRequestStaffNotification(page: 1)
-        async let permissionResponse = NotificationService.shared.getPermissionStaffNotification(page: 1)
-        async let leaveResponse = NotificationService.shared.getLeaveStaffNotification(page: 1)
-        async let overtimeResponse = NotificationService.shared.getOvertimeStaffNotification(page: 1)
+        async let allResponse = NotificationService.shared.getAllStaffNotifications(
+            page: 1
+        )
+        async let myRequestResponse = NotificationService.shared.getMyRequestStaffNotification(
+            page: 1
+        )
+        async let permissionResponse = NotificationService.shared.getPermissionStaffNotification(
+            page: 1
+        )
+        async let leaveResponse = NotificationService.shared.getLeaveStaffNotification(
+            page: 1
+        )
+        async let overtimeResponse = NotificationService.shared.getOvertimeStaffNotification(
+            page: 1
+        )
         
         do {
             let allResult = try await allResponse
@@ -75,15 +85,15 @@ class StaffNotificationViewModel: ObservableObject {
                     self.hasMorePermission = false
                 }
                 
-                if let pagination = leaveResult.payload.pagination {
+                if let pagination = leaveResult.payload.pagination{
                     self.hasMoreLeave = pagination.hasMore
-                } else {
+                }else {
                     self.hasMoreLeave = false
                 }
                 
-                if let pagination = overtimeResult.payload.pagination {
+                if let pagination = overtimeResult.payload.pagination{
                     self.hasMoreOvertime = pagination.hasMore
-                } else {
+                }else {
                     self.hasMoreOvertime = false
                 }
                 
@@ -92,6 +102,7 @@ class StaffNotificationViewModel: ObservableObject {
             }
             
         } catch {
+            print("[StaffNotificationViewModel] fetchAll error: \(error)")
             await MainActor.run {
                 self.errorMessage = error.localizedDescription
                 self.isLoading = false
@@ -123,11 +134,12 @@ class StaffNotificationViewModel: ObservableObject {
                 self.isLoadingMore = false
             }
         } catch {
+            print("[StaffNotificationViewModel] loadMoreAll error: \(error)")
             await MainActor.run {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more all notifications: \(error.localizedDescription)")
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
     
@@ -143,6 +155,7 @@ class StaffNotificationViewModel: ObservableObject {
         
         do {
             let response = try await NotificationService.shared.getMyRequestStaffNotification(page: nextPage)
+            print("[StaffNotificationViewModel] loadMoreMyRequest page \(nextPage) returned \(response.payload.items.count) items")
             await MainActor.run {
                 self.myRequest.append(contentsOf: response.payload.items)
                 self.currentMyRequestPage = nextPage
@@ -154,15 +167,16 @@ class StaffNotificationViewModel: ObservableObject {
                 self.isLoadingMore = false
             }
         } catch {
+            print("[StaffNotificationViewModel] loadMoreMyRequest error: \(error)")
             await MainActor.run {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more my request notifications: \(error.localizedDescription)")
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
     
-    // loadMorePermission
+    // Load more permission
     func loadMorePermission() async {
         guard hasMorePermission && !isLoadingMore else { return }
         
@@ -174,6 +188,7 @@ class StaffNotificationViewModel: ObservableObject {
         
         do {
             let response = try await NotificationService.shared.getPermissionStaffNotification(page: nextPage)
+            print("[StaffNotificationViewModel] loadMorePermission page \(nextPage) returned \(response.payload.items.count) items")
             await MainActor.run {
                 self.permission.append(contentsOf: response.payload.items)
                 self.currentPermissionPage = nextPage
@@ -185,15 +200,16 @@ class StaffNotificationViewModel: ObservableObject {
                 self.isLoadingMore = false
             }
         } catch {
+            print("[StaffNotificationViewModel] loadMorePermission error: \(error)")
             await MainActor.run {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more permission notifications: \(error.localizedDescription)")
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
     
-    // loadMoreLeave
+    // load more leave
     func loadMoreLeave() async {
         guard hasMoreLeave && !isLoadingMore else { return }
         
@@ -205,6 +221,7 @@ class StaffNotificationViewModel: ObservableObject {
         
         do {
             let response = try await NotificationService.shared.getLeaveStaffNotification(page: nextPage)
+            print("[StaffNotificationViewModel] loadMoreLeave page \(nextPage) returned \(response.payload.items.count) items")
             await MainActor.run {
                 self.leave.append(contentsOf: response.payload.items)
                 self.currentLeavePage = nextPage
@@ -216,15 +233,16 @@ class StaffNotificationViewModel: ObservableObject {
                 self.isLoadingMore = false
             }
         } catch {
+            print("[StaffNotificationViewModel] loadMoreLeave error: \(error)")
             await MainActor.run {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more leave notifications: \(error.localizedDescription)")
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
     
-    // loadMoreOvertime
+    // load more overtime
     func loadMoreOvertime() async {
         guard hasMoreOvertime && !isLoadingMore else { return }
         
@@ -236,6 +254,7 @@ class StaffNotificationViewModel: ObservableObject {
         
         do {
             let response = try await NotificationService.shared.getOvertimeStaffNotification(page: nextPage)
+            print("[StaffNotificationViewModel] loadMoreOvertime page \(nextPage) returned \(response.payload.items.count) items")
             await MainActor.run {
                 self.overtime.append(contentsOf: response.payload.items)
                 self.currentOvertimePage = nextPage
@@ -247,13 +266,15 @@ class StaffNotificationViewModel: ObservableObject {
                 self.isLoadingMore = false
             }
         } catch {
+            print("[StaffNotificationViewModel] loadMoreOvertime error: \(error)")
             await MainActor.run {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more overtime notifications: \(error.localizedDescription)")
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
+    
     // update notification status
     func updateNotificationStatus(notificationID: String ) async {
         do {
@@ -262,7 +283,7 @@ class StaffNotificationViewModel: ObservableObject {
             print("update notic reponse: ",reponse)
         } catch {
             self.errorMessage = error.localizedDescription
-            print(error)
+            print("error updating notification status: ",error)
         }
     }
     
@@ -275,6 +296,4 @@ class StaffNotificationViewModel: ObservableObject {
             print(error)
         }
     }
-    
 }
-

@@ -117,9 +117,3 @@ struct StudentNotificationView: View {
         overtimeNoticBadge = notifications.overtime.filter { !$0.isRead }.count
     }
 }
-
-#Preview {
-//    NotificationView()
-    ContentView()
-        .environmentObject(LanguageManager.shared)
-}

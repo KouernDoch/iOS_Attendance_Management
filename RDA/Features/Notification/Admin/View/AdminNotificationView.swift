@@ -36,21 +36,21 @@ struct AdminNotificationView: View {
                     )
                     .tag(NotificationTabAdmin.all)
                     AdminPermissionTab(
-                        notifications: notifications.permission,
+                        notifications: $notifications.permission,
                         permissionNoticBadge: $permissionNoticBadge,
                         viewModel: notifications
                     )
                     .tag(NotificationTabAdmin.permission)
 
                     AdminLeaveTab(
-                        notifications: notifications.leave,
+                        notifications: $notifications.leave,
                         leaveNoticBadge: $leaveNoticBadge,
                         viewModel: notifications
                     )
                     .tag(NotificationTabAdmin.leave)
 
                     AdminOvertimeTab(
-                        notifications: notifications.overtime,
+                        notifications: $notifications.overtime,
                         overtimeNoticBadge: $overtimeNoticBadge,
                         viewModel: notifications
                     )
@@ -71,6 +71,36 @@ struct AdminNotificationView: View {
                     .bold()
             }
         }
+        .onAppear {
+            if notifications.all.isEmpty && !notifications.isLoading {
+                notifications.isLoading = true
+            }
+            Task {
+                await notifications.fetchAll()
+                await MainActor.run {
+                    updateAllBadgeCounts()
+                }
+            }
+        }
+        .onChange(of: notifications.all) {
+            allNoticBadge = notifications.all.filter { !$0.isRead }.count
+        }
+        .onChange(of: notifications.permission) {
+            permissionNoticBadge = notifications.permission.filter { !$0.isRead }.count
+        }
+        .onChange(of: notifications.leave) {
+            leaveNoticBadge = notifications.leave.filter { !$0.isRead }.count
+        }
+        .onChange(of: notifications.overtime) {
+            overtimeNoticBadge = notifications.overtime.filter { !$0.isRead }.count
+        }
+    }
+    
+    private func updateAllBadgeCounts() {
+        allNoticBadge = notifications.all.filter { !$0.isRead }.count
+        permissionNoticBadge = notifications.permission.filter { !$0.isRead }.count
+        leaveNoticBadge = notifications.leave.filter { !$0.isRead }.count
+        overtimeNoticBadge = notifications.overtime.filter { !$0.isRead }.count
     }
 }
 

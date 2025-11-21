@@ -119,10 +119,10 @@ final class AuthViewModel: ObservableObject {
             print(" Logout error:", errorMessage ?? "")
             NativeAlertManager.shared.showError(title: "can't_logout", message: error.localizedDescription)
             isLoading = false
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                Authentication.shared.clearCredentials()
-                UserService.shared.refreshFCMToken()
-            }
+//            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+//                Authentication.shared.clearCredentials()
+//                UserService.shared.refreshFCMToken()
+//            }
         }
         isLoading = false
     }
