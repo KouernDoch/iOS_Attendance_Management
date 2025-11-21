@@ -102,7 +102,7 @@ struct requestPermissionCard: View {
                             }
                         }
                         .frame(width: geo.size.width * 0.27)
-                        .offset(x: -(geo.size.width * 0.08))
+//                        .offset(x: -(geo.size.width * 0.04))
                         
                         GridRow {
                             VStack(alignment: .leading) {
@@ -111,6 +111,7 @@ struct requestPermissionCard: View {
                                     .foregroundColor(Color(red: 0.4588, green: 0.4588, blue: 0.4588))
                                 VStack{
                                     Text(languageManager.localizedString(forKey: reason))
+                                        .lineLimit(4)
                                         .font(.custom(languageManager.getFont(), size: geo.size.width * 0.03))
                                         .foregroundColor(.blac)
                                 }
@@ -118,22 +119,25 @@ struct requestPermissionCard: View {
                                 
                                 Spacer()
                             }
-                            .offset(x: -(geo.size.width * 0.06))
+                            .frame(width: geo.size.width * 0.6)
+//                            .offset(x: -(geo.size.width * 0.06))
                         }
                     }
                 }
             }
             .padding()
         }
+        .frame(width: geo.size.width * 0.92)
         .background(
             RoundedRectangle(cornerRadius: 12)
                 .fill(Color(UIColor.systemBackground))
                 .shadow(color: Color.black.opacity(0.06), radius: 10)
         )
         .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                )
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                
+        )
     }
 }
 

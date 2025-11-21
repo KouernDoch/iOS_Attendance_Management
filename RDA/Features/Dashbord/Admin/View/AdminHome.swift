@@ -14,7 +14,8 @@ struct HomeView: View {
     @StateObject var adminPermissionViewModel: AdminPermissionViewModel = AdminPermissionViewModel()
     
 //    let filterOptions: [String] = ["PVH", "KPS", "BTB", "PP", "SR"]
-    @State var selectedFilters: Set<String> = []
+    @State private var selectedFilters: Set<String> = []
+    @State private var showSkeleton = false
     
     var body: some View {
         GeometryReader{ geo in
@@ -107,27 +108,26 @@ struct HomeView: View {
                                 Text(languageManager.localizedString(forKey: "today_request_permission"))
                                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 VStack (spacing: 15){
-                                    ForEach(todayRequestPerViewModel.todayRequestPerModelItem, id: \.permissionId){ permission in
-                                        VStack{
-                                            NavigationLink(
-                                                destination: PermissionDetailView(
-                                                    role: .admin,
-                                                    permissionId: permission.permissionId,
-                                                    adminPermissionViewModel: adminPermissionViewModel
-                                                )
-                                            ) {
-                                                if todayRequestPerViewModel.isLoading {
-                                                    SkeletonCardRequestView()
-                                                } else if let error = todayRequestPerViewModel.errorMessage {
-                                                    ErrorMessage(message: error)
-                                                }else {
+                                    if !showSkeleton {
+                                        SkeletonCardRequestView()
+                                    } else if let error = todayRequestPerViewModel.errorMessage {
+                                        ErrorMessage(message: error)
+                                    }else {
+                                        ForEach(todayRequestPerViewModel.todayRequestPerModelItem, id: \.permissionId){ permission in
+                                            VStack{
+                                                NavigationLink(
+                                                    destination: PermissionDetailView(
+                                                        role: .admin,
+                                                        permissionId: permission.permissionId,
+                                                        adminPermissionViewModel: adminPermissionViewModel
+                                                    )
+                                                ) {
                                                     RequestPermissionCardView(
                                                         geo: geo,
                                                         role: .admin,
                                                         permission: permission
                                                     )
                                                 }
-//                                    ExtraActivityCardView(geo: geo, id: "",overViewModel: overViewModel)
                                             }
                                         }
                                     }
@@ -136,7 +136,13 @@ struct HomeView: View {
                                 .task {
                                     await todayRequestPerViewModel.fetchTodayRequestPermission(page: 1, size: 10)
                                 }
-                                
+                                .onAppear{
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5){
+                                        withAnimation(.easeInOut(duration: 0.3)){
+                                            showSkeleton = true
+                                        }
+                                    }
+                                }
                             }
                             .padding(.bottom)
                         }
@@ -145,6 +151,11 @@ struct HomeView: View {
                 }
             }
             .scrollIndicators(.hidden)
+            .refreshable {
+                await adminStatisticViewModel.fetchAdminStatistic()
+                await todayRequestPerViewModel.fetchTodayRequestPermission(page: 1, size: 10)
+            }
+
         }
     }
     
