@@ -31,7 +31,6 @@ struct CustomTab: View {
                 .fontWeight(isSelected ? .semibold : .medium)
                 .foregroundColor(isSelected ? .black : .gray)
                 .padding(.vertical, 15)
-            //                .padding(.horizontal, 30)
                 .frame(maxWidth: .infinity)
                 .background(
                     RoundedRectangle(cornerRadius: 12)
@@ -48,7 +47,7 @@ struct CustomTab: View {
                 .animation(.spring(response: 0.2, dampingFraction: 0.8), value: isPressed)
                 .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
         }
-        .buttonStyle(PlainButtonStyle())
+        //.buttonStyle(PlainButtonStyle())
         .onTapGesture {
             let impactFeedback = UIImpactFeedbackGenerator(style: .light)
             impactFeedback.impactOccurred()

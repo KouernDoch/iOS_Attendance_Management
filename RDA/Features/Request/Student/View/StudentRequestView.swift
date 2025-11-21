@@ -30,7 +30,6 @@ struct StudentRequestView : View {
     
     @StateObject var leaveViewModel: LeaveRequestViewModel = LeaveRequestViewModel()
     @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
-//    @EnvironmentObject var mockDataViewModel: MockDataViewModel
    
     @State private var refreshID = UUID()
     
@@ -49,8 +48,6 @@ struct StudentRequestView : View {
         return "\(totalDays) day" + (totalDays > 1 ? "s" : "")
     }
 
-
-    @StateObject private var alertManager = NativeAlertManager.shared
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -177,6 +174,7 @@ struct StudentRequestView : View {
                     }
                 }
             }
+            .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
             .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
                 if newValue {
                     leaveViewModel.getAllLeaveRequest(month: "")

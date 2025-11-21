@@ -80,6 +80,7 @@ class StudentService {
                 return result.data
             }
             .decode(type: PermissionDetailResponse.self, decoder: decoder)
+        
             .receive(on: DispatchQueue.main)
             .eraseToAnyPublisher()
     }
@@ -157,6 +158,15 @@ class StudentService {
                 return result.data
             }
             .decode(type: PermissionDetailResponse.self, decoder: decoder)
+            .map { response in
+                if response.status == "CREATED" {
+                    NativeAlertManager.shared.showSuccess(
+                        title: "Success",
+                        message: "Permission request has been created!"
+                    )
+                }
+                return response
+            }
             .receive(on: DispatchQueue.main)
             .eraseToAnyPublisher()
     }
@@ -286,6 +296,15 @@ class StudentService {
                 return result.data
             }
             .decode(type: PermissionDetailResponse.self, decoder: decoder)
+            .map { response in
+                if response.status == "CREATED" {
+                    NativeAlertManager.shared.showSuccess(
+                        title: "Success",
+                        message: "Permission request has been created!"
+                    )
+                }
+                return response
+            }
             .receive(on: DispatchQueue.main)
             .eraseToAnyPublisher()
     }

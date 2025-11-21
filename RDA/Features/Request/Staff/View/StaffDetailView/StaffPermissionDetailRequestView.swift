@@ -47,57 +47,10 @@ struct StaffPermissionDetailRequestView : View {
         }
     }
     
-    
-//    var dateDuration: String {
-//        let calendar = Calendar.current
-//        let daysBetween = calendar.dateComponents([.day], from: selectedStartDate, to: selectedEndDate).day ?? 0
-//        
-//        if daysBetween == 0 {
-//            return "0 day"
-//        } else if daysBetween == 1 {
-//            return "\(daysBetween) day"
-//        } else if daysBetween > 1 {
-//            return "\(daysBetween) days"
-//        } else {
-//            return ""
-//        }
-//    }
-    
-//    var duration: String {
-//        guard isStartTimeSelected && isEndTimeSelected else {
-//            return "--:--"
-//        }
-//        
-//        let calendar = Calendar.current
-//        let startComponents = calendar.dateComponents([.hour, .minute], from: selectedStartTime)
-//        let endComponents = calendar.dateComponents([.hour, .minute], from: selectedEndTime)
-//        
-//        guard let startHour = startComponents.hour,
-//              let startMinute = startComponents.minute,
-//              let endHour = endComponents.hour,
-//              let endMinute = endComponents.minute else {
-//            return "--:--"
-//        }
-//        
-//        let startTotalMinutes = startHour * 60 + startMinute
-//        let endTotalMinutes = endHour * 60 + endMinute
-//        
-//        var durationMinutes = endTotalMinutes - startTotalMinutes
-//        
-//        if durationMinutes < 0 {
-//            durationMinutes += 24 * 60
-//        }
-//        
-//        let hours = durationMinutes / 60
-//        let minutes = durationMinutes % 60
-//        
-//        return String(format: "%02d:%02d", hours, minutes)
-//    }
-    
     var status : Status = .pending
     var permissionId: String = ""
     @ObservedObject var permissionViewModel: StaffPermissionViewModel
-    
+    var isNotication: Bool = false
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
@@ -105,8 +58,8 @@ struct StaffPermissionDetailRequestView : View {
                     VStack(spacing: 18) {
                         CustomToolBarProfile(
                             geometry: geometry,
-                            fullname: permissionViewModel.permissionDetail?.appUser?.fullName ?? "",
-                            studentClass: permissionViewModel.permissionDetail?.appUser?.userInfo.university ?? "",
+                            fullname: permissionViewModel.permissionDetail?.appUser?.fullName ?? "Unknown",
+                            studentClass: permissionViewModel.permissionDetail?.appUser?.className ?? "PVH",
                             status: permissionViewModel.permissionDetail?.status ?? .pending, imageUrl: permissionViewModel.permissionDetail?.appUser?.userInfo.imageURL ?? "")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
@@ -236,61 +189,62 @@ struct StaffPermissionDetailRequestView : View {
                             .font(.headline)
                             .foregroundStyle(.black)
                     }
-                    
-                    if(status == .pending){
-                        ToolbarItem(placement: .navigationBarTrailing) {
-                            VStack{
-                                Button(action: {
-                                    showPicker.toggle()
-                                }) {
-                                    Image(systemName: "ellipsis")
-                                        .font(.system(size: 18))
-                                        .foregroundStyle(.black)
-                                        .padding(8)
-                                        .background(.clear)
-                                        .rotationEffect(Angle.degrees(90))
-                                        .background(Color.clear)
-                                }
-                            }
-                            .popover(isPresented: $showPicker, attachmentAnchor: .point(.bottom)) {
-                                VStack(spacing: 15) {
-                                    Button(action:{
-                                        isEdit.toggle()
-                                        isDelete = false
-                                        showPicker = false
-                                    }){
-                                        HStack{
-                                            Image(systemName: "pencil.and.list.clipboard")
-                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                                .foregroundStyle(.prime)
-                                            Text(languageManager.localizedString(forKey: "Edit"))
-                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                                .foregroundStyle(.blac)
-                                            Spacer()
-                                        }
-                                    }
-                                    Button(action:{
-                                        permissionViewModel.deletePermission(permissionId: permissionId)
-                                        isEdit = false
-                                        isDelete = true
-                                        showPicker = false
-                                        dismiss()
-                                    }){
-                                        HStack{
-                                            Image(systemName: "trash")
-                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                                .foregroundStyle(.error)
-                                            Text(languageManager.localizedString(forKey: "Delete"))
-                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                                .foregroundStyle(.blac)
-                                            Spacer()
-                                        }
+                    if (!isNotication){
+                        if(status == .pending){
+                            ToolbarItem(placement: .navigationBarTrailing) {
+                                VStack{
+                                    Button(action: {
+                                        showPicker.toggle()
+                                    }) {
+                                        Image(systemName: "ellipsis")
+                                            .font(.system(size: 18))
+                                            .foregroundStyle(.black)
+                                            .padding(8)
+                                            .background(.clear)
+                                            .rotationEffect(Angle.degrees(90))
+                                            .background(Color.clear)
                                     }
                                 }
-                                .padding(.leading, 20)
-                                .padding()
-                                .frame(minWidth: 180)
-                                .presentationCompactAdaptation(.popover)
+                                .popover(isPresented: $showPicker, attachmentAnchor: .point(.bottom)) {
+                                    VStack(spacing: 15) {
+                                        Button(action:{
+                                            isEdit.toggle()
+                                            isDelete = false
+                                            showPicker = false
+                                        }){
+                                            HStack{
+                                                Image(systemName: "pencil.and.list.clipboard")
+                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                    .foregroundStyle(.prime)
+                                                Text(languageManager.localizedString(forKey: "Edit"))
+                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                    .foregroundStyle(.blac)
+                                                Spacer()
+                                            }
+                                        }
+                                        Button(action:{
+                                            permissionViewModel.deletePermission(permissionId: permissionId)
+                                            isEdit = false
+                                            isDelete = true
+                                            showPicker = false
+                                            dismiss()
+                                        }){
+                                            HStack{
+                                                Image(systemName: "trash")
+                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                    .foregroundStyle(.error)
+                                                Text(languageManager.localizedString(forKey: "Delete"))
+                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                    .foregroundStyle(.blac)
+                                                Spacer()
+                                            }
+                                        }
+                                    }
+                                    .padding(.leading, 20)
+                                    .padding()
+                                    .frame(minWidth: 180)
+                                    .presentationCompactAdaptation(.popover)
+                                }
                             }
                         }
                     }

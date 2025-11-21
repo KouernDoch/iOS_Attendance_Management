@@ -47,8 +47,10 @@ struct StaffRequestView : View {
         
         return "\(totalDays) day" + (totalDays > 1 ? "s" : "")
     }
+    
+   
+    
 
-    @StateObject private var alertManager = NativeAlertManager.shared
     @State private var selectedFilterMonth : Int?
     var body: some View {
         GeometryReader { geo in
@@ -126,15 +128,11 @@ struct StaffRequestView : View {
                                         
                                         if permissionViewModel.isLoadingMore {
                                             VStack(spacing: 12) {
-//                                                ProgressView()
-//                                                    .scaleEffect(1.2)
-//                                                    .tint(.blue)
+                                                ProgressView()
+                                                    .scaleEffect(1.2)
+                                                    .tint(.blue)
                                             
-                                                Image("kru")
-                                                    .resizable()
-                                                    .frame(width: 40, height: 40)
-                                                    .foregroundColor(.gray)
-                                                    .clipShape(Circle())
+
                                                 Text("Loading more permissions...")
                                                     .font(.subheadline)
                                                     .foregroundStyle(.secondary)
@@ -155,6 +153,7 @@ struct StaffRequestView : View {
                                                 NavigationLink(
                                                     destination: StaffOvertimeDetailRequestView(
                                                         role: item.instructor?.first?.userInfo.role ?? "Unknown role",
+                                                        status: item.status,
                                                         overtimeId: item.standbyInstructorId,
                                                         staffOvertimeViewModel: staffOvertimeViewModel
                                                     )
@@ -170,6 +169,7 @@ struct StaffRequestView : View {
                                                 }
                                             }
                                         }
+                                       
                                     }
                                 }
                                 .padding(.vertical)
@@ -188,6 +188,7 @@ struct StaffRequestView : View {
                                 
                             }
                             .padding(.top, -8)
+                            
                         }
                         .padding(.horizontal)
                     }
@@ -211,6 +212,7 @@ struct StaffRequestView : View {
                     }
                 }
             }
+            .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
             
             .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
                 //                leaveViewModel.getAllLeaveRequest()
