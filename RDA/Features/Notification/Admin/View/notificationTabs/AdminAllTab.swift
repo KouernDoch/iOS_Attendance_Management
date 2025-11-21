@@ -23,7 +23,6 @@ struct AdminAllTab: View {
                     ScrollView {
                         VStack {
                             Spacer(minLength: 150)
-                            Text("This is staff notification")
                             NoneNotification()
                             Spacer()
                         }
@@ -91,19 +90,19 @@ struct AdminAllTab: View {
                         case "LEAVE":
                             LeaveDetailRequestView(
                                 role: UserRoles.admin,
-                                leaveId: notification.relatedEntityId,
+                                leaveId: notification.relatedEntityId ?? "",
                                 leaveViewModel: leaveViewModel
                             )
                         case "PERMISSION":
                             PermissionDetailRequestView(
                                 role: UserRoles.admin,
-                                permissionId: notification.relatedEntityId,
+                                permissionId: notification.relatedEntityId ?? "",
                                 permissionViewModel: permissionViewModel
                             )
                         case "OVERTIME":
                             OvertimeDetailRequestView(
                                 role: "admin",
-                                overtimeId: notification.relatedEntityId,
+                                overtimeId: notification.relatedEntityId ?? "",
                                 overtimeViewModel: overtimeViewModel
                             )
                         default:

@@ -66,6 +66,19 @@ enum APIEndpoints {
     static func updateNotificationStatusAll() -> String {
         return "\(baseURL)/notification/read-all"
     }
+    // notification end-point admin
+    static func adminNotification(page: Int)-> String{
+        return "\(baseURL)/admin/notification?filter=ALL&page=\(page)&size=10"
+    }
+    static func adminLeaveNotification(page: Int)-> String{
+        return "\(baseURL)/admin/notification?filter=LEAVE&page=\(page)&size=10"
+    }
+    static func adminPermissionNotification(page: Int)-> String{
+        return "\(baseURL)/admin/notification?filter=PERMISSION&page=\(page)&size=10"
+    }
+    static func adminOvertimeNotification(page: Int)-> String{
+        return "\(baseURL)/admin/notification?filter=OVERTIME&page=\(page)&size=10"
+    }
 
     // home screen student
     static var attendanceStatistics: String{

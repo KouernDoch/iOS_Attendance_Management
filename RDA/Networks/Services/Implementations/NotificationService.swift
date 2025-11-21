@@ -101,7 +101,7 @@ final class NotificationService: NotificationServiceProtocol{
     // admin notification impl
     func getAllAdminNotifications(page: Int) async throws -> AdminNotificationResponse {
         return try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.notification(page: page),
+            from: APIEndpoints.adminNotification(page: page),
             method: HTTPMethod.GET,
             type: AdminNotificationResponse.self,
             requiresAuth: true
@@ -110,7 +110,7 @@ final class NotificationService: NotificationServiceProtocol{
     
     func getPermissionAdminNotification(page: Int) async throws -> AdminNotificationResponse {
         return try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.permissionNotification(page: page),
+            from: APIEndpoints.adminPermissionNotification(page: page),
             method: HTTPMethod.GET,
             type: AdminNotificationResponse.self,
             requiresAuth: true
@@ -119,7 +119,7 @@ final class NotificationService: NotificationServiceProtocol{
     
     func getLeaveAdminNotification(page: Int) async throws -> AdminNotificationResponse {
         return try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.leaveNotification(page: page),
+            from: APIEndpoints.adminLeaveNotification(page: page),
             method: HTTPMethod.GET,
             type: AdminNotificationResponse.self,
             requiresAuth: true
@@ -128,7 +128,7 @@ final class NotificationService: NotificationServiceProtocol{
     
     func getOvertimeAdminNotification(page: Int) async throws -> AdminNotificationResponse {
         return try await NetworkManager.shared.fetchData(
-            from: APIEndpoints.overtimeNotification(page: page),
+            from: APIEndpoints.adminOvertimeNotification(page: page),
             method: HTTPMethod.GET,
             type: AdminNotificationResponse.self,
             requiresAuth: true

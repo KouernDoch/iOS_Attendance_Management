@@ -22,7 +22,6 @@ struct StaffAllTab: View {
                 ScrollView {
                     VStack {
                         Spacer(minLength: 150)
-                        Text("This is staff notification")
                         NoneNotification()
                         Spacer()
                     }

@@ -6,7 +6,6 @@ struct AdminNotificationView: View {
     @StateObject private var notifications = AdminNotificationViewModel()
     
     @State var allNoticBadge: Int?
-    @State var myReqNoticBadge: Int?
     @State var permissionNoticBadge: Int?
     @State var leaveNoticBadge: Int?
     @State var overtimeNoticBadge: Int?
@@ -20,7 +19,6 @@ struct AdminNotificationView: View {
                 AdminNotificationTab(
                     selectedTab: $selectedTab,
                     allNoticBadge: $allNoticBadge,
-                    myReqNoticBadge: .constant(nil),
                     permissionNoticBadge: $permissionNoticBadge,
                     leaveNoticBadge: $leaveNoticBadge,
                     overtimeNoticBadge: $overtimeNoticBadge
@@ -35,6 +33,7 @@ struct AdminNotificationView: View {
                         viewModel: notifications
                     )
                     .tag(NotificationTabAdmin.all)
+
                     AdminPermissionTab(
                         notifications: $notifications.permission,
                         permissionNoticBadge: $permissionNoticBadge,
@@ -57,6 +56,7 @@ struct AdminNotificationView: View {
                     .tag(NotificationTabAdmin.overtime)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
+                
             }
             .padding(.horizontal)
         }
@@ -77,6 +77,7 @@ struct AdminNotificationView: View {
             }
             Task {
                 await notifications.fetchAll()
+                // cal number of notic
                 await MainActor.run {
                     updateAllBadgeCounts()
                 }
@@ -102,10 +103,4 @@ struct AdminNotificationView: View {
         leaveNoticBadge = notifications.leave.filter { !$0.isRead }.count
         overtimeNoticBadge = notifications.overtime.filter { !$0.isRead }.count
     }
-}
-
-#Preview {
-//    NotificationView()
-    ContentView()
-        .environmentObject(LanguageManager.shared)
 }

@@ -80,7 +80,7 @@ struct AdminLeaveTab: View {
                 .navigationDestination(item: $selectedNotification){ notification in
                     LeaveDetailRequestView(
                         role: UserRoles.admin,
-                        leaveId: notification.relatedEntityId,
+                        leaveId: notification.relatedEntityId ?? "",
                         leaveViewModel: leaveViewModel
                     )
                 }

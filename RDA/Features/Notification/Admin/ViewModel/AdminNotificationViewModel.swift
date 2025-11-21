@@ -3,7 +3,6 @@ import SwiftUI
 class AdminNotificationViewModel: ObservableObject {
     
     @Published var all: [AdminNotificationModel] = []
-    @Published var myRequest: [AdminNotificationModel] = []
     @Published var permission: [AdminNotificationModel] = []
     @Published var leave: [AdminNotificationModel] = []
     @Published var overtime: [AdminNotificationModel] = []
@@ -13,7 +12,6 @@ class AdminNotificationViewModel: ObservableObject {
     
     // Pagination state
     @Published var currentAllPage = 1
-    @Published var currentMyRequestPage = 1
     @Published var currentPermissionPage = 1
     @Published var currentLeavePage = 1
     @Published var currentOvertimePage = 1
@@ -22,17 +20,26 @@ class AdminNotificationViewModel: ObservableObject {
     @Published var hasMoreLeave: Bool = true
     @Published var hasMoreOvertime: Bool = true
     
-    func fetchAll() async  {
+    func fetchAll() async {
+        
         if !isLoading {
             await MainActor.run {
                 self.isLoading = true
             }
         }
         
-        async let allResponse = NotificationService.shared.getAllAdminNotifications(page: 1)
-        async let permissionResponse = NotificationService.shared.getPermissionAdminNotification(page: 1)
-        async let leaveResponse = NotificationService.shared.getLeaveAdminNotification(page: 1)
-        async let overtimeResponse = NotificationService.shared.getOvertimeAdminNotification(page: 1)
+        async let allResponse = NotificationService.shared.getAllAdminNotifications(
+            page: 1
+        )
+        async let permissionResponse = NotificationService.shared.getPermissionAdminNotification(
+            page: 1
+        )
+        async let leaveResponse = NotificationService.shared.getLeaveAdminNotification(
+            page: 1
+        )
+        async let overtimeResponse = NotificationService.shared.getOvertimeAdminNotification(
+            page: 1
+        )
         
         do {
             let allResult = try await allResponse
@@ -57,9 +64,9 @@ class AdminNotificationViewModel: ObservableObject {
                     self.hasMoreAll = false
                 }
                 
-                if let pagination = permissionResult.payload.pagination{
+                if let pagination = permissionResult.payload.pagination {
                     self.hasMorePermission = pagination.hasMore
-                }else {
+                } else {
                     self.hasMorePermission = false
                 }
                 
@@ -71,25 +78,24 @@ class AdminNotificationViewModel: ObservableObject {
                 
                 if let pagination = overtimeResult.payload.pagination{
                     self.hasMoreOvertime = pagination.hasMore
-                }else{
+                }else {
                     self.hasMoreOvertime = false
                 }
                 
                 self.errorMessage = nil
                 self.isLoading = false
-                
             }
+            
         } catch {
             await MainActor.run {
                 self.errorMessage = error.localizedDescription
                 self.isLoading = false
             }
-            print("the error is happend when truing to fetch all notic ")
             print("Error fetching notifications: \(error.localizedDescription)")
         }
     }
     
-    // Load more all tab
+    // Load more notifications for "All" tab
     func loadMoreAll() async {
         guard hasMoreAll && !isLoadingMore else { return }
         
@@ -100,7 +106,9 @@ class AdminNotificationViewModel: ObservableObject {
         let nextPage = currentAllPage + 1
         
         do {
-            let response = try await NotificationService.shared.getAllAdminNotifications(page: nextPage)
+            let response = try await NotificationService.shared.getAllAdminNotifications(
+                page: nextPage
+            )
             await MainActor.run {
                 self.all.append(contentsOf: response.payload.items)
                 self.currentAllPage = nextPage
@@ -116,7 +124,7 @@ class AdminNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more all notifications: \(error.localizedDescription)")
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
     
@@ -132,7 +140,9 @@ class AdminNotificationViewModel: ObservableObject {
         let nextPage = currentPermissionPage + 1
         
         do {
-            let response = try await NotificationService.shared.getPermissionAdminNotification(page: nextPage)
+            let response = try await NotificationService.shared.getPermissionAdminNotification(
+                page: nextPage
+            )
             await MainActor.run {
                 self.permission.append(contentsOf: response.payload.items)
                 self.currentPermissionPage = nextPage
@@ -148,7 +158,7 @@ class AdminNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more permission notifications: \(error.localizedDescription)")
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
     
@@ -163,7 +173,9 @@ class AdminNotificationViewModel: ObservableObject {
         let nextPage = currentLeavePage + 1
         
         do {
-            let response = try await NotificationService.shared.getLeaveAdminNotification(page: nextPage)
+            let response = try await NotificationService.shared.getLeaveAdminNotification(
+                page: nextPage
+            )
             await MainActor.run {
                 self.leave.append(contentsOf: response.payload.items)
                 self.currentLeavePage = nextPage
@@ -179,7 +191,7 @@ class AdminNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more leave notifications: \(error.localizedDescription)")
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
     
@@ -194,7 +206,9 @@ class AdminNotificationViewModel: ObservableObject {
         let nextPage = currentOvertimePage + 1
         
         do {
-            let response = try await NotificationService.shared.getOvertimeAdminNotification(page: nextPage)
+            let response = try await NotificationService.shared.getOvertimeAdminNotification(
+                page: nextPage
+            )
             await MainActor.run {
                 self.overtime.append(contentsOf: response.payload.items)
                 self.currentOvertimePage = nextPage
@@ -210,9 +224,10 @@ class AdminNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more overtime notifications: \(error.localizedDescription)")
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
+    
     // update notification status
     func updateNotificationStatus(notificationID: String ) async {
         do {
@@ -221,7 +236,7 @@ class AdminNotificationViewModel: ObservableObject {
             print("update notic reponse: ",reponse)
         } catch {
             self.errorMessage = error.localizedDescription
-            print(error)
+            print("error updating notification status: ",error)
         }
     }
     
@@ -234,5 +249,4 @@ class AdminNotificationViewModel: ObservableObject {
             print(error)
         }
     }
-    
 }

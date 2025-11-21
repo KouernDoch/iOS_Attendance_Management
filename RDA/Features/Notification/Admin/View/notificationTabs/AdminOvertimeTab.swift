@@ -80,7 +80,7 @@ struct AdminOvertimeTab: View {
                 .navigationDestination(item: $selectedNotification ) { notification in
                     OvertimeDetailRequestView(
                         role: "admin",
-                        overtimeId: notification.relatedEntityId,
+                        overtimeId: notification.relatedEntityId ?? "",
                         overtimeViewModel: overtimeViewModel)
                 }
             }

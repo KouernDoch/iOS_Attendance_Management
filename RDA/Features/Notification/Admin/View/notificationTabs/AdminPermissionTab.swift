@@ -89,7 +89,7 @@ struct AdminPermissionTab: View {
                 // Permission
                 PermissionDetailRequestView(
                     role: UserRoles.admin,
-                    permissionId: notification.relatedEntityId,
+                    permissionId: notification.relatedEntityId ?? "",
                     permissionViewModel: permissionViewModel
                 )
             }
