@@ -33,7 +33,9 @@ struct ProfileAdminView: View{
                 }
                 .scrollIndicators(.hidden)
                 .task {
-                    await adminProfileViewModel.loadAdminProfile()
+                    if !adminProfileViewModel.hasLoad{
+                        await adminProfileViewModel.loadAdminProfile()
+                    }
                 }
                 .refreshable {
                     await adminProfileViewModel.loadAdminProfile()

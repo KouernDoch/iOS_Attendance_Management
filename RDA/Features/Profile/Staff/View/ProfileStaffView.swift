@@ -50,7 +50,9 @@ struct ProfileStaffView: View{
                 }
             }
             .task {
-//                await adminProfileViewModel.loadAdminProfile()
+                if !profileViewModel.hasLoad{
+                    await profileViewModel.fethcLoadProfile()
+                }
                 await policyViewModel.getAllRule(role: "STAFF")
             }
             .refreshable {

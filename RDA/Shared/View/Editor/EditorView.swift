@@ -272,12 +272,12 @@ import PhotosUI
 import UIKit
 
 struct EditorView: View {
+    @EnvironmentObject var adminProfileViewModel: ProfileAdminViewModel
     @State var selectedItem: PhotosPickerItem?
     @State var selectImage: UIImage?
     var imageUrl: String?
     @State var choosingPhoto: Bool = false
     @StateObject var updateProfileViewModel: UploadFileImageViewModel = UploadFileImageViewModel()
-    @StateObject var profileViewModel = ProfileAdminViewModel()
     
     @State private var showingCamera: Bool = false
     @State private var isSeePicture: Bool = false
@@ -365,6 +365,7 @@ struct EditorView: View {
                         
                         Task {
                             await updateProfileViewModel.uploadProfileImage(croppedImage)
+                            adminProfileViewModel.hasLoad = false
                             if let errorMessage = updateProfileViewModel.errorMessage {
                                 print("error: \(errorMessage)")
                             }
@@ -777,21 +778,21 @@ struct CameraView: UIViewControllerRepresentable {
         }
 
         func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-            print("📸 Camera captured image")
+            print("Camera captured image")
             if let image = info[.originalImage] as? UIImage {
-                print("✅ Image found: \(image.size)")
+                print(" Image found: \(image.size)")
                 DispatchQueue.main.async {
                     self.parent.image = image
-                    print("✅ Image set to binding")
+                    print("Image set to binding")
                 }
             } else {
-                print("❌ No image found in info")
+                print("No image found in info")
             }
             parent.presentationMode.wrappedValue.dismiss()
         }
 
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            print("❌ Camera cancelled")
+            print("Camera cancelled")
             parent.presentationMode.wrappedValue.dismiss()
         }
     }

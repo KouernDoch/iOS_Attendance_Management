@@ -81,9 +81,9 @@ class NativeAlertManager: ObservableObject {
         )
     }
     
-    func dismiss() {
-        alert = nil
-    }
+//    func dismiss() {
+//        alert = nil
+//    }
 }
 
 // MARK: - Native Alert Config

@@ -40,6 +40,9 @@ struct ProfileStudentView: View{
                 }
                 .scrollIndicators(.hidden)
                 .task {
+                    if !profileViewModel.hasLoad{
+                        await profileViewModel.fethcLoadProfile()
+                    }
                     await policyViewModel.getAllRule(role: "STUDENT")
                 }
                 .refreshable {
