@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AdminOvertimeTab: View {
-    @State var notifications: [AdminNotificationModel]
+    @Binding var notifications: [AdminNotificationModel]
     @Binding var overtimeNoticBadge: Int?
     @ObservedObject var viewModel: AdminNotificationViewModel
     @State private var selectedNotification: AdminNotificationModel?

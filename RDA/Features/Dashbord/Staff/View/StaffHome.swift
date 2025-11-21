@@ -16,7 +16,7 @@ struct StaffHome: View {
     
     @State private var checkInTime: String? = nil
     @State private var checkOutTime: String? = nil
-    @State var role: UserRoles = .student
+    @State var role: UserRoles = .staff
     
     @StateObject private var alertManager = NativeAlertManager.shared
     @State var isClose: Bool = false

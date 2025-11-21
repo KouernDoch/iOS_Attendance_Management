@@ -84,6 +84,7 @@ class AdminNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoading = false
             }
+            print("the error is happend when truing to fetch all notic ")
             print("Error fetching notifications: \(error.localizedDescription)")
         }
     }

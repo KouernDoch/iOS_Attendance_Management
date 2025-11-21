@@ -22,8 +22,6 @@ struct StaffNotificationTab: View{
     
     @ObservedObject var viewModel = StaffNotificationViewModel()
     
-    @StateObject private var notifications = StaffNotificationViewModel()
-    
     func badgeCount(for staffTab: NotificationTabStaff) -> Int {
         
         switch staffTab {

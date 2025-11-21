@@ -1,11 +1,11 @@
 import SwiftUI
 
 struct AdminPermissionTab: View {
-    @State var notifications: [AdminNotificationModel]
+    @Binding var notifications: [AdminNotificationModel]
     @Binding var permissionNoticBadge: Int?
     @ObservedObject var viewModel: AdminNotificationViewModel
     @State private var selectedNotification: AdminNotificationModel?
-    @State private var userRoles: UserRoles = .student
+    @State private var userRoles: UserRoles = .admin
     
     @StateObject var permissionViewModel = PermissionViewModel()
 

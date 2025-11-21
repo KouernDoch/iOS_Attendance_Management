@@ -96,6 +96,7 @@ class StudentNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoading = false
             }
+            print("Error fetching notifications: \(error.localizedDescription)")
         }
     }
     
@@ -126,6 +127,7 @@ class StudentNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
     
@@ -156,6 +158,7 @@ class StudentNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
     
@@ -186,6 +189,7 @@ class StudentNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
     
@@ -216,6 +220,7 @@ class StudentNotificationViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
     
@@ -257,7 +262,7 @@ class StudentNotificationViewModel: ObservableObject {
             print("update notic reponse: ",reponse)
         } catch {
             self.errorMessage = error.localizedDescription
-            print(error)
+            print("error updating notification status: ",error)
         }
     }
     
