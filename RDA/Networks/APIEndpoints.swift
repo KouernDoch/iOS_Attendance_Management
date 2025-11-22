@@ -39,6 +39,9 @@ enum APIEndpoints {
     static func getAllRule(role: String)-> String{
         return "\(baseURL)/rule?page=1&size=10&direction=ASC&ruleOf=\(role)"
     }
+    static func createRule(ruleFor: String)-> String{
+        return "\(baseURL)/admin/rule?ruleFor=\(ruleFor)"
+    }
 
     // notification end-point
     static func notification(page: Int)-> String{
