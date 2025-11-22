@@ -17,36 +17,20 @@ struct StaffLeaveRequestView: View {
     @State private var showPopup = false
     @State private var showStartDatePicker = false
     @State private var showEndDatePicker = false
-    @State private var selectedStartDate = Date()
-    @State private var selectedEndDate = Date()
+   
     @State private var showStartTimePicker = false
     @State private var showEndTimePicker = false
-    @State private var selectedStartTime = Date()
-    @State private var selectedEndTime = Date()
+   
     @State private var isTicked = false
-    @State private var shiftType: ShiftType = .defaultValue
-    @State private var briefReason : String = ""
+    
     @State private var isStartTimeSelected: Bool = false
     @State private var isEndTimeSelected: Bool = false
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
 
-    var duration: String {
-        let calendar = Calendar.current
-        let daysBetween = calendar.dateComponents([.day], from: selectedStartDate, to: selectedEndDate).day ?? 0
-        
-        if daysBetween == 0 {
-            return "0 day"
-        } else if daysBetween == 1 {
-            return "\(daysBetween) day"
-        } else if daysBetween > 1 {
-            return "\(daysBetween) days"
-        } else {
-            return ""
-        }
-    }
+    @Binding var isPresented: Bool
     
     @ObservedObject var leaveViewModel: StaffLeaveRequestViewModel
-    
+    @StateObject private var alert = NativeAlertManager.shared
     var body: some View {
         GeometryReader{(geo) in
             
@@ -118,19 +102,30 @@ struct StaffLeaveRequestView: View {
                     TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $leaveViewModel.briefReason)
                     Spacer()
                     
-                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: leaveViewModel.isValid){
+                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: leaveViewModel.isValid, isLoading: leaveViewModel.isLoading){
                         let leaveRequest = StaffLeaveRequest(
                             startedDate: leaveViewModel.startDate.toRequestDateStringFormat(),
                             endedDate: leaveViewModel.endDate.toRequestDateStringFormat(),
                             reason: leaveViewModel.briefReason)
                         leaveViewModel.postLeaveRequest(categoryType: leaveViewModel.category, shiftType: leaveViewModel.shiftType, leaveRequest: leaveRequest)
-                        if leaveViewModel.leaveRequestResponse?.status == ""{
-                            dismiss()
-                        }
+
                     }
                     
                     Spacer()
                 }
+                .nativeAlert(alert: $alert.alert)
+                .onReceive(leaveViewModel.$postResponse) { res in
+                    if res?.status == "CREATED" {
+                        print("ON dla djsja dllse fdk")
+                        leaveViewModel.briefReason = ""
+                        leaveViewModel.category = ""
+                        leaveViewModel.shiftType = .defaultValue
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+                            isPresented = false
+                        }
+                    }
+                }
+
                 .padding(.top, -15)
                 .padding()
                 .toolbarBackground(.visible, for: .navigationBar)
@@ -155,9 +150,9 @@ struct StaffLeaveRequestView: View {
     
 }
 
-#Preview {
-    NavigationStack{
-        StaffLeaveRequestView(leaveViewModel: StaffLeaveRequestViewModel())
-            .environmentObject(LanguageManager.shared)
-    }
-}
+//#Preview {
+//    NavigationStack{
+//        StaffLeaveRequestView(leaveViewModel: StaffLeaveRequestViewModel())
+//            .environmentObject(LanguageManager.shared)
+//    }
+//}

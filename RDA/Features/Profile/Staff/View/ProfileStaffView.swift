@@ -34,6 +34,9 @@ struct ProfileStaffView: View{
                         })
                         .padding(.bottom)
                         .padding(.top, 8)
+                        if let error = policyViewModel.errorMessage{
+                            ErrorMessage(message: error)
+                        }
                     }
                     .padding(.horizontal)
                 }
@@ -50,7 +53,9 @@ struct ProfileStaffView: View{
                 }
             }
             .task {
-//                await adminProfileViewModel.loadAdminProfile()
+                if !profileViewModel.hasLoad{
+                    await profileViewModel.fethcLoadProfile()
+                }
                 await policyViewModel.getAllRule(role: "STAFF")
             }
             .refreshable {

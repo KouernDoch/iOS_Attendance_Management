@@ -52,6 +52,7 @@ struct PermissionRequestView: View {
     }
 
     @ObservedObject var permissionViewModel: PermissionViewModel
+    @StateObject private var alert = NativeAlertManager.shared
     var body: some View {
         GeometryReader{ geo in
             ScrollView(showsIndicators: false){
@@ -135,7 +136,7 @@ struct PermissionRequestView: View {
 //
                         permissionViewModel.postRequestPermission(categoryType: permissionViewModel.category, shiftType: permissionViewModel.shiftType, permissionRequest: permissionRequest
                         )
-                        dismiss()
+//                        dismiss()
                     }
                 }
                 .padding(.top, -15)
@@ -156,6 +157,7 @@ struct PermissionRequestView: View {
                 .onAppear{
                 }
             }
+            .nativeAlert(alert: $alert.alert)
             .onTapGesture {
                 hideKeyboard()
             }

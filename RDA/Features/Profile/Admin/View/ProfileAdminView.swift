@@ -33,7 +33,9 @@ struct ProfileAdminView: View{
                 }
                 .scrollIndicators(.hidden)
                 .task {
-                    await adminProfileViewModel.loadAdminProfile()
+                    if !adminProfileViewModel.hasLoad{
+                        await adminProfileViewModel.loadAdminProfile()
+                    }
                 }
                 .refreshable {
                     await adminProfileViewModel.loadAdminProfile()
@@ -44,8 +46,7 @@ struct ProfileAdminView: View{
                                     Image(systemName: "figure.run")
                                     Text("Please wait..")
                                 }
-                                .foregroundStyle(Color.prime)
-                            }
+                    }
                     .controlSize(.regular)
                     .tint(Color.prime)
                 }

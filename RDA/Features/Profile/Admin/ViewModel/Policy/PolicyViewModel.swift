@@ -29,6 +29,7 @@ final class PolicyViewModel: ObservableObject {
                 }
             }catch{
                 guard !Task.isCancelled else { return }
+                print("Policy Error: \(error.localizedDescription)")
                 errorMessage = error.localizedDescription
             }
             isLoading = false
@@ -99,6 +100,7 @@ final class PolicyViewModel: ObservableObject {
 #Preview{
     ProfileStaffView().environmentObject(LanguageManager.shared)
 }
+
 import Foundation
 
 struct RuleModel: Codable {
@@ -108,34 +110,27 @@ struct RuleModel: Codable {
 
 struct RuleModelPayload: Codable {
     let items: [RuleModelItem]?
-    let pagination: Pagination?
+    let pagination: RuleModelPagination?
 }
 
 struct RuleModelItem: Codable {
-    let ruleID, ruleFor: String?
+    let ruleID: String?
+    let ruleType: String?
+    let ruleFor: String?
+    let generationName: String?
     let ruleInfo: RuleModelRuleInfo?
-    let generation: Generation?
     let createdAt, updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case ruleID = "ruleId"
-        case ruleFor, ruleInfo, generation, createdAt, updatedAt
-    }
-}
-
-struct Generation: Codable {
-    let generationID, generationName, startAt, endAt: String?
-    let active: Bool?
-
-    enum CodingKeys: String, CodingKey {
-        case generationID = "generationId"
-        case generationName, startAt, endAt, active
+        case ruleType, ruleFor, generationName, ruleInfo, createdAt, updatedAt
     }
 }
 
 struct RuleModelRuleInfo: Codable {
+    let icon: String?
     let policyItems: [RuleModelPolicyItem]?
-    let icon, policyTitle, policyDescription: String?
+    let policyTitle, policyDescription: String?
 }
 
 struct RuleModelPolicyItem: Codable {

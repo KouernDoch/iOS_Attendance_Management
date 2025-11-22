@@ -58,7 +58,7 @@ struct HeaderComponentView: View {
                 Group{
                     if userRoles == . admin {
                         ProfileAdminView()
-                        
+                            .environmentObject(profileViewModel)
                     }else if userRoles == .staff{
                         ProfileStaffView()
                             .environmentObject(profileViewModel)

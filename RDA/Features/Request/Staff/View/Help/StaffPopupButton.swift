@@ -128,7 +128,7 @@ struct StaffPopupButton: View {
         }
         .fullScreenCover(isPresented: $showLeaveRequest) {
             NavigationStack{
-                StaffLeaveRequestView(leaveViewModel: leaveViewModel)
+                StaffLeaveRequestView(isPresented: $showLeaveRequest,leaveViewModel: leaveViewModel)
             }
         }
         .fullScreenCover(isPresented: $showPermissionRequest) {
@@ -140,12 +140,3 @@ struct StaffPopupButton: View {
     
 }
 
-//#Preview {
-//    PopupButton(
-//        isPopup: .constant(false),
-//        showOvertimeRequest: .constant(false),
-//        showLeaveRequest: .constant(false),
-//        showPermissionRequest: .constant(false)
-//    )
-//    .environmentObject(LanguageManager.shared)
-//}

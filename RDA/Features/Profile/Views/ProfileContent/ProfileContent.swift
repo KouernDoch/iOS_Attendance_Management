@@ -18,6 +18,7 @@ struct ProfileContent: View {
                         email: user!.email ?? "",
                         user: adminProfileViewModel.user?.userInfo
                     )
+                    .environmentObject(adminProfileViewModel)
                 }
                 .padding()
                 .background(Color.whi)

@@ -30,11 +30,6 @@ struct LeaveRequestView: View {
     @State private var isEndTimeSelected: Bool = false
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     
-//    let formatter = DateFormatter()
-//    formatter.dateFormat = "HH:mm"
-//    // formatter.dateFormat = "hh:mm a" // 12-hour format with AM/PM
-//    let timeString = formatter.string(from: selectedStartTime)
-//    let timeString = selectedStartTime.formatted(.dateTime.hour().minute())
 
     var duration: String {
         let calendar = Calendar.current
@@ -52,7 +47,7 @@ struct LeaveRequestView: View {
     }
     
     @ObservedObject var leaveViewModel: LeaveRequestViewModel
-    
+    @StateObject private var alert = NativeAlertManager.shared
     var body: some View {
         GeometryReader{(geo) in
             
@@ -135,11 +130,12 @@ struct LeaveRequestView: View {
                             endedDate: leaveViewModel.endDate.toRequestDateStringFormat(),
                             reason: leaveViewModel.briefReason)
                         leaveViewModel.postLeaveRequest(shiftType: leaveViewModel.shiftType, leaveRequest: leaveRequest)
-                        dismiss()
+                        //dismiss()
                     }
                     
                     Spacer()
                 }
+                
                 .padding(.top, -15)
                 .padding()
                 .toolbarBackground(.visible, for: .navigationBar)
@@ -156,6 +152,7 @@ struct LeaveRequestView: View {
                     }
                 }
             }
+            .nativeAlert(alert: $alert.alert)
             .onTapGesture {
                 hideKeyboard()
             }

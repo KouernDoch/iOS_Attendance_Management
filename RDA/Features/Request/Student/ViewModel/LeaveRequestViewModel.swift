@@ -35,7 +35,7 @@ class LeaveRequestViewModel: ObservableObject {
     
     func getAllLeaveRequest(month: String?) {
         isLoading = true
-        service.getAllOwnLeaveRequest(page: 1, size: 2, month: month)
+        service.getAllOwnLeaveRequest(page: 1, size: 10, month: month)
             .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {

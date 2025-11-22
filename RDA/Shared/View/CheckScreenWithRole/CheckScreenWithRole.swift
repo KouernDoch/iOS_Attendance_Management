@@ -19,7 +19,6 @@ struct CheckScreenWithRole: View {
         case 1:
             if role == .admin{
                 AdminAttendenceView()
-                    .environmentObject(profileViewMode)
             }else if(role == .student) {
                 StudentAttendenceView()
             } else {
