@@ -10,28 +10,32 @@ struct SetRulesView: View {
             Color.background.ignoresSafeArea(.all)
             ScrollView{
                 VStack(alignment: .leading, spacing: 12){
-                    Text("GenId: \(genId ?? "")")
                     VStack(spacing: 0) {
                         NavigationLink(destination: RuleEditorScreen(title: "Set Overtime Rule", fieldTitle: "Overtime rule", placeholder: "Add your overtime rule")) {
                             RulesRow(title: "Set Overtime Rule", subtitle: "Set and edit permission rule")
                         }
+                        Divider()
                         NavigationLink(destination: RuleEditorScreen(title: "Set Attendance Rule", fieldTitle: "Attendance rule", placeholder: "Add your attendance rule")) {
                             RulesRow(title: "Set Attendance Rule", subtitle: "Set and edit attendance rule")
                         }
+                        Divider()
                         NavigationLink(destination: RuleEditorScreen(title: "Set Permission Rule", fieldTitle: "Permission rule", placeholder: "Add your permission rule")) {
                             RulesRow(title: "Set Permission Rule", subtitle: "Set and edit overtime rule")
                         }
+                        Divider()
+                        NavigationLink(destination: RuleEditorScreen(title: "Set Checkin/Checkout Rule", fieldTitle: "Permission rule", placeholder: "Add your permission rule")) {
+                            RulesRow(title: "Set Permission Rule", subtitle: "Set and edit overtime rule")
+                        }
                     }
-                    .padding(12)
-                    .background(colorScheme == .dark ? Color.clear : Color.white)
+                    .padding()
                     .overlay {
                         RoundedRectangle(cornerRadius: 16)
-                            .stroke(colorScheme == .dark ? Color.white.opacity(0.6) : Color.gray.opacity(0.3), lineWidth: 1)
+                            .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
                     }
+                    .background(colorScheme == .dark ? Color.clear : Color.white)
                     .cornerRadius(16)
+                    .padding(.horizontal)
                 }
-                .padding()
-                
             }
         }
         .navigationTitle(Text(languageManager.localizedString(forKey: "Set Rules")))
@@ -59,7 +63,7 @@ struct RulesRow: View {
                 .font(.caption)
                 .foregroundStyle(Color.gra)
         }
-        .padding(.vertical, 10)
+        .padding()
     }
 }
 
@@ -76,6 +80,8 @@ struct RuleEditorScreen: View {
         ScrollView{
             VStack(spacing: 16){
                 VStack(alignment: .leading, spacing: 8){
+//                    TextFieldBase(value: <#T##Binding<String>#>, label: <#T##String#>)
+                    
                     Text(languageManager.localizedString(forKey: fieldTitle))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                     ZStack(alignment: .topLeading){
@@ -95,6 +101,7 @@ struct RuleEditorScreen: View {
                     }
                 }
                 PrimaryButton(title: "Save rule", action: {
+                    
                 })
             }
             .padding()
@@ -107,5 +114,3 @@ struct RuleEditorScreen: View {
     SetRule()
         .environmentObject(LanguageManager.shared)
 }
-
-
