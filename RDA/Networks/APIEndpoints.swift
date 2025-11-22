@@ -37,8 +37,7 @@ enum APIEndpoints {
         return "\(baseURL)/auths/get-pin"
     }
     static func getAllRule(role: String)-> String{
-//        return "\(baseURL)/rule?page=1&size=10&direction=ASC&ruleOf=\(role)"
-        return "http://96.9.81.187:9091/api/v1/rule?page=1&size=10000&direction=ASC&ruleOf=STAFF"
+        return "\(baseURL)/rule?page=1&size=10&direction=ASC&ruleOf=\(role)"
     }
 
     // notification end-point

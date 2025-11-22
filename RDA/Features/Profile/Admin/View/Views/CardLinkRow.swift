@@ -31,3 +31,4 @@ struct CardLinkRow: View {
     CardLinkRow()
         .environmentObject(LanguageManager.shared)
 }
+
