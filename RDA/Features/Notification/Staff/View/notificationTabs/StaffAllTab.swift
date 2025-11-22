@@ -99,13 +99,15 @@ struct StaffAllTab: View {
                         LeaveDetailRequestView(
                             role: UserRoles.staff,
                             leaveId: notification.relatedEntityId,
-                            leaveViewModel: leaveViewModel
+                            leaveViewModel: leaveViewModel,
+                            isNotification: true
                         )
                     case "PERMISSION":
                         PermissionDetailRequestView(
                             role: UserRoles.staff,
                             permissionId: notification.relatedEntityId,
-                            permissionViewModel: permissionViewModel
+                            permissionViewModel: permissionViewModel,
+                            isNotification: true
                         )
                     case "OVERTIME":
                         OvertimeDetailRequestView(

@@ -81,7 +81,8 @@ struct AdminLeaveTab: View {
                     LeaveDetailRequestView(
                         role: UserRoles.admin,
                         leaveId: notification.relatedEntityId ?? "",
-                        leaveViewModel: leaveViewModel
+                        leaveViewModel: leaveViewModel,
+                        isNotification: true
                     )
                 }
             }

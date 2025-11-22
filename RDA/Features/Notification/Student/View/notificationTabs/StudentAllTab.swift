@@ -92,19 +92,22 @@ struct StudentAllTab: View {
                         LeaveDetailRequestView(
                             role: UserRoles.student,
                             leaveId: notification.relatedEntityId,
-                            leaveViewModel: leaveViewModel
+                            leaveViewModel: leaveViewModel,
+                            isNotification: true
                         )
                     case "PERMISSION":
                         PermissionDetailRequestView(
                             role: UserRoles.student,
                             permissionId: notification.relatedEntityId,
-                            permissionViewModel:    permissionViewModel
+                            permissionViewModel:    permissionViewModel,
+                            isNotification: true
                         )
                     case "OVERTIME":
                         OvertimeDetailRequestView(
                             role: "student",
                             overtimeId: notification.relatedEntityId,
-                            overtimeViewModel: overtimeViewModel)
+                            overtimeViewModel: overtimeViewModel,
+                        )
                     default:
                         EmptyView()
                     }

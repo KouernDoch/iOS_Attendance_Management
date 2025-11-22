@@ -88,7 +88,8 @@ struct StudentLeaveTab: View {
                 LeaveDetailRequestView(
                     role: UserRoles.student,
                     leaveId: notification.relatedEntityId,
-                    leaveViewModel: leaveViewModel
+                    leaveViewModel: leaveViewModel,
+                    isNotification: true
                 )
             }
         }

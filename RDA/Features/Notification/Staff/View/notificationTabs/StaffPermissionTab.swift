@@ -83,7 +83,8 @@ struct StaffPermissionTab: View {
                 PermissionDetailRequestView(
                     role: UserRoles.staff,
                     permissionId: notification.relatedEntityId,
-                    permissionViewModel: permissionViewModel
+                    permissionViewModel: permissionViewModel,
+                    isNotification: true
                 )
             }
         }
