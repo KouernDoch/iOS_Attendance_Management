@@ -21,8 +21,6 @@ struct AdminNotificationTab: View{
     
     @ObservedObject var viewModel = AdminNotificationViewModel()
     
-    @StateObject private var notifications = AdminNotificationViewModel()
-    
     func badgeCount(for adminTab: NotificationTabAdmin) -> Int {
         
         switch adminTab {

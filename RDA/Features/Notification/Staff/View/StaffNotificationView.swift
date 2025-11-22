@@ -65,6 +65,7 @@ struct StaffNotificationView: View {
                     .tag(NotificationTabStaff.overtime)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
+                
             }
             .padding(.horizontal)
         }
@@ -85,6 +86,7 @@ struct StaffNotificationView: View {
             }
             Task {
                 await notifications.fetchAll()
+                // cal number of notic
                 await MainActor.run {
                     updateAllBadgeCounts()
                 }
@@ -114,10 +116,4 @@ struct StaffNotificationView: View {
         leaveNoticBadge = notifications.leave.filter { !$0.isRead }.count
         overtimeNoticBadge = notifications.overtime.filter { !$0.isRead }.count
     }
-}
-
-#Preview {
-//    NotificationView()
-    ContentView()
-        .environmentObject(LanguageManager.shared)
 }

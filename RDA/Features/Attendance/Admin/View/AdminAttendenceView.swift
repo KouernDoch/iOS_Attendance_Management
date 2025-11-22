@@ -3,6 +3,7 @@ import Foundation
 
 struct AdminAttendenceView: View {
     @EnvironmentObject var languageManager: LanguageManager
+    @EnvironmentObject var profileViewModel: ProfileAdminViewModel
     @StateObject private var adminViewModel = AdminAttendanceViewModel()
     @StateObject private var adminSheetViewModel = AdminSheetViewModel()
     @State private var userRoles: UserRoles = .admin
@@ -22,7 +23,7 @@ struct AdminAttendenceView: View {
                 ZStack {
                     VStack {
                         HeaderComponentView(userRoles: $userRoles, geometry: geometry)
-                        
+                            .environmentObject(profileViewModel)
                         List {
                             DateSelect { selectedMonth in
                                 print("Filtering by month: \(selectedMonth)")

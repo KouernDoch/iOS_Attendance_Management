@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AdminLeaveTab: View {
-    @State var notifications: [AdminNotificationModel]
+    @Binding var notifications: [AdminNotificationModel]
     @Binding var leaveNoticBadge: Int?
     @ObservedObject var viewModel: AdminNotificationViewModel
     @State private var selectedNotification: AdminNotificationModel?
