@@ -5,7 +5,7 @@ class GenerationViewModel: ObservableObject{
     @Published var response: GenerationModel?
     @Published var createRuleResponse: CreateRuleResponse?
     
-    @Published var policyTitle: String?
+    @Published var policyTitle: String = ""
     @Published var policySubTitle: String?
     @Published var policyRule: [PolicyItem]?
     
@@ -16,6 +16,8 @@ class GenerationViewModel: ObservableObject{
     func createRule(ruleFor: String, genId: String) async{
         let rulePolicyItems = RuleModelPolicyItem(icon: "icon", content: "content")
         let ruleInfor = RuleModelRuleInfo(icon: "icon", policyItems: [rulePolicyItems], policyTitle: "", policyDescription: "Des")
+        
+        
         let ruleRequest = RuleRequest(generationID: genId, ruleInfo: ruleInfor, ruleType: "")
         do{
             let response = try await
