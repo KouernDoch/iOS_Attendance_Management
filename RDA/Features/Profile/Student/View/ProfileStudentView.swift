@@ -30,6 +30,9 @@ struct ProfileStudentView: View{
                             alert.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_logout"), message: LanguageManager.shared.localizedString(forKey: "this_will_remove_all_your_cache_data"), confirmAction: {
                                 Task {
                                     await authViewModel.logout()
+                                    if authViewModel.logoutErrorMessage != nil{
+                                       try await Authentication.shared.refreshAccessToken()
+                                    }
                                 }
                             })
                         })

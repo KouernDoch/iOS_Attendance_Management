@@ -29,6 +29,9 @@ struct ProfileStaffView: View{
                             alert.showConfirmation(title: "are_you_sure_to_logout", message: "this_will_remove_all_your_cache_data", confirmAction: {
                                 Task {
                                     await authViewModel.logout()
+                                    if authViewModel.logoutErrorMessage != nil{
+                                       try await Authentication.shared.refreshAccessToken()
+                                    }
                                 }
                             })
                         })
