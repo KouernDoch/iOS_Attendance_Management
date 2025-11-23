@@ -5,6 +5,11 @@ import CoreLocation
 struct RealTimeSchoolView: View {
     @StateObject private var tracker = RealTimeSchoolTracker.shared
     
+    @StateObject var vm = CenterViewModel()
+    
+    @State var latitude: Double = 11.575752
+    @State var longitude: Double = 104.889410
+    
     @State private var position = MapCameraPosition.region(
         MKCoordinateRegion(
             center: CLLocationCoordinate2D(latitude: 11.575752, longitude: 104.889410),
@@ -120,6 +125,9 @@ struct RealTimeSchoolView: View {
                     
                     Button(action: {
                         if let current = tracker.userLocation {
+                            Task{
+                                await vm.createCenter(centerName: "New", centerAddress: "PP", longitude: current.longitude, latitude: current.latitude, radius: Int(radius))
+                            }
                             tracker.updateSchoolLocation(to: current, radius: radius)
                             updateMapPosition(center: current)
                         } else {
