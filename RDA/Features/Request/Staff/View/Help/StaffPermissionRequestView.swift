@@ -128,7 +128,7 @@ struct StaffPermissionRequestView: View {
                         iconUrl: "paperplane.fill",
                         title: "Submit Request",
                         isFormValid: permissionViewModel.isFormValid(),
-                        isLoading: permissionViewModel.isLoading
+                        isLoading: permissionViewModel.isPostSuccess
                     ) {
                         let permissionRequest = StaffPermissionRequest(
                             requestDate: permissionViewModel.selectedDate.toYMD(),

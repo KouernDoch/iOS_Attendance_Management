@@ -164,7 +164,7 @@ class StaffPermissionViewModel : ObservableObject {
                 print("✅ Successfully update permission")
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
-                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(permissionDetailResponse.message)")
+                //NativeAlertManager.shared.showSuccess(title: "Success", message: "\(permissionDetailResponse.message)")
                 self?.isPostSuccess = true
             })
             .store(in: &cancellables)
@@ -192,7 +192,7 @@ class StaffPermissionViewModel : ObservableObject {
                 
                 
                 self?.deleteSuccessMessage = response.message
-                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(response.message)")
+                //NativeAlertManager.shared.showSuccess(title: "Success", message: "\(response.message)")
                 self?.isDeleteSuccess = response.status == "OK"
             })
             .store(in: &cancellables)
@@ -215,7 +215,7 @@ class StaffPermissionViewModel : ObservableObject {
                 print("✅ Successfully post permission request")
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
-                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(permissionDetailResponse.message)")
+                //NativeAlertManager.shared.showSuccess(title: "Success", message: "\(permissionDetailResponse.message)")
                 self?.isPostSuccess = true
             })
             .store(in: &cancellables)

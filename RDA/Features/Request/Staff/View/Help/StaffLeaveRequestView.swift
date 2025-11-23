@@ -102,7 +102,7 @@ struct StaffLeaveRequestView: View {
                     TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $leaveViewModel.briefReason)
                     Spacer()
                     
-                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: leaveViewModel.isValid, isLoading: leaveViewModel.isLoading){
+                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: leaveViewModel.isValid, isLoading: leaveViewModel.isPostSuccess){
                         let leaveRequest = StaffLeaveRequest(
                             startedDate: leaveViewModel.startDate.toRequestDateStringFormat(),
                             endedDate: leaveViewModel.endDate.toRequestDateStringFormat(),
@@ -116,7 +116,6 @@ struct StaffLeaveRequestView: View {
                 .nativeAlert(alert: $alert.alert)
                 .onReceive(leaveViewModel.$postResponse) { res in
                     if res?.status == "CREATED" {
-                        print("ON dla djsja dllse fdk")
                         leaveViewModel.briefReason = ""
                         leaveViewModel.category = ""
                         leaveViewModel.shiftType = .defaultValue

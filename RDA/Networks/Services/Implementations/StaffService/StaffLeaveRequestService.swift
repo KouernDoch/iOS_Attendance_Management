@@ -154,6 +154,15 @@ class StaffLeaveRequestService {
                 return result.data
             }
             .decode(type: StaffLeaveResponseDetail.self, decoder: decoder)
+            .map { response in
+                if response.status == "CREATED" {
+                    NativeAlertManager.shared.showSuccess(
+                        title: "Success",
+                        message: "Leave request has been created!"
+                    )
+                }
+                return response
+            }
             .receive(on: DispatchQueue.main)
             .eraseToAnyPublisher()
     }
@@ -230,6 +239,15 @@ class StaffLeaveRequestService {
                 return result.data
             }
             .decode(type: StaffLeaveResponseDetail.self, decoder: decoder)
+            .map { response in
+                if response.status == "CREATED" {
+                    NativeAlertManager.shared.showSuccess(
+                        title: "Success",
+                        message: "Leave request has been created!"
+                    )
+                }
+                return response
+            }
             .receive(on: DispatchQueue.main)
             .eraseToAnyPublisher()
     }

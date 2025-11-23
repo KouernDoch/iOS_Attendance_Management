@@ -82,7 +82,7 @@ class LeaveRequestViewModel: ObservableObject {
                 
                 self?.leaveRequestDetailResponse = leaveDetailResponse.payload
 //                self?.permissionDetail = permissionDetailResponse.payload
-                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(leaveDetailResponse.message)")
+                //NativeAlertManager.shared.showSuccess(title: "Success", message: "\(leaveDetailResponse.message)")
                 self?.isPostSuccess = true
             })
             .store(in: &cancellables)
@@ -103,9 +103,9 @@ class LeaveRequestViewModel: ObservableObject {
             }, receiveValue: { [weak self] leaveDetailResponse in
                 print("\(leaveDetailResponse.message)")
                 self?.leaveRequestDetailResponse = leaveDetailResponse.payload
-                if leaveDetailResponse.status == "201" {
-                    NativeAlertManager.shared.showSuccess(title: "Success", message: "\(leaveDetailResponse.message)")
-                }
+//                if leaveDetailResponse.status == "201" {
+//                    NativeAlertManager.shared.showSuccess(title: "Success", message: "\(leaveDetailResponse.message)")
+//                }
                 self?.isPostSuccess = true
             })
             .store(in: &cancellables)

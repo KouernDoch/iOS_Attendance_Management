@@ -55,6 +55,7 @@ struct PermissionDetailRequestView : View {
     var status : Status = .pending
     var permissionId: String = ""
     @ObservedObject var permissionViewModel: PermissionViewModel
+    @StateObject private var alert = NativeAlertManager.shared
     var isNotification: Bool = false
     var body: some View {
         GeometryReader { geometry in
@@ -166,7 +167,7 @@ struct PermissionDetailRequestView : View {
                             
                             if isEdit{
                                 HStack{
-                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: permissionViewModel.isFormValid()){
+                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: permissionViewModel.isFormValid(), isLoading: permissionViewModel.isPostSuccess){
                                         let permissionRequest = PermissionRequest(
                                             requestDate: permissionViewModel.selectedDate.toYMD(),
                                             requestTime: permissionViewModel.selectedCheckInTime.toRequestTimeString(),
@@ -273,6 +274,7 @@ struct PermissionDetailRequestView : View {
                     }
                 }
             }
+            .nativeAlert(alert: $alert.alert)
             .onTapGesture {
                 hideKeyboard()
             }

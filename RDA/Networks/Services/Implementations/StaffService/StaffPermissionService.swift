@@ -200,6 +200,15 @@ class StaffPermissionService {
                 return result.data
             }
             .decode(type: StaffPermissionDetailResponse.self, decoder: decoder)
+            .map { response in
+                if response.status == "CREATED" {
+                    NativeAlertManager.shared.showSuccess(
+                        title: "Success",
+                        message: "Leave request has been created!"
+                    )
+                }
+                return response
+            }
             .receive(on: DispatchQueue.main)
             .eraseToAnyPublisher()
     }
@@ -328,6 +337,15 @@ class StaffPermissionService {
                 return result.data
             }
             .decode(type: StaffPermissionDetailResponse.self, decoder: decoder)
+            .map { response in
+                if response.status == "CREATED" {
+                    NativeAlertManager.shared.showSuccess(
+                        title: "Success",
+                        message: "Leave request has been created!"
+                    )
+                }
+                return response
+            }
             .receive(on: DispatchQueue.main)
             .eraseToAnyPublisher()
     }

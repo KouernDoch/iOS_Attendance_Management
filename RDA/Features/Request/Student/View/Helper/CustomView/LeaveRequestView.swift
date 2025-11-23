@@ -124,7 +124,7 @@ struct LeaveRequestView: View {
                     TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $leaveViewModel.briefReason)
                     Spacer()
                     
-                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: leaveViewModel.isValid){
+                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: leaveViewModel.isValid, isLoading: leaveViewModel.isPostSuccess){
                         let leaveRequest = StudentLeaveRequest(
                             startedDate: leaveViewModel.startDate.toRequestDateStringFormat(),
                             endedDate: leaveViewModel.endDate.toRequestDateStringFormat(),
