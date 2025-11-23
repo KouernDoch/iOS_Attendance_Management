@@ -1,208 +1,4 @@
-//import SwiftUI
-//
-//struct SetRulesView: View {
-//    @EnvironmentObject var languageManager: LanguageManager
-//    @Environment(\.colorScheme) var colorScheme : ColorScheme
-//    @EnvironmentObject var vm: GenerationViewModel
-//    var ruleFor: String?
-//    var genId: String?
-//    var body: some View {
-//        ZStack{
-//            Color.background.ignoresSafeArea(.all)
-//            ScrollView{
-//                VStack(alignment: .leading, spacing: 12){
-//                    VStack(spacing: 0) {
-//                        NavigationLink(destination: RuleEditorScreen(title: "Set Overtime Rule", fieldTitle: "Overtime rule", placeholder: "Add your overtime rule", genId: genId, ruleFor: ruleFor)
-//                        ) {
-//                            RulesRow(title: "Set Overtime Rule", subtitle: "Set and edit permission rule")
-//                        }
-//                        Divider()
-//                        NavigationLink(destination: RuleEditorScreen(title: "Set Attendance Rule", fieldTitle: "Attendance rule", placeholder: "Add your attendance rule")
-//                        ) {
-//                            RulesRow(title: "Set Attendance Rule", subtitle: "Set and edit attendance rule")
-//                        }
-//                        Divider()
-//                        NavigationLink(destination: RuleEditorScreen(title: "Set Permission Rule", fieldTitle: "Permission rule", placeholder: "Add your permission rule")
-//                        ) {
-//                            RulesRow(title: "Set Permission Rule", subtitle: "Set and edit overtime rule")
-//                        }
-//                        Divider()
-//                        NavigationLink(destination: RuleEditorScreen(title: "Set Checkin/Checkout Rule", fieldTitle: "Set Checkin/Checkout Rule", placeholder: "Add your checkin/checkout rule")
-//                        ) {
-//                            RulesRow(title: "Set checkin/checkout Rule", subtitle: "Set and edit checkin/checkout rule")
-//                        }
-//                    }
-//                    .padding()
-//                    .overlay {
-//                        RoundedRectangle(cornerRadius: 16)
-//                            .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
-//                    }
-//                    .background(colorScheme == .dark ? Color.clear : Color.white)
-//                    .cornerRadius(16)
-//                    .padding(.horizontal)
-//                }
-//            }
-//        }
-//        .navigationTitle(Text(languageManager.localizedString(forKey: "Set Rules")))
-//        .navigationBarTitleDisplayMode(.inline)
-//    }
-//}
-//
-//struct RulesRow: View {
-//    @EnvironmentObject var languageManager: LanguageManager
-//    @EnvironmentObject var vm: GenerationViewModel
-//    let title: String
-//    let subtitle: String
-//    var body: some View {
-//        HStack(spacing: 12){
-//            VStack(alignment: .leading, spacing: 6){
-//                Text(languageManager.localizedString(forKey: title))
-//                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title3).pointSize))
-//                    .foregroundColor(Color.blac)
-//                Text(languageManager.localizedString(forKey: subtitle))
-//                    .foregroundStyle(.gray)
-//                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-//            }
-//            Spacer()
-//            Image(systemName: "chevron.right")
-//                .font(.caption)
-//                .foregroundStyle(Color.gra)
-//        }
-//        .padding()
-//    }
-//}
-//
-//#Preview{
-//    RuleEditorScreen(title: "Hello", fieldTitle: "New", placeholder: "Hooo")
-//        .environmentObject(LanguageManager.shared)
-//}
-//
-//struct RuleEditorScreen: View {
-//    @EnvironmentObject var languageManager: LanguageManager
-//    @Environment(\.colorScheme) var colorScheme: ColorScheme
-//    @StateObject var vm = GenerationViewModel()
-//    
-//    let title: String
-//    let fieldTitle: String
-//    let placeholder: String
-//    @State private var text: String = ""
-//    var genId: String?
-//    var ruleFor: String?
-//    @State var isShowPup: Bool = false
-//    var body: some View {
-//        ZStack{
-//            Color.background.ignoresSafeArea(.all)
-//            ScrollView{
-//                VStack(spacing: 16){
-//                    VStack(alignment: .leading, spacing: 8){
-//                        VStack(alignment: .leading){
-//                            Text(LanguageManager.shared.localizedString(forKey: "policy_title"))
-//                                .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-//                            TextFieldBase(value: $vm.policyTitle, label: "eg., Overtime rule for student")
-//                        }
-//                        .padding()
-//                        .buttonStyle(PlainButtonStyle())
-//                        .overlay {
-//                            RoundedRectangle(cornerRadius: 16)
-//                                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
-//                        }
-//                        .background(colorScheme == .dark ? Color.clear : Color.white)
-//                        .cornerRadius(16)
-//                         
-//                        VStack(alignment: .leading){
-//                        Text(languageManager.localizedString(forKey: fieldTitle))
-//                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-//                            ZStack(alignment: .topLeading){
-//                                TextEditor(text: $vm.policySubTitle)
-//                                    .frame(minHeight: 120)
-//                                    .padding(8)
-//                                    .overlay {
-//                                        RoundedRectangle(cornerRadius: 16)
-//                                            .stroke(colorScheme == .dark ? Color.white.opacity(0.5) : Color.gray.opacity(0.3), lineWidth: 1)
-//                                    }
-//                            }
-//                            .overlay {
-//                                RoundedRectangle(cornerRadius: 16)
-//                                    .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
-//                            }
-//                            .background(colorScheme == .dark ? Color.clear : Color.white)
-//                            .cornerRadius(16)
-//                            
-//                            if text.isEmpty {
-//                                Text(languageManager.localizedString(forKey: placeholder))
-//                                    .foregroundStyle(.gray)
-//                                    .padding(16)
-//                            }
-//                        }
-//                        HStack{
-//                            Text(LanguageManager.shared.localizedString(forKey: "Policy Rules(\(0)"))
-//                            Spacer()
-//                            PrimaryButton(title: "Add Rule", isInfinity: false, action: {
-//                                isShowPup = true
-//                            })
-//                        }
-//                    }
-//                    PrimaryButton(title: "Save rule", action: {
-//                        Task{
-//                            await vm.createRule(ruleFor: ruleFor ?? "", genId: genId ?? "", ruleType: title)
-//                        }
-//                    })
-//                }
-//                .padding()
-//            }
-//            .navigationTitle(Text(languageManager.localizedString(forKey: title)))
-//            .navigationBarTitleDisplayMode(.inline)
-//            .sheet(isPresented: $isShowPup) {
-//                AddPolicyItemSheet(viewModel: vm)
-//            }
-//        }
-//    }
-//}
-//#Preview {
-//    SetRule()
-//        .environmentObject(LanguageManager.shared)
-//}
-//struct AddPolicyItemSheet: View {
-//    @EnvironmentObject var languageManager: LanguageManager
-//    @Environment(\.colorScheme) var colorScheme: ColorScheme
-//    @Environment(\.dismiss) var dismiss
-//    @ObservedObject var viewModel: GenerationViewModel
-//    
-//    @State private var selectedIcon: String = "time"
-//    @State private var content: String = ""
-//    
-//    let iconOptions = [
-//        ("time", "Clock", "clock.fill"),
-//        ("check-incheck-out_before", "Check In/Out", "calendar.badge.clock"),
-//        ("overtime", "Overtime", "hourglass"),
-//        ("info", "Info", "info.circle.fill")
-//    ]
-//    
-//    var body: some View {
-//        NavigationStack {
-//            ZStack {
-//                ScrollView {
-//                    VStack(alignment: .leading, spacing: 20) {
-//                    }
-//                    .padding()
-//                }
-//            }
-//            .navigationTitle(languageManager.localizedString(forKey: "Add Policy Item"))
-//            .navigationBarTitleDisplayMode(.inline)
-//            .toolbar {
-//                ToolbarItem(placement: .navigationBarLeading) {
-//                    
-//                }
-//            }
-//        }
-//        .presentationDragIndicator(.visible)
-//        .presentationDetents([.medium])
-//    }
-//}
-
-
 import SwiftUI
-
 struct SetRulesView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme : ColorScheme
@@ -303,7 +99,6 @@ struct RulesRow: View {
     }
 }
 
-// MARK: - Rule Editor Screen
 struct RuleEditorScreen: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme: ColorScheme
@@ -487,10 +282,10 @@ struct PolicyItemCard: View {
     }
     
     private var iconView: some View {
-        Image(systemName: getSystemIcon(for: item.icon ?? "info"))
-            .foregroundColor(.blue)
-            .font(.title3)
-            .frame(width: 30)
+        Image(item.icon ?? "time")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 24, height: 24)
     }
     
     private var contentView: some View {
@@ -511,19 +306,6 @@ struct PolicyItemCard: View {
     private var cardBackground: some View {
         colorScheme == .dark ? Color.gray.opacity(0.2) : Color.gray.opacity(0.1)
     }
-    
-    private func getSystemIcon(for icon: String) -> String {
-        switch icon {
-        case "time":
-            return "clock.fill"
-        case "check-incheck-out_before":
-            return "calendar.badge.clock"
-        case "overtime":
-            return "hourglass"
-        default:
-            return "info.circle.fill"
-        }
-    }
 }
 
 // MARK: - Add Policy Item Sheet
@@ -537,10 +319,14 @@ struct AddPolicyItemSheet: View {
     @State private var content: String = ""
     
     let iconOptions = [
-        ("time", "Clock", "clock.fill"),
-        ("check-incheck-out_before", "Check In/Out", "calendar.badge.clock"),
-        ("overtime", "Overtime", "hourglass"),
-        ("info", "Info", "info.circle.fill")
+        ("time", "Time"),
+        ("check-in_wrong", "Check-In Wrong"),
+        ("check-incheck-out_before", "Early Leave"),
+        ("late", "Late"),
+        ("leave", "Leave"),
+        ("overtime", "Overtime"),
+        ("attendance_warning", "Warning"),
+        ("check_in_out", "Check In/Out")
     ]
     
     var body: some View {
@@ -568,7 +354,7 @@ struct AddPolicyItemSheet: View {
             }
         }
         .presentationDragIndicator(.visible)
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large, .medium])
     }
     
     // MARK: - Subviews
@@ -596,7 +382,6 @@ struct AddPolicyItemSheet: View {
                 IconOptionButton(
                     icon: icon.0,
                     label: icon.1,
-                    systemIcon: icon.2,
                     isSelected: selectedIcon == icon.0,
                     action: { selectedIcon = icon.0 }
                 )
@@ -668,20 +453,23 @@ struct IconOptionButton: View {
     
     let icon: String
     let label: String
-    let systemIcon: String
     let isSelected: Bool
     let action: () -> Void
     
     var body: some View {
         Button(action: action) {
             VStack(spacing: 8) {
-                Image(systemName: systemIcon)
-                    .font(.title2)
+                Image(icon)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 32, height: 32)
                     .foregroundColor(isSelected ? .white : .blue)
                 
                 Text(label)
                     .font(.caption)
                     .foregroundColor(textColor)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
