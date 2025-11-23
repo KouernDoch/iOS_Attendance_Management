@@ -1,6 +1,7 @@
 
 import Foundation
 
+@MainActor
 class GetAllClassViewModel: ObservableObject{
     @Published var isLoading: Bool = false
     @Published var errorMessage: String? = nil

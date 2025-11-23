@@ -101,7 +101,7 @@ struct CreditAttendanceCard: View {
 //    @State private var score = 3
     @Environment(\.colorScheme) var colorScheme
     
-    @StateObject var studentStatisticViewModel = StudentStatisticViewModel()
+    var studentStatisticViewModel: StudentStatisticViewModel
     
     var geo: GeometryProxy
     var body: some View {

@@ -8,38 +8,79 @@ class CheckinCheckoutViewModel: ObservableObject{
     @Published var errorMessage: String?
     @Published var isSuccess: Bool = false
     
+    private var loadTask: Task<Void, Never>?
+    
     func checkin() async{
-        do{
+        loadTask?.cancel()
+        
+        loadTask = Task{
             isLoading = true
-            let response = try await DashboardService.shared.checkin()
-            checkinCheckoutResponse = response
-            if response.status == "CREATED"{
-                isSuccess = true
+            errorMessage = nil
+            checkinCheckoutResponse = nil
+            do{
+                isLoading = true
+                let response = try await DashboardService.shared.checkin()
+                checkinCheckoutResponse = response
+                
+                guard !Task.isCancelled else{
+                    isLoading = false
+                    return
+                }
+                
+                if response.status == "CREATED"{
+                    isSuccess = true
+                }
+            }catch{
+                guard !Task.isCancelled else{
+                    isLoading = false
+                    return
+                }
+                
+                isSuccess = false
+                errorMessage = error.localizedDescription
+                NativeAlertManager.shared.showError(
+                    title: "Error!",
+                    message: error.localizedDescription
+                )
             }
-        }catch{
-            isSuccess = false
-            errorMessage = error.localizedDescription
-            NativeAlertManager.shared.showError(
-                title: "Error!",
-                message: error.localizedDescription
-            )
+            isLoading = false
         }
-        isLoading = false
+        await loadTask?.value
     }
+    
     func checkout() async{
-        do{
+        loadTask?.cancel()
+        
+        loadTask = Task{
             isLoading = true
-            let response = try await DashboardService.shared.checkout()
-            checkinCheckoutResponse = response
-        }catch{
-            isLoading = true
-            errorMessage = error.localizedDescription
-            NativeAlertManager.shared.showError(
-                title: "Error!",
-                message: error.localizedDescription
-            )
+            errorMessage = nil
+            checkinCheckoutResponse = nil
+            do{
+                isLoading = true
+                let response = try await DashboardService.shared.checkout()
+                checkinCheckoutResponse = response
+                
+                guard !Task.isCancelled else{
+                    isLoading = false
+                    return
+                }
+                
+            }catch{
+                guard !Task.isCancelled else{
+                    isLoading = false
+                    return
+                }
+                
+                isLoading = true
+                errorMessage = error.localizedDescription
+                NativeAlertManager.shared.showError(
+                    title: "Error!",
+                    message: error.localizedDescription
+                )
+            }
+            isLoading = false
         }
-        isLoading = false
+        await loadTask?.value
     }
     
     func getAttendanceToday() async{
