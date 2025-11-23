@@ -99,4 +99,7 @@ enum APIEndpoints {
     static func totayRequestPermission(page: Int, size: Int)-> String {
         return "\(baseURL)/admin/permission/today-permission?page=\(page)&size=\(size)"
     }
+    static func getAllClass()-> String {
+        return "\(baseURL)/class"
+    }
 }

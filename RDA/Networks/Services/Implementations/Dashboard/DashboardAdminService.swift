@@ -12,4 +12,9 @@ class DashboardAdminService: DashboardAdminProtocol {
         let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.totayRequestPermission(page: page, size: size), method: .GET, type: TodayRequestPerModelResponse.self, requiresAuth: true)
         return response
     }
+    
+    func getAllClass() async throws -> GetAllClassModel{
+        let responce = try await NetworkManager.shared.fetchData(from: APIEndpoints.getAllClass(), method: .GET, type: GetAllClassModel.self, requiresAuth: true)
+        return responce
+    }
 }
