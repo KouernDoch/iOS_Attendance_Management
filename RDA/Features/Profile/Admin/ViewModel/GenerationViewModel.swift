@@ -6,21 +6,43 @@ class GenerationViewModel: ObservableObject{
     @Published var createRuleResponse: CreateRuleResponse?
     
     @Published var policyTitle: String = ""
-    @Published var policySubTitle: String?
-    @Published var policyRule: [PolicyItem]?
+    @Published var policySubTitle: String = ""
+    @Published var policyRule: [PolicyItem] = []
     
     
     @Published var errorMessage: String?
     @Published var isLoading: Bool = false
     private var loadTask: Task<Void, Never>?
     
+    func addPolicyItem(icon: String, content: String) {
+        let newItem = PolicyItem(icon: icon, policyContent: content)
+        policyRule.append(newItem)
+    }
+
+    func removePolicyItem(at index: Int) {
+        guard index < policyRule.count else { return }
+        policyRule.remove(at: index)
+    }
     
-    
-    
-    func createRule(ruleFor: String, genId: String) async{
-        let ruleRequestPolicyItem = RuleRequestPolicyItem(icon: "time", content: "Time ...")
-        let ruleInfor = RuleRequestInfo(icon: "overtime", policyItems: [ruleRequestPolicyItem], policyTitle: "Policy Ttitle", policyDescription: "Dec")
-        let ruleRequest = RuleRequest(generationID: genId, ruleInfo: ruleInfor, ruleType: "Hello")
+    func createRule(ruleFor: String, genId: String, ruleType: String) async{
+        let ruleRequestPolicyItems = policyRule.map { policyItem in
+            RuleRequestPolicyItem(
+                icon: policyItem.icon ?? "time",
+                content: policyItem.policyContent ?? ""
+            )
+        }
+        let ruleInfor = RuleRequestInfo(
+            icon: "overtime",
+            policyItems: ruleRequestPolicyItems,
+            policyTitle: policyTitle,
+            policyDescription: policySubTitle
+        )
+        
+        let ruleRequest = RuleRequest(
+            generationID: genId,
+            ruleInfo: ruleInfor,
+            ruleType: ruleType
+        )
         do{
             let response = try await
             RuleService.shared.createRule(ruleRequest: ruleRequest, ruleFor: ruleFor)
@@ -37,7 +59,6 @@ class GenerationViewModel: ObservableObject{
         }
         isLoading = false
     }
-    
     
     func loadGenerations() async {
         loadTask?.cancel()
