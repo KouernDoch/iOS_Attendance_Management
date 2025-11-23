@@ -99,11 +99,13 @@ final class NetworkManager {
                 }
             case 401:
                 throw NetworkError.unauthorized
-            case 409...:
-                NativeAlertManager.shared.showError(title: "Server Update.", message: "Our server is currently being updated. This may take a short moment. Thank you for your patience.")
+            case 409...599:
+                NativeAlertManager.shared.showError(
+                    title: "Server Update.",
+                    message: "Our server is currently being updated. This may take a short moment. Thank you for your patience."
+                )
                 throw NetworkError.custom("Server update.")
             default:
-                // Try decode custom API error
                 print("Status Code: \(httpResponse.statusCode)")
                 if let apiError = try? JSONDecoder().decode(ApiErrorResponse.self, from: data) {
                     throw NetworkError.custom(apiError.localizedDescription)

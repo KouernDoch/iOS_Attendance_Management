@@ -39,6 +39,7 @@ struct StaffHome: View {
     
     @StateObject var staffStatisticViewModel = StaffStatisticViewModel()
     @StateObject var overViewModel : OvertimeRequestViewModel
+    @StateObject var standByInstructorViewModel = StandByInstructorViewModel()
         
     var body: some View {
         GeometryReader { geo in
@@ -61,7 +62,10 @@ struct StaffHome: View {
                                 .fontWeight(.semibold)
                             Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
                                 GridRow {
-                                    TotalAttendanceCard(geo: geo)
+                                    TotalAttendanceCard(
+                                        staffStatisticViewModel: staffStatisticViewModel,
+                                        geo: geo
+                                    )
                                     Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
                                         GridRow {
                                             CheckInInfoView(
@@ -126,7 +130,12 @@ struct StaffHome: View {
                             Text(languageManager.localizedString(forKey: "extra_activity"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
-                            ExtraActivityCardView(geo: geo, id: "", overViewModel: overViewModel)
+                            ExtraActivityCardView(
+                                geo: geo,
+                                id: "",
+                                overViewModel: overViewModel,
+                                standByInstructorViewModel: standByInstructorViewModel
+                            )
                             
                         }
                         .padding(.horizontal)
@@ -185,6 +194,13 @@ struct StaffHome: View {
                         currentAction = .checkIn
                     }
                 }
+            }
+            .refreshable{
+                await standByInstructorViewModel.fetchStandByInstructor()
+                await staffStatisticViewModel.fetchStaffStatistic()
+                await checkinCheckoutViewModel.checkin()
+                await checkinCheckoutViewModel.checkout()
+                await checkinCheckoutViewModel.getAttendanceToday()
             }
 //            .onChange(of: currentAction){
 //                currentAction = currentAction == .checkIn ? .checkOut : .checkOut

@@ -81,18 +81,6 @@ struct StudentAttendenceView: View {
                                 }
                                 .padding(.horizontal)
                             }
-                            ForEach(studentViewModel.filterOptions, id: \.self) { status in
-                                Button {
-                                    studentViewModel.toggleFilter(status)
-                                } label: {
-                                    HStack {
-                                        Text(languageManager.localizedString(forKey: status.localizedKey))
-                                        Spacer()
-                                        Image(systemName: studentViewModel.isFilterSelected(status) ? "checkmark.square.fill" : "square")
-                                            .foregroundColor(studentViewModel.isFilterSelected(status) ? .blue : .gray)
-                                    }
-                                }
-                            }
                         }
                         .frame(maxHeight: geometry.size.height)
                         .scrollIndicators(.hidden)

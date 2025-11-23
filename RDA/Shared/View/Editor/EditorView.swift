@@ -94,6 +94,7 @@
 //                        selectedItem = nil
 //                        choosingPhoto = false
 //                    }
+//                    print("Choose photo")
 //                    await updateProfileViewModel.uploadProfileImage(image)
 //                    if let errorMessage = updateProfileViewModel.errorMessage{
 //                        print("erorr: \(errorMessage)")
@@ -255,6 +256,7 @@
 //                parent.image = image
 //                Task {
 //                    await parent.updateProfileViewModel.uploadProfileImage(image)
+//                    print("Take photo")
 //                }
 //            }
 //            parent.presentationMode.wrappedValue.dismiss()
@@ -272,12 +274,12 @@ import PhotosUI
 import UIKit
 
 struct EditorView: View {
-    @EnvironmentObject var adminProfileViewModel: ProfileAdminViewModel
     @State var selectedItem: PhotosPickerItem?
     @State var selectImage: UIImage?
     var imageUrl: String?
     @State var choosingPhoto: Bool = false
     @StateObject var updateProfileViewModel: UploadFileImageViewModel = UploadFileImageViewModel()
+    @StateObject var profileViewModel = ProfileAdminViewModel()
     
     @State private var showingCamera: Bool = false
     @State private var isSeePicture: Bool = false
@@ -365,7 +367,6 @@ struct EditorView: View {
                         
                         Task {
                             await updateProfileViewModel.uploadProfileImage(croppedImage)
-                            adminProfileViewModel.hasLoad = false
                             if let errorMessage = updateProfileViewModel.errorMessage {
                                 print("error: \(errorMessage)")
                             }
@@ -598,38 +599,27 @@ struct ImageCropView: View {
     }
     
     private func cropImage() {
-        // Output as 4:3 aspect ratio (e.g., 800x600)
-        let outputWidth: CGFloat = 800
-        let outputHeight: CGFloat = 600
-        let renderer = UIGraphicsImageRenderer(size: CGSize(width: outputWidth, height: outputHeight))
+        let imageSize = image.size
+        let screenSize = UIScreen.main.bounds.size
         
-        let croppedImage = renderer.image { context in
-            let imageSize = image.size
-            let screenSize = UIScreen.main.bounds.size
-            
-            let cropDiameter = min(screenSize.width, screenSize.height) * 0.75
-            let scaleFactor = imageSize.width / screenSize.width
-            let scaledCropDiameter = cropDiameter * scaleFactor / scale
-            
-            let centerX = imageSize.width / 2 - (offset.width * scaleFactor / scale)
-            let centerY = imageSize.height / 2 - (offset.height * scaleFactor / scale)
-            
-            let x = max(0, centerX - scaledCropDiameter / 2)
-            let y = max(0, centerY - scaledCropDiameter / 2)
-            let width = min(scaledCropDiameter, imageSize.width - x)
-            let height = min(scaledCropDiameter, imageSize.height - y)
-            
-            let cropRect = CGRect(x: x, y: y, width: width, height: height)
-            
-            if let cgImage = image.cgImage?.cropping(to: cropRect) {
-                let croppedUIImage = UIImage(cgImage: cgImage, scale: image.scale, orientation: image.imageOrientation)
-                
-                // Draw as 4:3 rectangle (no circular mask)
-                croppedUIImage.draw(in: CGRect(x: 0, y: 0, width: outputWidth, height: outputHeight))
-            }
+        let cropDiameter = min(screenSize.width, screenSize.height) * 0.75
+        let scaleFactor = imageSize.width / screenSize.width
+        let scaledCropDiameter = cropDiameter * scaleFactor / scale
+        
+        let centerX = imageSize.width / 2 - (offset.width * scaleFactor / scale)
+        let centerY = imageSize.height / 2 - (offset.height * scaleFactor / scale)
+        
+        let x = max(0, centerX - scaledCropDiameter / 2)
+        let y = max(0, centerY - scaledCropDiameter / 2)
+        let width = min(scaledCropDiameter, imageSize.width - x)
+        let height = min(scaledCropDiameter, imageSize.height - y)
+        
+        let cropRect = CGRect(x: x, y: y, width: width, height: height)
+        
+        if let cgImage = image.cgImage?.cropping(to: cropRect) {
+            let croppedImage = UIImage(cgImage: cgImage, scale: image.scale, orientation: image.imageOrientation)
+            onCrop(croppedImage)
         }
-        
-        onCrop(croppedImage)
     }
 }
 
@@ -778,21 +768,21 @@ struct CameraView: UIViewControllerRepresentable {
         }
 
         func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-            print("Camera captured image")
+            print("📸 Camera captured image")
             if let image = info[.originalImage] as? UIImage {
-                print(" Image found: \(image.size)")
+                print("✅ Image found: \(image.size)")
                 DispatchQueue.main.async {
                     self.parent.image = image
-                    print("Image set to binding")
+                    print("✅ Image set to binding")
                 }
             } else {
-                print("No image found in info")
+                print("❌ No image found in info")
             }
             parent.presentationMode.wrappedValue.dismiss()
         }
 
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            print("Camera cancelled")
+            print("❌ Camera cancelled")
             parent.presentationMode.wrappedValue.dismiss()
         }
     }

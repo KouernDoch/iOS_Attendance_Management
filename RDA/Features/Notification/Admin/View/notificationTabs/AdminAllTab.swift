@@ -23,7 +23,6 @@ struct AdminAllTab: View {
                     ScrollView {
                         VStack {
                             Spacer(minLength: 150)
-                            Text("This is staff notification")
                             NoneNotification()
                             Spacer()
                         }
@@ -43,7 +42,6 @@ struct AdminAllTab: View {
                                     Task {
                                         await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
                                     }
-                                    allNoticBadge = notifications.filter { !$0.isRead }.count
                                     selectedNotification = notification
                                 } label: {
                                     NotificationCard(
@@ -83,27 +81,26 @@ struct AdminAllTab: View {
                     .refreshable {
                         await viewModel.fetchAll()
                     }
-                    .onAppear {
-                        allNoticBadge = notifications.filter { !$0.isRead }.count
-                    }
                     .navigationDestination(item: $selectedNotification) { notification in
                         switch notification.notificationType {
                         case "LEAVE":
                             LeaveDetailRequestView(
                                 role: UserRoles.admin,
-                                leaveId: notification.relatedEntityId,
-                                leaveViewModel: leaveViewModel
+                                leaveId: notification.relatedEntityId ?? "",
+                                leaveViewModel: leaveViewModel,
+                                isNotification: true
                             )
                         case "PERMISSION":
                             PermissionDetailRequestView(
                                 role: UserRoles.admin,
-                                permissionId: notification.relatedEntityId,
-                                permissionViewModel: permissionViewModel
+                                permissionId: notification.relatedEntityId ?? "",
+                                permissionViewModel: permissionViewModel,
+                                isNotification: true
                             )
                         case "OVERTIME":
                             OvertimeDetailRequestView(
                                 role: "admin",
-                                overtimeId: notification.relatedEntityId,
+                                overtimeId: notification.relatedEntityId ?? "",
                                 overtimeViewModel: overtimeViewModel
                             )
                         default:

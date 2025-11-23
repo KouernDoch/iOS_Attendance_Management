@@ -5,13 +5,13 @@ struct ScheduleCard: View {
     
     @Environment(\.colorScheme) var colorScheme
     
-    let instructorName: String
-    let shift: Shift
-    let startTime: String
-    let endTime: String
-    let weekdayType: DayType
-    let duration: String
-    let status: ScheduleStatus
+    let instructorName: String?
+    let shift: Shift?
+    let startTime: String?
+    let endTime: String?
+    let weekdayType: DayType?
+    let duration: String?
+    let status: ScheduleStatus?
         
     
     func statusColor(status: ScheduleStatus) -> Color {
@@ -28,7 +28,7 @@ struct ScheduleCard: View {
         GeometryReader { geometry in
             HStack(spacing: 0) {
                 Rectangle()
-                    .fill(statusColor(status: status ))
+                    .fill(statusColor(status: status ?? .Padding ))
                     .frame(width: 5)
                     .cornerRadius(3)
                     .padding()
@@ -41,7 +41,7 @@ struct ScheduleCard: View {
                                     Text(languageManager.localizedString(forKey: "name"))
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.blac)
-                                    Text(instructorName)
+                                    Text(instructorName ?? "Unkown")
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                         .fontWeight(.semibold)
                                         .foregroundColor(.blac)
@@ -50,7 +50,7 @@ struct ScheduleCard: View {
                                     Text(languageManager.localizedString(forKey: "start_from"))
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.blac)
-                                    Text(startTime)
+                                    Text(startTime ?? "Unkown")
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                         .fontWeight(.semibold)
                                         .foregroundColor(.blac)
@@ -65,7 +65,7 @@ struct ScheduleCard: View {
                                     Text(languageManager.localizedString(forKey: "shift"))
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.blac)
-                                    Text(shift.rawValue)
+                                    Text(shift?.rawValue ?? "Unkown")
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                         .fontWeight(.semibold)
                                         .foregroundColor(.blac)
@@ -74,7 +74,7 @@ struct ScheduleCard: View {
                                     Text(languageManager.localizedString(forKey: "end_at"))
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.blac)
-                                    Text(endTime)
+                                    Text(endTime ?? "Unkown")
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                         .fontWeight(.semibold)
                                         .foregroundColor(.blac)
@@ -89,7 +89,7 @@ struct ScheduleCard: View {
                                     Text(languageManager.localizedString(forKey: "type"))
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.blac)
-                                    Text(weekdayType.rawValue)
+                                    Text(weekdayType?.rawValue ?? "Unkown")
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                         .fontWeight(.semibold)
                                         .foregroundColor(.blac)
@@ -98,7 +98,7 @@ struct ScheduleCard: View {
                                     Text(languageManager.localizedString(forKey: "duration"))
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.038))
                                         .foregroundColor(.blac)
-                                    Text(duration == "--" ? "--" : "\(duration)-hours")
+                                    Text(duration == "--" ? "--" : "\(duration ?? "Unkown")-hours")
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.038))
                                         .fontWeight(.semibold)
                                         .foregroundColor(.blac)

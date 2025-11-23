@@ -44,10 +44,23 @@ struct StandbyInstructorResponseInstructor: Codable {
     let fullName: String?
     let email: String
     let className: String?
-    let userInfo: UserInfo
-    let createdAt: String?
-    let updatedAt: String?
+    let userInfo: StandbyInstructorUserInfo
+//    let createdAt: String?
+//    let updatedAt: String?
 }
+
+struct StandbyInstructorUserInfo: Codable {
+    let role: String
+    let image_url: String
+    let university: String?
+
+    // Extra dynamic props (sometimes appear as `{}`)
+    let additionalProp1: [String: AnyCodable]?
+    let additionalProp2: [String: AnyCodable]?
+    let additionalProp3: [String: AnyCodable]?
+}
+
+struct AnyCodable: Codable {}
 
 // MARK: - Student Overtime
 struct StandbyInstructorResponseStudentOvertime: Codable {
@@ -69,7 +82,7 @@ struct StandbyInstructorResponseCurrentUser: Codable {
     let userId: String
     let fullName: String
     let email: String
-    let userInfo: UserInfo
+    let userInfo: StandbyInstructorUserInfo
     let createdAt: String?
     let updatedAt: String?
 }
@@ -99,7 +112,7 @@ struct InstructorResponsePayload: Codable {
 }
 struct Instructor: Codable {
     let userID, fullName, email: String
-    let userInfo: UserInfo
+    let userInfo: StandbyInstructorUserInfo
 
     enum CodingKeys: String, CodingKey {
         case userID = "userId"

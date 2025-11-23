@@ -5,7 +5,7 @@ struct CardLinkRow: View {
     @Environment(\.colorScheme) var colorScheme : ColorScheme
     
     var body: some View {
-        NavigationLink(destination: SetRulesView()) {
+        NavigationLink(destination: GenerationListView()) {
             HStack(spacing: 12){
                 ListItem(icon: "setRule", name: "Set Rules", description: "You can set your rules", size: 27)
                 Spacer()
@@ -28,6 +28,6 @@ struct CardLinkRow: View {
 
 
 #Preview {
-    CardLinkRow()
+    SetRule()
         .environmentObject(LanguageManager.shared)
 }
