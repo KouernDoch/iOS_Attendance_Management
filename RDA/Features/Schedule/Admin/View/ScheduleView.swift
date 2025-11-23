@@ -12,10 +12,8 @@ struct ScheduleView: View {
                 ZStack {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
-                    
                     VStack(spacing: 20) {
                         HeaderComponentView(userRoles: $scheduleViewModel.userRole, geometry: geometry)
-                        
                         VStack(alignment: .leading, spacing: 15) {
                             ScrollView {
                                 VStack {
@@ -23,9 +21,7 @@ struct ScheduleView: View {
                                         print("Filtering by month: \(selectedMonth)")
                                     }
                                 }
-                                
                                 headerSection(geometry: geometry)
-                                
                                 contentSection()
                             }
                             .frame(maxHeight: geometry.size.height * 1)
@@ -52,7 +48,6 @@ struct ScheduleView: View {
         }
     }
     
-    // MARK: - Subviews
     
     @ViewBuilder
     private func headerSection(geometry: GeometryProxy) -> some View {
