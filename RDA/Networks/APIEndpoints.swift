@@ -42,6 +42,10 @@ enum APIEndpoints {
     static func createRule(ruleFor: String)-> String{
         return "\(baseURL)/admin/rule?ruleFor=\(ruleFor)"
     }
+    
+    static func getSchedule()-> String{
+        return "\(baseURL)/standby-instructor/overtime/21-11-2025?page=1&size=10&direction=ASC"
+    }
 
     // notification end-point
     static func notification(page: Int)-> String{
@@ -68,6 +72,19 @@ enum APIEndpoints {
     }
     static func updateNotificationStatusAll() -> String {
         return "\(baseURL)/notification/read-all"
+    }
+    // notification end-point admin
+    static func adminNotification(page: Int)-> String{
+        return "\(baseURL)/admin/notification?filter=ALL&page=\(page)&size=10"
+    }
+    static func adminLeaveNotification(page: Int)-> String{
+        return "\(baseURL)/admin/notification?filter=LEAVE&page=\(page)&size=10"
+    }
+    static func adminPermissionNotification(page: Int)-> String{
+        return "\(baseURL)/admin/notification?filter=PERMISSION&page=\(page)&size=10"
+    }
+    static func adminOvertimeNotification(page: Int)-> String{
+        return "\(baseURL)/admin/notification?filter=OVERTIME&page=\(page)&size=10"
     }
 
     // home screen student

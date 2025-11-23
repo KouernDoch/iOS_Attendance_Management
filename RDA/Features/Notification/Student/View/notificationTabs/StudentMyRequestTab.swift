@@ -35,8 +35,6 @@ struct StudentMyRequestTab: View {
                             Task {
                                 await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
                             }
-                            myReqNoticBadge = notifications
-                                .filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
                             NotificationCard(
@@ -76,12 +74,6 @@ struct StudentMyRequestTab: View {
             .refreshable {
                 await viewModel.fetchAll()
             }
-            .onAppear {
-                myReqNoticBadge = notifications.filter { !$0.isRead }.count
-            }
-            .onChange(of: notifications) { oldValue, newValue in
-                myReqNoticBadge = notifications.filter { !$0.isRead }.count
-            }
             .navigationDestination(item: $selectedNotification) { notification in
                 // datil my request 
                 switch notification.notificationType {
@@ -89,13 +81,15 @@ struct StudentMyRequestTab: View {
                     LeaveDetailRequestView(
                         role: UserRoles.student,
                         leaveId: notification.relatedEntityId,
-                        leaveViewModel: leaveViewModel
+                        leaveViewModel: leaveViewModel,
+                        isNotification: true
                     )
                 case "PERMISSION":
                     PermissionDetailRequestView(
                         role: UserRoles.student,
                         permissionId: notification.relatedEntityId,
-                        permissionViewModel:    permissionViewModel
+                        permissionViewModel:    permissionViewModel,
+                        isNotification: true
                     )
                 case "OVERTIME":
                     OvertimeDetailRequestView(

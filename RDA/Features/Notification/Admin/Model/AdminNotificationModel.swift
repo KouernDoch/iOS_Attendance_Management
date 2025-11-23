@@ -2,10 +2,10 @@ import SwiftUI
 
 struct AdminNotificationModel: Codable, Hashable {
     let notificationID: String
-    let sender: StudentSender
+    let sender: AdminSender
     let message: String
     let notificationType: String
-    let relatedEntityId: String
+    let relatedEntityId: String?
     let isRead: Bool
     let createdAt: String
     let updatedAt: String

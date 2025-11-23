@@ -22,7 +22,6 @@ struct StudentAllTab: View {
                 ScrollView {
                     VStack {
                         Spacer(minLength: 150)
-                        Text("This is student notification")
                         NoneNotification()
                         Spacer()
                     }
@@ -42,7 +41,6 @@ struct StudentAllTab: View {
                                 Task {
                                     await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
                                 }
-                                allNoticBadge = notifications.filter { !$0.isRead }.count
                                 selectedNotification = notification
                             } label: {
                                 NotificationCard(
@@ -83,9 +81,6 @@ struct StudentAllTab: View {
                 .refreshable {
                     await viewModel.fetchAll()
                 }
-                .onAppear {
-                    allNoticBadge = notifications.filter { !$0.isRead }.count
-                }
                 .navigationDestination(item: $selectedNotification) { notification in
                     // Notification
                     switch notification.notificationType {
@@ -93,19 +88,22 @@ struct StudentAllTab: View {
                         LeaveDetailRequestView(
                             role: UserRoles.student,
                             leaveId: notification.relatedEntityId,
-                            leaveViewModel: leaveViewModel
+                            leaveViewModel: leaveViewModel,
+                            isNotification: true
                         )
                     case "PERMISSION":
                         PermissionDetailRequestView(
                             role: UserRoles.student,
                             permissionId: notification.relatedEntityId,
-                            permissionViewModel:    permissionViewModel
+                            permissionViewModel:    permissionViewModel,
+                            isNotification: true
                         )
                     case "OVERTIME":
                         OvertimeDetailRequestView(
                             role: "student",
                             overtimeId: notification.relatedEntityId,
-                            overtimeViewModel: overtimeViewModel)
+                            overtimeViewModel: overtimeViewModel,
+                        )
                     default:
                         EmptyView()
                     }

@@ -33,7 +33,6 @@ struct StaffLeaveTab: View {
                             Task {
                                 await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
                             }
-                            leaveNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
                             NotificationCard(
@@ -77,18 +76,13 @@ struct StaffLeaveTab: View {
             .refreshable {
                 await viewModel.fetchAll()
             }
-            .onAppear {
-                leaveNoticBadge = notifications.filter { !$0.isRead }.count
-            }
-            .onChange(of: notifications) { oldValue, newValue in
-                leaveNoticBadge = notifications.filter { !$0.isRead }.count
-            }
             .navigationDestination(item: $selectedNotification) { notification in
                 // Leave detail view
                 LeaveDetailRequestView(
                     role: UserRoles.staff,
                     leaveId: notification.relatedEntityId,
-                    leaveViewModel: leaveViewModel
+                    leaveViewModel: leaveViewModel,
+                    isNotification: true
                 )
             }
         }

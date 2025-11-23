@@ -35,7 +35,6 @@ struct StaffMyRequestTab: View {
                             Task {
                                 await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
                             }
-                            myReqNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
                             NotificationCard(
@@ -75,12 +74,6 @@ struct StaffMyRequestTab: View {
                 .refreshable {
                     await viewModel.fetchAll()
                 }
-                .onAppear(perform: {
-                    myReqNoticBadge = notifications.filter{!$0.isRead}.count
-                })
-                .onChange(of: notifications) { oldValue, newValue in
-                    myReqNoticBadge = notifications.filter { !$0.isRead }.count
-                }
                 .navigationDestination(item: $selectedNotification) { notification in
                     // to implement navigate to detail notic
                     switch notification.notificationType {
@@ -88,13 +81,15 @@ struct StaffMyRequestTab: View {
                         LeaveDetailRequestView(
                             role: UserRoles.staff,
                             leaveId: notification.relatedEntityId,
-                            leaveViewModel: leaveViewModel
+                            leaveViewModel: leaveViewModel,
+                            isNotification: true
                         )
                     case "PERMISSION":
                         PermissionDetailRequestView(
                             role: UserRoles.staff,
                             permissionId: notification.relatedEntityId,
-                            permissionViewModel: permissionViewModel
+                            permissionViewModel: permissionViewModel,
+                            isNotification: true
                         )
                     case "OVERTIME":
                         OvertimeDetailRequestView(

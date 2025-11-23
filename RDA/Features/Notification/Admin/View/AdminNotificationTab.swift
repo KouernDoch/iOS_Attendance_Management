@@ -14,7 +14,6 @@ struct AdminNotificationTab: View{
     @Binding var selectedTab: NotificationTabAdmin
     
     @Binding var allNoticBadge: Int?
-    @Binding var myReqNoticBadge: Int?
     @Binding var permissionNoticBadge: Int?
     @Binding var leaveNoticBadge: Int?
     @Binding var overtimeNoticBadge: Int?
