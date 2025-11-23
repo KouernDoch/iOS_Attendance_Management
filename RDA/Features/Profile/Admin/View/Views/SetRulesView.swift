@@ -12,7 +12,7 @@ struct SetRulesView: View {
             ScrollView{
                 VStack(alignment: .leading, spacing: 12){
                     VStack(spacing: 0) {
-                        NavigationLink(destination: RuleEditorScreen(title: "Set Overtime Rule", fieldTitle: "Overtime rule", placeholder: "Add your overtime rule")
+                        NavigationLink(destination: RuleEditorScreen(title: "Set Overtime Rule", fieldTitle: "Overtime rule", placeholder: "Add your overtime rule", genId: genId, ruleFor: ruleFor)
                         ) {
                             RulesRow(title: "Set Overtime Rule", subtitle: "Set and edit permission rule")
                         }
@@ -86,6 +86,8 @@ struct RuleEditorScreen: View {
     let fieldTitle: String
     let placeholder: String
     @State private var text: String = ""
+    var genId: String?
+    var ruleFor: String?
     
     var body: some View {
         ZStack{
@@ -134,7 +136,9 @@ struct RuleEditorScreen: View {
                         }
                     }
                     PrimaryButton(title: "Save rule", action: {
-                        Task{}
+                        Task{
+                            await vm.createRule(ruleFor: ruleFor ?? "", genId: genId ?? "")
+                        }
                     })
                 }
                 .padding()
