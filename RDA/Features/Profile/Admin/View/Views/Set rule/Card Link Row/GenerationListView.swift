@@ -61,12 +61,12 @@ struct setRuleForView: View{
             ScrollView{
                 VStack{
                     NavigationLink(destination: {
-                        SetRulesView(genId: genId)
+                        SetRulesView(ruleFor: "student", genId: genId)
                     }, label: {
                         setRuleForRowView(icon: "rule_for_student" , name: "For Student", description: "Set rule")
                     })
                     NavigationLink(destination: {
-                        SetRulesView(genId: genId)
+                        SetRulesView(ruleFor: "student", genId: genId)
                     }, label: {
                         setRuleForRowView(icon: "rule_for_staff", name: "For Staff", description: "Set rule")
                     })

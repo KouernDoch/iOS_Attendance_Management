@@ -4,6 +4,7 @@ struct SetRulesView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme : ColorScheme
     @EnvironmentObject var vm: GenerationViewModel
+    var ruleFor: String?
     var genId: String?
     var body: some View {
         ZStack{
@@ -105,31 +106,25 @@ struct RuleEditorScreen: View {
                         }
                         .background(colorScheme == .dark ? Color.clear : Color.white)
                         .cornerRadius(16)
-                        
+                         
                         VStack(alignment: .leading){
-                            Text(LanguageManager.shared.localizedString(forKey: "policy_title"))
-                                .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                            TextFieldBase(value: $vm.policyTitle, label: "eg., Overtime rule for student")
-                        }
-                        .padding()
-                        .buttonStyle(PlainButtonStyle())
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 16)
-                                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
-                        }
-                        .background(colorScheme == .dark ? Color.clear : Color.white)
-                        .cornerRadius(16)
-                        
                         Text(languageManager.localizedString(forKey: fieldTitle))
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                        ZStack(alignment: .topLeading){
-                            TextEditor(text: $text)
-                                .frame(minHeight: 120)
-                                .padding(8)
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 16)
-                                        .stroke(colorScheme == .dark ? Color.white.opacity(0.5) : Color.gray.opacity(0.3), lineWidth: 1)
-                                }
+                            ZStack(alignment: .topLeading){
+                                TextEditor(text: $text)
+                                    .frame(minHeight: 120)
+                                    .padding(8)
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 16)
+                                            .stroke(colorScheme == .dark ? Color.white.opacity(0.5) : Color.gray.opacity(0.3), lineWidth: 1)
+                                    }
+                            }
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 16)
+                                    .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
+                            }
+                            .background(colorScheme == .dark ? Color.clear : Color.white)
+                            .cornerRadius(16)
                             
                             if text.isEmpty {
                                 Text(languageManager.localizedString(forKey: placeholder))
@@ -139,7 +134,7 @@ struct RuleEditorScreen: View {
                         }
                     }
                     PrimaryButton(title: "Save rule", action: {
-                        
+                        Task{}
                     })
                 }
                 .padding()
