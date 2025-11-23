@@ -42,6 +42,10 @@ enum APIEndpoints {
     static func createRule(ruleFor: String)-> String{
         return "\(baseURL)/admin/rule?ruleFor=\(ruleFor)"
     }
+    
+    static func getSchedule()-> String{
+        return "\(baseURL)/standby-instructor/overtime/21-11-2025?page=1&size=10&direction=ASC"
+    }
 
     // notification end-point
     static func notification(page: Int)-> String{
