@@ -5,14 +5,15 @@ struct StaffAllTab: View {
     @Binding var allNoticBadge: Int?
     var isLoading: Bool
     @ObservedObject var viewModel: StaffNotificationViewModel
-    @State private var selectedNotification: StaffNotificationModel?
+    @Binding var selectedNotification: StaffNotificationModel?
     @State private var userRoles: UserRoles = .staff
-    
-    @StateObject var leaveViewModel = LeaveRequestViewModel()
-    @StateObject var permissionViewModel = PermissionViewModel()
-    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
 
     var body: some View {
+        contentView
+    }
+    
+    @ViewBuilder
+    private var contentView: some View {
         if isLoading {
             VStack{
                 NotificationSkeletonView()
@@ -85,34 +86,6 @@ struct StaffAllTab: View {
                 }
                 .refreshable {
                     await viewModel.fetchAll()
-                }
-                .navigationDestination(item: $selectedNotification) {
-                    notification in
-                    // Notification detail
-                    switch notification.notificationType {
-                    case "LEAVE":
-                        LeaveDetailRequestView(
-                            role: UserRoles.staff,
-                            leaveId: notification.relatedEntityId,
-                            leaveViewModel: leaveViewModel,
-                            isNotification: true
-                        )
-                    case "PERMISSION":
-                        PermissionDetailRequestView(
-                            role: UserRoles.staff,
-                            permissionId: notification.relatedEntityId,
-                            permissionViewModel: permissionViewModel,
-                            isNotification: true
-                        )
-                    case "OVERTIME":
-                        OvertimeDetailRequestView(
-                            role: "staff",
-                            overtimeId: notification.relatedEntityId,
-                            overtimeViewModel: overtimeViewModel
-                        )
-                    default:
-                        EmptyView()
-                    }
                 }
             }
         }
