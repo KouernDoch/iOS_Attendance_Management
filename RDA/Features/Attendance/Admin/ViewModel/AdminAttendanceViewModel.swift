@@ -9,6 +9,7 @@ class AdminAttendanceViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var searchText: String = ""
     @Published var selectedMonth: String?
+    @Published var selectedMonthNumber: Int?
     @Published var isLoading: Bool = false
     
     @Published var selectedFilters: Set<AttendanceStatus> = []
@@ -18,12 +19,38 @@ class AdminAttendanceViewModel: ObservableObject {
     @Published var actionError: String?
     @Published var actionSuccessMessage: String?
     
+    private var appliedFilterRole: String?
+    private var appliedFilterClassId: String?
+    private var appliedFilterAttendanceStatus: String?
+    private var appliedFilterFromDate: String?
+    private var appliedFilterToDate: String?
+    private var hasAppliedFilters: Bool {
+        return appliedFilterRole != nil ||
+               appliedFilterClassId != nil ||
+               appliedFilterAttendanceStatus != nil ||
+               appliedFilterFromDate != nil ||
+               appliedFilterToDate != nil
+    }
+    
+    private var hasInitialLoad = false
     private let alertManager = NativeAlertManager.shared
 
     
     init() {}
     
     func allAttendance() async {
+        if !hasAppliedFilters && selectedMonthNumber == nil {
+            clearMonthFilter()
+        } else {
+            if hasAppliedFilters {
+                await reapplyFilters()
+                return
+            } else if let monthNumber = selectedMonthNumber {
+                await filterByMonth(monthNumber)
+                return
+            }
+        }
+        
         do {
             let response = try await AttendanceService.shared.getAllAttendance()
             data = response
@@ -32,6 +59,46 @@ class AdminAttendanceViewModel: ObservableObject {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+    
+    func refreshAttendance() async {
+        if hasAppliedFilters && selectedMonthNumber != nil {
+            // Both filters active - combine them
+            let calendar = Calendar.current
+            let currentYear = calendar.component(.year, from: Date())
+            var startComponents = DateComponents()
+            startComponents.year = currentYear
+            startComponents.month = selectedMonthNumber!
+            startComponents.day = 1
+            guard let firstDay = calendar.date(from: startComponents) else { return }
+            let range = calendar.range(of: .day, in: .month, for: firstDay)
+            let lastDay = calendar.date(byAdding: DateComponents(day: (range?.count ?? 1) - 1), to: firstDay)!
+            
+            adminPayload = nil
+            data = nil
+            await applyCombinedFilters(monthStartDate: firstDay.toDateString(), monthEndDate: lastDay.toDateString())
+        } else if hasAppliedFilters {
+            adminPayload = nil
+            data = nil
+            await reapplyFilters()
+        } else if let monthNumber = selectedMonthNumber {
+            // Only month filter
+            adminPayload = nil
+            data = nil
+            await filterByMonth(monthNumber)
+        } else {
+            await allAttendance()
+        }
+    }
+    
+    private func reapplyFilters() async {
+        await applyFilters(
+            role: appliedFilterRole,
+            classId: appliedFilterClassId,
+            attendanceStatus: appliedFilterAttendanceStatus,
+            fromDate: appliedFilterFromDate,
+            toDate: appliedFilterToDate
+        )
     }
     
     func filterByMonth(_ month: Int) async {
@@ -49,6 +116,19 @@ class AdminAttendanceViewModel: ObservableObject {
         let lastDay = calendar.date(byAdding: DateComponents(day: (range?.count ?? 1) - 1), to: firstDay)!
         
         selectedMonth = String(format: "%04d-%02d", currentYear, month)
+        selectedMonthNumber = month
+        
+        if hasAppliedFilters {
+            await applyCombinedFilters(monthStartDate: firstDay.toDateString(), monthEndDate: lastDay.toDateString())
+        } else {
+            // Only month filter, fetch with month date range
+            await fetchWithMonthFilter(firstDay: firstDay, lastDay: lastDay, month: month, year: currentYear)
+        }
+    }
+    
+    private func fetchWithMonthFilter(firstDay: Date, lastDay: Date, month: Int, year: Int) async {
+        adminPayload = nil
+        data = nil
         
         do {
             let response = try await AttendanceService.shared.getAllAttendance(
@@ -56,11 +136,105 @@ class AdminAttendanceViewModel: ObservableObject {
                 toDate: lastDay.toDateString()
             )
             data = response
-            adminPayload = response.payload
+            
+            if let originalPayload = response.payload, let items = originalPayload.items {
+                let filteredItems = items.filter { item in
+                    guard let createAt = item.createAt else { return false }
+                    return isDateInMonth(createAt, month: month, year: year)
+                }
+                adminPayload = AdminPayload(items: filteredItems, pagination: originalPayload.pagination)
+            } else {
+                adminPayload = response.payload
+            }
+            
             applyLocalFilters()
         } catch {
             errorMessage = error.localizedDescription
+            adminPayload = nil
         }
+    }
+    
+    private func applyCombinedFilters(monthStartDate: String, monthEndDate: String) async {
+        let finalFromDate: String?
+        let finalToDate: String?
+        
+        if let sheetFromDate = appliedFilterFromDate, let sheetToDate = appliedFilterToDate {
+            finalFromDate = sheetFromDate
+            finalToDate = sheetToDate
+        } else {
+            finalFromDate = monthStartDate
+            finalToDate = monthEndDate
+        }
+        
+        adminPayload = nil
+        data = nil
+        
+        do {
+            let response = try await AttendanceService.shared.getAllAttendance(
+                role: appliedFilterRole,
+                classId: appliedFilterClassId,
+                attendanceStatus: appliedFilterAttendanceStatus,
+                fromDate: finalFromDate,
+                toDate: finalToDate
+            )
+            data = response
+            
+            if let originalPayload = response.payload, let items = originalPayload.items, let monthNum = selectedMonthNumber {
+                let calendar = Calendar.current
+                let currentYear = calendar.component(.year, from: Date())
+                let filteredItems = items.filter { item in
+                    guard let createAt = item.createAt else { return false }
+                    return isDateInMonth(createAt, month: monthNum, year: currentYear)
+                }
+                adminPayload = AdminPayload(items: filteredItems, pagination: originalPayload.pagination)
+            } else {
+                adminPayload = response.payload
+            }
+            
+            applyLocalFilters()
+        } catch {
+            errorMessage = error.localizedDescription
+            adminPayload = nil
+        }
+    }
+    
+    private func isDateInMonth(_ dateString: String, month: Int, year: Int) -> Bool {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        
+        let possibleFormats = [
+            "yyyy-MM-dd",
+            "dd MMMM yyyy",
+            "dd MMM yyyy",
+            "EEEE, dd MMMM yyyy",
+            "dd-MM-yyyy"
+        ]
+        
+        for format in possibleFormats {
+            formatter.dateFormat = format
+            if let date = formatter.date(from: dateString) {
+                let calendar = Calendar.current
+                let dateMonth = calendar.component(.month, from: date)
+                let dateYear = calendar.component(.year, from: date)
+                return dateMonth == month && dateYear == year
+            }
+        }
+        
+        return false
+    }
+    
+    func clearMonthFilter() {
+        selectedMonth = nil
+        selectedMonthNumber = nil
+    }
+    
+    func loadInitialData() async {
+        guard !hasInitialLoad else { return }
+        hasInitialLoad = true
+        
+        isLoading = true
+        await allAttendance()
+        isLoading = false
     }
     
     func showCheckInConfirmation(userId: String, attendanceID: String) {
@@ -112,7 +286,7 @@ class AdminAttendanceViewModel: ObservableObject {
                 buttonTitle: "ok"
             )
             
-            await allAttendance()
+            await refreshAttendance()
         } catch {
             actionError = error.localizedDescription
             alertManager.showError(
@@ -140,7 +314,7 @@ class AdminAttendanceViewModel: ObservableObject {
                 buttonTitle: "ok"
             )
             
-            await allAttendance()
+            await refreshAttendance()
         } catch {
             actionError = error.localizedDescription
             alertManager.showError(
@@ -160,6 +334,43 @@ class AdminAttendanceViewModel: ObservableObject {
         fromDate: String?,
         toDate: String?
     ) async {
+        let allFiltersNil = role == nil && classId == nil && attendanceStatus == nil && fromDate == nil && toDate == nil
+        
+        if allFiltersNil {
+            clearAllFilters()
+            adminPayload = nil
+            data = nil
+            await allAttendance()
+            return
+        }
+        
+        appliedFilterRole = role
+        appliedFilterClassId = classId
+        appliedFilterAttendanceStatus = attendanceStatus
+        appliedFilterFromDate = fromDate
+        appliedFilterToDate = toDate
+        
+        if let monthNumber = selectedMonthNumber {
+            let calendar = Calendar.current
+            let currentYear = calendar.component(.year, from: Date())
+            var startComponents = DateComponents()
+            startComponents.year = currentYear
+            startComponents.month = monthNumber
+            startComponents.day = 1
+            guard let firstDay = calendar.date(from: startComponents) else { return }
+            let range = calendar.range(of: .day, in: .month, for: firstDay)
+            let lastDay = calendar.date(byAdding: DateComponents(day: (range?.count ?? 1) - 1), to: firstDay)!
+            
+            await applyCombinedFilters(monthStartDate: firstDay.toDateString(), monthEndDate: lastDay.toDateString())
+        } else {
+            await fetchWithSheetFilters(role: role, classId: classId, attendanceStatus: attendanceStatus, fromDate: fromDate, toDate: toDate)
+        }
+    }
+    
+    private func fetchWithSheetFilters(role: String?, classId: String?, attendanceStatus: String?, fromDate: String?, toDate: String?) async {
+        adminPayload = nil
+        data = nil
+        
         do {
             let response = try await AttendanceService.shared.getAllAttendance(
                 role: role,
@@ -173,7 +384,17 @@ class AdminAttendanceViewModel: ObservableObject {
             applyLocalFilters()
         } catch {
             errorMessage = error.localizedDescription
+            adminPayload = nil
         }
+    }
+    
+    func clearAllFilters() {
+        appliedFilterRole = nil
+        appliedFilterClassId = nil
+        appliedFilterAttendanceStatus = nil
+        appliedFilterFromDate = nil
+        appliedFilterToDate = nil
+        clearMonthFilter()
     }
     
     func updateSearchText(_ text: String) {
@@ -197,18 +418,6 @@ class AdminAttendanceViewModel: ObservableObject {
         }
         
         filteredAttendanceData = filtered
-    }
-    
-    func isStaffUser(_ item: AdminAttendanceItem) -> Bool {
-        guard let info = item.attendanceUserDTO?.info else { return false }
-        let staffKeywords = ["Instructor", "Department", "Admin", "HR", "IT", "Manager", "Director"]
-        return staffKeywords.contains(where: { info.contains($0) })
-    }
-    
-    func isStudentUser(_ item: AdminAttendanceItem) -> Bool {
-        guard let info = item.attendanceUserDTO?.info else { return false }
-        let studentKeywords = ["Class", "Student"]
-        return studentKeywords.contains(where: { info.contains($0) })
     }
 }
 

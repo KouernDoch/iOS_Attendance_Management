@@ -26,11 +26,14 @@ struct AdminAttendenceView: View {
                             .environmentObject(profileViewModel)
                         List {
                             DateSelect { selectedMonth in
-                                print("Filtering by month: \(selectedMonth)")
-                                Task {
-                                    isLoading = true
-                                    await adminViewModel.filterByMonth(selectedMonth)
-                                    isLoading = false
+                                // Only filter if month actually changed to prevent unnecessary refreshes
+                                if adminViewModel.selectedMonthNumber != selectedMonth {
+                                    print("Filtering by month: \(selectedMonth)")
+                                    Task {
+                                        isLoading = true
+                                        await adminViewModel.filterByMonth(selectedMonth)
+                                        isLoading = false
+                                    }
                                 }
                             }
                             .listRowInsets(EdgeInsets())
@@ -197,7 +200,7 @@ struct AdminAttendenceView: View {
                         .scrollIndicators(.hidden)
                         .listStyle(.plain)
                         .refreshable {
-                            await adminViewModel.allAttendance()
+                            await adminViewModel.refreshAttendance()
                         }
                     }
                     
@@ -240,17 +243,17 @@ struct AdminAttendenceView: View {
                     }
                 }
             }
-            .onChange(of: adminViewModel.searchText) { _, newValue in
-                adminViewModel.updateSearchText(newValue)
+            .onChange(of: adminViewModel.searchText) { oldValue, newValue in
+                if oldValue != newValue {
+                    adminViewModel.updateSearchText(newValue)
+                }
             }
         }
         .onTapGesture {
             self.hideKeyboard()
         }
         .task {
-            isLoading = true
-            await adminViewModel.allAttendance()
-            isLoading = false
+            await adminViewModel.loadInitialData()
         }
     }
 }
