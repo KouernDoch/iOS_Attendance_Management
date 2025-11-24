@@ -26,11 +26,13 @@ struct AdminAttendenceView: View {
                             .environmentObject(profileViewModel)
                         List {
                             DateSelect { selectedMonth in
-                                print("Filtering by month: \(selectedMonth)")
-                                Task {
-                                    isLoading = true
-                                    await adminViewModel.filterByMonth(selectedMonth)
-                                    isLoading = false
+                                if adminViewModel.selectedMonthNumber != selectedMonth {
+                                    print("Filtering by month: \(selectedMonth)")
+                                    Task {
+                                        isLoading = true
+                                        await adminViewModel.filterByMonth(selectedMonth)
+                                        isLoading = false
+                                    }
                                 }
                             }
                             .listRowInsets(EdgeInsets())
@@ -115,8 +117,8 @@ struct AdminAttendenceView: View {
                             .listRowBackground(Color.clear)
                             
                             if adminViewModel.isLoading {
-                                ForEach(0..<5, id: \.self) { _ in
-                                    SkeletonAttendanceCard(geometry: geometry)
+                                ForEach(0..<4, id: \.self) { _ in
+                                    SkeletonAttendanceCard()
                                         .padding(.horizontal)
                                         .padding(.bottom)
                                         .listRowInsets(EdgeInsets())
@@ -184,6 +186,27 @@ struct AdminAttendenceView: View {
                                             .listRowBackground(Color.clear)
                                             .disabled(adminViewModel.isProcessingAction)
                                             .opacity(adminViewModel.isProcessingAction ? 0.6 : 1.0)
+                                            .onAppear {
+                                                if let lastItem = displayData.last,
+                                                   da.attendanceID == lastItem.attendanceID,
+                                                   adminViewModel.hasMorePages,
+                                                   !adminViewModel.isLoadingMore {
+                                                    Task {
+                                                        await adminViewModel.loadMoreAttendance()
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    
+                                    if adminViewModel.isLoadingMore {
+                                        ForEach(0..<2, id: \.self) { _ in
+                                            SkeletonAttendanceCard()
+                                                .padding(.horizontal)
+                                                .padding(.bottom)
+                                                .listRowInsets(EdgeInsets())
+                                                .listRowSeparator(.hidden)
+                                                .listRowBackground(Color.clear)
                                         }
                                     }
                                 } else {
@@ -197,7 +220,7 @@ struct AdminAttendenceView: View {
                         .scrollIndicators(.hidden)
                         .listStyle(.plain)
                         .refreshable {
-                            await adminViewModel.allAttendance()
+                            await adminViewModel.refreshAttendance()
                         }
                     }
                     
@@ -240,17 +263,17 @@ struct AdminAttendenceView: View {
                     }
                 }
             }
-            .onChange(of: adminViewModel.searchText) { _, newValue in
-                adminViewModel.updateSearchText(newValue)
+            .onChange(of: adminViewModel.searchText) { oldValue, newValue in
+                if oldValue != newValue {
+                    adminViewModel.updateSearchText(newValue)
+                }
             }
         }
         .onTapGesture {
             self.hideKeyboard()
         }
         .task {
-            isLoading = true
-            await adminViewModel.allAttendance()
-            isLoading = false
+            await adminViewModel.loadInitialData()
         }
     }
 }

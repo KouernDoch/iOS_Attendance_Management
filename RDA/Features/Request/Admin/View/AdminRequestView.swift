@@ -165,7 +165,7 @@ struct AdminRequestView : View {
                                 Color.whi.ignoresSafeArea()
                                 if(tabname == "Permission"){
                                     PermissionButtonSheet(permissionViewModel: adminPermissionViewModel, geometry: geo)
-                                        .presentationDetents([.height(500)])
+                                        .presentationDetents([.height(600)])
                                         .presentationDragIndicator(.visible)
                                 }
                                 if(tabname == "Leave"){
@@ -173,17 +173,17 @@ struct AdminRequestView : View {
                                         .presentationDetents([.height(500)])
                                         .presentationDragIndicator(.visible)
                                 }
-//                                if(tabname == "Overtime"){
-//                                    OvertimeButtonSheet(selectFilterDateLeft: $selectedDate, selectedStatus: $selectedStatus1, selectedDateType: $selectedDateType, geometry: geo, )
-//                                        .presentationDetents([.medium, .large])
-//                                        .presentationDragIndicator(.visible)
-//                                }
+                                if(tabname == "Overtime"){
+                                    OvertimeButtonSheet(overtimeViewModel: adminOTViewModel, geometry: geo )
+                                        .presentationDetents([.height(600)])
+                                        .presentationDragIndicator(.visible)
+                                }
                             }
                         }
                     }
                 }
             }
-
+            .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
             .onChange(of: adminLeaveViewModel.isUpdateSuccess) { oldValue, newValue in
                 if newValue {
                     adminLeaveViewModel.getAllRequestLeave(
@@ -217,7 +217,9 @@ struct AdminRequestView : View {
                 }
                 if tabname == "Overtime" {
                     adminOTViewModel.getAllOTRequest()
-                    adminOTViewModel.getAllStaffOTRequest()
+                    adminOTViewModel.getAllStaffOTRequest(
+                        date: Date().toRequestDateStringFormat()
+                    )
                 }
             }
             .onAppear{

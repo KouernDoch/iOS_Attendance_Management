@@ -15,7 +15,7 @@ struct OvertimeRequestView: View {
     @State private var isRotated = false
     @State private var showPopup = false
     @State private var showDatePicker = false
-    @State private var selectedDate = Date()
+    @State var selectedDate = Date()
     @State private var showStartTimePicker = false
     @State private var showEndTimePicker = false
     @State private var selectedStartTime = Date()
@@ -89,7 +89,8 @@ struct OvertimeRequestView: View {
     
     @ObservedObject var overViewModel : OvertimeRequestViewModel
     @StateObject var alert = NativeAlertManager.shared
-    
+    var isDateSelected: Bool = false
+    var isSelectable = true
     var body: some View {
         ScrollView(){
             VStack(spacing: 20){
@@ -101,7 +102,7 @@ struct OvertimeRequestView: View {
                         .foregroundStyle(.gra)
                 }
                 HStack{
-                    CalendaLabel( label: "Date", selectedDate: $selectedDate, showDatePicker: $showDatePicker)
+                    CalendaLabel( label: "Date", selectedDate: $selectedDate, showDatePicker: $showDatePicker, isDateSelected: isDateSelected, isSelectedAble: isSelectable)
                 }
                 .popover(isPresented: $showDatePicker, attachmentAnchor: .point(.bottom)) {
                     VStack{

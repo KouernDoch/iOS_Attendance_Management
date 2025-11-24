@@ -37,7 +37,16 @@ class AdminSheetViewModel: ObservableObject {
     @Published var adminPayload: AdminPayload?
     @Published var errorMessage: String?
     
+    @Published var classes: [ClassItem] = []
+    @Published var isLoadingClasses: Bool = false
+    @Published var classesError: String?
+    
+    let departments: [DepartmentItem] = [
+        DepartmentItem(id: "it-instructor-id", name: "IT Instructor")
+    ]
+    
     private var cancelables = Set<AnyCancellable>()
+    private var hasLoadedClasses = false
     
     init() {
         $selectFilterDateLeft
@@ -54,6 +63,31 @@ class AdminSheetViewModel: ObservableObject {
                 return .valid
             }
             .assign(to: &$dateLeftValidationState)
+        
+        Task {
+            await loadClasses()
+        }
+    }
+    
+    func loadClasses() async {
+        guard !hasLoadedClasses else { return }
+        hasLoadedClasses = true
+        
+        isLoadingClasses = true
+        classesError = nil
+        
+        do {
+            let response = try await AttendanceService.shared.getAllClasses()
+            classes = response.payload.map { payload in
+                ClassItem(id: payload.classID, name: payload.className)
+            }
+            isLoadingClasses = false
+        } catch {
+            classesError = error.localizedDescription
+            isLoadingClasses = false
+            print("Error loading classes: \(error.localizedDescription)")
+            classes = []
+        }
     }
     
     func applyFilters() async {

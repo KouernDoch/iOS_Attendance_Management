@@ -9,7 +9,6 @@ import Foundation
 import Combine
 
 protocol AttendanceServiceProtocol {
-    // Student - Single method with optional parameters
     func getOwnAttendance(
         page: Int,
         size: Int,
@@ -41,5 +40,7 @@ protocol AttendanceServiceProtocol {
     func swipeToUpdateCheckIn(userId : String, attendanceID: String) async throws -> AdminAttendanceResponse
     
     func swipeToUpdateCheckOut(userId : String, attendanceID: String) async throws -> AdminAttendanceResponse
+    
+    func getAllClasses() async throws -> GetAllClassModel
 
 }

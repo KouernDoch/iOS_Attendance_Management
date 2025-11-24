@@ -168,6 +168,9 @@ struct StudentRequestView : View {
                                 .id(tabname)
                                 .id(refreshID)
                             }
+                            .refreshable {
+                                await overtimeViewModel.getMyOvertime()
+                            }
                             .padding(.top, -8)
                         }
                         .padding(.horizontal)

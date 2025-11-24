@@ -18,7 +18,7 @@ struct AdminNotificationTab: View{
     @Binding var leaveNoticBadge: Int?
     @Binding var overtimeNoticBadge: Int?
     
-    @ObservedObject var viewModel = AdminNotificationViewModel()
+    @ObservedObject var viewModel: AdminNotificationViewModel
     
     func badgeCount(for adminTab: NotificationTabAdmin) -> Int {
         

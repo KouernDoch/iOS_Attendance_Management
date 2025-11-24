@@ -15,7 +15,7 @@ struct ExtraActivityCardView: View {
 //    @StateObject var standByInstructorViewModel: StandByInstructorViewModel = StandByInstructorViewModel()
     var overViewModel : OvertimeRequestViewModel
     var standByInstructorViewModel: StandByInstructorViewModel
-    
+    @State private var selectedDutyDate: Date = Date()
     var body: some View {
         NavigationStack {
             VStack(spacing: 15){
@@ -33,9 +33,11 @@ struct ExtraActivityCardView: View {
                             geo: geo,
                             colorScheme: colorScheme
                         )
+
                         .onTapGesture {
                             standByInstructorViewModel.instructorID = activity.standbyInstructorId
                             id = activity.standbyInstructorId
+                            selectedDutyDate = activity.dutyDate.toRequestDutyDate() ?? Date()
                             isSelectedActivity = activity
                             showButton = true
                         }
@@ -52,7 +54,7 @@ struct ExtraActivityCardView: View {
                                 instructorID: $id,
                                 geo: geo,
                                 activity: activity,
-                                onJoinTap: {
+                                onJoinTap: { _ in
                                     navigateToOvertimeRequest = true
                                     isSelectedActivity = nil
                                 }
@@ -66,7 +68,13 @@ struct ExtraActivityCardView: View {
                 }
             }
             .navigationDestination(isPresented: $navigateToOvertimeRequest) {
-                OvertimeRequestView(overViewModel: overViewModel).navigationBarBackButtonHidden(true)
+                OvertimeRequestView(
+                    selectedDate: selectedDutyDate,
+                    overViewModel: overViewModel,
+                    isDateSelected: true,
+                    isSelectable: false
+                )
+                .navigationBarBackButtonHidden(true)
             }
             .task {
                 await standByInstructorViewModel.fetchStandByInstructor()

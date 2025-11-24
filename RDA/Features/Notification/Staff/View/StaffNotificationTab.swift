@@ -20,7 +20,7 @@ struct StaffNotificationTab: View{
     @Binding var leaveNoticBadge: Int?
     @Binding var overtimeNoticBadge: Int?
     
-    @ObservedObject var viewModel = StaffNotificationViewModel()
+    @ObservedObject var viewModel: StaffNotificationViewModel
     
     func badgeCount(for staffTab: NotificationTabStaff) -> Int {
         

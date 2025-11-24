@@ -98,15 +98,27 @@ struct StaffRequestView : View {
                                             ){
                                                 CustomRequestCard(title: item.leaveType.toReadableTitle(),desc: item.reason,date: item.startedDate,time: dateDifferenceInDays(start: item.startedDate, end: item.endedDate), status: .constant(item.statusType))
                                             }
+                                            .onAppear {
+
+                                                if leaveViewModel.shouldLoadMore(currentItem: item) {
+                                                    leaveViewModel.loadMoreLeaveRequests(month: String(selectedFilterMonth ?? 0))
+                                                }
+                                            }
+                                        }
+                                        if leaveViewModel.isLoadingMore {
+                                            ForEach(0..<2, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
+
                                         }
                                     }
                                     
-                                    if(tabname == "Permission"){
-                                        if(permissionViewModel.permissionResponseList.isEmpty){
+                                    if tabname == "Permission" {
+                                        if permissionViewModel.permissionResponseList.isEmpty && !permissionViewModel.isLoading {
                                             Text("You don't have any permission request")
                                                 .foregroundStyle(.primary)
                                         }
-                                        
+
                                         ForEach(permissionViewModel.permissionResponseList, id: \.permissionID) { item in
                                             NavigationLink(
                                                 destination: StaffPermissionDetailRequestView(
@@ -125,27 +137,22 @@ struct StaffRequestView : View {
                                                 )
                                             }
                                             .onAppear {
-                                                permissionViewModel.loadMoreIfNeeded(currentItem: item, month: String(selectedFilterMonth ?? 0))
+                                                // Use updated pagination method
+                                                if permissionViewModel.shouldLoadMorePermissions(currentItem: item) {
+                                                    permissionViewModel.loadMorePermissions(month: String(selectedFilterMonth ?? 0))
+                                                }
                                             }
                                         }
-                                        
-                                        if permissionViewModel.isLoadingMore {
-                                            VStack(spacing: 12) {
-                                                ProgressView()
-                                                    .scaleEffect(1.2)
-                                                    .tint(.blue)
-                                            
 
-                                                Text("Loading more permissions...")
-                                                    .font(.subheadline)
-                                                    .foregroundStyle(.secondary)
+                                        // Show skeleton cards while loading more
+                                        if permissionViewModel.isLoadingMore {
+                                            ForEach(0..<2, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
                                             }
-                                            .frame(maxWidth: .infinity)
-                                            .frame(height: 100)
-                                            .background(Color(.systemBackground))
                                         }
                                     }
-                                    
+
+
                                     if tabname == "Overtime" {
                                         if staffOvertimeViewModel.isLoading && staffOvertimeViewModel.staffOvertimeList.isEmpty {
                                             ProgressView()
@@ -187,6 +194,7 @@ struct StaffRequestView : View {
                                                 }
                                             }
                                         }
+                                       
                                     }
                                 }
                                 .padding(.vertical)
@@ -202,7 +210,11 @@ struct StaffRequestView : View {
                                     }
                                 }
                                 
-                                
+                            }
+                            .refreshable {
+                                await staffOvertimeViewModel.getStaffOvertime()
+                                permissionViewModel.refresh()
+                                leaveViewModel.refresh()
                             }
                             .padding(.top, -8)
                             
@@ -230,11 +242,7 @@ struct StaffRequestView : View {
                 }
             }
             .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
-            
-            .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
-                //                leaveViewModel.getAllLeaveRequest()
-                //                refreshID = UUID()
-            }
+
             .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
                 if newValue {
                     leaveViewModel.getAllLeaveRequest(month: "")

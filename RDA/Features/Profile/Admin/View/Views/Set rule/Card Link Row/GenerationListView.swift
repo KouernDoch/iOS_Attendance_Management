@@ -8,7 +8,7 @@ struct GenerationListView: View {
             VStack{
                 ScrollView{
                     if vm.isLoading{
-                        ForEach(0...10, id: \.self){ index in
+                        ForEach(0...7, id: \.self){ index in
                             SkeletonPolicyView()
                         }
                         .padding(.horizontal)
@@ -39,7 +39,7 @@ struct GenerationListView: View {
                 Spacer()
             }
             .scrollIndicators(.hidden)
-            .scrollDisabled(vm.isLoading ? true : false)
+            .scrollDisabled(vm.isLoading)
             .refreshable {
                 await vm.loadGenerations()
             }

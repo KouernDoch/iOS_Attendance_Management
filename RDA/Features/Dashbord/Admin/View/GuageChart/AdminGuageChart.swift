@@ -75,7 +75,7 @@ struct AdminGaugeChartView: View {
 struct AdminMultiGaugeView: View {
     @EnvironmentObject var languageManager: LanguageManager
     
-    @StateObject var adminStatisticViewModel = AdminStatisticViewModel()
+    @ObservedObject var adminStatisticViewModel: AdminStatisticViewModel
 
 //    let totalStudents: Double = 100
 //    let lateCount: Double = 12
@@ -103,8 +103,8 @@ struct AdminMultiGaugeView: View {
 //                            value: adminStatisticViewModel.adminStatisticModelPayload?.adminStats.studentPresent ?? 0,
 //                            maxValue: adminStatisticViewModel.adminStatisticModelAdminStats?.totalStudent ?? 0,
                             
-                            value: adminStatisticViewModel.filteredStats?.studentPresent ?? 0,
-                            maxValue: adminStatisticViewModel.filteredStats?.totalStudent ?? 0,
+                            value: adminStatisticViewModel.adminStatisticModelAdminStats?.studentPresent ?? 0,
+                            maxValue: adminStatisticViewModel.adminStatisticModelAdminStats?.totalStudent ?? 0,
                             backgroundColor: presentBGColor,
                             foregroundColor: presentColor,
                             valueColor: presentColor,
@@ -112,8 +112,8 @@ struct AdminMultiGaugeView: View {
                         )
                         
                         AdminGaugeChartView(
-                            value: adminStatisticViewModel.filteredStats?.studentLate ?? 0,
-                            maxValue: adminStatisticViewModel.filteredStats?.totalStudent ?? 0,
+                            value: adminStatisticViewModel.adminStatistic?.payload.adminStats.studentLate ?? 0,
+                            maxValue: adminStatisticViewModel.adminStatisticModelAdminStats?.totalStudent ?? 0,
                             backgroundColor: lateBGColor,
                             foregroundColor: lateColor,
                             valueColor: lateColor,
@@ -121,8 +121,8 @@ struct AdminMultiGaugeView: View {
                         )
 
                         AdminGaugeChartView(
-                            value: adminStatisticViewModel.filteredStats?.studentAbsent ?? 0,
-                            maxValue: adminStatisticViewModel.filteredStats?.totalStudent ?? 0,
+                            value: adminStatisticViewModel.adminStatisticModelAdminStats?.studentAbsent ?? 0,
+                            maxValue: adminStatisticViewModel.adminStatisticModelAdminStats?.totalStudent ?? 0,
                             backgroundColor: absentBGColor,
                             foregroundColor: absentColor,
                             valueColor: absentColor,

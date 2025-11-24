@@ -35,7 +35,6 @@ struct AttendanceModel: Codable, Identifiable {
         checkOut = try container.decode(String.self, forKey: .checkOut)
         dateStatus = try container.decode(String.self, forKey: .dateStatus)
         
-        // Decode status enums
         if let checkInStatusString = try? container.decode(String.self, forKey: .checkInStatus) {
             let normalizedStatus = AttendanceModel.normalizeStatusString(checkInStatusString)
             checkInStatus = AttendanceStatus(rawValue: normalizedStatus) ?? .missCheckIn
@@ -50,7 +49,6 @@ struct AttendanceModel: Codable, Identifiable {
             checkOutStatus = try container.decode(AttendanceStatus.self, forKey: .checkOutStatus)
         }
         
-        // Decode date from string
         let dateString = try container.decode(String.self, forKey: .date)
         let dateFormatter = ISO8601DateFormatter()
         dateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -71,7 +69,6 @@ struct AttendanceModel: Codable, Identifiable {
     }
     
     private static func normalizeStatusString(_ status: String) -> String {
-        // Convert snake_case to camelCase if needed
         let parts = status.split(separator: "_")
         guard parts.count > 0 else { return status }
         
