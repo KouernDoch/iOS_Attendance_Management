@@ -19,6 +19,12 @@ class AdminAttendanceViewModel: ObservableObject {
     @Published var actionError: String?
     @Published var actionSuccessMessage: String?
     
+    // Pagination state
+    @Published var currentPage: Int = 1
+    @Published var pageSize: Int = 4
+    @Published var hasMorePages: Bool = true
+    @Published var isLoadingMore: Bool = false
+    
     private var appliedFilterRole: String?
     private var appliedFilterClassId: String?
     private var appliedFilterAttendanceStatus: String?
@@ -39,6 +45,9 @@ class AdminAttendanceViewModel: ObservableObject {
     init() {}
     
     func allAttendance() async {
+        currentPage = 1
+        hasMorePages = true
+        
         if !hasAppliedFilters && selectedMonthNumber == nil {
             clearMonthFilter()
         } else {
@@ -52,18 +61,126 @@ class AdminAttendanceViewModel: ObservableObject {
         }
         
         do {
-            let response = try await AttendanceService.shared.getAllAttendance()
+            let response = try await AttendanceService.shared.getAllAttendance(
+                page: currentPage,
+                size: pageSize
+            )
             data = response
             adminPayload = response.payload
+            updatePaginationState(from: response.payload?.pagination)
             applyLocalFilters()
         } catch {
             errorMessage = error.localizedDescription
         }
     }
     
+    func loadMoreAttendance() async {
+        guard !isLoadingMore && hasMorePages else { return }
+        
+        isLoadingMore = true
+        
+        try? await Task.sleep(nanoseconds: 3_000_000_000)
+        
+        currentPage += 1
+        
+        do {
+            let response: AdminAttendanceResponse
+            
+            if hasAppliedFilters && selectedMonthNumber != nil {
+                let calendar = Calendar.current
+                let currentYear = calendar.component(.year, from: Date())
+                var startComponents = DateComponents()
+                startComponents.year = currentYear
+                startComponents.month = selectedMonthNumber!
+                startComponents.day = 1
+                guard let firstDay = calendar.date(from: startComponents) else {
+                    isLoadingMore = false
+                    return
+                }
+                let range = calendar.range(of: .day, in: .month, for: firstDay)
+                let lastDay = calendar.date(byAdding: DateComponents(day: (range?.count ?? 1) - 1), to: firstDay)!
+                
+                let finalFromDate = appliedFilterFromDate ?? firstDay.toDateString()
+                let finalToDate = appliedFilterToDate ?? lastDay.toDateString()
+                
+                response = try await AttendanceService.shared.getAllAttendance(
+                    page: currentPage,
+                    size: pageSize,
+                    role: appliedFilterRole,
+                    classId: appliedFilterClassId,
+                    attendanceStatus: appliedFilterAttendanceStatus,
+                    fromDate: finalFromDate,
+                    toDate: finalToDate
+                )
+            } else if hasAppliedFilters {
+                response = try await AttendanceService.shared.getAllAttendance(
+                    page: currentPage,
+                    size: pageSize,
+                    role: appliedFilterRole,
+                    classId: appliedFilterClassId,
+                    attendanceStatus: appliedFilterAttendanceStatus,
+                    fromDate: appliedFilterFromDate,
+                    toDate: appliedFilterToDate
+                )
+            } else if let monthNumber = selectedMonthNumber {
+                let calendar = Calendar.current
+                let currentYear = calendar.component(.year, from: Date())
+                var startComponents = DateComponents()
+                startComponents.year = currentYear
+                startComponents.month = monthNumber
+                startComponents.day = 1
+                guard let firstDay = calendar.date(from: startComponents) else {
+                    isLoadingMore = false
+                    return
+                }
+                let range = calendar.range(of: .day, in: .month, for: firstDay)
+                let lastDay = calendar.date(byAdding: DateComponents(day: (range?.count ?? 1) - 1), to: firstDay)!
+                
+                response = try await AttendanceService.shared.getAllAttendance(
+                    page: currentPage,
+                    size: pageSize,
+                    fromDate: firstDay.toDateString(),
+                    toDate: lastDay.toDateString()
+                )
+            } else {
+                response = try await AttendanceService.shared.getAllAttendance(
+                    page: currentPage,
+                    size: pageSize
+                )
+            }
+            
+            if let newItems = response.payload?.items, !newItems.isEmpty {
+                let existingItems = adminPayload?.items ?? []
+                let combinedItems = existingItems + newItems
+                adminPayload = AdminPayload(items: combinedItems, pagination: response.payload?.pagination)
+                updatePaginationState(from: response.payload?.pagination)
+                applyLocalFilters()
+            } else {
+                hasMorePages = false
+            }
+            
+            isLoadingMore = false
+        } catch {
+            errorMessage = error.localizedDescription
+            isLoadingMore = false
+            currentPage -= 1
+        }
+    }
+    
+    private func updatePaginationState(from pagination: AdminPagination?) {
+        guard let pagination = pagination else {
+            hasMorePages = false
+            return
+        }
+        
+        let currentPageNum = pagination.currentPage ?? currentPage
+        let totalPages = pagination.totalPages ?? 1
+        
+        hasMorePages = currentPageNum < totalPages
+    }
+    
     func refreshAttendance() async {
         if hasAppliedFilters && selectedMonthNumber != nil {
-            // Both filters active - combine them
             let calendar = Calendar.current
             let currentYear = calendar.component(.year, from: Date())
             var startComponents = DateComponents()
@@ -82,7 +199,6 @@ class AdminAttendanceViewModel: ObservableObject {
             data = nil
             await reapplyFilters()
         } else if let monthNumber = selectedMonthNumber {
-            // Only month filter
             adminPayload = nil
             data = nil
             await filterByMonth(monthNumber)
@@ -121,17 +237,20 @@ class AdminAttendanceViewModel: ObservableObject {
         if hasAppliedFilters {
             await applyCombinedFilters(monthStartDate: firstDay.toDateString(), monthEndDate: lastDay.toDateString())
         } else {
-            // Only month filter, fetch with month date range
             await fetchWithMonthFilter(firstDay: firstDay, lastDay: lastDay, month: month, year: currentYear)
         }
     }
     
     private func fetchWithMonthFilter(firstDay: Date, lastDay: Date, month: Int, year: Int) async {
+        currentPage = 1
+        hasMorePages = true
         adminPayload = nil
         data = nil
         
         do {
             let response = try await AttendanceService.shared.getAllAttendance(
+                page: currentPage,
+                size: pageSize,
                 fromDate: firstDay.toDateString(),
                 toDate: lastDay.toDateString()
             )
@@ -143,8 +262,10 @@ class AdminAttendanceViewModel: ObservableObject {
                     return isDateInMonth(createAt, month: month, year: year)
                 }
                 adminPayload = AdminPayload(items: filteredItems, pagination: originalPayload.pagination)
+                updatePaginationState(from: originalPayload.pagination)
             } else {
                 adminPayload = response.payload
+                updatePaginationState(from: response.payload?.pagination)
             }
             
             applyLocalFilters()
@@ -155,6 +276,10 @@ class AdminAttendanceViewModel: ObservableObject {
     }
     
     private func applyCombinedFilters(monthStartDate: String, monthEndDate: String) async {
+        // Reset pagination when filtering
+        currentPage = 1
+        hasMorePages = true
+        
         let finalFromDate: String?
         let finalToDate: String?
         
@@ -171,6 +296,8 @@ class AdminAttendanceViewModel: ObservableObject {
         
         do {
             let response = try await AttendanceService.shared.getAllAttendance(
+                page: currentPage,
+                size: pageSize,
                 role: appliedFilterRole,
                 classId: appliedFilterClassId,
                 attendanceStatus: appliedFilterAttendanceStatus,
@@ -187,8 +314,10 @@ class AdminAttendanceViewModel: ObservableObject {
                     return isDateInMonth(createAt, month: monthNum, year: currentYear)
                 }
                 adminPayload = AdminPayload(items: filteredItems, pagination: originalPayload.pagination)
+                updatePaginationState(from: originalPayload.pagination)
             } else {
                 adminPayload = response.payload
+                updatePaginationState(from: response.payload?.pagination)
             }
             
             applyLocalFilters()
@@ -368,11 +497,17 @@ class AdminAttendanceViewModel: ObservableObject {
     }
     
     private func fetchWithSheetFilters(role: String?, classId: String?, attendanceStatus: String?, fromDate: String?, toDate: String?) async {
+        // Reset pagination when filtering
+        currentPage = 1
+        hasMorePages = true
+        
         adminPayload = nil
         data = nil
         
         do {
             let response = try await AttendanceService.shared.getAllAttendance(
+                page: currentPage,
+                size: pageSize,
                 role: role,
                 classId: classId,
                 attendanceStatus: attendanceStatus,
@@ -381,6 +516,7 @@ class AdminAttendanceViewModel: ObservableObject {
             )
             data = response
             adminPayload = response.payload
+            updatePaginationState(from: response.payload?.pagination)
             applyLocalFilters()
         } catch {
             errorMessage = error.localizedDescription
