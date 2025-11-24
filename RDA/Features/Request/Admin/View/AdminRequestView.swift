@@ -94,6 +94,12 @@ struct AdminRequestView : View {
                                                 )
                                             }
                                         }
+                                        //if leaveViewModel.isLoadingMore {
+                                            ForEach(0..<2, id: \.self) { _ in
+                                                CustomAdminRequestCardSkeleton()
+                                            }
+
+                                        //}
                                     }
                                     
                                     if(tabname == "Permission"){
@@ -104,6 +110,10 @@ struct AdminRequestView : View {
                                                 CustomAdminRequestCard( name: item.appUser.fullName, title: item.categoryType.toReadableTitle(), decs: item.reason, imageProfile: item.appUser.userInfo.imageURL ?? "", time: item.requestTime.toAMPM(), date: item.requestDate, role: item.appUser.userInfo.role, status: .constant(item.status), permissionID: item.permissionID , adminPermissionViewModel: adminPermissionViewModel,
                                                 isChangeStatus: $isChangeStatus)
                                             }
+                                        }
+                                        
+                                        ForEach(0..<2, id: \.self) { _ in
+                                            CustomAdminRequestCardSkeleton()
                                         }
                                         
                                     }
@@ -148,6 +158,10 @@ struct AdminRequestView : View {
                                                 }
                                             }
                                             
+                                        }
+                                        
+                                        ForEach(0..<2, id: \.self) { _ in
+                                            CustomOvertimeCardSkeleton()
                                         }
                                         
                                     }

@@ -78,9 +78,9 @@ struct CustomToolBarProfile: View {
 }
 
 
-#Preview {
-    GeometryReader { geometry in
-        CustomToolBarProfile(geometry: geometry)
-    }
-    .environmentObject(LanguageManager.shared)
-}
+//#Preview {
+//    GeometryReader { geometry in
+//        CustomToolBarProfile(geometry: geometry)
+//    }
+//    .environmentObject(LanguageManager.shared)
+//}

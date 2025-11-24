@@ -270,8 +270,161 @@ struct CustomAdminRequestCard<T: AllowedAdminViewModel>: View {
     }
 }
 
-//#Preview {
-//    CustomAdminRequestCard(status: .constant(.rejected), leaveID: "", mockDataViewModel: MockDataViewModel(), isChangeStatus: .constant(false))
-//        .padding()
-//        .environmentObject(LanguageManager.shared)
-//}
+struct CustomAdminRequestCardSkeleton: View {
+    @Environment(\.colorScheme) var colorScheme
+    
+    var body: some View {
+        HStack(spacing: 15) {
+            // Profile Image Skeleton
+            VStack(spacing: 10) {
+                Rectangle()
+                    .fill(Color.gray.opacity(0.3))
+                    .frame(width: 60, height: 60)
+                    .clipShape(Capsule())
+                
+                Rectangle()
+                    .fill(Color.gray.opacity(0.3))
+                    .frame(width: 50, height: 12)
+                    .cornerRadius(6)
+            }
+            .frame(width: 70)
+            
+            // Status Color Bar Skeleton
+            Rectangle()
+                .fill(Color.gray.opacity(0.3))
+                .frame(width: 4, height: 110)
+                .cornerRadius(15)
+            
+            // Content Skeleton
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 15) {
+                    // Title and Status Row
+                    HStack(alignment: .top) {
+                        // Title Skeleton
+                        Rectangle()
+                            .fill(Color.gray.opacity(0.3))
+                            .frame(width: 120, height: 16)
+                            .cornerRadius(8)
+                        
+                        Spacer()
+                        
+                        // Status Button Skeleton
+                        Rectangle()
+                            .fill(Color.gray.opacity(0.3))
+                            .frame(width: 80, height: 24)
+                            .cornerRadius(10)
+                    }
+                    
+                    // Description Skeleton
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.3))
+                        .frame(height: 14)
+                        .cornerRadius(7)
+                }
+                
+                // Date, Time, Role Row
+                HStack {
+                    // Calendar Skeleton
+                    HStack {
+                        Circle()
+                            .fill(Color.gray.opacity(0.3))
+                            .frame(width: 12, height: 12)
+                        
+                        Rectangle()
+                            .fill(Color.gray.opacity(0.3))
+                            .frame(width: 60, height: 12)
+                            .cornerRadius(6)
+                    }
+                    
+                    // Time Skeleton
+                    HStack {
+                        Circle()
+                            .fill(Color.gray.opacity(0.3))
+                            .frame(width: 12, height: 12)
+                        
+                        Rectangle()
+                            .fill(Color.gray.opacity(0.3))
+                            .frame(width: 50, height: 12)
+                            .cornerRadius(6)
+                    }
+                    
+                    Spacer()
+                    
+                    // Role Skeleton
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.3))
+                        .frame(width: 40, height: 12)
+                        .cornerRadius(6)
+                }
+                .font(.caption2)
+            }
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(Color.whi.opacity(0.8))
+            }
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .shadow(radius: 0.2)
+        .overlay {
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color.gray.opacity(0.2), style: StrokeStyle(lineWidth: 1))
+        }
+        .redacted(reason: .placeholder)
+        .shimmering() // Optional: Add shimmer effect for better skeleton
+    }
+}
+
+extension View {
+    func shimmering() -> some View {
+        self.modifier(ShimmerEffect())
+    }
+}
+
+struct ShimmerEffect: ViewModifier {
+    @State private var phase: CGFloat = 0
+    
+    func body(content: Content) -> some View {
+        content
+            .modifier(AnimatedMask(phase: phase).animation(
+                Animation.linear(duration: 1.5)
+                    .repeatForever(autoreverses: false)
+            ))
+            .onAppear { phase = 0.8 }
+    }
+    
+    struct AnimatedMask: AnimatableModifier {
+        var phase: CGFloat = 0
+        
+        var animatableData: CGFloat {
+            get { phase }
+            set { phase = newValue }
+        }
+        
+        func body(content: Content) -> some View {
+            content
+                .mask(
+                    LinearGradient(
+                        gradient: Gradient(colors: [
+                            .black.opacity(0.3),
+                            .black,
+                            .black.opacity(0.3)
+                        ]),
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                    .scaleEffect(3)
+                    .offset(x: -1 + 2 * phase)
+                )
+        }
+    }
+}
+
+
+#Preview {
+    CustomAdminRequestCardSkeleton()
+        .environmentObject(LanguageManager.shared)
+}
