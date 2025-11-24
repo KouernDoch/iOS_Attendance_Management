@@ -96,7 +96,7 @@ struct UpdatePINCode: View {
                     .frame(width: 70, height: 70)
                 
                 VStack(spacing: 10) {
-                    Text("set_pin")
+                    Text("update_pin")
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .largeTitle).pointSize))
                         .fontWeight(.semibold)
                         .foregroundColor(Color.prime)

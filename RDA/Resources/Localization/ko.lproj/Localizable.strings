@@ -338,3 +338,6 @@
 "check_out_updated_successfully" = "체크아웃이 성공적으로 업데이트되었습니다";
 "check_in_failed" = "체크인 실패";
 
+"are_you_sure_to_delete_overtime" = "초과 근무를 삭제하시겠습니까?";
+"this_will_delete_the_overtime_record" = "이 작업은 초과 근무 기록을 삭제합니다";
+

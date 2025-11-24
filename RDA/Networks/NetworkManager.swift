@@ -98,7 +98,11 @@ final class NetworkManager {
                     throw NetworkError.decodingError
                 }
             case 401:
-                throw NetworkError.unauthorized
+                if let apiError = try? JSONDecoder().decode(ApiErrorResponse.self, from: data) {
+                    throw NetworkError.custom(apiError.localizedDescription)
+                } else {
+                    throw NetworkError.unauthorized
+                }
             case 409...599:
                 NativeAlertManager.shared.showError(
                     title: "Server Update.",

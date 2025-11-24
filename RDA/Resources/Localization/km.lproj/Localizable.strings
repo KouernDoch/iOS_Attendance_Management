@@ -350,3 +350,6 @@
 "check_out_failed" = "ការផ្លាស់ប្តូរ Status ទៅជាបានស្កេនចេញបានបរាជ័យ";
 "check_out_updated_successfully" = "ការផ្លាស់ប្តូរ Status ថាបានស្កេនចេញដោយជោគជ័យ";
 "check_in_failed" = "ការផ្លាស់ប្តូរ Status ទៅជាបានស្កេនចូលបានបរាជ័យ";
+
+"are_you_sure_to_delete_overtime" = "តើអ្នកប្រាកដថាចង់លុបម៉ោងបន្ថែមឬ?";
+"this_will_delete_the_overtime_record" = "នេះនឹងលុបកំណត់ត្រាម៉ោងបន្ថែម";

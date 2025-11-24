@@ -355,3 +355,6 @@
 "check_out_updated_successfully" = "Check-out updated successfully";
 
 "check_in_failed" = "Check-In Failed";
+
+"are_you_sure_to_delete_overtime" = "Are you sure to delete overtime?";
+"this_will_delete_the_overtime_record" = "This will delete the overtime record";
