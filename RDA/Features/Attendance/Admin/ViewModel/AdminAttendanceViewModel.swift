@@ -79,7 +79,7 @@ class AdminAttendanceViewModel: ObservableObject {
         
         isLoadingMore = true
         
-        try? await Task.sleep(nanoseconds: 3_000_000_000)
+        try? await Task.sleep(nanoseconds: 5_000_000_000)
         
         currentPage += 1
         

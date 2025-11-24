@@ -4,12 +4,15 @@ struct AdminPermissionTab: View {
     @Binding var notifications: [AdminNotificationModel]
     @Binding var permissionNoticBadge: Int?
     @ObservedObject var viewModel: AdminNotificationViewModel
-    @State private var selectedNotification: AdminNotificationModel?
+    @Binding var selectedNotification: AdminNotificationModel?
     @State private var userRoles: UserRoles = .admin
-    
-    @StateObject var permissionViewModel = PermissionViewModel()
 
     var body: some View {
+        contentView
+    }
+    
+    @ViewBuilder
+    private var contentView: some View {
         if notifications.isEmpty {
             ScrollView {
                 VStack {
@@ -76,17 +79,6 @@ struct AdminPermissionTab: View {
             .refreshable {
                 await viewModel.fetchAll()
             }
-            .navigationDestination(item: $selectedNotification) {
-                notification in
-                // Permission
-                PermissionDetailRequestView(
-                    role: UserRoles.admin,
-                    permissionId: notification.relatedEntityId ?? "",
-                    permissionViewModel: permissionViewModel,
-                    isNotification: true
-                )
-            }
         }
-
     }
 }

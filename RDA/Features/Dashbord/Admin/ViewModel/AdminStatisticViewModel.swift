@@ -13,85 +13,7 @@ class AdminStatisticViewModel: ObservableObject {
     @Published var adminStatisticModelPayload: AdminStatisticModelPayload?
     @Published var adminStatisticModelAdminStats: AdminStatisticModelAdminStats?
     
-    @Published var selectedClass : String = "All"
-    
-    let classes = ["ALL", "PVH", "KPS", "BTB", "PP", "SR"]
-    
-    //compute stats based on filtter
-    var filteredStats: AdminStatisticModelAdminStats? {
-        guard let stats = adminStatistic?.payload.adminStats else {
-            return AdminStatisticModelAdminStats(
-                studentPresent: 0,
-                studentLate: 0,
-                studentAbsent: 0,
-                staffPresent: 0,
-                staffLate: 0,
-                staffAbsent: 0,
-                totalStudent: 0,
-                totalStaff: 0)
-        }
-        
-        // if it is no filter
-        if selectedClass == "ALL" {
-            return stats
-        }
-        
-        switch selectedClass {
-        case "PVH" :
-            return AdminStatisticModelAdminStats(
-                studentPresent: stats.studentPresent,
-                studentLate: stats.studentLate,
-                studentAbsent: stats.studentAbsent,
-                staffPresent: stats.staffPresent,
-                staffLate: stats.staffLate,
-                staffAbsent: stats.staffAbsent,
-                totalStudent: stats.totalStudent,
-                totalStaff: stats.totalStaff)
-        case "KPS" :
-            return AdminStatisticModelAdminStats(
-                studentPresent: stats.studentPresent,
-                studentLate: stats.studentLate,
-                studentAbsent: stats.studentAbsent,
-                staffPresent: stats.staffPresent,
-                staffLate: stats.staffLate,
-                staffAbsent: stats.staffAbsent,
-                totalStudent: stats.totalStudent,
-                totalStaff: stats.totalStaff)
-        case "BTB" :
-            return AdminStatisticModelAdminStats(
-                studentPresent: stats.studentPresent,
-                studentLate: stats.studentLate,
-                studentAbsent: stats.studentAbsent,
-                staffPresent: stats.staffPresent,
-                staffLate: stats.staffLate,
-                staffAbsent: stats.staffAbsent,
-                totalStudent: stats.totalStudent,
-                totalStaff: stats.totalStaff)
-        case "PP" :
-            return AdminStatisticModelAdminStats(
-                studentPresent: stats.studentPresent,
-                studentLate: stats.studentLate,
-                studentAbsent: stats.studentAbsent,
-                staffPresent: stats.staffPresent,
-                staffLate: stats.staffLate,
-                staffAbsent: stats.staffAbsent,
-                totalStudent: stats.totalStudent,
-                totalStaff: stats.totalStaff)
-        case "SR" :
-            return AdminStatisticModelAdminStats(
-                studentPresent: stats.studentPresent,
-                studentLate: stats.studentLate,
-                studentAbsent: stats.studentAbsent,
-                staffPresent: stats.staffPresent,
-                staffLate: stats.staffLate,
-                staffAbsent: stats.staffAbsent,
-                totalStudent: stats.totalStudent,
-                totalStaff: stats.totalStaff)
-            
-        default :
-            return stats
-        }
-    }
+    @Published var selectedClass : String? = nil
     
     func fetchAdminStatistic() async {
         loadTask?.cancel()
@@ -102,7 +24,14 @@ class AdminStatisticViewModel: ObservableObject {
             adminStatisticModelPayload = nil
             do{
                 isLoading = true
-                let response = try await DashboardAdminService.shared.getAdminStatistic()
+                
+                var url = APIEndpoints.statistic
+                
+                if let classId = selectedClass {
+                    url += "?classId=\(classId)"
+                }
+                
+                let response = try await DashboardAdminService.shared.getAdminStatistic(url: url)
                 adminStatistic = response
                 
                 guard !Task.isCancelled else {

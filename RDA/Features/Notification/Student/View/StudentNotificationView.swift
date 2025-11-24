@@ -2,6 +2,7 @@ import SwiftUI
 
 struct StudentNotificationView: View {
     @Environment(\.colorScheme) var colorScheme
+    @Environment(\.dismiss) var dismiss
     @State private var selectedTab: NotificationTabStudent = .all
     @StateObject private var notifications = StudentNotificationViewModel()
     
@@ -10,6 +11,14 @@ struct StudentNotificationView: View {
     @State var permissionNoticBadge: Int?
     @State var leaveNoticBadge: Int?
     @State var overtimeNoticBadge: Int?
+    
+    // Shared state for navigation
+    @State private var selectedNotification: StudentNotificationModel?
+    
+    // ViewModels for detail views
+    @StateObject private var leaveViewModel = LeaveRequestViewModel()
+    @StateObject private var permissionViewModel = PermissionViewModel()
+    @StateObject private var overtimeViewModel = OvertimeRequestViewModel()
     
     var body: some View {
         ZStack{
@@ -23,7 +32,8 @@ struct StudentNotificationView: View {
                     myReqNoticBadge: $myReqNoticBadge,
                     permissionNoticBadge: $permissionNoticBadge,
                     leaveNoticBadge: $leaveNoticBadge,
-                    overtimeNoticBadge: $overtimeNoticBadge
+                    overtimeNoticBadge: $overtimeNoticBadge,
+                    viewModel: notifications
                 )
 
                 // notification container
@@ -32,35 +42,40 @@ struct StudentNotificationView: View {
                         notifications: $notifications.all,
                         allNoticBadge: $allNoticBadge,
                         isLoading: notifications.isLoading,
-                        viewModel: notifications
+                        viewModel: notifications,
+                        selectedNotification: $selectedNotification
                     )
                     .tag(NotificationTabStudent.all)
 
                     StudentMyRequestTab(
                         notifications: $notifications.myRequest,
                         myReqNoticBadge: $myReqNoticBadge,
-                        viewModel: notifications
+                        viewModel: notifications,
+                        selectedNotification: $selectedNotification
                     )
                     .tag(NotificationTabStudent.myRequest)
 
                     StudentPermissionTab(
                         notifications: $notifications.permission,
                         permissionNoticBadge: $permissionNoticBadge,
-                        viewModel: notifications
+                        viewModel: notifications,
+                        selectedNotification: $selectedNotification
                     )
                     .tag(NotificationTabStudent.permission)
 
                     StudentLeaveTab(
                         notifications: $notifications.leave,
                         leaveNoticBadge: $leaveNoticBadge,
-                        viewModel: notifications
+                        viewModel: notifications,
+                        selectedNotification: $selectedNotification
                     )
                     .tag(NotificationTabStudent.leave)
 
                     StudentOvertimeTab(
                         notifications: $notifications.overtime,
                         overtimeNoticBadge: $overtimeNoticBadge,
-                        viewModel: notifications
+                        viewModel: notifications,
+                        selectedNotification: $selectedNotification
                     )
                     .tag(NotificationTabStudent.overtime)
                 }
@@ -72,8 +87,16 @@ struct StudentNotificationView: View {
         .navigationBarBackButtonHidden(true)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar{
-            ToolbarItem(placement: .navigationBarLeading){
-                CustomBackButtonView(icon: "chevron.left")
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button(action: {
+                    dismiss()
+                }) {
+                    Image(systemName: "chevron.backward")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Color.primary)
+                        .padding(8)
+                        .background(Color.clear)
+                }
             }
             ToolbarItem(placement: .principal){
                 Text("notification")
@@ -110,6 +133,33 @@ struct StudentNotificationView: View {
         }
         .onChange(of: notifications.readCountOvertime) {
             updateAllBadgeCounts()
+        }
+        .navigationDestination(item: $selectedNotification) { notification in
+            switch notification.notificationType {
+            case "LEAVE":
+                LeaveDetailRequestView(
+                    role: UserRoles.student,
+                    leaveId: notification.relatedEntityId,
+                    leaveViewModel: leaveViewModel,
+                    isNotification: true
+                )
+            case "PERMISSION":
+                PermissionDetailRequestView(
+                    role: UserRoles.student,
+                    permissionId: notification.relatedEntityId,
+                    permissionViewModel: permissionViewModel,
+                    isNotification: true
+                )
+            case "OVERTIME":
+                OvertimeDetailRequestView(
+                    role: "student",
+                    overtimeId: notification.relatedEntityId,
+                    overtimeViewModel: overtimeViewModel,
+                    isNotification: true
+                )
+            default:
+                EmptyView()
+            }
         }
     }
     

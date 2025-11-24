@@ -120,6 +120,11 @@ final class UserService: UserServiceProtocol {
         let response = try await NetworkManager.shared.patchData(to: APIEndpoints.createPINCode, body: request, requiresAuth: true, type: PINCodeResponse.self)
         return response
     }
+    func updatePIN(pin: String, confirmPIN: String) async throws -> PINCodeResponse {
+        let request = PINCodeRequest(pin: pin, confirmPin: confirmPIN)
+        let response = try await NetworkManager.shared.patchData(to: APIEndpoints.createPINCode, body: request, requiresAuth: true, type: PINCodeResponse.self)
+        return response
+    }
     func checkStatus() async throws -> PINCodeResponse{
         let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.checkPINStatus, method: .GET, type: PINCodeResponse.self, requiresAuth: true)
         return response

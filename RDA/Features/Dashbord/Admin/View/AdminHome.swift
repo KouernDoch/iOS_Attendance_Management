@@ -39,9 +39,17 @@ struct HomeView: View {
                                         Button(action: {
                                             if selectedFilters.contains(classs.className) {
                                                 selectedFilters.remove(classs.className)
+                                                adminStatisticViewModel.selectedClass = nil
                                             }else{
+                                                selectedFilters.removeAll()
                                                 selectedFilters.insert(classs.className)
+                                                adminStatisticViewModel.selectedClass = classs.classID
                                             }
+                                            
+                                            print("Classs Name : \(classs.className)")
+                                            print("Classs ID : \(classs.classID)")
+                                            print("View Model.Selected Class : \(adminStatisticViewModel.selectedClass ?? "None")")
+                                            
                                         }, label: {
                                             Image(systemName: selectedFilters.contains(classs.className) ? "checkmark.square.fill" : "square")
                                             Text(classs.className)
@@ -56,11 +64,21 @@ struct HomeView: View {
                                 })
                             }
                             .padding(.top)
+                            .onChange(of: adminStatisticViewModel.selectedClass) { newValue, _  in
+                                Task{
+                                    print("Selected class changed: \(newValue ?? "None")")
+                                    await adminStatisticViewModel.fetchAdminStatistic()
+                                }
+                            }
                             .task {
                                 await getAllClassViewModel.fetchGetAllClass()
+                                await adminStatisticViewModel.fetchAdminStatistic()
                             }
                             
-                            AdminMultiGaugeView(geo: geo)
+                            AdminMultiGaugeView(
+                                adminStatisticViewModel: adminStatisticViewModel,
+                                geo: geo
+                            )
                             
 // ------------------------- MARK: - Today Staff Attendance -------------------------
                             VStack (alignment: .leading){

@@ -4,12 +4,15 @@ struct AdminLeaveTab: View {
     @Binding var notifications: [AdminNotificationModel]
     @Binding var leaveNoticBadge: Int?
     @ObservedObject var viewModel: AdminNotificationViewModel
-    @State private var selectedNotification: AdminNotificationModel?
+    @Binding var selectedNotification: AdminNotificationModel?
     @State private var userRoles: UserRoles = .admin
-    
-    @StateObject var leaveViewModel = LeaveRequestViewModel()
 
     var body: some View {
+        contentView
+    }
+    
+    @ViewBuilder
+    private var contentView: some View {
         if notifications.isEmpty{
             ScrollView {
                 VStack {
@@ -66,18 +69,10 @@ struct AdminLeaveTab: View {
                         }
                         .disabled(viewModel.isLoadingMore)
                     }
+                    }
                 }
                 .refreshable {
                     await viewModel.fetchAll()
-                }
-                .navigationDestination(item: $selectedNotification){ notification in
-                    LeaveDetailRequestView(
-                        role: UserRoles.admin,
-                        leaveId: notification.relatedEntityId ?? "",
-                        leaveViewModel: leaveViewModel,
-                        isNotification: true
-                    )
-                }
             }
         }
     }
