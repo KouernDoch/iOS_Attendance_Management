@@ -68,6 +68,9 @@ struct StaffRequestView : View {
                                     print("Filtering by month: \(selectedMonth)")
                                     leaveViewModel.getAllLeaveRequest(month: String(selectedMonth))
                                     permissionViewModel.getRequestPermission(month: String(selectedMonth))
+                                    Task{
+                                        await staffOvertimeViewModel.getStaffOvertime(month: String(selectedMonth))
+                                    }
                                 }
                             }
                         }
@@ -96,7 +99,7 @@ struct StaffRequestView : View {
                                                 CustomRequestCard(title: item.leaveType.toReadableTitle(),desc: item.reason,date: item.startedDate,time: dateDifferenceInDays(start: item.startedDate, end: item.endedDate), status: .constant(item.statusType))
                                             }
                                             .onAppear {
-                                               
+
                                                 if leaveViewModel.shouldLoadMore(currentItem: item) {
                                                     leaveViewModel.loadMoreLeaveRequests(month: String(selectedFilterMonth ?? 0))
                                                 }
@@ -149,14 +152,16 @@ struct StaffRequestView : View {
                                         }
                                     }
 
-                                    
+
                                     if tabname == "Overtime" {
-                                        if let items = staffOvertimeViewModel.listStaffOvertime?.items{
-                                            if items.isEmpty {
-                                                Text("You don't have any overtime request")
-                                                    .foregroundStyle(.primary)
-                                            }
-                                            ForEach(items, id: \.standbyInstructorId) { item in
+                                        if staffOvertimeViewModel.isLoading && staffOvertimeViewModel.staffOvertimeList.isEmpty {
+                                            ProgressView()
+                                                .padding()
+                                        } else if staffOvertimeViewModel.staffOvertimeList.isEmpty {
+                                            Text("You don't have any overtime request")
+                                                .foregroundStyle(.primary)
+                                        } else {
+                                            ForEach(staffOvertimeViewModel.staffOvertimeList, id: \.standbyInstructorId) { item in
                                                 NavigationLink(
                                                     destination: StaffOvertimeDetailRequestView(
                                                         role: item.instructor?.first?.userInfo.role ?? "Unknown role",
@@ -174,6 +179,19 @@ struct StaffRequestView : View {
                                                         isLoadingContent: staffOvertimeViewModel.isLoading
                                                     )
                                                 }
+                                                .task {
+                                                    // Trigger pagination when scrolling near the end
+                                                    await staffOvertimeViewModel.loadMoreStaffOvertimeIfNeeded(currentItem: item)
+                                                }
+                                            }
+                                            // Loading indicator at bottom when loading more pages
+                                            if staffOvertimeViewModel.isLoadingMore {
+                                                HStack {
+                                                    Spacer()
+                                                    ProgressView()
+                                                        .padding()
+                                                    Spacer()
+                                                }
                                             }
                                         }
                                        
@@ -183,15 +201,17 @@ struct StaffRequestView : View {
                                 .id(tabname)
                                 .id(refreshID)
                                 
+//                                .refreshable {
+//                                    permissionViewModel.refresh()
+//                                }
                                 .onAppear {
                                     if permissionViewModel.permissionResponseList.isEmpty {
                                         permissionViewModel.getRequestPermission(month: "")
                                     }
                                 }
-                                
                             }
                             .refreshable {
-                                await staffOvertimeViewModel.getStaffOvertime()
+                                await staffOvertimeViewModel.getStaffOvertime(month: "")
                                 permissionViewModel.refresh()
                                 leaveViewModel.refresh()
                             }
@@ -221,7 +241,7 @@ struct StaffRequestView : View {
                 }
             }
             .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
-            
+
             .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
                 if newValue {
                     leaveViewModel.getAllLeaveRequest(month: "")
@@ -246,7 +266,7 @@ struct StaffRequestView : View {
                 }
             }
             .task {
-                await staffOvertimeViewModel.getStaffOvertime()
+                await staffOvertimeViewModel.getStaffOvertime(month: "")
             }
         }
     }

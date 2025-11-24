@@ -10,9 +10,9 @@ class StaffOvertimeService: StaffOvertimeProtocol {
     static let shared = StaffOvertimeService()
     init() {}
     
-    func getStaffOvertime() async throws -> StaffOvertimeResponse {
+    func getStaffOvertime(page: Int,month: String?) async throws -> StaffOvertimeResponse {
         let response = try await NetworkManager.shared.fetchData(
-            from: RequestEndPoint.staffMyOvertime,
+            from: RequestEndPoint.staffMyOvertime(page: page,month: month),
             method: .GET,
             type: StaffOvertimeResponse.self,
             requiresAuth: true

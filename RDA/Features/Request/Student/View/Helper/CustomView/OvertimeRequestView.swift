@@ -203,6 +203,24 @@ struct OvertimeRequestView: View {
         .onTapGesture {
             hideKeyboard()
         }
+//        .onAppear{
+//            Task{
+//                if !networkMonitor.isConnected {
+//                            showNoInternetSheet = true
+//                            return
+//                        }
+//                if  !profileViewModel.hasLoad{
+//                    await profileViewModel.loadAdminProfile()
+//                    profileViewModel.hasLoad = true
+//                }
+//            }
+//        }
+//        .sheet(isPresented: $showNoInternetSheet) {
+//            NoInternetSheetView(
+//                networkMonitor: networkMonitor,
+//                isPresented: $showNoInternetSheet
+//            )
+//        }
     }
     private func isFormatValid() -> Bool {
         //  Objective must not be blank

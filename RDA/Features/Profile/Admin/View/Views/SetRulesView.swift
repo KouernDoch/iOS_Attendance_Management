@@ -24,6 +24,7 @@ struct SetRulesView: View {
             NavigationLink(destination: RuleEditorScreen(
                 title: "Set Overtime Rule",
                 fieldTitle: "Overtime rule",
+                icon: "overtime",
                 placeholder: "Add your overtime rule",
                 genId: genId,
                 ruleFor: ruleFor
@@ -35,6 +36,7 @@ struct SetRulesView: View {
             NavigationLink(destination: RuleEditorScreen(
                 title: "Set Attendance Rule",
                 fieldTitle: "Attendance rule",
+                icon: "attendance_warning",
                 placeholder: "Add your attendance rule",
                 genId: genId,
                 ruleFor: ruleFor
@@ -46,6 +48,7 @@ struct SetRulesView: View {
             NavigationLink(destination: RuleEditorScreen(
                 title: "Set Permission Rule",
                 fieldTitle: "Permission rule",
+                icon: "leave",
                 placeholder: "Add your permission rule",
                 genId: genId,
                 ruleFor: ruleFor
@@ -57,6 +60,7 @@ struct SetRulesView: View {
             NavigationLink(destination: RuleEditorScreen(
                 title: "Set Checkin/Checkout Rule",
                 fieldTitle: "Set Checkin/Checkout Rule",
+                icon: "check_in_out",
                 placeholder: "Add your checkin/checkout rule",
                 genId: genId,
                 ruleFor: ruleFor
@@ -106,6 +110,7 @@ struct RuleEditorScreen: View {
     
     let title: String
     let fieldTitle: String
+    let icon: String?
     let placeholder: String
     var genId: String?
     var ruleFor: String?
@@ -239,7 +244,8 @@ struct RuleEditorScreen: View {
                 await vm.createRule(
                     ruleFor: ruleFor ?? "",
                     genId: genId ?? "",
-                    ruleType: title
+                    ruleType: title,
+                    icon: icon
                 )
             }
         })
@@ -497,7 +503,7 @@ struct IconOptionButton: View {
     RuleEditorScreen(
         title: "Set Overtime Rule",
         fieldTitle: "Overtime rule",
-        placeholder: "Add your overtime rule"
+        icon: "", placeholder: "Add your overtime rule"
     )
     .environmentObject(LanguageManager.shared)
 }

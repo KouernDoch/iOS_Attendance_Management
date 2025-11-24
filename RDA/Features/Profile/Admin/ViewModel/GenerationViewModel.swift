@@ -24,7 +24,7 @@ class GenerationViewModel: ObservableObject{
         policyRule.remove(at: index)
     }
     
-    func createRule(ruleFor: String, genId: String, ruleType: String) async{
+    func createRule(ruleFor: String, genId: String, ruleType: String, icon: String?) async{
         let ruleRequestPolicyItems = policyRule.map { policyItem in
             RuleRequestPolicyItem(
                 icon: policyItem.icon ?? "time",
@@ -32,7 +32,7 @@ class GenerationViewModel: ObservableObject{
             )
         }
         let ruleInfor = RuleRequestInfo(
-            icon: "overtime",
+            icon: icon ?? "",
             policyItems: ruleRequestPolicyItems,
             policyTitle: policyTitle,
             policyDescription: policySubTitle
