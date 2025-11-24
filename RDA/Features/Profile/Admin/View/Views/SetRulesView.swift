@@ -245,7 +245,7 @@ struct RuleEditorScreen: View {
                     ruleFor: ruleFor ?? "",
                     genId: genId ?? "",
                     ruleType: title,
-                    icon: icon ?? ""
+                    icon: icon
                 )
             }
         })
@@ -503,7 +503,7 @@ struct IconOptionButton: View {
     RuleEditorScreen(
         title: "Set Overtime Rule",
         fieldTitle: "Overtime rule",
-        placeholder: "Add your overtime rule"
+        icon: "", placeholder: "Add your overtime rule"
     )
     .environmentObject(LanguageManager.shared)
 }
