@@ -26,11 +26,14 @@ struct AdminAttendenceView: View {
                             .environmentObject(profileViewModel)
                         List {
                             DateSelect { selectedMonth in
-                                print("Filtering by month: \(selectedMonth)")
-                                Task {
-                                    isLoading = true
-                                    await adminViewModel.filterByMonth(selectedMonth)
-                                    isLoading = false
+                                // Only filter if month actually changed to prevent unnecessary refreshes
+                                if adminViewModel.selectedMonthNumber != selectedMonth {
+                                    print("Filtering by month: \(selectedMonth)")
+                                    Task {
+                                        isLoading = true
+                                        await adminViewModel.filterByMonth(selectedMonth)
+                                        isLoading = false
+                                    }
                                 }
                             }
                             .listRowInsets(EdgeInsets())
@@ -84,6 +87,7 @@ struct AdminAttendenceView: View {
                                     ) { role, classId, attendanceStatus, fromDate, toDate in
                                         Task {
                                             isLoading = true
+                                            // Apply filters (will handle clearing if all are nil)
                                             await adminViewModel.applyFilters(
                                                 role: role,
                                                 classId: classId,
@@ -197,7 +201,7 @@ struct AdminAttendenceView: View {
                         .scrollIndicators(.hidden)
                         .listStyle(.plain)
                         .refreshable {
-                            await adminViewModel.allAttendance()
+                            await adminViewModel.refreshAttendance()
                         }
                     }
                     
@@ -240,17 +244,19 @@ struct AdminAttendenceView: View {
                     }
                 }
             }
-            .onChange(of: adminViewModel.searchText) { _, newValue in
-                adminViewModel.updateSearchText(newValue)
+            .onChange(of: adminViewModel.searchText) { oldValue, newValue in
+                // Only update if text actually changed (prevents unnecessary updates)
+                if oldValue != newValue {
+                    adminViewModel.updateSearchText(newValue)
+                }
             }
         }
         .onTapGesture {
             self.hideKeyboard()
         }
         .task {
-            isLoading = true
-            await adminViewModel.allAttendance()
-            isLoading = false
+            // Use loadInitialData to ensure it only runs once
+            await adminViewModel.loadInitialData()
         }
     }
 }

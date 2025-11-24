@@ -24,15 +24,14 @@ struct DepartmentItem: Identifiable, Hashable {
 
 struct ClassData {
     static let classes: [ClassItem] = [
-        ClassItem(id: "1dde10e7-bd65-4f43-891c-25319e086abc", name: "Class PVH"),
-        ClassItem(id: "your-class-sr-id-here", name: "Class SR"),
-        ClassItem(id: "your-class-kps-id-here", name: "Class KPS"),
-        ClassItem(id: "your-class-pp-id-here", name: "Class PP")
+        ClassItem(id: "1dde10e7-bd65-4f43-891c-25319e086abc", name: "PVH"),
+        ClassItem(id: "65464194-d8da-4a8e-900f-bb24c8131668", name: "PP"),
+        ClassItem(id: "6c7647f4-ac10-4a88-bf08-5f9f6fae7bc7", name: "BTB"),
+        ClassItem(id: "6c7647f4-ac10-4a88-af08-5f9f6fae7bc7", name: "KPS"),
+        ClassItem(id: "6c7647f4-ac10-4a88-cf08-5f9f6fae7bc7", name: "SR")
     ]
     
     static let departments: [DepartmentItem] = [
         DepartmentItem(id: "it-instructor-id", name: "IT Instructor"),
-        DepartmentItem(id: "admin-department-id", name: "Administration"),
-        DepartmentItem(id: "hr-department-id", name: "Human Resources")
     ]
 }
