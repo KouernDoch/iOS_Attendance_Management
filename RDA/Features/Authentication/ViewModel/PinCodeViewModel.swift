@@ -74,6 +74,26 @@ class PinCodeViewModel : ObservableObject {
         
     }
     
+    func updatePIN() async {
+        isLoading = true
+        do {
+            let response = try await UserService.shared.updatePIN(pin: pinCode, confirmPIN: pinCode)
+            print("Status code: \(response.status ?? "")")
+            if response.status == "OK"{
+                print("Update PIN success")
+                isVerified = true
+                isSetPinCode = true
+            }
+        }catch{
+            errorMessage = error.localizedDescription
+            NativeAlertManager.shared.showError(title: "Can't create or reset PIN.", message: error.localizedDescription)
+            isVerified = false
+            isSetPinCode = false
+        }
+        isLoading = false
+        
+    }
+    
     func checkStatus() async{
         isLoading = true
         do{
