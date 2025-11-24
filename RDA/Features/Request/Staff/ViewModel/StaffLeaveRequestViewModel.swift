@@ -79,7 +79,7 @@ class StaffLeaveRequestViewModel: ObservableObject {
                 print("\(leaveDetailResponse.message)")
                 self?.leaveRequestDetailResponse = leaveDetailResponse.payload
                 self?.postResponse = leaveDetailResponse
-                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(leaveDetailResponse.message)")
+                //NativeAlertManager.shared.showSuccess(title: "Success", message: "\(leaveDetailResponse.message)")
                 self?.isPostSuccess = true
                
             })
@@ -102,7 +102,7 @@ class StaffLeaveRequestViewModel: ObservableObject {
                 print("\(leaveDetailResponse.message)")
                 self?.postResponse = leaveDetailResponse
                 self?.leaveRequestDetailResponse = leaveDetailResponse.payload
-                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(leaveDetailResponse.message)")
+                //NativeAlertManager.shared.showSuccess(title: "Success", message: "\(leaveDetailResponse.message)")
                 self?.isPostSuccess = true
                 
 
@@ -123,7 +123,7 @@ class StaffLeaveRequestViewModel: ObservableObject {
             }, receiveValue: { [weak self] deleteResponse in
                 print("\(deleteResponse.message)")
                 self?.deleteSuccessMessage = deleteResponse
-                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(deleteResponse.message)")
+                //NativeAlertManager.shared.showSuccess(title: "Success", message: "\(deleteResponse.message)")
                 self?.isDeleteSuccess = true
                
             })

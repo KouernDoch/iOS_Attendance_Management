@@ -36,6 +36,8 @@ struct StandbyInstructorItem: Codable, Identifiable {
     let studentsWithOvertime: [StandbyInstructorResponseStudentOvertime]
     let createdAt: String
     let updatedAt: String
+    let duration: String?  // Optional - only present in some items
+    let objective: String?  // Optional - only present in some items
 }
 
 // MARK: - Instructor
@@ -44,10 +46,19 @@ struct StandbyInstructorResponseInstructor: Codable {
     let fullName: String?
     let email: String
     let className: String?
-    let userInfo: UserInfo
-    let createdAt: String?
-    let updatedAt: String?
+    let userInfo: StandbyInstructorUserInfo?
+//    let createdAt: String?
+//    let updatedAt: String?
 }
+
+struct StandbyInstructorUserInfo: Codable {
+    let role: String
+    let image_url: String?
+    let university: String?
+}
+
+
+struct AnyCodable: Codable {}
 
 // MARK: - Student Overtime
 struct StandbyInstructorResponseStudentOvertime: Codable {
@@ -69,13 +80,11 @@ struct StandbyInstructorResponseCurrentUser: Codable {
     let userId: String
     let fullName: String
     let email: String
-    let userInfo: UserInfo
+    let className: String?
+    let userInfo: StandbyInstructorUserInfo
     let createdAt: String?
     let updatedAt: String?
 }
-
-
-
 
 struct InstructorResponse: Codable {
     let message, status, requestedTime: String
@@ -84,7 +93,7 @@ struct InstructorResponse: Codable {
 
 struct InstructorResponsePayload: Codable {
     let standbyInstructorID, dutyDate: String
-    let instructor: Instructor
+    let instructor: [Instructor]
     let startTime, endTime: String
     let isWeekday: Bool
     let status: String
@@ -99,7 +108,7 @@ struct InstructorResponsePayload: Codable {
 }
 struct Instructor: Codable {
     let userID, fullName, email: String
-    let userInfo: UserInfo
+    let userInfo: StandbyInstructorUserInfo
 
     enum CodingKeys: String, CodingKey {
         case userID = "userId"

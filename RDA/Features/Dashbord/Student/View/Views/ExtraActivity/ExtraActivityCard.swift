@@ -10,11 +10,11 @@ struct ExtraActivityCardView: View {
     @State private var isSelectedActivity: StandbyInstructorItem?
     @State private var navigateToOvertimeRequest = false
     @State private var showButton = false
-    @StateObject var viewModel = ExtraActivityCardViewModel()
     @State var id: String
     
-    @StateObject var standByInstructorViewModel: StandByInstructorViewModel = StandByInstructorViewModel()
-    @StateObject var overViewModel : OvertimeRequestViewModel
+//    @StateObject var standByInstructorViewModel: StandByInstructorViewModel = StandByInstructorViewModel()
+    var overViewModel : OvertimeRequestViewModel
+    var standByInstructorViewModel: StandByInstructorViewModel
     
     var body: some View {
         NavigationStack {
@@ -23,8 +23,8 @@ struct ExtraActivityCardView: View {
                     ForEach(0..<5) { index in
                         SkeletonExtraActivityCardView()
                     }
-                }else if let item = standByInstructorViewModel.standbyInstructorItem?.items{
-                    ForEach(item, id: \.standbyInstructorId) { activity in
+                }else if !standByInstructorViewModel.standbyInstructorItem.isEmpty{
+                    ForEach(standByInstructorViewModel.standbyInstructorItem, id: \.standbyInstructorId) { activity in
                         extraActivityCardView(
                             date: activity.dutyDate,
                             instructorName: activity.instructor.first?.fullName ?? "Unknown",
@@ -52,7 +52,7 @@ struct ExtraActivityCardView: View {
                                 instructorID: $id,
                                 geo: geo,
                                 activity: activity,
-                                onJoinTap: {
+                                onJoinTap: { _ in
                                     navigateToOvertimeRequest = true
                                     isSelectedActivity = nil
                                 }

@@ -30,7 +30,7 @@ struct CustomSubmitRequestButton : View {
             .frame(maxWidth: .infinity)
             .background(isFormValid ? .secon : .secon.opacity(0.4))
         }
-        .disabled(isFormValid || isLoading ? false : true)
+        .disabled(!isFormValid || isLoading)
         .bold()
         .cornerRadius(25)
     }

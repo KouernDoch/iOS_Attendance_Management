@@ -10,20 +10,39 @@ final class StudentStatisticViewModel: ObservableObject {
     @Published var studentStatisticModelPayload: StudentStatisticModelPayload?
     @Published var statisticModelStudentStats: StatisticModelStudentStats?
     
+    private var loadTask: Task<Void, Never>?
+    
     func fetchStudentStatistic() async {
-        do{
+        loadTask?.cancel()
+        
+        loadTask = Task{
             isLoding = true
-            let response = try await DashboardService.shared.getStudentStatistic()
-            studentStatistic = response
-            if response.status == "OK"{
-                studentStatisticModelPayload = response.payload
-                statisticModelStudentStats = response.payload.studentStats
+            do{
+                isLoding = true
+                let response = try await DashboardService.shared.getStudentStatistic()
+                studentStatistic = response
+                
+                guard !Task.isCancelled else{
+                    isLoding = false
+                    return
+                }
+                
+                if response.status == "OK"{
+                    studentStatisticModelPayload = response.payload
+                    statisticModelStudentStats = response.payload.studentStats
+                    isLoding = false
+                }
+            }catch{
+                guard !Task.isCancelled else{
+                    isLoding = false
+                    return
+                }
+                
+                errorMessage = error.localizedDescription
                 isLoding = false
             }
-        }catch{
-            errorMessage = error.localizedDescription
             isLoding = false
         }
-        isLoding = false
+        await loadTask?.value
     }
 }

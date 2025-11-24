@@ -10,6 +10,7 @@ import SwiftUI
 struct DateSelect: View {
     @EnvironmentObject var languageManager: LanguageManager
     @State private var selectedMonth = Calendar.current.component(.month, from: Date())
+    @State private var hasAppeared = false
     private let months = Array(1...12)
     
     let onMonthSelected: (Int) -> Void
@@ -48,7 +49,11 @@ struct DateSelect: View {
                     
                 }
                 .onAppear {
-                    onMonthSelected(selectedMonth)
+                    // Only auto-select month on first appearance, not on every scroll
+                    if !hasAppeared {
+                        hasAppeared = true
+                        onMonthSelected(selectedMonth)
+                    }
                     withAnimation(.easeInOut(duration: 0.4)) {
                         scrollProxy.scrollTo(selectedMonth, anchor: .center)
                     }

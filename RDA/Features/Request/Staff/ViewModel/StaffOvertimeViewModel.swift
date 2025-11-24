@@ -77,7 +77,6 @@ class StaffOvertimeViewModel: ObservableObject {
             if response.status == "CREATED"{
                 print("Create overtime successfully")
                 self.createStaffOvertimePayload = response.payload
-                NativeAlertManager.shared.showSuccessMessage(title: "created overtime successfully",message: "Your overtime request has been created.")
                 await getStaffOvertime()
             }else{
                 self.errorMessage = response.message
@@ -85,7 +84,6 @@ class StaffOvertimeViewModel: ObservableObject {
         }catch{
             print("NETWORK ERROR:", error.localizedDescription)
             self.errorMessage = error.localizedDescription
-            NativeAlertManager.shared.showError(title: "warning create overtime", message: error.localizedDescription)
         }
     }
     
@@ -101,7 +99,6 @@ class StaffOvertimeViewModel: ObservableObject {
             if response.status == "OK"{
                 print("Update overtime successfully")
                 self.updateStaffOvertimePayload = response.payload
-                NativeAlertManager.shared.showSuccessMessage(title: "update overtime successfully",message: "Your overtime request has been updated.")
                 await getStaffOvertime()
             }else{
                 self.errorMessage = response.message
@@ -109,7 +106,6 @@ class StaffOvertimeViewModel: ObservableObject {
         }catch{
             print("NETWORK ERROR:", error.localizedDescription)
             self.errorMessage = error.localizedDescription
-            NativeAlertManager.shared.showError(title: "warning update overtime", message: error.localizedDescription)
         }
     }
     

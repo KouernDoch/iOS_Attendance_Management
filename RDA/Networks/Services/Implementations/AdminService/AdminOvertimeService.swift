@@ -49,31 +49,18 @@ class AdminOvertimeService {
     }
     
     func getAllStaffOvertimeRequest(
-        month: Int? = nil,
-        year: Int? = nil,
-        startDate: String? = nil,
-        endDate: String? = nil,
-        status: String? = nil,
-        isWeekday: Bool? = nil,
+        date: String?,
         page: Int? = nil,
         size: Int? = nil
     ) -> AnyPublisher<AdminOvertimeStaffResponse, Error> {
 
-        var components = URLComponents(string: "\(baseURL)/standby-instructor/overtime/month")!
+        var components = URLComponents(string: "\(baseURL)/standby-instructor/overtime/\(date ?? "")")!
 
-        
         components.queryItems = [
-            month.map { URLQueryItem(name: "month", value: "\($0)") },
-            year.map { URLQueryItem(name: "year", value: "\($0)") },
-            startDate.map { URLQueryItem(name: "startDate", value: $0) },
-            endDate.map { URLQueryItem(name: "endDate", value: $0) },
-            status.map { URLQueryItem(name: "status", value: $0) },
-            isWeekday.map { URLQueryItem(name: "isWeekday", value: $0 ? "true" : "false") },
             page.map { URLQueryItem(name: "page", value: "\($0)") },
             size.map { URLQueryItem(name: "size", value: "\($0)") }
         ]
-        .compactMap { $0 } 
-        .filter { !($0.value?.isEmpty ?? true) }
+        .compactMap { $0 }
 
         guard let url = components.url else {
             return Fail(error: URLError(.badURL))

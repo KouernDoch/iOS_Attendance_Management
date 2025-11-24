@@ -35,6 +35,7 @@ struct StaffLeaveDetailRequestView: View {
     
     var leaveId: String = ""
     @ObservedObject var leaveViewModel: StaffLeaveRequestViewModel
+    @StateObject private var alert = NativeAlertManager.shared
     var isNotification: Bool = false
     var body: some View {
         GeometryReader { geometry in
@@ -137,7 +138,7 @@ struct StaffLeaveDetailRequestView: View {
                             }
                             if isEdit{
                                 HStack{
-                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: leaveViewModel.isValid){
+                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: leaveViewModel.isValid, isLoading: leaveViewModel.isPostSuccess){
                                         let leaveRequest = StaffLeaveRequest(startedDate: leaveViewModel.startDate.toRequestDateStringFormat(), endedDate: leaveViewModel.endDate.toRequestDateStringFormat(), reason: leaveViewModel.briefReason)
                                         leaveViewModel.updateLeaveRequest(leaveId: leaveId,categoryType: leaveViewModel.category, shiftType: leaveViewModel.shiftType, leaveRequest: leaveRequest)
                                         dismiss()
@@ -241,6 +242,7 @@ struct StaffLeaveDetailRequestView: View {
                     }
                 }
             }
+            .nativeAlert(alert: $alert.alert)
             .onTapGesture {
                 hideKeyboard()
             }

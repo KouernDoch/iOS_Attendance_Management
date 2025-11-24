@@ -11,7 +11,7 @@ struct StandByInstructorByIdResponse: Codable {
 struct StandByInstructorByIdModelPayload: Codable {
     let standbyInstructorId: String
     let dutyDate: String
-    let instructor: StandbyInstructorResponseInstructor
+    let instructor: [StandbyInstructorResponseInstructor]
     let startTime: String
     let endTime: String
     let isWeekday: Bool

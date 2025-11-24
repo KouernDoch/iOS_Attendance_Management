@@ -7,7 +7,6 @@ struct AdminSheetView: View {
     @Environment(\.dismiss) var dismiss
     var geometry: GeometryProxy
     var onApplyFilters: (String?, String?, String?, String?, String?) -> Void
-    
     private func resetRole() {
         viewModel.selectedRole = nil
         viewModel.selectMenu = ""
@@ -244,7 +243,7 @@ struct AdminSheetView: View {
             
             // Department Filter
             HStack {
-                Text(languageManager.localizedString(forKey: "department"))
+                Text(viewModel.selectedRole == .student ? languageManager.localizedString(forKey: "class") : languageManager.localizedString(forKey: "department"))
                     .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
                     .fontWeight(.medium)
                     .padding(.bottom, 4)
@@ -257,11 +256,30 @@ struct AdminSheetView: View {
                 if viewModel.selectedRole == .student {
                     withAnimation(.smooth) {
                         Menu {
-                            ForEach(ClassData.classes) { classItem in
-                                Button(classItem.name) {
-                                    viewModel.selectedClass = classItem.name
-                                    viewModel.selectedClassId = classItem.id
-                                    viewModel.selectMenu = classItem.name
+                            if viewModel.isLoadingClasses {
+                                Button {
+                                    // Disabled while loading
+                                } label: {
+                                    HStack {
+                                        ProgressView()
+                                            .scaleEffect(0.8)
+                                        Text("Loading...")
+                                    }
+                                }
+                                .disabled(true)
+                            } else if viewModel.classes.isEmpty {
+                                Button {
+                                } label: {
+                                    Text("No classes available")
+                                }
+                                .disabled(true)
+                            } else {
+                                ForEach(viewModel.classes) { classItem in
+                                    Button(classItem.name) {
+                                        viewModel.selectedClass = classItem.name
+                                        viewModel.selectedClassId = classItem.id
+                                        viewModel.selectMenu = classItem.name
+                                    }
                                 }
                             }
                         } label: {
@@ -299,7 +317,7 @@ struct AdminSheetView: View {
                 } else if viewModel.selectedRole == .staff {
                     withAnimation(.smooth) {
                         Menu {
-                            ForEach(ClassData.departments) { department in
+                            ForEach(viewModel.departments) { department in
                                 Button(department.name) {
                                     viewModel.selectedInstructor = department.name
                                     viewModel.selectMenu = department.name

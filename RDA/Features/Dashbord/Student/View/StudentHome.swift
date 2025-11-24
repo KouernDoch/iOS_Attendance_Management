@@ -19,6 +19,8 @@ struct StudentHome: View {
     @State var isClose: Bool = false
     @Binding var isUnlocked: Bool
     @StateObject var overViewModel : OvertimeRequestViewModel
+    @StateObject var standByInstructorViewModel: StandByInstructorViewModel = StandByInstructorViewModel()
+    @StateObject var studentStatisticViewModel = StudentStatisticViewModel()
     
     var body: some View {
         GeometryReader { geo in
@@ -34,7 +36,10 @@ struct StudentHome: View {
                                 .fontWeight(.semibold)
                             Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
                                 GridRow {
-                                    CreditAttendanceCard(geo: geo)
+                                    CreditAttendanceCard(
+                                        studentStatisticViewModel: studentStatisticViewModel,
+                                        geo: geo
+                                    )
                                     Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
                                         GridRow {
                                             CheckInInfoView(
@@ -56,13 +61,20 @@ struct StudentHome: View {
                             Text(languageManager.localizedString(forKey: "attendance_summary"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
-
-                            StuMultiGaugeView()
+                            
+                            StuMultiGaugeView(
+                                studentStatisticViewModel: studentStatisticViewModel
+                            )
                                 .frame(height: geo.size.width * 0.31)
                             Text(languageManager.localizedString(forKey: "extra_activity"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
-                            ExtraActivityCardView(geo: geo, id: "",overViewModel: overViewModel)
+                            ExtraActivityCardView(
+                                geo: geo,
+                                id: "",
+                                overViewModel: overViewModel,
+                                standByInstructorViewModel: standByInstructorViewModel
+                            )
                         }
                         .padding(.horizontal)
                         .padding(.bottom)
@@ -113,11 +125,17 @@ struct StudentHome: View {
                     }
                 }
             }
+            .refreshable{
+                await standByInstructorViewModel.fetchStandByInstructor()
+                await studentStatisticViewModel.fetchStudentStatistic()
+                await checkinCheckoutViewModel.getAttendanceToday()
+            }
         }
 //        .onChange(of: currentAction){
 //            currentAction = currentAction == .checkIn ? .checkOut : .checkOut
 //        }
     }
+    
     private func performAction() {
         withAnimation(.spring()) {
             swipeOffset = 250

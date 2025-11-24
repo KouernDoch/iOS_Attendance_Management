@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 class ScheduleViewModel: ObservableObject{
     
     @Published var userRole: UserRoles = .admin
@@ -15,11 +16,31 @@ class ScheduleViewModel: ObservableObject{
     @Published var showSuccessAlert = false
     @Published var successMessage = ""
     
+    @Published var shedules: [ScheduleModel] = []
+    @Published var adminSchedule: ScheduleAdminModel?
+    
     private var lastResetDate: Date?
     
     init() {
         checkAndResetIfNeeded()
     }
+    
+    
+    func getSchedule() async {
+        do{
+            isLoading = true
+            let response = try await ScheduleService.shared.getSchedule()
+            if response.status == "OK"{
+                adminSchedule = response
+                isLoading = false
+            }
+        }catch {
+            errorMessage = error.localizedDescription
+            isLoading = false
+        }
+        isLoading = false
+    }
+    
     
     func checkAndResetIfNeeded() {
         let calendar = Calendar.current
@@ -44,44 +65,44 @@ class ScheduleViewModel: ObservableObject{
     
     
     
-    @Published var shedules: [ScheduleModel] = [
-//        ScheduleModel(
-//            instructorName: "Kim jong un",
-//            shift: Shift.Morning,
-//            startTime: "08:00 am",
-//            endTime: "5:00 pm",
-//            weekdayType: DayType.Weekday,
-//            duration: "8:00",
-//            status: ScheduleStatus.Padding
-//        ),
-//        ScheduleModel(
-//            instructorName: "Cher Doch",
-//            shift: Shift.Morning,
-//            startTime: "01:30 pm",
-//            endTime: "5:00 pm",
-//            weekdayType: DayType.Weekend,
-//            duration: "3:30",
-//            status: ScheduleStatus.Completed
-//        ),
-//        ScheduleModel(
-//            instructorName: "Cher Seyha",
-//            shift: Shift.Morning,
-//            startTime: "08:00 am",
-//            endTime: "12:00 pm",
-//            weekdayType: DayType.Weekday,
-//            duration: "4:00",
-//            status: ScheduleStatus.Assinged
-//        ),
-//        ScheduleModel(
-//            instructorName: "Cher Seyha",
-//            shift: Shift.Morning,
-//            startTime: "08:00 am",
-//            endTime: "12:00 pm",
-//            weekdayType: DayType.Weekday,
-//            duration: "4:00",
-//            status: ScheduleStatus.Assinged
-//        )
-    ]
+//    @Published var shedules: [ScheduleModel] = [
+////        ScheduleModel(
+////            instructorName: "Kim jong un",
+////            shift: Shift.Morning,
+////            startTime: "08:00 am",
+////            endTime: "5:00 pm",
+////            weekdayType: DayType.Weekday,
+////            duration: "8:00",
+////            status: ScheduleStatus.Padding
+////        ),
+////        ScheduleModel(
+////            instructorName: "Cher Doch",
+////            shift: Shift.Morning,
+////            startTime: "01:30 pm",
+////            endTime: "5:00 pm",
+////            weekdayType: DayType.Weekend,
+////            duration: "3:30",
+////            status: ScheduleStatus.Completed
+////        ),
+////        ScheduleModel(
+////            instructorName: "Cher Seyha",
+////            shift: Shift.Morning,
+////            startTime: "08:00 am",
+////            endTime: "12:00 pm",
+////            weekdayType: DayType.Weekday,
+////            duration: "4:00",
+////            status: ScheduleStatus.Assinged
+////        ),
+////        ScheduleModel(
+////            instructorName: "Cher Seyha",
+////            shift: Shift.Morning,
+////            startTime: "08:00 am",
+////            endTime: "12:00 pm",
+////            weekdayType: DayType.Weekday,
+////            duration: "4:00",
+////            status: ScheduleStatus.Assinged
+////        )
+//    ]
     
     func toggle(_ item: String){
         if selectedFilterDate.contains(item){
@@ -91,4 +112,61 @@ class ScheduleViewModel: ObservableObject{
         }
     }
     
+}
+
+
+import Foundation
+
+// MARK: - Welcome
+struct ScheduleAdminModel: Codable {
+    let message, status, requestedTime: String?
+    let payload: ScheduleModelPayload?
+}
+
+// MARK: - Payload
+struct ScheduleModelPayload: Codable {
+    let items: [ScheduleModelItem]?
+    let pagination: Pagination?
+}
+
+// MARK: - Item
+struct ScheduleModelItem: Codable {
+    let standbyInstructorID, dutyDate: String?
+    let instructor: [ScheduleModelInstructor]?
+    let startTime, endTime: String?
+    let isWeekday: Bool?
+    let status: String?
+    let isApproved: Bool?
+    let totalStudentOvertimes: Int?
+    let studentsWithOvertime: [StudentsWithOvertime]?
+    let createdAt, updatedAt: String?
+    let duration, objective: String?
+
+    enum CodingKeys: String, CodingKey {
+        case standbyInstructorID = "standbyInstructorId"
+        case dutyDate, instructor, startTime, endTime, isWeekday, status, isApproved, totalStudentOvertimes, studentsWithOvertime, createdAt, updatedAt, duration, objective
+    }
+}
+
+struct ScheduleModelInstructor: Codable {
+    let userID, fullName, email: String?
+    let userInfo: UserInfo?
+    let className: ClassName?
+
+    enum CodingKeys: String, CodingKey {
+        case userID = "userId"
+        case fullName, email, userInfo, className
+    }
+}
+
+
+enum ClassName: String, Codable {
+    case kps = "KPS"
+    case pvh = "PVH"
+}
+
+
+enum ScheduleRole: String, Codable {
+    case staff = "staff"
+    case student = "student"
 }

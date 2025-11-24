@@ -127,7 +127,7 @@ struct PermissionRequestView: View {
                     TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $permissionViewModel.briefReason)
                     Spacer()
                     
-                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: true){
+                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: permissionViewModel.isFormValid(), isLoading: permissionViewModel.isPostSuccess){
                         let permissionRequest = PermissionRequest(
                             requestDate: permissionViewModel.selectedDate.toYMD(),
                             requestTime: permissionViewModel.selectedCheckInTime.toRequestTimeString(),

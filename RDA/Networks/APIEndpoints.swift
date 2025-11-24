@@ -42,6 +42,13 @@ enum APIEndpoints {
     static func createRule(ruleFor: String)-> String{
         return "\(baseURL)/admin/rule?ruleFor=\(ruleFor)"
     }
+    static func createCenter() -> String{
+        return "\(baseURL)/center"
+    }
+    
+    static func getSchedule()-> String{
+        return "\(baseURL)/standby-instructor/overtime/21-11-2025?page=1&size=10&direction=ASC"
+    }
 
     // notification end-point
     static func notification(page: Int)-> String{
@@ -87,8 +94,14 @@ enum APIEndpoints {
     static var attendanceStatistics: String{
         return "\(baseURL)/auths/user-info"
     }
-    static var StandbyInstructor: String{
-        return "\(baseURL)/standby-instructor/overtime/month?month=11&year=2025&page=1&size=30&direction=ASC"
+    static func StandbyInstructor(
+        month: Int,
+        year: Int,
+        page: Int = 1,
+        size: Int = 40,
+        direction: String = "DESC"
+    ) -> String{
+        return "\(baseURL)/standby-instructor/overtime/month?month=\(month)&year=\(year)&page=\(page)&size=\(size)&direction=\(direction)"
     }
     static var StandbyInstructorByID: String{
         return "\(baseURL)/standby-instructor"
@@ -111,5 +124,8 @@ enum APIEndpoints {
 //     homescreen admin
     static func totayRequestPermission(page: Int, size: Int)-> String {
         return "\(baseURL)/admin/permission/today-permission?page=\(page)&size=\(size)"
+    }
+    static func getAllClass()-> String {
+        return "\(baseURL)/class"
     }
 }

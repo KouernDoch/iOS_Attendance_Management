@@ -1,6 +1,6 @@
 import Foundation
-
-// MARK: - Welcome
+//
+//// MARK: - Welcome
 struct GenerationModel: Codable {
     let message, status, requestedTime: String
     let payload: [GenerationModelPayload]
@@ -17,7 +17,30 @@ struct GenerationModelPayload: Codable {
     }
 }
 
+
+// MARK: - CreateRuleResponse
 struct CreateRuleResponse: Codable {
-    let message, status, requestedTime: String?
-    let payload: [GenerationModelPayload]?
+    let message: String?
+    let status: String?
+    let requestedTime: String?
+    let payload: CreateRulePayload?
+}
+
+// MARK: - CreateRulePayload
+struct CreateRulePayload: Codable {
+    let ruleId: String?
+    let generationId: String?
+    let ruleInfo: RuleModelRuleInfo?
+    let ruleType: String?
+    let createdAt: String?
+    let updatedAt: String?
+    
+    enum CodingKeys: String, CodingKey {
+        case ruleId
+        case generationId
+        case ruleInfo
+        case ruleType
+        case createdAt
+        case updatedAt
+    }
 }

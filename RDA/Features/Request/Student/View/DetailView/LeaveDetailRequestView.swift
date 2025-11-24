@@ -52,7 +52,7 @@ struct LeaveDetailRequestView: View {
     
     var leaveId: String = ""
     @ObservedObject var leaveViewModel: LeaveRequestViewModel
-    
+    @StateObject private var alert = NativeAlertManager.shared
     
     var isNotification: Bool = false
     var body: some View {
@@ -158,7 +158,7 @@ struct LeaveDetailRequestView: View {
                             }
                             if isEdit{
                                 HStack{
-                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: leaveViewModel.isValid){
+                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: leaveViewModel.isValid, isLoading: leaveViewModel.isPostSuccess){
                                         let leaveRequest = StudentLeaveRequest(startedDate: leaveViewModel.startDate.toRequestDateStringFormat(), endedDate: leaveViewModel.endDate.toRequestDateStringFormat(), reason: leaveViewModel.briefReason)
                                         leaveViewModel.updateLeaveRequest(leaveId: leaveId, shiftType: leaveViewModel.shiftType, leaveRequest: leaveRequest)
                                         dismiss()
@@ -259,6 +259,7 @@ struct LeaveDetailRequestView: View {
                     }
                 }
             }
+            .nativeAlert(alert: $alert.alert)
             .onTapGesture {
                 hideKeyboard()
             }
