@@ -7,7 +7,6 @@ struct ContentView: View {
     @EnvironmentObject var tracker: RealTimeSchoolTracker
     @StateObject private var pinCodeViewModel = PinCodeViewModel()
     @StateObject var profileViewModel = ProfileAdminViewModel()
-    @StateObject var center = CenterViewModel()
     
     @State private var selectedTab = 0
     @State private var checkBio = true
@@ -58,7 +57,6 @@ struct ContentView: View {
             .onAppear {
                 Task{
                     await pinCodeViewModel.checkStatus()
-                    await center.getCurrentCenter()
                 }
                 if role != .admin {
                     LocalNotificationManager.shared.scheduleReminders()

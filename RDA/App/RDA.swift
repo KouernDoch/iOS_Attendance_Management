@@ -6,6 +6,7 @@ struct RDA: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @ObservedObject private var auth = Authentication.shared
     @StateObject private var tracker = RealTimeSchoolTracker.shared
+    @StateObject var center = CenterViewModel()
         var colorScheme: ColorScheme? {
             switch selectedAppearance {
             case .light:
@@ -39,6 +40,7 @@ struct RDA: App {
                             if newPhase == .active{
                                 Task{
                                     await Authentication.shared.checkAndRefreshIfNeeded()
+                                    await center.getCurrentCenter()
                                 }
                             }
                         }
