@@ -26,7 +26,7 @@ class StaffAttendaceViewModel: ObservableObject {
     
     let filterOptions: [AttendanceStatus] = [.checkIn, .lateCheckIn, .permission, .missCheckIn]
     
-    private let pageSize = 100
+    private let pageSize = 31
     private var currentPage = 1
     private var allFetchedData: [StaffItem] = []
     

@@ -9,62 +9,63 @@ import SwiftUI
 
 
 struct StudentAttendanceCardSkreleton: View {
-    let geometry: GeometryProxy
     @Environment(\.colorScheme) var colorScheme
     
     var body: some View {
-        HStack {
-            SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
-                .frame(width: geometry.size.width * 0.035, height: geometry.size.width * 0.32)
-            VStack(alignment: .leading, spacing: 12) {
-                
-                
-                SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                    .frame(width: geometry.size.width * 0.3, height: 14)
-                
-                HStack(spacing: 20) {
-                    HStack {
-                        SkeletonView(shape: RoundedRectangle(cornerRadius: 15))
-                            .frame(width: 40, height: 35)
-                        VStack(alignment: .leading, spacing: 6) {
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 70, height: 12)
-                            
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 80, height: 12)
-                        }
-                    }
+        GeometryReader { geometry in
+            HStack(spacing : 0) {
+                SkeletonView(shape: RoundedRectangle(cornerRadius: 0))
+                    .frame(width: 10)
+                    .cornerRadius(3, corners: [.topLeft, .bottomLeft])
+
+                VStack(alignment: .leading, spacing: 12) {
                     
-                    Spacer()
+                    SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
+                        .frame(width: geometry.size.width * 0.23,height: geometry.size.height*0.06)
+                        .padding(.top, 8)
                     
-                    HStack {
-                        SkeletonView(shape: RoundedRectangle(cornerRadius: 15))
-                            .frame(width: 40, height: 35)
-                        VStack(alignment: .leading, spacing: 6) {
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 70, height: 12)
-                            
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 80, height: 12)
+                    HStack(spacing: 12) {
+                        HStack {
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 15))
+                                .frame(width: geometry.size.width * 0.1, height: geometry.size.width * 0.1)
+                            VStack(alignment: .leading, spacing: 3) {
+                                SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
+                                    .frame(width: geometry.size.width * 0.13,height: geometry.size.height*0.06)
+                                
+                                SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
+                                    .frame(width: geometry.size.width * 0.19,height: geometry.size.height*0.06)
+                            }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                                                
+                        HStack {
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                                .frame(width: geometry.size.width * 0.1, height: geometry.size.width * 0.1)
+                            VStack(alignment: .leading, spacing: 6) {
+                                SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
+                                    .frame(width: geometry.size.width * 0.13,height: geometry.size.height*0.06)
+                                
+                                SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
+                                    .frame(width: geometry.size.width * 0.19,height: geometry.size.height*0.06)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    .padding(.bottom, 10)
                 }
-                .padding(.vertical)
+                .padding(.horizontal)
             }
-            .padding()
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(colorScheme == .light ? Color.white : Color(.systemGray6))
+                    .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
+            )
         }
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(colorScheme == .light ? Color.white : Color(.systemGray6))
-                .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
-        )
-        .padding(.horizontal)
+        .frame(height: 120)
     }
         
 }
 
 #Preview {
-    GeometryReader { geo in
-        StudentAttendanceCardSkreleton(geometry: geo)
-    }
+    StudentAttendanceCardSkreleton()
 }

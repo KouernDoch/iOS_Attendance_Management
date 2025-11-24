@@ -52,7 +52,7 @@ struct StaffAttendenceView: View {
                             
                             if staffViewModel.isLoading {
                                 ForEach(0..<5, id: \.self) { _ in
-                                    StudentAttendanceCardSkreleton(geometry: geometry)
+                                    StudentAttendanceCardSkreleton()
                                 }
                             } else {
                                 LazyVStack(spacing: 12) {
