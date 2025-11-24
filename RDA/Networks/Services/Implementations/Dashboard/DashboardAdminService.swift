@@ -3,8 +3,14 @@ class DashboardAdminService: DashboardAdminProtocol {
     static let shared = DashboardAdminService()
     public init() {}
     
-    func getAdminStatistic() async throws -> AdminStatisticModel{
-        let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.statistic, method: .GET, type: AdminStatisticModel.self, requiresAuth: true)
+    func getAdminStatistic(classId: String? = nil) async throws -> AdminStatisticModel{
+        var url = APIEndpoints.statistic
+        
+        if let classId {
+            url += "?classId=\(classId)"
+        }
+        
+        let response = try await NetworkManager.shared.fetchData(from: url, method: .GET, type: AdminStatisticModel.self, requiresAuth: true)
         return response
     }
     
@@ -14,7 +20,12 @@ class DashboardAdminService: DashboardAdminProtocol {
     }
     
     func getAllClass() async throws -> GetAllClassModel{
-        let responce = try await NetworkManager.shared.fetchData(from: APIEndpoints.getAllClass(), method: .GET, type: GetAllClassModel.self, requiresAuth: true)
+        let responce = try await NetworkManager.shared.fetchData(
+            from: APIEndpoints.getAllClass(),
+            method: .GET,
+            type: GetAllClassModel.self,
+            requiresAuth: true
+        )
         return responce
     }
 }
