@@ -26,7 +26,6 @@ struct AdminAttendenceView: View {
                             .environmentObject(profileViewModel)
                         List {
                             DateSelect { selectedMonth in
-                                // Only filter if month actually changed to prevent unnecessary refreshes
                                 if adminViewModel.selectedMonthNumber != selectedMonth {
                                     print("Filtering by month: \(selectedMonth)")
                                     Task {
@@ -187,6 +186,27 @@ struct AdminAttendenceView: View {
                                             .listRowBackground(Color.clear)
                                             .disabled(adminViewModel.isProcessingAction)
                                             .opacity(adminViewModel.isProcessingAction ? 0.6 : 1.0)
+                                            .onAppear {
+                                                if let lastItem = displayData.last,
+                                                   da.attendanceID == lastItem.attendanceID,
+                                                   adminViewModel.hasMorePages,
+                                                   !adminViewModel.isLoadingMore {
+                                                    Task {
+                                                        await adminViewModel.loadMoreAttendance()
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    
+                                    if adminViewModel.isLoadingMore {
+                                        ForEach(0..<5, id: \.self) { _ in
+                                            SkeletonAttendanceCard(geometry: geometry)
+                                                .padding(.horizontal)
+                                                .padding(.bottom)
+                                                .listRowInsets(EdgeInsets())
+                                                .listRowSeparator(.hidden)
+                                                .listRowBackground(Color.clear)
                                         }
                                     }
                                 } else {
