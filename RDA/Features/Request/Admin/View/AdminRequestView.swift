@@ -183,7 +183,7 @@ struct AdminRequestView : View {
                     }
                 }
             }
-
+            .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
             .onChange(of: adminLeaveViewModel.isUpdateSuccess) { oldValue, newValue in
                 if newValue {
                     adminLeaveViewModel.getAllRequestLeave(

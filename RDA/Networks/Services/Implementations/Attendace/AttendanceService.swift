@@ -88,24 +88,6 @@ class AttendanceService: AttendanceServiceProtocol {
     func getRoleFilterAttendance(role: String) async throws -> AdminAttendanceResponse {
         return try await getAllAttendance(role: role)
     }
-
-//    func adminCheckin(attendanceID: String) async throws -> AdminAttendanceResponse {
-//        let response = try await NetworkManager.shared.postData(
-//            to: AttendanceEndPoints.adminCheckin,
-//            requiresAuth: true,
-//            type: AdminAttendanceResponse.self
-//        )
-//        return response
-//    }
-//        
-//    func adminCheckout(attendanceID: String) async throws -> AdminAttendanceResponse {
-//        let response = try await NetworkManager.shared.postData(
-//            to: AttendanceEndPoints.adminCheckout,
-//            requiresAuth: true,
-//            type: AdminAttendanceResponse.self
-//        )
-//        return response
-//    }
     
     func swipeToUpdateCheckIn(userId : String, attendanceID: String) async throws -> AdminAttendanceResponse {
         return try await networkManager.putData(
@@ -120,6 +102,15 @@ class AttendanceService: AttendanceServiceProtocol {
             to: AttendanceEndPoints.adminSwipeCheckOut(userId: userId, attendanceId: attendanceID),
             requiresAuth:  true,
             type: AdminAttendanceResponse.self
+        )
+    }
+    
+    func getAllClasses() async throws -> GetAllClassModel {
+        return try await networkManager.fetchData(
+            from: AttendanceEndPoints.allClasses(),
+            method: .GET,
+            type: GetAllClassModel.self,
+            requiresAuth: true
         )
     }
 }
