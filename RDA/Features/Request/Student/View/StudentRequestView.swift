@@ -222,9 +222,6 @@ struct StudentRequestView : View {
                     Task { await overtimeViewModel.getMyOvertime(month: "") }
                 }
             }
-            .refreshable {
-                await overtimeViewModel.getMyOvertime(month: "")
-            }
         }
     }
 }
