@@ -114,16 +114,16 @@ struct StaffLeaveRequestView: View {
                     Spacer()
                 }
                 .nativeAlert(alert: $alert.alert)
-                .onReceive(leaveViewModel.$postResponse) { res in
-                    if res?.status == "CREATED" {
-                        leaveViewModel.briefReason = ""
-                        leaveViewModel.category = ""
-                        leaveViewModel.shiftType = .defaultValue
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
-                            isPresented = false
-                        }
-                    }
-                }
+//                .onReceive(leaveViewModel.$postResponse) { res in
+////                    if res?.status == "CREATED" {
+////                        leaveViewModel.briefReason = ""
+////                        leaveViewModel.category = ""
+////                        leaveViewModel.shiftType = .defaultValue
+//////                        DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+//////                            isPresented = false
+//////                        }
+//                    }
+//                }
 
                 .padding(.top, -15)
                 .padding()
