@@ -91,8 +91,14 @@ enum APIEndpoints {
     static var attendanceStatistics: String{
         return "\(baseURL)/auths/user-info"
     }
-    static var StandbyInstructor: String{
-        return "\(baseURL)/standby-instructor/overtime/month?month=11&year=2025&page=1&size=10&direction=ASC"
+    static func StandbyInstructor(
+        month: Int,
+        year: Int,
+        page: Int = 1,
+        size: Int = 40,
+        direction: String = "DESC"
+    ) -> String{
+        return "\(baseURL)/standby-instructor/overtime/month?month=\(month)&year=\(year)&page=\(page)&size=\(size)&direction=\(direction)"
     }
     static var StandbyInstructorByID: String{
         return "\(baseURL)/standby-instructor"

@@ -52,7 +52,7 @@ struct ExtraActivityCardView: View {
                                 instructorID: $id,
                                 geo: geo,
                                 activity: activity,
-                                onJoinTap: {
+                                onJoinTap: { _ in
                                     navigateToOvertimeRequest = true
                                     isSelectedActivity = nil
                                 }
