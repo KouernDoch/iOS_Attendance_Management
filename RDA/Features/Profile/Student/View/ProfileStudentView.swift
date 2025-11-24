@@ -53,6 +53,7 @@ struct ProfileStudentView: View{
                 await profileViewModel.loadAdminProfile()
                 await policyViewModel.getAllRule(role: "STUDENT")
             }
+            .disabled(authViewModel.isLoading)
             .overlay{
                 if authViewModel.isLoading{
                     ProgressView("Logout...")

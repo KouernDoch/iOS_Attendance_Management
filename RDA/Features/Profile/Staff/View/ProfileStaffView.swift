@@ -55,6 +55,7 @@ struct ProfileStaffView: View{
                 await policyViewModel.getAllRule(role: "STAFF")
             }
             .scrollIndicators(.hidden)
+            .disabled(authViewModel.isLoading)
             .overlay{
                 if authViewModel.isLoading{
                     ProgressView("Logout...")

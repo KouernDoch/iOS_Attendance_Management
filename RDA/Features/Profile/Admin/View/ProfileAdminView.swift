@@ -40,6 +40,7 @@ struct ProfileAdminView: View{
                 .refreshable {
                     await adminProfileViewModel.loadAdminProfile()
                 }
+                .disabled(authViewModel.isLoading)
                 .overlay{
                     if authViewModel.isLoading{
                         ProgressView("Logout...")
