@@ -4,7 +4,7 @@ struct ContentView: View {
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
     
-    @StateObject private var tracker = RealTimeSchoolTracker.shared
+    @EnvironmentObject var tracker: RealTimeSchoolTracker
     @StateObject private var pinCodeViewModel = PinCodeViewModel()
     @StateObject var profileViewModel = ProfileAdminViewModel()
     
@@ -55,8 +55,6 @@ struct ContentView: View {
             }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
-                //                LocalNotificationManager.shared.askPermission(completion: <#(Bool) -> Void#>)
-                //                LocalNotificationManager.shared.cancelNotifications()
                 Task{
                     await pinCodeViewModel.checkStatus()
                 }

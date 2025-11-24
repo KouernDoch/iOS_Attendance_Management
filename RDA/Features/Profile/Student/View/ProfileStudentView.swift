@@ -30,6 +30,9 @@ struct ProfileStudentView: View{
                             alert.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_logout"), message: LanguageManager.shared.localizedString(forKey: "this_will_remove_all_your_cache_data"), confirmAction: {
                                 Task {
                                     await authViewModel.logout()
+                                    if authViewModel.logoutErrorMessage != nil{
+                                       try await Authentication.shared.refreshAccessToken()
+                                    }
                                 }
                             })
                         })
@@ -37,17 +40,6 @@ struct ProfileStudentView: View{
                         .padding(.top, 8)
                     }
                     .padding(.horizontal)
-                }
-                .scrollIndicators(.hidden)
-                .task {
-                    if !profileViewModel.hasLoad{
-                        await profileViewModel.fethcLoadProfile()
-                    }
-                    await policyViewModel.getAllRule(role: "STUDENT")
-                }
-                .refreshable {
-                    await profileViewModel.loadAdminProfile()
-                    await policyViewModel.getAllRule(role: "STUDENT")
                 }
                 if authViewModel.isLoading{
                     ProgressView {
@@ -61,6 +53,17 @@ struct ProfileStudentView: View{
                     .tint(Color.prime)
                 }
                 
+            }
+            .scrollIndicators(.hidden)
+            .task {
+                if !profileViewModel.hasLoad{
+                    await profileViewModel.fethcLoadProfile()
+                }
+                await policyViewModel.getAllRule(role: "STUDENT")
+            }
+            .refreshable {
+                await profileViewModel.loadAdminProfile()
+                await policyViewModel.getAllRule(role: "STUDENT")
             }
         }
         .navigationTitle(languageManager.localizedString(forKey:  "profile"))

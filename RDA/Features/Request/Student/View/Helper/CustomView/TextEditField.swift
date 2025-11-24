@@ -67,8 +67,9 @@ struct TextEditField: View {
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                             .fontWeight(.medium)
                             .scrollContentBackground(.hidden)
-                            .padding()
                             .frame(height: height)
+                            .padding(.vertical,9)
+                            .padding(.horizontal,7)
                             .cornerRadius(10)
                             .background(
                                 
@@ -97,7 +98,8 @@ struct TextEditField: View {
                                     }
                                     Spacer()
                                 }
-                                .padding()
+                                .padding(.horizontal ,10)
+                                .padding(.vertical,14)
                                 .allowsHitTesting(false)
                             }
                         }

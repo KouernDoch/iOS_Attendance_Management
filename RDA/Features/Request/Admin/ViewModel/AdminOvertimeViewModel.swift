@@ -40,22 +40,12 @@ class AdminOvertimeViewModel: ObservableObject {
     }
     
     func getAllStaffOTRequest(
-        month: Int? = 11,
-        year: Int? = 2025,
-        startDate: String? = nil,
-        endDate: String? = nil,
-        status: String? = nil,
-        isWeekday: Bool? = nil
+        date: String?
     ) {
         self.isLoading = true
         
         service.getAllStaffOvertimeRequest(
-            month: month,
-            year: year,
-            startDate: startDate,
-            endDate: endDate,
-            status: status,
-            isWeekday: isWeekday,
+            date: date,
             page: 1,
             size: 10
         )

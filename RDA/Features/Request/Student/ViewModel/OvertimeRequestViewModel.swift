@@ -83,7 +83,6 @@ class OvertimeRequestViewModel: ObservableObject{
             if response.status == "CREATED" {
                 print("Create overtime success")
                 self.createOvertimePayload = response.payload
-                NativeAlertManager.shared.showSuccessMessage(title: "created overtime successfully",message: "Your overtime request has been created.")
                 await getMyOvertime()
             } else {
                 print("Backend returned error:", response.message)
@@ -92,7 +91,6 @@ class OvertimeRequestViewModel: ObservableObject{
         } catch {
             print("NETWORK ERROR:", error.localizedDescription)
             self.errorMessage = error.localizedDescription
-            NativeAlertManager.shared.showError(title: "warning create overtime", message: error.localizedDescription)
         }
     }
     
@@ -108,7 +106,6 @@ class OvertimeRequestViewModel: ObservableObject{
             if response.status == "OK" {
                 print("Update overtime success")
                 self.updateOvertimePayload = response.payload
-                NativeAlertManager.shared.showSuccessMessage(title: "updated overtime successfully",message: "Your overtime request has been updated.")
                 await getMyOvertime()
             }else {
                 print("Backend returned error:", response.message)
@@ -117,7 +114,6 @@ class OvertimeRequestViewModel: ObservableObject{
         }catch{
             print("NETWORK ERROR:", error.localizedDescription)
             self.errorMessage = error.localizedDescription
-            NativeAlertManager.shared.showError(title: "warning update overtime", message: error.localizedDescription)
         }
     }
     
