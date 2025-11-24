@@ -4,12 +4,15 @@ struct StaffOvertimeTab: View {
     @Binding var notifications: [StaffNotificationModel]
     @Binding var overtimeNoticBadge: Int?
     @ObservedObject var viewModel: StaffNotificationViewModel
-    @State private var selectedNotification: StaffNotificationModel?
+    @Binding var selectedNotification: StaffNotificationModel?
     @State private var userRoles: UserRoles = .staff
     
-    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
-    
     var body: some View {
+        contentView
+    }
+    
+    @ViewBuilder
+    private var contentView: some View {
         if notifications.isEmpty{
             ScrollView {
                 VStack {
@@ -71,15 +74,6 @@ struct StaffOvertimeTab: View {
             .refreshable {
                 await viewModel.fetchAll()
             }
-            .navigationDestination(item: $selectedNotification) { notification in
-                // Overtime detail
-                OvertimeDetailRequestView(
-                    role: "staff",
-                    overtimeId: notification.relatedEntityId,
-                    overtimeViewModel: overtimeViewModel
-                )
-            }
         }
-
     }
 }
