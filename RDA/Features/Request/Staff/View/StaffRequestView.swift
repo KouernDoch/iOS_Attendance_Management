@@ -212,7 +212,7 @@ struct StaffRequestView : View {
                                 
                             }
                             .refreshable {
-                                await staffOvertimeViewModel.getStaffOvertime()
+                                await staffOvertimeViewModel.getStaffOvertime(month: "")
                                 permissionViewModel.refresh()
                                 leaveViewModel.refresh()
                             }
@@ -268,10 +268,6 @@ struct StaffRequestView : View {
             }
             .task {
                 await staffOvertimeViewModel.getStaffOvertime(month: "")
-            }
-            .refreshable {
-                await staffOvertimeViewModel.getStaffOvertime(month: "")
-                permissionViewModel.refresh()
             }
         }
     }
