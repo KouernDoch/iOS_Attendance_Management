@@ -33,6 +33,9 @@ enum APIEndpoints {
     static var createPINCode: String{
         return "\(baseURL)/auths/create-pin"
     }
+    static var updatePINCode: String{
+        return "\(baseURL)/auths/update-pin"
+    }
     static var checkPINStatus: String{
         return "\(baseURL)/auths/get-pin"
     }

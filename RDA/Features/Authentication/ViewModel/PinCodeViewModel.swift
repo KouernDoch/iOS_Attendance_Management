@@ -5,6 +5,7 @@ import Combine
 @MainActor
 class PinCodeViewModel : ObservableObject {
     @Published var pinCode: String = ""
+    @Published var oldPinCode: String = ""
     
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
@@ -77,7 +78,7 @@ class PinCodeViewModel : ObservableObject {
     func updatePIN() async {
         isLoading = true
         do {
-            let response = try await UserService.shared.updatePIN(pin: pinCode, confirmPIN: pinCode)
+            let response = try await UserService.shared.updatePIN(pin: oldPinCode, confirmPIN: pinCode)
             print("Status code: \(response.status ?? "")")
             if response.status == "OK"{
                 print("Update PIN success")
