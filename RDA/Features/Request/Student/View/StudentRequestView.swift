@@ -169,7 +169,7 @@ struct StudentRequestView : View {
                                 .id(refreshID)
                             }
                             .refreshable {
-                                await overtimeViewModel.getMyOvertime()
+                                await overtimeViewModel.getMyOvertime(month: "")
                             }
                             .padding(.top, -8)
                         }
