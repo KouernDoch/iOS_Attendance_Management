@@ -14,9 +14,10 @@ struct CalendaLabel: View {
     let label: String
     @Binding var selectedDate: Date
     @Binding var showDatePicker: Bool
-    @State private var isDateSelected: Bool = false
+    @State var isDateSelected: Bool = false
     @State private var initialDate: Date?
     @State private var hasAppeared: Bool = false
+    var isSelectedAble: Bool = true
     var body: some View {
         VStack(alignment: .leading, spacing: 10){
             Text(languageManager.localizedString(forKey: label))
@@ -39,8 +40,10 @@ struct CalendaLabel: View {
                     }
                     Spacer()
                     Button(action:{
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            showDatePicker.toggle()
+                        if isSelectedAble {
+                            withAnimation(.easeInOut(duration: 0.3)) {
+                                showDatePicker.toggle()
+                            }
                         }
                     }){
                         if(colorScheme == .dark){
