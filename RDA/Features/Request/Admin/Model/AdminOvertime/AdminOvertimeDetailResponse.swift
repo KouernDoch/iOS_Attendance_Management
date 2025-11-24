@@ -9,5 +9,5 @@ import Foundation
 
 struct AdminOvertimeDetailResponse: Codable {
     let message, status, requestedTime: String
-    let payload: AdminOTPayload
+    let payload: AdminOTItemPayload
 }

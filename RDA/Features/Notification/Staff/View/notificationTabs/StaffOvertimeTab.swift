@@ -33,7 +33,6 @@ struct StaffOvertimeTab: View {
                             Task {
                                 await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
                             }
-                            overtimeNoticBadge = notifications.filter { !$0.isRead }.count
                             selectedNotification = notification
                         } label: {
                             NotificationCard(
@@ -71,12 +70,6 @@ struct StaffOvertimeTab: View {
             }
             .refreshable {
                 await viewModel.fetchAll()
-            }
-            .onAppear {
-                overtimeNoticBadge = notifications.filter { !$0.isRead }.count
-            }
-            .onChange(of: notifications) { oldValue, newValue in
-                overtimeNoticBadge = notifications.filter { !$0.isRead }.count
             }
             .navigationDestination(item: $selectedNotification) { notification in
                 // Overtime detail

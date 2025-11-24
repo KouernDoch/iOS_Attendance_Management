@@ -13,6 +13,7 @@ final class UploadFileImageViewModel: ObservableObject {
         errorMessage = nil
         successMessage = nil
         do {
+            isLoading = true
             let uploadResponse = try await NetworkManager.shared.uploadFile(
                 to: "\(APIEndpoints.baseURL)/files/upload-file",
                 image: image,
@@ -37,13 +38,14 @@ final class UploadFileImageViewModel: ObservableObject {
             self.urlImage = response.payload?.userInfo?.imageURL
             self.successMessage = "Profile updated successfully!"
             print("Profile updated with image URL: \(imageUrl)")
-            
+            isLoading = false
         } catch {
             if let netError = error as? NetworkError {
                 self.errorMessage = netError.localizedDescription
             } else {
                 self.errorMessage = error.localizedDescription
             }
+            isLoading = false
         }
         isLoading = false
     }

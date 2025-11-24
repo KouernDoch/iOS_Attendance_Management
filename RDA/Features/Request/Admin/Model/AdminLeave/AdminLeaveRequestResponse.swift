@@ -17,7 +17,7 @@ struct AdminLeaveRequestPayload: Codable {
     let reason: String
     let statusType: Status
     let appUser: AdminAppUser
-    let createdAt, updatedAt: String
+    let createdAt, updatedAt: String?
     let leaveType: LeaveType?
     let adminResponseDTO: AdminResponseDTO?
 

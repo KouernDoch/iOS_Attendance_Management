@@ -14,14 +14,11 @@ struct AdminNotificationTab: View{
     @Binding var selectedTab: NotificationTabAdmin
     
     @Binding var allNoticBadge: Int?
-    @Binding var myReqNoticBadge: Int?
     @Binding var permissionNoticBadge: Int?
     @Binding var leaveNoticBadge: Int?
     @Binding var overtimeNoticBadge: Int?
     
     @ObservedObject var viewModel = AdminNotificationViewModel()
-    
-    @StateObject private var notifications = AdminNotificationViewModel()
     
     func badgeCount(for adminTab: NotificationTabAdmin) -> Int {
         

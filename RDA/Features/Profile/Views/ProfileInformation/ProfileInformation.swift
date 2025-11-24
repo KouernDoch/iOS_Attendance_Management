@@ -1,6 +1,7 @@
 import SwiftUI
 struct ProfileInformation: View {
     @EnvironmentObject var languageManager: LanguageManager
+    @EnvironmentObject var adminProfileViewModel: ProfileAdminViewModel
     var role: UserRoles
     var imageUrl: String
     var name: String
@@ -12,6 +13,7 @@ struct ProfileInformation: View {
             HStack{
                 VStack(alignment: .leading){
                     EditorView(imageUrl: imageUrl)
+                        .environmentObject(adminProfileViewModel)
                 }
                 VStack(alignment: .leading, spacing: 8){
                     HStack(spacing: 24){

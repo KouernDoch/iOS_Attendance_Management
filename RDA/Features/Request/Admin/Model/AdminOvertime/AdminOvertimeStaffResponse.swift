@@ -7,6 +7,6 @@ struct AdminOvertimeStaffResponse: Codable {
 }
 
 struct AdminOvertimeStaffPayload: Codable {
-    let items: [AdminOTPayload]
+    let items: [AdminOTItemPayload]
     let pagination: Pagination
 }

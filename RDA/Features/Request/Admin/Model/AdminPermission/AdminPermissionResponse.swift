@@ -24,7 +24,7 @@ struct ItemAdmin: Codable {
     let categoryType, requestDate, requestTime, shift: String
     let reason: String
     let status: Status
-    let createdAt, updatedAt: String
+    let createdAt, updatedAt: String?
     let adminResponseDTO: AdminResponseDTO?
 
     enum CodingKeys: String, CodingKey {

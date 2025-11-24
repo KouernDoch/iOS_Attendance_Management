@@ -9,7 +9,7 @@ struct ProfileStudentView: View{
     @StateObject private var auth = Authentication.shared
     @StateObject private var authViewModel = AuthViewModel()
     @StateObject private var alert = NativeAlertManager.shared
-    @StateObject private var adminProfileViewModel = ProfileAdminViewModel()
+    @EnvironmentObject private var profileViewModel: ProfileAdminViewModel
     
     @State private var isShowChangeLanguage: Bool = false
     @State private var isPushNotification: Bool = true
@@ -22,13 +22,17 @@ struct ProfileStudentView: View{
             ScrollView{
                 ZStack{
                     VStack(alignment: .leading){
-                        ProfileContent(adminProfileViewModel: adminProfileViewModel, role: .student)
+                        ProfileContent(role: .student)
+                            .environmentObject(profileViewModel)
                         SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
                         PolicySection(policyViewModel: policyViewModel)
                         PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
                             alert.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_logout"), message: LanguageManager.shared.localizedString(forKey: "this_will_remove_all_your_cache_data"), confirmAction: {
                                 Task {
                                     await authViewModel.logout()
+                                    if authViewModel.logoutErrorMessage != nil{
+                                       try await Authentication.shared.refreshAccessToken()
+                                    }
                                 }
                             })
                         })
@@ -36,15 +40,6 @@ struct ProfileStudentView: View{
                         .padding(.top, 8)
                     }
                     .padding(.horizontal)
-                }
-                .scrollIndicators(.hidden)
-                .task {
-                    await adminProfileViewModel.loadAdminProfile()
-                    await policyViewModel.getAllRule(role: "STUDENT")
-                }
-                .refreshable {
-                    await adminProfileViewModel.loadAdminProfile()
-                    await policyViewModel.getAllRule(role: "STUDENT")
                 }
                 if authViewModel.isLoading{
                     ProgressView {
@@ -58,6 +53,17 @@ struct ProfileStudentView: View{
                     .tint(Color.prime)
                 }
                 
+            }
+            .scrollIndicators(.hidden)
+            .task {
+                if !profileViewModel.hasLoad{
+                    await profileViewModel.fethcLoadProfile()
+                }
+                await policyViewModel.getAllRule(role: "STUDENT")
+            }
+            .refreshable {
+                await profileViewModel.loadAdminProfile()
+                await policyViewModel.getAllRule(role: "STUDENT")
             }
         }
         .navigationTitle(languageManager.localizedString(forKey:  "profile"))

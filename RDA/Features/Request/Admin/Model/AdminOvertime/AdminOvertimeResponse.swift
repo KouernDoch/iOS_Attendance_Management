@@ -9,11 +9,15 @@ import Foundation
 
 struct AdminOvertimeResponse: Codable {
     let message, status, requestedTime: String
-    let payload: [AdminOTPayload]
+    let payload: AdminOTPayload
 }
 
-
 struct AdminOTPayload: Codable {
+    let items: [AdminOTItemPayload]
+    let pagination: Pagination
+}
+
+struct AdminOTItemPayload: Codable {
     let standbyInstructorID, dutyDate: String
     let instructor: [AdminOTInstructor]
     let startTime, endTime: String
@@ -22,11 +26,12 @@ struct AdminOTPayload: Codable {
     let isApproved: Bool
     let totalStudentOvertimes: Int
     let studentsWithOvertime: [StudentsWithOvertime]
-    let createdAt, updatedAt: String
+    let createdAt, updatedAt: String?
+    let duration, objective: String?
 
     enum CodingKeys: String, CodingKey {
         case standbyInstructorID = "standbyInstructorId"
-        case dutyDate, instructor, startTime, endTime, isWeekday, status, isApproved, totalStudentOvertimes, studentsWithOvertime, createdAt, updatedAt
+        case dutyDate, instructor, startTime, endTime, isWeekday, status, isApproved, totalStudentOvertimes, studentsWithOvertime, createdAt, updatedAt, duration, objective
     }
 }
 
@@ -35,7 +40,7 @@ struct AdminOTInstructor: Codable {
     let userID, fullName, email: String
     let className: String?
     let userInfo: AdminOTInstructorUserInfo
-    let createdAt, updatedAt: String
+    let createdAt, updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case userID = "userId"
@@ -47,11 +52,12 @@ struct AdminOTInstructorUserInfo: Codable {
     let role: String
     let imageURL: String
     let university: String?
+    let createdAt, updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case role
         case imageURL = "image_url"
-        case university
+        case university, createdAt, updatedAt
     }
 }
 
@@ -64,7 +70,7 @@ struct StudentsWithOvertime: Codable {
     let status: Status
     let isWeekDay: Bool
     let currentUser: AdminOTCurrentUser
-    let createdAt, updatedAt: String
+    let createdAt, updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case overtimeID = "overtimeId"
@@ -77,7 +83,7 @@ struct AdminOTCurrentUser: Codable {
     let userID, fullName, email: String
     let className: String?
     let userInfo: AdminOTCurrentUserUserInfo
-    let createdAt, updatedAt: String
+    let createdAt, updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case userID = "userId"
@@ -90,12 +96,13 @@ struct AdminOTCurrentUserUserInfo: Codable {
     let role: Role
     let imageURL: String?
     let university: String?
+    let createdAt, updatedAt: String?
     let additionalProp1, additionalProp2, additionalProp3: AdditionalProp?
 
     enum CodingKeys: String, CodingKey {
         case role
         case imageURL = "image_url"
-        case university, additionalProp1, additionalProp2, additionalProp3
+        case university, additionalProp1, additionalProp2, additionalProp3, createdAt, updatedAt
     }
 }
 

@@ -13,8 +13,8 @@ class LeaveRequestService {
     private let cancellables = Set<AnyCancellable>()
     let token = Authentication.shared.getAccessToken()
     
-    func getAllOwnLeaveRequest() -> AnyPublisher<StudentLeaveResponse, Error> {
-        let url = URL(string: "\(baseURL)/leave/my-leave-request")!
+    func getAllOwnLeaveRequest(page: Int?, size: Int?, month: String?) -> AnyPublisher<StudentLeaveResponse, Error> {
+        let url = URL(string: "\(baseURL)/leave/my-leave-request?page=\(page ?? 1)&size=\(size ?? 10)&month=\(month ?? "")")!
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "accept")
@@ -133,16 +133,41 @@ class LeaveRequestService {
                 print("📡 Response status code: \(response.statusCode)")
                 
                 guard (200...299).contains(response.statusCode) else {
-                    if let jsonString = String(data: result.data, encoding: .utf8) {
-                        print("❌ Error response: \(jsonString)")
-                        NativeAlertManager.shared.showError(title: "Error", message: "Error response: \(jsonString)")
+                    // Try to decode the error JSON
+                    do {
+                        let decoder = JSONDecoder()
+                        let errorResp = try decoder.decode(ErrorResponse.self, from: result.data)
+                        // Extract just the user-friendly message
+                        let message = errorResp.errors.errorMessage
+                        
+                        print("❌ Error message: \(message)")
+                        NativeAlertManager.shared.showError(title: "Error", message: message)
+                        
+                    } catch {
+                        // If decoding fails, fallback to showing the full JSON for debugging
+                        if let jsonString = String(data: result.data, encoding: .utf8) {
+                            print("❌ Error response (undecodable): \(jsonString)")
+                            NativeAlertManager.shared.showError(title: "Error", message: jsonString)
+                        } else {
+                            NativeAlertManager.shared.showError(title: "Error", message: "Unknown error")
+                        }
                     }
+                    
                     throw URLError(.badServerResponse)
                 }
                 
                 return result.data
             }
             .decode(type: StudentLeaveResponseDetail.self, decoder: decoder)
+            .map { response in
+                if response.status == "CREATED" {
+                    NativeAlertManager.shared.showSuccess(
+                        title: "Success",
+                        message: "Leave request has been created!"
+                    )
+                }
+                return response
+            }
             .receive(on: DispatchQueue.main)
             .eraseToAnyPublisher()
     }
@@ -191,16 +216,41 @@ class LeaveRequestService {
                 print("📡 Response status code: \(response.statusCode)")
                 
                 guard (200...299).contains(response.statusCode) else {
-                    if let jsonString = String(data: result.data, encoding: .utf8) {
-                        print("❌ Error response: \(jsonString)")
-                        NativeAlertManager.shared.showError(title: "Error", message: "Error response: \(jsonString)")
+                    
+                    do {
+                        let decoder = JSONDecoder()
+                        let errorResp = try decoder.decode(ErrorResponse.self, from: result.data)
+                        
+                        let message = errorResp.errors.errorMessage
+                        
+                        print("❌ Error message: \(message)")
+                        NativeAlertManager.shared.showError(title: "Error", message: message)
+                        
+                    } catch {
+                        
+                        if let jsonString = String(data: result.data, encoding: .utf8) {
+                            print("❌ Error response (undecodable): \(jsonString)")
+                            NativeAlertManager.shared.showError(title: "Error", message: jsonString)
+                        } else {
+                            NativeAlertManager.shared.showError(title: "Error", message: "Unknown error")
+                        }
                     }
+                    
                     throw URLError(.badServerResponse)
                 }
                 
                 return result.data
             }
             .decode(type: StudentLeaveResponseDetail.self, decoder: decoder)
+            .map { response in
+                if response.status == "CREATED" {
+                    NativeAlertManager.shared.showSuccess(
+                        title: "Success",
+                        message: "Leave request has been created!"
+                    )
+                }
+                return response
+            }
             .receive(on: DispatchQueue.main)
             .eraseToAnyPublisher()
     }
@@ -226,11 +276,26 @@ class LeaveRequestService {
                 print("📡 Response status code: \(response.statusCode)")
                 
                 guard (200...299).contains(response.statusCode) else {
-                    // Print response for debugging
-                    if let jsonString = String(data: result.data, encoding: .utf8) {
-                        print("❌ Error response: \(jsonString)")
-                        NativeAlertManager.shared.showError(title: "Error", message: "Error response: \(jsonString)")
+                    // Try to decode the error JSON
+                    do {
+                        let decoder = JSONDecoder()
+                        let errorResp = try decoder.decode(ErrorResponse.self, from: result.data)
+                        // Extract just the user-friendly message
+                        let message = errorResp.errors.errorMessage
+                        
+                        print("❌ Error message: \(message)")
+                        NativeAlertManager.shared.showError(title: "Error", message: message)
+                        
+                    } catch {
+                        // If decoding fails, fallback to showing the full JSON for debugging
+                        if let jsonString = String(data: result.data, encoding: .utf8) {
+                            print("❌ Error response (undecodable): \(jsonString)")
+                            NativeAlertManager.shared.showError(title: "Error", message: jsonString)
+                        } else {
+                            NativeAlertManager.shared.showError(title: "Error", message: "Unknown error")
+                        }
                     }
+                    
                     throw URLError(.badServerResponse)
                 }
                 

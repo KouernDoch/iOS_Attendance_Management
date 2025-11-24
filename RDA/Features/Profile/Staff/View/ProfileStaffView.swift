@@ -9,7 +9,7 @@ struct ProfileStaffView: View{
     @StateObject private var  policyViewModel = PolicyViewModel()
     @StateObject private var auth = Authentication.shared
     @StateObject private var alert = NativeAlertManager.shared
-    @StateObject private var adminProfileViewModel = ProfileAdminViewModel()
+    @EnvironmentObject private var profileViewModel: ProfileAdminViewModel
     
     @State private var isShowChangeLanguage: Bool = false
     @State private var expandedPolicyId: UUID? = nil
@@ -21,18 +21,25 @@ struct ProfileStaffView: View{
             ScrollView{
                 ZStack{
                     VStack(alignment: .leading){
-                        ProfileContent(adminProfileViewModel: adminProfileViewModel, role: .staff)
+                        ProfileContent(role: .staff)
+                            .environmentObject(profileViewModel)
                         SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
                         PolicySection(policyViewModel: policyViewModel)
                         PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
                             alert.showConfirmation(title: "are_you_sure_to_logout", message: "this_will_remove_all_your_cache_data", confirmAction: {
                                 Task {
                                     await authViewModel.logout()
+                                    if authViewModel.logoutErrorMessage != nil{
+                                       try await Authentication.shared.refreshAccessToken()
+                                    }
                                 }
                             })
                         })
                         .padding(.bottom)
                         .padding(.top, 8)
+                        if let error = policyViewModel.errorMessage{
+                            ErrorMessage(message: error)
+                        }
                     }
                     .padding(.horizontal)
                 }
@@ -49,19 +56,17 @@ struct ProfileStaffView: View{
                 }
             }
             .task {
-                await adminProfileViewModel.loadAdminProfile()
+                if !profileViewModel.hasLoad{
+                    await profileViewModel.fethcLoadProfile()
+                }
                 await policyViewModel.getAllRule(role: "STAFF")
             }
             .refreshable {
-                await adminProfileViewModel.loadAdminProfile()
+                await profileViewModel.loadAdminProfile()
                 await policyViewModel.getAllRule(role: "STAFF")
             }
             .scrollIndicators(.hidden)
         }
         .navigationTitle(languageManager.localizedString(forKey: "profile"))
     }
-}
-#Preview {
-    ProfileStaffView()
-        .environmentObject(LanguageManager.shared)
 }

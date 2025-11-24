@@ -14,20 +14,22 @@ struct StaffAllTab: View {
 
     var body: some View {
         if isLoading {
-            ScrollView {
-                VStack {
-                    Spacer(minLength: 150)
-                    NoneNotification()
-                    Spacer()
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .refreshable {
-                await viewModel.fetchAll()
+            VStack{
+                NotificationSkeletonView()
             }
         } else {
             if notifications.isEmpty {
-                NoneNotification()
+                ScrollView {
+                    VStack {
+                        Spacer(minLength: 150)
+                        NoneNotification()
+                        Spacer()
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .refreshable {
+                    await viewModel.fetchAll()
+                }
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack {
@@ -39,8 +41,6 @@ struct StaffAllTab: View {
                                 Task {
                                     await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
                                 }
-                                allNoticBadge =
-                                    notifications.filter { !$0.isRead }.count
                                 selectedNotification = notification
                             } label: {
                                 NotificationCard(
@@ -86,9 +86,6 @@ struct StaffAllTab: View {
                 .refreshable {
                     await viewModel.fetchAll()
                 }
-                .onAppear {
-                    allNoticBadge = notifications.filter { !$0.isRead }.count
-                }
                 .navigationDestination(item: $selectedNotification) {
                     notification in
                     // Notification detail
@@ -97,13 +94,15 @@ struct StaffAllTab: View {
                         LeaveDetailRequestView(
                             role: UserRoles.staff,
                             leaveId: notification.relatedEntityId,
-                            leaveViewModel: leaveViewModel
+                            leaveViewModel: leaveViewModel,
+                            isNotification: true
                         )
                     case "PERMISSION":
                         PermissionDetailRequestView(
                             role: UserRoles.staff,
                             permissionId: notification.relatedEntityId,
-                            permissionViewModel: permissionViewModel
+                            permissionViewModel: permissionViewModel,
+                            isNotification: true
                         )
                     case "OVERTIME":
                         OvertimeDetailRequestView(

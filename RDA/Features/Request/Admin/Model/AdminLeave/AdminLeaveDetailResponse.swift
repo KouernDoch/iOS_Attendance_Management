@@ -17,7 +17,7 @@ struct AdminLeaveDetailPayload: Codable {
     let reason : String
     let statusType: Status
     let appUser: AppUserAdmin
-    let createdAt, updatedAt: String
+    let createdAt, updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case leaveID = "leaveId"
@@ -29,7 +29,7 @@ struct AppUserAdmin: Codable {
     let userID, fullName, email: String
     let className: String?
     let userInfo: UserInfoAdmin
-    let createdAt, updatedAt: String
+    let createdAt, updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case userID = "userId"

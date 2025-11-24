@@ -6,7 +6,6 @@ struct AdminNotificationView: View {
     @StateObject private var notifications = AdminNotificationViewModel()
     
     @State var allNoticBadge: Int?
-    @State var myReqNoticBadge: Int?
     @State var permissionNoticBadge: Int?
     @State var leaveNoticBadge: Int?
     @State var overtimeNoticBadge: Int?
@@ -20,7 +19,6 @@ struct AdminNotificationView: View {
                 AdminNotificationTab(
                     selectedTab: $selectedTab,
                     allNoticBadge: $allNoticBadge,
-                    myReqNoticBadge: .constant(nil),
                     permissionNoticBadge: $permissionNoticBadge,
                     leaveNoticBadge: $leaveNoticBadge,
                     overtimeNoticBadge: $overtimeNoticBadge
@@ -35,28 +33,30 @@ struct AdminNotificationView: View {
                         viewModel: notifications
                     )
                     .tag(NotificationTabAdmin.all)
+
                     AdminPermissionTab(
-                        notifications: notifications.permission,
+                        notifications: $notifications.permission,
                         permissionNoticBadge: $permissionNoticBadge,
                         viewModel: notifications
                     )
                     .tag(NotificationTabAdmin.permission)
 
                     AdminLeaveTab(
-                        notifications: notifications.leave,
+                        notifications: $notifications.leave,
                         leaveNoticBadge: $leaveNoticBadge,
                         viewModel: notifications
                     )
                     .tag(NotificationTabAdmin.leave)
 
                     AdminOvertimeTab(
-                        notifications: notifications.overtime,
+                        notifications: $notifications.overtime,
                         overtimeNoticBadge: $overtimeNoticBadge,
                         viewModel: notifications
                     )
                     .tag(NotificationTabAdmin.overtime)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
+                
             }
             .padding(.horizontal)
         }
@@ -71,11 +71,41 @@ struct AdminNotificationView: View {
                     .bold()
             }
         }
+        .onAppear {
+            // Only fetch if data hasn't been loaded yet
+            if notifications.all.isEmpty && !notifications.isLoading {
+                notifications.isLoading = true
+                Task {
+                    await notifications.fetchAll()
+                    // cal number of notic
+                    await MainActor.run {
+                        updateAllBadgeCounts()
+                    }
+                }
+            } else {
+                // Data already exists, just update badge counts
+                updateAllBadgeCounts()
+            }
+        }
+        .onChange(of: notifications.readCountAll) {
+            updateAllBadgeCounts()
+        }
+        .onChange(of: notifications.readCountPermission) {
+            updateAllBadgeCounts()
+        }
+        .onChange(of: notifications.readCountLeave) {
+            updateAllBadgeCounts()
+        }
+        .onChange(of: notifications.readCountOvertime) {
+            updateAllBadgeCounts()
+        }
     }
-}
-
-#Preview {
-//    NotificationView()
-    ContentView()
-        .environmentObject(LanguageManager.shared)
+    
+    private func updateAllBadgeCounts() {
+        // Use the badge count properties that track initial count minus read count
+        allNoticBadge = notifications.badgeCountAll
+        permissionNoticBadge = notifications.badgeCountPermission
+        leaveNoticBadge = notifications.badgeCountLeave
+        overtimeNoticBadge = notifications.badgeCountOvertime
+    }
 }

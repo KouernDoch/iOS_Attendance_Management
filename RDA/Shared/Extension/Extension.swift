@@ -178,6 +178,41 @@ extension View{
     func hideKeyboard() {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
+    
+    func tabSwipeGesture(
+            selectedTab: Binding<String>,
+            tabNames: [String],
+            minimumDistance: CGFloat = 30,
+            threshold: CGFloat = 50
+    ) -> some View {
+        self.gesture(
+            DragGesture(minimumDistance: minimumDistance)
+                .onEnded { value in
+                    guard let currentIndex = tabNames.firstIndex(of: selectedTab.wrappedValue) else { return }
+                    
+                    let nextIndex: Int
+                    if abs(value.translation.width) > threshold {
+                        // Swipe left -> next tab
+                        if value.translation.width < 0 {
+                            nextIndex = min(currentIndex + 1, tabNames.count - 1)
+                        }
+                        // Swipe right -> previous tab
+                        else {
+                            nextIndex = max(currentIndex - 1, 0)
+                        }
+                        
+                        if nextIndex != currentIndex {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                selectedTab.wrappedValue = tabNames[nextIndex]
+                            }
+                            let impactFeedback = UIImpactFeedbackGenerator(style: .light)
+                            impactFeedback.impactOccurred()
+                        }
+                    }
+                }
+        )
+    }
+    
 }
 extension Binding where Value == String{
     func limit(_ length: Int)-> Self{

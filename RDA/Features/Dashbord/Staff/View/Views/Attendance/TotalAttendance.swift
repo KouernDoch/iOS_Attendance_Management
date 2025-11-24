@@ -73,7 +73,7 @@ struct TotalAttendanceCard: View {
     //        presentCount + lateCount
     //    }
     
-    @StateObject var staffStatisticViewModel = StaffStatisticViewModel()
+    var staffStatisticViewModel: StaffStatisticViewModel
     
     
     var geo: GeometryProxy

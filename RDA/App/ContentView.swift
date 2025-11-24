@@ -4,8 +4,9 @@ struct ContentView: View {
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
     
-    @StateObject private var tracker = RealTimeSchoolTracker.shared
+    @EnvironmentObject var tracker: RealTimeSchoolTracker
     @StateObject private var pinCodeViewModel = PinCodeViewModel()
+    @StateObject var profileViewModel = ProfileAdminViewModel()
     
     @State private var selectedTab = 0
     @State private var checkBio = true
@@ -31,6 +32,7 @@ struct ContentView: View {
                                 NavigationBarManager.shared.configureNavigationBar()
                                 NavigationBarManager.shared.refreshNavigationAppearance()
                             }
+                            .environmentObject(profileViewModel)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     VStack {
@@ -53,8 +55,6 @@ struct ContentView: View {
             }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
-                //                LocalNotificationManager.shared.askPermission(completion: <#(Bool) -> Void#>)
-                //                LocalNotificationManager.shared.cancelNotifications()
                 Task{
                     await pinCodeViewModel.checkStatus()
                 }

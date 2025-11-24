@@ -65,6 +65,7 @@ struct StaffNotificationView: View {
                     .tag(NotificationTabStaff.overtime)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
+                
             }
             .padding(.horizontal)
         }
@@ -80,44 +81,44 @@ struct StaffNotificationView: View {
             }
         }
         .onAppear {
+            // Only fetch if data hasn't been loaded yet
             if notifications.all.isEmpty && !notifications.isLoading {
                 notifications.isLoading = true
-            }
-            Task {
-                await notifications.fetchAll()
-                await MainActor.run {
-                    updateAllBadgeCounts()
+                Task {
+                    await notifications.fetchAll()
+                    // cal number of notic
+                    await MainActor.run {
+                        updateAllBadgeCounts()
+                    }
                 }
+            } else {
+                // Data already exists, just update badge counts
+                updateAllBadgeCounts()
             }
         }
-        .onChange(of: notifications.all) {
-            allNoticBadge = notifications.all.filter { !$0.isRead }.count
+        .onChange(of: notifications.readCountAll) {
+            updateAllBadgeCounts()
         }
-        .onChange(of: notifications.myRequest) {
-            myReqNoticBadge = notifications.myRequest.filter { !$0.isRead }.count
+        .onChange(of: notifications.readCountMyRequest) {
+            updateAllBadgeCounts()
         }
-        .onChange(of: notifications.permission) {
-            permissionNoticBadge = notifications.permission.filter { !$0.isRead }.count
+        .onChange(of: notifications.readCountPermission) {
+            updateAllBadgeCounts()
         }
-        .onChange(of: notifications.leave) {
-            leaveNoticBadge = notifications.leave.filter { !$0.isRead }.count
+        .onChange(of: notifications.readCountLeave) {
+            updateAllBadgeCounts()
         }
-        .onChange(of: notifications.overtime) {
-            overtimeNoticBadge = notifications.overtime.filter { !$0.isRead }.count
+        .onChange(of: notifications.readCountOvertime) {
+            updateAllBadgeCounts()
         }
     }
     
     private func updateAllBadgeCounts() {
-        allNoticBadge = notifications.all.filter { !$0.isRead }.count
-        myReqNoticBadge = notifications.myRequest.filter { !$0.isRead }.count
-        permissionNoticBadge = notifications.permission.filter { !$0.isRead }.count
-        leaveNoticBadge = notifications.leave.filter { !$0.isRead }.count
-        overtimeNoticBadge = notifications.overtime.filter { !$0.isRead }.count
+        // Use the badge count properties that track initial count minus read count
+        allNoticBadge = notifications.badgeCountAll
+        myReqNoticBadge = notifications.badgeCountMyRequest
+        permissionNoticBadge = notifications.badgeCountPermission
+        leaveNoticBadge = notifications.badgeCountLeave
+        overtimeNoticBadge = notifications.badgeCountOvertime
     }
-}
-
-#Preview {
-//    NotificationView()
-    ContentView()
-        .environmentObject(LanguageManager.shared)
 }

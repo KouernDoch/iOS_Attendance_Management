@@ -26,9 +26,9 @@ struct TimePickerPopup: View {
             .datePickerStyle(.wheel)
             .labelsHidden()
             .padding(.horizontal, 8)
-            .background(.white)
+            .background(.whi)
             .cornerRadius(16, corners: [.topLeft, .topRight])
-            .padding(.top, 8)
+            //.padding(.top, 10)
             HStack {
                 Spacer()
                 Button(action: {
@@ -43,7 +43,7 @@ struct TimePickerPopup: View {
                         .padding()
                 }
             }
-            .background(.white)
+            .background(.whi)
             .cornerRadius(16, corners: [.bottomLeft,.bottomRight])
         }
     }

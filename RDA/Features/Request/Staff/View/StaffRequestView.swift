@@ -32,20 +32,25 @@ struct StaffRequestView : View {
     @StateObject var staffOvertimeViewModel: StaffOvertimeViewModel = StaffOvertimeViewModel()
     
     @State private var refreshID = UUID()
+
     func dateDifferenceInDays(start: String, end: String) -> String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"  // adjust depending on your API
-
+        formatter.dateFormat = "dd MMMM yyyy"
+        
         guard let startDate = formatter.date(from: start),
               let endDate = formatter.date(from: end) else {
             return "N/A"
         }
-
+        
         let diff = Calendar.current.dateComponents([.day], from: startDate, to: endDate).day ?? 0
-        return "\(abs(diff)) days"
+        let totalDays = diff + 1
+        
+        return "\(totalDays) day" + (totalDays > 1 ? "s" : "")
     }
+    
+   
+    
 
-    @StateObject private var alertManager = NativeAlertManager.shared
     @State private var selectedFilterMonth : Int?
     var body: some View {
         GeometryReader { geo in
@@ -112,7 +117,7 @@ struct StaffRequestView : View {
                                                     title: item.categoryType.toReadableTitle(),
                                                     desc: item.reason,
                                                     date: item.requestDate,
-                                                    time: item.requestTime ?? "2-hour",
+                                                    time: (item.requestTime ?? "2-hour").toAMPM(),
                                                     status: .constant(item.status)
                                                 )
                                             }
@@ -123,15 +128,11 @@ struct StaffRequestView : View {
                                         
                                         if permissionViewModel.isLoadingMore {
                                             VStack(spacing: 12) {
-//                                                ProgressView()
-//                                                    .scaleEffect(1.2)
-//                                                    .tint(.blue)
+                                                ProgressView()
+                                                    .scaleEffect(1.2)
+                                                    .tint(.blue)
                                             
-                                                Image("kru")
-                                                    .resizable()
-                                                    .frame(width: 40, height: 40)
-                                                    .foregroundColor(.gray)
-                                                    .clipShape(Circle())
+
                                                 Text("Loading more permissions...")
                                                     .font(.subheadline)
                                                     .foregroundStyle(.secondary)
@@ -152,6 +153,7 @@ struct StaffRequestView : View {
                                                 NavigationLink(
                                                     destination: StaffOvertimeDetailRequestView(
                                                         role: item.instructor?.first?.userInfo.role ?? "Unknown role",
+                                                        status: item.status,
                                                         overtimeId: item.standbyInstructorId,
                                                         staffOvertimeViewModel: staffOvertimeViewModel
                                                     )
@@ -167,15 +169,16 @@ struct StaffRequestView : View {
                                                 }
                                             }
                                         }
+                                       
                                     }
                                 }
                                 .padding(.vertical)
                                 .id(tabname)
                                 .id(refreshID)
                                 
-                                .refreshable {
-                                    permissionViewModel.refresh()
-                                }
+//                                .refreshable {
+//                                    permissionViewModel.refresh()
+//                                }
                                 .onAppear {
                                     if permissionViewModel.permissionResponseList.isEmpty {
                                         permissionViewModel.getRequestPermission(month: "")
@@ -185,6 +188,7 @@ struct StaffRequestView : View {
                                 
                             }
                             .padding(.top, -8)
+                            
                         }
                         .padding(.horizontal)
                     }
@@ -208,6 +212,7 @@ struct StaffRequestView : View {
                     }
                 }
             }
+            .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
             
             .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
                 //                leaveViewModel.getAllLeaveRequest()
@@ -241,6 +246,7 @@ struct StaffRequestView : View {
             }
             .refreshable {
                 await staffOvertimeViewModel.getStaffOvertime()
+                permissionViewModel.refresh()
             }
         }
     }

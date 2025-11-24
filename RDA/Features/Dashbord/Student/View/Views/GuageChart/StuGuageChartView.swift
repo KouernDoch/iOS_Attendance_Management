@@ -85,7 +85,8 @@ struct StuGaugeChartView: View {
 
 struct StuMultiGaugeView: View {
     @EnvironmentObject var languageManager : LanguageManager
-    @StateObject var studentStatisticViewModel = StudentStatisticViewModel()
+//    @StateObject var studentStatisticViewModel = StudentStatisticViewModel()
+    var studentStatisticViewModel: StudentStatisticViewModel
     
     var attendanceStatisticsViewModel: AttendanceStatisticsViewModel = AttendanceStatisticsViewModel()
     
@@ -175,9 +176,4 @@ struct StuMultiGaugeView: View {
             }
         }
     }
-}
-
-#Preview {
-    StuMultiGaugeView()
-        .environmentObject(LanguageManager.shared)
 }

@@ -10,11 +10,11 @@ import SwiftUI
 struct CustomSubmitRequestButton : View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
-//    @Environment(\.dismiss) private var dismiss
     
     let iconUrl: String
     let title: String
     var isFormValid: Bool = true
+    var isLoading: Bool = false
     let action: () -> Void
     var body: some View {
         Button(action:action){
@@ -30,7 +30,7 @@ struct CustomSubmitRequestButton : View {
             .frame(maxWidth: .infinity)
             .background(isFormValid ? .secon : .secon.opacity(0.4))
         }
-        .disabled(isFormValid ? false : true)
+        .disabled(!isFormValid || isLoading)
         .bold()
         .cornerRadius(25)
     }

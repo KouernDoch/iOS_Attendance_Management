@@ -30,7 +30,6 @@ struct StudentRequestView : View {
     
     @StateObject var leaveViewModel: LeaveRequestViewModel = LeaveRequestViewModel()
     @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
-//    @EnvironmentObject var mockDataViewModel: MockDataViewModel
    
     @State private var refreshID = UUID()
     
@@ -49,8 +48,6 @@ struct StudentRequestView : View {
         return "\(totalDays) day" + (totalDays > 1 ? "s" : "")
     }
 
-
-    @StateObject private var alertManager = NativeAlertManager.shared
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -64,6 +61,8 @@ struct StudentRequestView : View {
                             VStack {
                                 DateSelect { selectedMonth in
                                     print("Filtering by month: \(selectedMonth)")
+                                    leaveViewModel.getAllLeaveRequest(month: String(selectedMonth))
+                                    permissionViewModel.getRequestPermission(month: String(selectedMonth))
                                 }
                             }
                         }
@@ -81,21 +80,42 @@ struct StudentRequestView : View {
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
                                     if tabname == "Leave" {
+                                        if leaveViewModel.leaveRequestListResponse.isEmpty {
+                                            Text("You don't have any Leave request")
+                                                .foregroundStyle(.primary)
+                                        }
                                         ForEach(leaveViewModel.leaveRequestListResponse, id: \.leaveID){ item in
                                             NavigationLink(
                                                 destination: LeaveDetailRequestView(role: userRoles, status: item.statusType, leaveId: item.leaveID, leaveViewModel: leaveViewModel)
                                             ){
-                                                CustomRequestCard(title: "Leave Request",desc: item.reason,date: item.startedDate,time: dateDifferenceInDays(start: item.startedDate, end: item.endedDate), status: .constant(item.statusType))
+                                                CustomRequestCard(
+                                                    title: "Leave Request",
+                                                    desc: item.reason,date: item.startedDate,
+                                                    time: dateDifferenceInDays(start: item.startedDate, end: item.endedDate),
+                                                    status: .constant(item.statusType),
+                                                    isLoadingContent: leaveViewModel.isLoading
+                                                )
                                             }
                                         }
                                     }
                                     
                                     if(tabname == "Permission"){
+                                        if permissionViewModel.permissionResponseList.isEmpty {
+                                            Text("You don't have any permission request")
+                                                .foregroundStyle(.primary)
+                                        }
+                                        
                                         ForEach(permissionViewModel.permissionResponseList, id: \.permissionID){ item in
                                             NavigationLink(
                                                 destination: PermissionDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, permissionViewModel: permissionViewModel)
                                             ){
-                                                CustomRequestCard(title: item.categoryType.toReadableTitle(),desc: item.reason,date: item.requestDate,time: item.requestTime?.toAMPM() ?? "2-hour", status: .constant(item.status))
+                                                CustomRequestCard(
+                                                    title: item.categoryType.toReadableTitle(),
+                                                    desc: item.reason,date: item.requestDate,
+                                                    time: item.requestTime?.toAMPM() ?? "2-hour",
+                                                    status: .constant(item.status),
+                                                    isLoadingContent: permissionViewModel.isLoading
+                                                )
                                             }
                                         }
                                     }
@@ -154,27 +174,28 @@ struct StudentRequestView : View {
                     }
                 }
             }
+            .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
             .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
                 if newValue {
-                    leaveViewModel.getAllLeaveRequest()
+                    leaveViewModel.getAllLeaveRequest(month: "")
                     leaveViewModel.isPostSuccess = false
                 }
             }
             .onChange(of: permissionViewModel.isPostSuccess){ oldValue, newValue in
                 if newValue {
-                    permissionViewModel.getRequestPermission()
+                    permissionViewModel.getRequestPermission(month: "")
                     permissionViewModel.isPostSuccess = false
                 }
             }
             .onAppear {
-                leaveViewModel.getAllLeaveRequest()
+                leaveViewModel.getAllLeaveRequest(month: "")
             }
             .onChange(of: tabname){
                 if tabname == "Leave"{
-                    leaveViewModel.getAllLeaveRequest()
+                    leaveViewModel.getAllLeaveRequest(month: "")
                 }
                 if tabname == "Permission"{
-                    permissionViewModel.getRequestPermission()
+                    permissionViewModel.getRequestPermission(month: "")
                 }
                 if tabname == "Overtime"{
                     Task { await overtimeViewModel.getMyOvertime() }

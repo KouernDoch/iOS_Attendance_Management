@@ -6,6 +6,9 @@ class AdminStatisticViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var errorMessage: String? = nil
     
+//    @Published var hasLoad: Bool = false
+    private var loadTask: Task<Void, Never>?
+    
     @Published var adminStatistic: AdminStatisticModel?
     @Published var adminStatisticModelPayload: AdminStatisticModelPayload?
     @Published var adminStatisticModelAdminStats: AdminStatisticModelAdminStats?
@@ -91,19 +94,40 @@ class AdminStatisticViewModel: ObservableObject {
     }
     
     func fetchAdminStatistic() async {
-        do{
+        loadTask?.cancel()
+
+        loadTask = Task {
             isLoading = true
-            let response = try await DashboardAdminService.shared.getAdminStatistic()
-            adminStatistic = response
-            if response.status == "OK" {
-                adminStatisticModelPayload = response.payload
-                adminStatisticModelAdminStats = response.payload.adminStats
+            errorMessage = nil
+            adminStatisticModelPayload = nil
+            do{
+                isLoading = true
+                let response = try await DashboardAdminService.shared.getAdminStatistic()
+                adminStatistic = response
+                
+                guard !Task.isCancelled else {
+                    isLoading = false
+                    return
+                }
+                
+                if response.status == "OK" {
+                    adminStatisticModelPayload = response.payload
+                    adminStatisticModelAdminStats = response.payload.adminStats
+                    isLoading = false
+                }
+            }catch{
+                
+                guard !Task.isCancelled else {
+                    isLoading = false
+                    return
+                }
+                
+                errorMessage = error.localizedDescription
                 isLoading = false
             }
-        }catch{
-            errorMessage = error.localizedDescription
             isLoading = false
         }
-        isLoading = false
+        await loadTask?.value
     }
+    
 }

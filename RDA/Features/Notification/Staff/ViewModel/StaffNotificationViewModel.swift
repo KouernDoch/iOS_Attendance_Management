@@ -23,6 +23,20 @@ class StaffNotificationViewModel: ObservableObject {
     @Published var hasMoreLeave: Bool = true
     @Published var hasMoreOvertime: Bool = true
     
+    // Track initial unread counts from first page for badge calculation
+    @Published var initialUnreadAll: Int = 0
+    @Published var initialUnreadMyRequest: Int = 0
+    @Published var initialUnreadPermission: Int = 0
+    @Published var initialUnreadLeave: Int = 0
+    @Published var initialUnreadOvertime: Int = 0
+    
+    // Track how many have been marked as read
+    @Published var readCountAll: Int = 0
+    @Published var readCountMyRequest: Int = 0
+    @Published var readCountPermission: Int = 0
+    @Published var readCountLeave: Int = 0
+    @Published var readCountOvertime: Int = 0
+    
     func fetchAll() async {
         
         if !isLoading {
@@ -31,11 +45,21 @@ class StaffNotificationViewModel: ObservableObject {
             }
         }
         
-        async let allResponse = NotificationService.shared.getAllStaffNotifications(page: 1)
-        async let myRequestResponse = NotificationService.shared.getMyRequestStaffNotification(page: 1)
-        async let permissionResponse = NotificationService.shared.getPermissionStaffNotification(page: 1)
-        async let leaveResponse = NotificationService.shared.getLeaveStaffNotification(page: 1)
-        async let overtimeResponse = NotificationService.shared.getOvertimeStaffNotification(page: 1)
+        async let allResponse = NotificationService.shared.getAllStaffNotifications(
+            page: 1
+        )
+        async let myRequestResponse = NotificationService.shared.getMyRequestStaffNotification(
+            page: 1
+        )
+        async let permissionResponse = NotificationService.shared.getPermissionStaffNotification(
+            page: 1
+        )
+        async let leaveResponse = NotificationService.shared.getLeaveStaffNotification(
+            page: 1
+        )
+        async let overtimeResponse = NotificationService.shared.getOvertimeStaffNotification(
+            page: 1
+        )
         
         do {
             let allResult = try await allResponse
@@ -56,6 +80,20 @@ class StaffNotificationViewModel: ObservableObject {
                 self.currentLeavePage = 1
                 self.currentOvertimePage = 1
                 
+                // Store initial unread counts from first page only
+                self.initialUnreadAll = allResult.payload.items.filter { !$0.isRead }.count
+                self.initialUnreadMyRequest = myRequestResult.payload.items.filter { !$0.isRead }.count
+                self.initialUnreadPermission = permissionResult.payload.items.filter { !$0.isRead }.count
+                self.initialUnreadLeave = leaveResult.payload.items.filter { !$0.isRead }.count
+                self.initialUnreadOvertime = overtimeResult.payload.items.filter { !$0.isRead }.count
+                
+                // Reset read counts
+                self.readCountAll = 0
+                self.readCountMyRequest = 0
+                self.readCountPermission = 0
+                self.readCountLeave = 0
+                self.readCountOvertime = 0
+                
                 // Update pagination state
                 if let pagination = allResult.payload.pagination {
                     self.hasMoreAll = pagination.hasMore
@@ -75,15 +113,15 @@ class StaffNotificationViewModel: ObservableObject {
                     self.hasMorePermission = false
                 }
                 
-                if let pagination = leaveResult.payload.pagination {
+                if let pagination = leaveResult.payload.pagination{
                     self.hasMoreLeave = pagination.hasMore
-                } else {
+                }else {
                     self.hasMoreLeave = false
                 }
                 
-                if let pagination = overtimeResult.payload.pagination {
+                if let pagination = overtimeResult.payload.pagination{
                     self.hasMoreOvertime = pagination.hasMore
-                } else {
+                }else {
                     self.hasMoreOvertime = false
                 }
                 
@@ -92,6 +130,7 @@ class StaffNotificationViewModel: ObservableObject {
             }
             
         } catch {
+            print("[StaffNotificationViewModel] fetchAll error: \(error)")
             await MainActor.run {
                 self.errorMessage = error.localizedDescription
                 self.isLoading = false
@@ -123,11 +162,12 @@ class StaffNotificationViewModel: ObservableObject {
                 self.isLoadingMore = false
             }
         } catch {
+            print("[StaffNotificationViewModel] loadMoreAll error: \(error)")
             await MainActor.run {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more all notifications: \(error.localizedDescription)")
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
     
@@ -143,6 +183,7 @@ class StaffNotificationViewModel: ObservableObject {
         
         do {
             let response = try await NotificationService.shared.getMyRequestStaffNotification(page: nextPage)
+            print("[StaffNotificationViewModel] loadMoreMyRequest page \(nextPage) returned \(response.payload.items.count) items")
             await MainActor.run {
                 self.myRequest.append(contentsOf: response.payload.items)
                 self.currentMyRequestPage = nextPage
@@ -154,15 +195,16 @@ class StaffNotificationViewModel: ObservableObject {
                 self.isLoadingMore = false
             }
         } catch {
+            print("[StaffNotificationViewModel] loadMoreMyRequest error: \(error)")
             await MainActor.run {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more my request notifications: \(error.localizedDescription)")
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
     
-    // loadMorePermission
+    // Load more permission
     func loadMorePermission() async {
         guard hasMorePermission && !isLoadingMore else { return }
         
@@ -174,6 +216,7 @@ class StaffNotificationViewModel: ObservableObject {
         
         do {
             let response = try await NotificationService.shared.getPermissionStaffNotification(page: nextPage)
+            print("[StaffNotificationViewModel] loadMorePermission page \(nextPage) returned \(response.payload.items.count) items")
             await MainActor.run {
                 self.permission.append(contentsOf: response.payload.items)
                 self.currentPermissionPage = nextPage
@@ -185,15 +228,16 @@ class StaffNotificationViewModel: ObservableObject {
                 self.isLoadingMore = false
             }
         } catch {
+            print("[StaffNotificationViewModel] loadMorePermission error: \(error)")
             await MainActor.run {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more permission notifications: \(error.localizedDescription)")
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
     
-    // loadMoreLeave
+    // load more leave
     func loadMoreLeave() async {
         guard hasMoreLeave && !isLoadingMore else { return }
         
@@ -205,6 +249,7 @@ class StaffNotificationViewModel: ObservableObject {
         
         do {
             let response = try await NotificationService.shared.getLeaveStaffNotification(page: nextPage)
+            print("[StaffNotificationViewModel] loadMoreLeave page \(nextPage) returned \(response.payload.items.count) items")
             await MainActor.run {
                 self.leave.append(contentsOf: response.payload.items)
                 self.currentLeavePage = nextPage
@@ -216,15 +261,16 @@ class StaffNotificationViewModel: ObservableObject {
                 self.isLoadingMore = false
             }
         } catch {
+            print("[StaffNotificationViewModel] loadMoreLeave error: \(error)")
             await MainActor.run {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more leave notifications: \(error.localizedDescription)")
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
     
-    // loadMoreOvertime
+    // load more overtime
     func loadMoreOvertime() async {
         guard hasMoreOvertime && !isLoadingMore else { return }
         
@@ -236,6 +282,7 @@ class StaffNotificationViewModel: ObservableObject {
         
         do {
             let response = try await NotificationService.shared.getOvertimeStaffNotification(page: nextPage)
+            print("[StaffNotificationViewModel] loadMoreOvertime page \(nextPage) returned \(response.payload.items.count) items")
             await MainActor.run {
                 self.overtime.append(contentsOf: response.payload.items)
                 self.currentOvertimePage = nextPage
@@ -247,22 +294,102 @@ class StaffNotificationViewModel: ObservableObject {
                 self.isLoadingMore = false
             }
         } catch {
+            print("[StaffNotificationViewModel] loadMoreOvertime error: \(error)")
             await MainActor.run {
                 self.errorMessage = error.localizedDescription
                 self.isLoadingMore = false
             }
-            print("Error loading more overtime notifications: \(error.localizedDescription)")
+            print("Error loading more notifications: \(error.localizedDescription)")
         }
     }
+    
+    private enum NotificationCategory {
+        case all, myRequest, permission, leave, overtime
+    }
+    
+    // Helper function to mark a notification as read in an array
+    private func markAsRead(in array: inout [StaffNotificationModel], notificationID: String, category: NotificationCategory) {
+        if let index = array.firstIndex(where: { $0.notificationID == notificationID && !$0.isRead }) {
+            let notification = array[index]
+            // Create a new notification with isRead = true
+            let updatedNotification = StaffNotificationModel(
+                notificationID: notification.notificationID,
+                sender: notification.sender,
+                message: notification.message,
+                notificationType: notification.notificationType,
+                relatedEntityId: notification.relatedEntityId,
+                isRead: true,
+                createdAt: notification.createdAt,
+                updatedAt: notification.updatedAt
+            )
+            array[index] = updatedNotification
+            
+            // Increment read count for badge calculation
+            switch category {
+            case .all:
+                readCountAll += 1
+            case .myRequest:
+                readCountMyRequest += 1
+            case .permission:
+                readCountPermission += 1
+            case .leave:
+                readCountLeave += 1
+            case .overtime:
+                readCountOvertime += 1
+            }
+        }
+    }
+    
+    // Get badge counts (uses initial count minus read count)
+    var badgeCountAll: Int {
+        max(0, initialUnreadAll - readCountAll)
+    }
+    
+    var badgeCountMyRequest: Int {
+        max(0, initialUnreadMyRequest - readCountMyRequest)
+    }
+    
+    var badgeCountPermission: Int {
+        max(0, initialUnreadPermission - readCountPermission)
+    }
+    
+    var badgeCountLeave: Int {
+        max(0, initialUnreadLeave - readCountLeave)
+    }
+    
+    var badgeCountOvertime: Int {
+        max(0, initialUnreadOvertime - readCountOvertime)
+    }
+    
     // update notification status
     func updateNotificationStatus(notificationID: String ) async {
         do {
             let reponse = try await NotificationService.shared.updateNotificationStatus(
                 notificationID: notificationID)
             print("update notic reponse: ",reponse)
+            
+            // Update local state immediately
+            await MainActor.run {
+                // Check which category this notification belongs to and update accordingly
+                if self.all.contains(where: { $0.notificationID == notificationID }) {
+                    markAsRead(in: &self.all, notificationID: notificationID, category: .all)
+                }
+                if self.myRequest.contains(where: { $0.notificationID == notificationID }) {
+                    markAsRead(in: &self.myRequest, notificationID: notificationID, category: .myRequest)
+                }
+                if self.permission.contains(where: { $0.notificationID == notificationID }) {
+                    markAsRead(in: &self.permission, notificationID: notificationID, category: .permission)
+                }
+                if self.leave.contains(where: { $0.notificationID == notificationID }) {
+                    markAsRead(in: &self.leave, notificationID: notificationID, category: .leave)
+                }
+                if self.overtime.contains(where: { $0.notificationID == notificationID }) {
+                    markAsRead(in: &self.overtime, notificationID: notificationID, category: .overtime)
+                }
+            }
         } catch {
             self.errorMessage = error.localizedDescription
-            print(error)
+            print("error updating notification status: ",error)
         }
     }
     
@@ -270,11 +397,87 @@ class StaffNotificationViewModel: ObservableObject {
         do {
             let reponse = try await NotificationService.shared.updateNotificationStatusAll()
             print("update notic reponse: ",reponse)
+            
+            // Mark all notifications as read in local state
+            await MainActor.run {
+                // Count how many were unread before marking all as read
+                let unreadAllCount = self.all.filter { !$0.isRead }.count
+                let unreadMyRequestCount = self.myRequest.filter { !$0.isRead }.count
+                let unreadPermissionCount = self.permission.filter { !$0.isRead }.count
+                let unreadLeaveCount = self.leave.filter { !$0.isRead }.count
+                let unreadOvertimeCount = self.overtime.filter { !$0.isRead }.count
+                
+                self.all = self.all.map { notification in
+                    StaffNotificationModel(
+                        notificationID: notification.notificationID,
+                        sender: notification.sender,
+                        message: notification.message,
+                        notificationType: notification.notificationType,
+                        relatedEntityId: notification.relatedEntityId,
+                        isRead: true,
+                        createdAt: notification.createdAt,
+                        updatedAt: notification.updatedAt
+                    )
+                }
+                self.myRequest = self.myRequest.map { notification in
+                    StaffNotificationModel(
+                        notificationID: notification.notificationID,
+                        sender: notification.sender,
+                        message: notification.message,
+                        notificationType: notification.notificationType,
+                        relatedEntityId: notification.relatedEntityId,
+                        isRead: true,
+                        createdAt: notification.createdAt,
+                        updatedAt: notification.updatedAt
+                    )
+                }
+                self.permission = self.permission.map { notification in
+                    StaffNotificationModel(
+                        notificationID: notification.notificationID,
+                        sender: notification.sender,
+                        message: notification.message,
+                        notificationType: notification.notificationType,
+                        relatedEntityId: notification.relatedEntityId,
+                        isRead: true,
+                        createdAt: notification.createdAt,
+                        updatedAt: notification.updatedAt
+                    )
+                }
+                self.leave = self.leave.map { notification in
+                    StaffNotificationModel(
+                        notificationID: notification.notificationID,
+                        sender: notification.sender,
+                        message: notification.message,
+                        notificationType: notification.notificationType,
+                        relatedEntityId: notification.relatedEntityId,
+                        isRead: true,
+                        createdAt: notification.createdAt,
+                        updatedAt: notification.updatedAt
+                    )
+                }
+                self.overtime = self.overtime.map { notification in
+                    StaffNotificationModel(
+                        notificationID: notification.notificationID,
+                        sender: notification.sender,
+                        message: notification.message,
+                        notificationType: notification.notificationType,
+                        relatedEntityId: notification.relatedEntityId,
+                        isRead: true,
+                        createdAt: notification.createdAt,
+                        updatedAt: notification.updatedAt
+                    )
+                }
+                
+                // Update read counts
+                self.readCountAll += unreadAllCount
+                self.readCountMyRequest += unreadMyRequestCount
+                self.readCountPermission += unreadPermissionCount
+                self.readCountLeave += unreadLeaveCount
+                self.readCountOvertime += unreadOvertimeCount
+            }
         } catch {
             self.errorMessage = error.localizedDescription
             print(error)
         }
     }
-    
 }
-

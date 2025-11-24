@@ -52,14 +52,15 @@ struct LeaveDetailRequestView: View {
     
     var leaveId: String = ""
     @ObservedObject var leaveViewModel: LeaveRequestViewModel
+    @StateObject private var alert = NativeAlertManager.shared
     
-    @StateObject var adminProfileViewModel = ProfileAdminViewModel()
+    var isNotification: Bool = false
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(geometry: geometry, fullname: adminProfileViewModel.user?.fullName ?? "", studentClass: adminProfileViewModel.user?.userInfo?.university ?? "", status: leaveViewModel.leaveRequestDetailResponse?.statusType ?? .pending, imageUrl: adminProfileViewModel.user?.userInfo?.imageURL ?? "")
+                        CustomToolBarProfile(geometry: geometry, fullname: leaveViewModel.leaveRequestDetailResponse?.appUser?.fullName ?? "", studentClass: leaveViewModel.leaveRequestDetailResponse?.appUser?.className ?? "PVH", status: leaveViewModel.leaveRequestDetailResponse?.statusType ?? .pending, imageUrl: leaveViewModel.leaveRequestDetailResponse?.appUser?.userInfo.imageURL ?? "")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Request Information"))
@@ -157,7 +158,7 @@ struct LeaveDetailRequestView: View {
                             }
                             if isEdit{
                                 HStack{
-                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: leaveViewModel.isValid){
+                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: leaveViewModel.isValid, isLoading: leaveViewModel.isPostSuccess){
                                         let leaveRequest = StudentLeaveRequest(startedDate: leaveViewModel.startDate.toRequestDateStringFormat(), endedDate: leaveViewModel.endDate.toRequestDateStringFormat(), reason: leaveViewModel.briefReason)
                                         leaveViewModel.updateLeaveRequest(leaveId: leaveId, shiftType: leaveViewModel.shiftType, leaveRequest: leaveRequest)
                                         dismiss()
@@ -196,76 +197,76 @@ struct LeaveDetailRequestView: View {
                             .font(.headline)
                             .foregroundStyle(.black)
                     }
-                    
-                    if(status == .pending){
-                        ToolbarItem(placement: .navigationBarTrailing) {
-                            VStack{
-                                Button(action: {
-                                    showPicker.toggle()
-                                }) {
-                                    Image(systemName: "ellipsis")
-                                        .font(.system(size: 18))
-                                        .foregroundStyle(.black)
-                                        .padding(8)
-                                        .background(.clear)
-                                        .rotationEffect(Angle.degrees(90))
-                                        .background(Color.clear)
-                                }
-                            }
-                            .popover(isPresented: $showPicker, attachmentAnchor: .point(.bottom)) {
-                                VStack(spacing: 15) {
-                                    Button(action:{
-                                        isEdit.toggle()
-                                        isDelete = false
-                                        showPicker = false
-                                    }){
-                                        HStack{
-                                            Image(systemName: "pencil.and.list.clipboard")
-                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                                .foregroundStyle(.prime)
-                                            Text(languageManager.localizedString(forKey: "Edit"))
-                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                                .foregroundStyle(.blac)
-                                            Spacer()
-                                        }
-                                    }
-                                    Button(action:{
-                                        leaveViewModel.deleteLeaveRequestById(leaveId: leaveId)
-                                        isEdit = false
-                                        isDelete = true
-                                        showPicker = false
-                                        dismiss()
-                                    }){
-                                        HStack{
-                                            Image(systemName: "trash")
-                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                                .foregroundStyle(.error)
-                                            Text(languageManager.localizedString(forKey: "Delete"))
-                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                                .foregroundStyle(.blac)
-                                            Spacer()
-                                        }
+                    if(!isNotification){
+                        if(status == .pending){
+                            ToolbarItem(placement: .navigationBarTrailing) {
+                                VStack{
+                                    Button(action: {
+                                        showPicker.toggle()
+                                    }) {
+                                        Image(systemName: "ellipsis")
+                                            .font(.system(size: 18))
+                                            .foregroundStyle(.black)
+                                            .padding(8)
+                                            .background(.clear)
+                                            .rotationEffect(Angle.degrees(90))
+                                            .background(Color.clear)
                                     }
                                 }
-                                .padding(.leading, 20)
-                                .padding()
-                                .frame(minWidth: 180)
-                                .presentationCompactAdaptation(.popover)
+                                .popover(isPresented: $showPicker, attachmentAnchor: .point(.bottom)) {
+                                    VStack(spacing: 15) {
+                                        Button(action:{
+                                            isEdit.toggle()
+                                            isDelete = false
+                                            showPicker = false
+                                        }){
+                                            HStack{
+                                                Image(systemName: "pencil.and.list.clipboard")
+                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                    .foregroundStyle(.prime)
+                                                Text(languageManager.localizedString(forKey: "Edit"))
+                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                    .foregroundStyle(.blac)
+                                                Spacer()
+                                            }
+                                        }
+                                        Button(action:{
+                                            leaveViewModel.deleteLeaveRequestById(leaveId: leaveId)
+                                            isEdit = false
+                                            isDelete = true
+                                            showPicker = false
+                                            dismiss()
+                                        }){
+                                            HStack{
+                                                Image(systemName: "trash")
+                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                    .foregroundStyle(.error)
+                                                Text(languageManager.localizedString(forKey: "Delete"))
+                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                    .foregroundStyle(.blac)
+                                                Spacer()
+                                            }
+                                        }
+                                    }
+                                    .padding(.leading, 20)
+                                    .padding()
+                                    .frame(minWidth: 180)
+                                    .presentationCompactAdaptation(.popover)
+                                }
                             }
                         }
+                        
                     }
-                    
                 }
             }
+            .nativeAlert(alert: $alert.alert)
             .onTapGesture {
                 hideKeyboard()
             }
             .onAppear{
                 leaveViewModel.getLeaveRequestById(leaveId: leaveId)
             }
-            .task {
-                await adminProfileViewModel.loadAdminProfile()
-            }
+           
         }
         
     }

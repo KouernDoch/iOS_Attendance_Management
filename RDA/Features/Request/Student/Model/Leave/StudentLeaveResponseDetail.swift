@@ -35,7 +35,7 @@ struct StudentLeaveDetailPayload: Codable {
 struct StudentAppUser: Codable {
     let userID, fullName, email, className: String
     let userInfo: StudentUserInfo
-    let createdAt, updatedAt: String
+    let createdAt, updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case userID = "userId"

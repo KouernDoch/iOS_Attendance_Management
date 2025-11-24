@@ -25,7 +25,7 @@ struct StaffPermissionRequestView: View {
     @State private var isSelectedTime: Bool = false
     
     @ObservedObject var permissionViewModel: StaffPermissionViewModel
-    
+    @StateObject private var alert = NativeAlertManager.shared
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     var timeLabel: String {
         switch permissionViewModel.category {
@@ -127,7 +127,8 @@ struct StaffPermissionRequestView: View {
                     CustomSubmitRequestButton(
                         iconUrl: "paperplane.fill",
                         title: "Submit Request",
-                        isFormValid: permissionViewModel.isFormValid()
+                        isFormValid: permissionViewModel.isFormValid(),
+                        isLoading: permissionViewModel.isPostSuccess
                     ) {
                         let permissionRequest = StaffPermissionRequest(
                             requestDate: permissionViewModel.selectedDate.toYMD(),
@@ -140,9 +141,10 @@ struct StaffPermissionRequestView: View {
                             shiftType: permissionViewModel.shiftType,
                             permissionRequest: permissionRequest
                         )
-                        dismiss()
+                        //dismiss()
                     }
                 }
+                .nativeAlert(alert: $alert.alert)
                 .padding(.top, -15)
                 .padding()
                 .toolbarBackground(.visible, for: .navigationBar)
@@ -158,8 +160,7 @@ struct StaffPermissionRequestView: View {
                         }
                     }
                 }
-                .onAppear{
-                }
+              
             }
             .onTapGesture {
                 hideKeyboard()

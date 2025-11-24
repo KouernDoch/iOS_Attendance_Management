@@ -27,7 +27,7 @@ struct StudentLeaveitem: Codable {
     let reason: String
     let statusType: Status
     let createdAt: String?
-    let updatedAt: String
+    let updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case leaveID = "leaveId"

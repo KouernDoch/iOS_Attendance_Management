@@ -39,6 +39,16 @@ enum APIEndpoints {
     static func getAllRule(role: String)-> String{
         return "\(baseURL)/rule?page=1&size=10&direction=ASC&ruleOf=\(role)"
     }
+    static func createRule(ruleFor: String)-> String{
+        return "\(baseURL)/admin/rule?ruleFor=\(ruleFor)"
+    }
+    static func createCenter() -> String{
+        return "\(baseURL)/center"
+    }
+    
+    static func getSchedule()-> String{
+        return "\(baseURL)/standby-instructor/overtime/21-11-2025?page=1&size=10&direction=ASC"
+    }
 
     // notification end-point
     static func notification(page: Int)-> String{
@@ -66,13 +76,26 @@ enum APIEndpoints {
     static func updateNotificationStatusAll() -> String {
         return "\(baseURL)/notification/read-all"
     }
+    // notification end-point admin
+    static func adminNotification(page: Int)-> String{
+        return "\(baseURL)/admin/notification?filter=ALL&page=\(page)&size=10"
+    }
+    static func adminLeaveNotification(page: Int)-> String{
+        return "\(baseURL)/admin/notification?filter=LEAVE&page=\(page)&size=10"
+    }
+    static func adminPermissionNotification(page: Int)-> String{
+        return "\(baseURL)/admin/notification?filter=PERMISSION&page=\(page)&size=10"
+    }
+    static func adminOvertimeNotification(page: Int)-> String{
+        return "\(baseURL)/admin/notification?filter=OVERTIME&page=\(page)&size=10"
+    }
 
     // home screen student
     static var attendanceStatistics: String{
         return "\(baseURL)/auths/user-info"
     }
     static var StandbyInstructor: String{
-        return "\(baseURL)/standby-instructor/overtime/month?month=11&year=2025&page=1&size=30&direction=ASC"
+        return "\(baseURL)/standby-instructor/overtime/month?month=11&year=2025&page=1&size=10&direction=ASC"
     }
     static var StandbyInstructorByID: String{
         return "\(baseURL)/standby-instructor"
@@ -95,5 +118,8 @@ enum APIEndpoints {
 //     homescreen admin
     static func totayRequestPermission(page: Int, size: Int)-> String {
         return "\(baseURL)/admin/permission/today-permission?page=\(page)&size=\(size)"
+    }
+    static func getAllClass()-> String {
+        return "\(baseURL)/class"
     }
 }

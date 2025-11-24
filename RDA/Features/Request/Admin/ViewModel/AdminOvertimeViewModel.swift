@@ -3,10 +3,10 @@ import Combine
 class AdminOvertimeViewModel: ObservableObject {
     
     @Published var overtimeResponse: AdminOvertimeResponse?
-    @Published var overtimeResponseList: [AdminOTPayload] = []
-    @Published var overtimeStaffResponseList: [AdminOTPayload] = []
+    @Published var overtimeResponseList: [AdminOTItemPayload] = []
+    @Published var overtimeStaffResponseList: [AdminOTItemPayload] = []
     
-    @Published var overtimeDetailResponse: AdminOTPayload?
+    @Published var overtimeDetailResponse: AdminOTItemPayload?
     
     @Published var errorMessage: String?
     @Published var isLoading: Bool = false
@@ -23,15 +23,17 @@ class AdminOvertimeViewModel: ObservableObject {
             .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
-                    print("❌ Error fetching permissions: \(error)")
+                    print("❌ Error fetching Overtime admin: \(error)")
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] overtimeResponse in
                 guard let self = self else { return }
-                print("✅ Successfully fetched Oveartime Request\(overtimeResponse.payload.count) items")
+                
                 
                 self.overtimeResponse = overtimeResponse
-                self.overtimeResponseList = overtimeResponse.payload
+               
+                self.overtimeResponseList = overtimeResponse.payload.items
+                
                 isLoading = false
             })
             .store(in: &cancellables)
@@ -61,15 +63,16 @@ class AdminOvertimeViewModel: ObservableObject {
             guard let self = self else { return }
             self.isLoading = false
             if case let .failure(error) = completion {
-                print("❌ Error fetching overtime: \(error)")
+                print("❌ Error fetching overtime Staff: \(error)")
                 self.errorMessage = error.localizedDescription
             }
         }, receiveValue: { [weak self] overtimeResponse in
             guard let self = self else { return }
-            print("✅ Successfully fetched Overtime Requests: items")
             
             //self.overtimeResponse = overtimeResponse
+            
             self.overtimeStaffResponseList = overtimeResponse.payload.items
+           
             self.isLoading = false
         })
         .store(in: &cancellables)
@@ -102,7 +105,7 @@ class AdminOvertimeViewModel: ObservableObject {
             .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
-                    print("❌ Error fetching permissions: \(error)")
+                    print("❌ Error fetching Overtime: \(error)")
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] overtimeResponse in
@@ -110,6 +113,7 @@ class AdminOvertimeViewModel: ObservableObject {
                 
                 self?.overtimeDetailResponse = overtimeResponse.payload
                 print("Successfully update status \(overtimeResponse.message)")
+                NativeAlertManager.shared.showSuccess(title: "Success", message: "\(overtimeResponse.message)")
                 if(overtimeResponse.status == "OK"){
                     self?.isUpdateStatusSuccess = true
                 }
@@ -125,7 +129,7 @@ class AdminOvertimeViewModel: ObservableObject {
             .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
-                    print("❌ Error fetching permissions: \(error)")
+                    print("❌ Error fetching Overtime: \(error)")
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] overtimeResponse in

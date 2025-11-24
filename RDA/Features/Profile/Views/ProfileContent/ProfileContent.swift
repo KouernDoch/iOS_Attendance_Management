@@ -1,6 +1,6 @@
 import SwiftUI
 struct ProfileContent: View {
-    @ObservedObject var adminProfileViewModel: ProfileAdminViewModel
+    @EnvironmentObject var adminProfileViewModel: ProfileAdminViewModel
     var role: UserRoles
     var body: some View {
         VStack(alignment: .leading) {
@@ -18,6 +18,7 @@ struct ProfileContent: View {
                         email: user!.email ?? "",
                         user: adminProfileViewModel.user?.userInfo
                     )
+                    .environmentObject(adminProfileViewModel)
                 }
                 .padding()
                 .background(Color.whi)

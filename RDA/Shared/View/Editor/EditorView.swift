@@ -6,51 +6,59 @@ import UIKit
 struct EditorView: View {
     @State var selectedItem: PhotosPickerItem?
     @State var selectImage: UIImage?
-    var imageUrl: String
+    var imageUrl: String?
     @State var choosingPhoto: Bool = false
     @StateObject var updateProfileViewModel: UploadFileImageViewModel = UploadFileImageViewModel()
-    @StateObject var profileViewModel = ProfileAdminViewModel()
+    @EnvironmentObject var profileViewModel: ProfileAdminViewModel
     
     @State private var showingCamera: Bool = false
     @State private var isSeePicture: Bool = false
+    
+    @State private var imageToCrop: UIImage?
+    @State private var showCropView: Bool = false
+    
     var body: some View {
         VStack{
-                if let selectImage = selectImage{
-                    ZStack{
-                        Image(uiImage: selectImage)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: 65, height: 65)
-                            .overlay{
-                                RoundedRectangle(cornerRadius: 100)
-                                    .stroke(Color.white, lineWidth: 2)
-                            }
-                            .clipShape(RoundedRectangle(cornerRadius: 100))
-                        VStack{
-                            Image(systemName: "camera")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 12, height: 12)
-                                .foregroundStyle(Color.black)
-                                .onTapGesture {
-                                    choosingPhoto = true
-                                }
+            if updateProfileViewModel.isLoading {
+                SkeletonView(shape: Circle())
+                    .frame(width: 65, height: 65)
+            }else if let selectImage = selectImage{
+                ZStack{
+                    Image(uiImage: selectImage)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 65, height: 65)
+                        .overlay{
+                            RoundedRectangle(cornerRadius: 100)
+                                .stroke(Color.white, lineWidth: 2)
                         }
-                        .padding(5)
-                        .background(Color.white)
-                        .cornerRadius(100)
-                        .offset(x: 22, y: 22)
+                        .clipShape(RoundedRectangle(cornerRadius: 100))
+                    VStack{
+                        Image(systemName: "camera")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 12, height: 12)
+                            .foregroundStyle(Color.black)
+                            .onTapGesture {
+                                choosingPhoto = true
+                            }
                     }
-                }else{
-                    UserProfile(imageUrl: imageUrl, choosingPhoto: $choosingPhoto)
+                    .padding(5)
+                    .background(Color.white)
+                    .cornerRadius(100)
+                    .offset(x: 22, y: 22)
                 }
+            }else{
+                UserProfile(imageUrl: imageUrl ?? "", choosingPhoto: $choosingPhoto)
+            }
         }
         .onTapGesture {
             isSeePicture.toggle()
         }
         .shadow(radius: 2)
         .fullScreenCover(isPresented: $isSeePicture){
-            PreviewProfilePicture(imageURL: imageUrl, updateProfileViewModel: updateProfileViewModel)
+            PreviewProfilePicture(imageURL: imageUrl ?? "")
+                .environmentObject(updateProfileViewModel)
         }
         .sheet(isPresented: $choosingPhoto){
             VStack(alignment: .leading, spacing: 16){
@@ -58,10 +66,8 @@ struct EditorView: View {
                     showingCamera = true
                 }
                 .fullScreenCover(isPresented: $showingCamera, content: {
-                    CameraView(image: $selectImage)
-                        .onDisappear {
-                            choosingPhoto = false
-                        }
+                    CameraView(image: $imageToCrop)
+                        .environmentObject(updateProfileViewModel)
                         .ignoresSafeArea(.all)
                 })
                 PhotosPicker(selection: $selectedItem, matching: .images, photoLibrary: .shared()){
@@ -76,11 +82,34 @@ struct EditorView: View {
             }
             .padding()
             .padding(.top, 8)
-//            .presentationDetents([.medium]
             .presentationCornerRadius(24)
             .presentationDetents([.fraction(0.3), .medium])
             .presentationDragIndicator(.visible)
             Spacer()
+        }
+        .fullScreenCover(isPresented: $showCropView) {
+            if let image = imageToCrop {
+                ImageCropView(
+                    image: image,
+                    onCrop: { croppedImage in
+                        selectImage = croppedImage
+                        imageToCrop = nil
+                        showCropView = false
+                        
+                        Task {
+                            await updateProfileViewModel.uploadProfileImage(croppedImage)
+                            profileViewModel.hasLoad = false
+                            if let errorMessage = updateProfileViewModel.errorMessage {
+                                print("error: \(errorMessage)")
+                            }
+                        }
+                    },
+                    onCancel: {
+                        imageToCrop = nil
+                        showCropView = false
+                    }
+                )
+            }
         }
         .onChange(of: selectedItem) { previous, current in
             guard let newItem = current else { return }
@@ -88,21 +117,237 @@ struct EditorView: View {
                 if let data = try? await newItem.loadTransferable(type: Data.self),
                    let image = UIImage(data: data) {
                     await MainActor.run {
-                        selectImage = image
+                        imageToCrop = image
                         selectedItem = nil
                         choosingPhoto = false
-                    }
-                    await updateProfileViewModel.uploadProfileImage(image)
-                    if let errorMessage = updateProfileViewModel.errorMessage{
-                        print("erorr: \(errorMessage)")
+                        showCropView = true
                     }
                 }
             }
-            
+        }
+        .onChange(of: imageToCrop) { oldValue, newValue in
+            print("imageToCrop changed: \(newValue != nil ? "Has image" : "No image")")
+            if newValue != nil && !showingCamera {
+                choosingPhoto = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    showCropView = true
+                    print("Showing crop view")
+                }
+            }
+        }
+        .onChange(of: showingCamera) { oldValue, newValue in
+            print("🔄 showingCamera changed: \(oldValue) -> \(newValue)")
+            if !newValue && imageToCrop != nil {
+                print("⏰ Camera closed with image, waiting to show crop...")
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    print("Now showing crop view")
+                    showCropView = true
+                }
+            }
         }
     }
 }
 
+struct ImageCropView: View {
+    let image: UIImage
+    let onCrop: (UIImage) -> Void
+    let onCancel: () -> Void
+    
+    @State private var scale: CGFloat = 1.0
+    @State private var lastScale: CGFloat = 1.0
+    @State private var offset: CGSize = .zero
+    @State private var lastOffset: CGSize = .zero
+    
+    private let minScale: CGFloat = 1.0
+    private let maxScale: CGFloat = 3.0
+    
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            
+            VStack(spacing: 0) {
+                // Header
+                HStack {
+                    Button(action: onCancel) {
+                        Text("Cancel")
+                            .foregroundColor(.white)
+                            .padding()
+                    }
+                    
+                    Spacer()
+                    
+                    Text("Move and Scale")
+                        .foregroundColor(.white)
+                        .font(.headline)
+                    
+                    Spacer()
+                    
+                    Button(action: cropImage) {
+                        Text("Done")
+                            .foregroundColor(.blue)
+                            .fontWeight(.semibold)
+                            .padding()
+                    }
+                }
+                .frame(height: 50)
+                .background(Color.black)
+                .zIndex(10)
+                
+                Spacer()
+                
+                // Crop Area
+                GeometryReader { geometry in
+                    let size = geometry.size
+                    let cropSize = min(size.width, size.height) * 0.75
+                    
+                    ZStack {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFit()
+                            .scaleEffect(scale)
+                            .offset(offset)
+                            .frame(width: size.width, height: size.height)
+                            .clipped()
+                        
+                        ZStack {
+                            Rectangle()
+                                .fill(Color.black.opacity(0.5))
+                                .frame(width: size.width, height: size.height)
+                            
+                            Circle()
+                                .frame(width: cropSize, height: cropSize)
+                                .blendMode(.destinationOut)
+                        }
+                        .compositingGroup()
+                        .allowsHitTesting(false)
+                        
+                        Circle()
+                            .stroke(Color.white, lineWidth: 2)
+                            .frame(width: cropSize, height: cropSize)
+                            .allowsHitTesting(false)
+                    
+                        Circle()
+                            .stroke(Color.white.opacity(0.3), lineWidth: 1)
+                            .frame(width: cropSize * 0.66, height: cropSize * 0.66)
+                            .allowsHitTesting(false)
+                        
+                        Circle()
+                            .stroke(Color.white.opacity(0.3), lineWidth: 1)
+                            .frame(width: cropSize * 0.33, height: cropSize * 0.33)
+                            .allowsHitTesting(false)
+                    }
+                    .frame(width: size.width, height: size.height)
+                    .clipped()
+                    .gesture(
+                        MagnificationGesture()
+                            .onChanged { value in
+                                let delta = value / lastScale
+                                lastScale = value
+                                scale = min(max(scale * delta, minScale), maxScale)
+                            }
+                            .onEnded { _ in
+                                lastScale = 1.0
+                            }
+                    )
+                    .simultaneousGesture(
+                        DragGesture()
+                            .onChanged { value in
+                                offset = CGSize(
+                                    width: lastOffset.width + value.translation.width,
+                                    height: lastOffset.height + value.translation.height
+                                )
+                            }
+                            .onEnded { _ in
+                                lastOffset = offset
+                            }
+                    )
+                }
+                .frame(maxHeight: .infinity)
+                
+                Spacer()
+                
+                VStack(spacing: 20) {
+                    HStack {
+                        Text("Zoom")
+                            .foregroundColor(.white)
+                            .font(.subheadline)
+                        Slider(value: $scale, in: minScale...maxScale)
+                            .accentColor(.blue)
+                    }
+                    .padding(.horizontal, 30)
+                    
+                    HStack(spacing: 30) {
+                        Button(action: resetTransform) {
+                            VStack(spacing: 4) {
+                                Image(systemName: "arrow.counterclockwise")
+                                    .font(.system(size: 20))
+                                Text("Reset")
+                                    .font(.caption2)
+                            }
+                            .foregroundColor(.white)
+                            .frame(width: 60, height: 60)
+                            .background(Color.white.opacity(0.2))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
+                        
+                        Button(action: { withAnimation { scale = min(scale + 0.2, maxScale) } }) {
+                            Image(systemName: "plus.magnifyingglass")
+                                .font(.system(size: 24))
+                                .foregroundColor(.white)
+                                .frame(width: 60, height: 60)
+                                .background(Color.white.opacity(0.2))
+                                .clipShape(Circle())
+                        }
+                        
+                        Button(action: { withAnimation { scale = max(scale - 0.2, minScale) } }) {
+                            Image(systemName: "minus.magnifyingglass")
+                                .font(.system(size: 24))
+                                .foregroundColor(.white)
+                                .frame(width: 60, height: 60)
+                                .background(Color.white.opacity(0.2))
+                                .clipShape(Circle())
+                        }
+                    }
+                }
+                .padding(.bottom, 40)
+                .background(Color.black)
+                .zIndex(10)
+            }
+        }
+    }
+    
+    private func resetTransform() {
+        withAnimation(.spring(response: 0.3)) {
+            scale = 1.0
+            offset = .zero
+            lastOffset = .zero
+        }
+    }
+    
+    private func cropImage() {
+        let imageSize = image.size
+        let screenSize = UIScreen.main.bounds.size
+        
+        let cropDiameter = min(screenSize.width, screenSize.height) * 0.75
+        let scaleFactor = imageSize.width / screenSize.width
+        let scaledCropDiameter = cropDiameter * scaleFactor / scale
+        
+        let centerX = imageSize.width / 2 - (offset.width * scaleFactor / scale)
+        let centerY = imageSize.height / 2 - (offset.height * scaleFactor / scale)
+        
+        let x = max(0, centerX - scaledCropDiameter / 2)
+        let y = max(0, centerY - scaledCropDiameter / 2)
+        let width = min(scaledCropDiameter, imageSize.width - x)
+        let height = min(scaledCropDiameter, imageSize.height - y)
+        
+        let cropRect = CGRect(x: x, y: y, width: width, height: height)
+        
+        if let cgImage = image.cgImage?.cropping(to: cropRect) {
+            let croppedImage = UIImage(cgImage: cgImage, scale: image.scale, orientation: image.imageOrientation)
+            onCrop(croppedImage)
+        }
+    }
+}
 
 struct PreviewProfilePicture: View {
     @Environment(\.dismiss) var dismiss
@@ -117,7 +362,7 @@ struct PreviewProfilePicture: View {
     private let minScale: CGFloat = 1.0
     private let maxScale: CGFloat = 4.0
     
-    @ObservedObject  var updateProfileViewModel: UploadFileImageViewModel
+    @EnvironmentObject var updateProfileViewModel: UploadFileImageViewModel
     
     var body: some View {
         VStack{
@@ -139,7 +384,6 @@ struct PreviewProfilePicture: View {
             .animation(.easeInOut(duration: 0.2), value: scale)
             
             Spacer()
-
             
             HStack{
                 KFImageView(
@@ -222,7 +466,7 @@ struct PreviewProfilePicture: View {
 }
 
 struct CameraView: UIViewControllerRepresentable {
-    @StateObject var updateProfileViewModel: UploadFileImageViewModel = UploadFileImageViewModel()
+    @EnvironmentObject var updateProfileViewModel: UploadFileImageViewModel
     @Binding var image: UIImage?
     @Environment(\.presentationMode) var presentationMode
 
@@ -230,11 +474,12 @@ struct CameraView: UIViewControllerRepresentable {
         let picker = UIImagePickerController()
         picker.delegate = context.coordinator
         picker.sourceType = .camera
+        picker.allowsEditing = false
+        picker.cameraCaptureMode = .photo
         return picker
     }
 
     func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {
-        // Nothing to update here
     }
 
     func makeCoordinator() -> Coordinator {
@@ -249,16 +494,21 @@ struct CameraView: UIViewControllerRepresentable {
         }
 
         func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+            print("📸 Camera captured image")
             if let image = info[.originalImage] as? UIImage {
-                parent.image = image
-                Task {
-                    await parent.updateProfileViewModel.uploadProfileImage(image)
+                print("Image found: \(image.size)")
+                DispatchQueue.main.async {
+                    self.parent.image = image
+                    print("Image set to binding")
                 }
+            } else {
+                print("No image found in info")
             }
             parent.presentationMode.wrappedValue.dismiss()
         }
 
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+            print("Camera cancelled")
             parent.presentationMode.wrappedValue.dismiss()
         }
     }

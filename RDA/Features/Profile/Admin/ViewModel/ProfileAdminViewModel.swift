@@ -6,7 +6,17 @@ class ProfileAdminViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var isLoading = false
     
+    @Published var hasLoad: Bool = false
+    
     private var loadTask: Task<Void, Never>?
+    
+    func fethcLoadProfile() async{
+        guard !hasLoad else {
+            return
+        }
+        hasLoad = true
+        await loadAdminProfile()
+    }
     
     func loadAdminProfile() async {
         loadTask?.cancel()
