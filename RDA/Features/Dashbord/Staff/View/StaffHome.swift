@@ -130,6 +130,7 @@ struct StaffHome: View {
                             Text(languageManager.localizedString(forKey: "extra_activity"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
+                            
                             ExtraActivityCardView(
                                 geo: geo,
                                 id: "",
@@ -173,6 +174,7 @@ struct StaffHome: View {
                 }
                 .task {
                     await staffStatisticViewModel.fetchStaffStatistic()
+                    await standByInstructorViewModel.fetchStandByInstructor()
                 }
                 
                 if showSuccessMessage {
@@ -198,8 +200,6 @@ struct StaffHome: View {
             .refreshable{
                 await standByInstructorViewModel.fetchStandByInstructor()
                 await staffStatisticViewModel.fetchStaffStatistic()
-                await checkinCheckoutViewModel.checkin()
-                await checkinCheckoutViewModel.checkout()
                 await checkinCheckoutViewModel.getAttendanceToday()
             }
 //            .onChange(of: currentAction){

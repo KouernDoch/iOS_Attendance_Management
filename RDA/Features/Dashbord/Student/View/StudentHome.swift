@@ -128,8 +128,6 @@ struct StudentHome: View {
             .refreshable{
                 await standByInstructorViewModel.fetchStandByInstructor()
                 await studentStatisticViewModel.fetchStudentStatistic()
-                await checkinCheckoutViewModel.checkin()
-                await checkinCheckoutViewModel.checkout()
                 await checkinCheckoutViewModel.getAttendanceToday()
             }
         }

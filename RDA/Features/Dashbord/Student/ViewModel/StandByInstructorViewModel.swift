@@ -17,6 +17,11 @@ class StandByInstructorViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
     
+    let month = Calendar.current.component(.month, from: Date())
+    let year = Calendar.current.component(.year, from: Date())
+    let page = 1
+    var size = 40
+    
     private var loadTask: Task<Void, Never>?
     
 //    func fetchStandByInstructor() async {
@@ -51,7 +56,7 @@ class StandByInstructorViewModel: ObservableObject {
             isLoading = true
             do{
                 isLoading = true
-                let response = try await DashboardService.shared.getStandByInstructor()
+                let response = try await DashboardService.shared.getStandByInstructor(month: month, year: year, page: page, size: size)
                 standByInstructor = response
                 
                 guard !Task.isCancelled else {
@@ -61,7 +66,23 @@ class StandByInstructorViewModel: ObservableObject {
 
                 if response.status == "OK" {
                     standbyInstructorResponsePayload = response.payload
+                    
                     standbyInstructorItem = response.payload.items
+//                    let today = Calendar.current.startOfDay(for: Date())
+//                    let dateFormatter = DateFormatter()
+//                    dateFormatter.dateFormat = "dd-MM-yyyy"  // match your API format
+                    
+//                    standbyInstructorItem = response.payload.items.filter { item in
+//                        if let dutyDate = dateFormatter.date(from: item.dutyDate) {
+////                            print("Testtttt : \(response.payload.items.map {$0.dutyDate})")
+//                            let dutyDateStart = Calendar.current.startOfDay(for: dutyDate)
+//                            
+//                            print("Duty Dateeeeee: \(item.dutyDate) -> \(dutyDateStart), Today: \(today), Include: \(dutyDateStart >= today)")
+//
+//                            return dutyDateStart >= today
+//                        }
+//                        return false
+//                    }
                     
                     isLoading = false
                 }
@@ -74,7 +95,6 @@ class StandByInstructorViewModel: ObservableObject {
                 errorMessage = error.localizedDescription
                 isLoading = false
             }
-            isLoading = false
         }
         await loadTask?.value
     }
