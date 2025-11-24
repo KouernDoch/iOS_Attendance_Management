@@ -43,17 +43,6 @@ struct ProfileStaffView: View{
                     }
                     .padding(.horizontal)
                 }
-                if authViewModel.isLoading{
-                    ProgressView {
-                        HStack{
-                            Image(systemName: "figure.run")
-                            Text("Please wait..")
-                        }
-                        .foregroundStyle(Color.prime)
-                    }
-                    .controlSize(.regular)
-                    .tint(Color.prime)
-                }
             }
             .task {
                 if !profileViewModel.hasLoad{
@@ -66,6 +55,11 @@ struct ProfileStaffView: View{
                 await policyViewModel.getAllRule(role: "STAFF")
             }
             .scrollIndicators(.hidden)
+            .overlay{
+                if authViewModel.isLoading{
+                    ProgressView("Logout...")
+                }
+            }
         }
         .navigationTitle(languageManager.localizedString(forKey: "profile"))
     }

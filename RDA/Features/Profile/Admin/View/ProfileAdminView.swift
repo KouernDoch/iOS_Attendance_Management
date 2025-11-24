@@ -40,15 +40,10 @@ struct ProfileAdminView: View{
                 .refreshable {
                     await adminProfileViewModel.loadAdminProfile()
                 }
-                if authViewModel.isLoading{
-                    ProgressView {
-                                HStack{
-                                    Image(systemName: "figure.run")
-                                    Text("Please wait..")
-                                }
+                .overlay{
+                    if authViewModel.isLoading{
+                        ProgressView("Logout...")
                     }
-                    .controlSize(.regular)
-                    .tint(Color.prime)
                 }
             }
         }

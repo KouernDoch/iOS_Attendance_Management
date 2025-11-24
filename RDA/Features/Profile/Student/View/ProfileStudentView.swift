@@ -41,18 +41,6 @@ struct ProfileStudentView: View{
                     }
                     .padding(.horizontal)
                 }
-                if authViewModel.isLoading{
-                    ProgressView {
-                        HStack{
-                            Image(systemName: "figure.run")
-                            Text("Please wait..")
-                        }
-                        .foregroundStyle(Color.prime)
-                    }
-                    .controlSize(.regular)
-                    .tint(Color.prime)
-                }
-                
             }
             .scrollIndicators(.hidden)
             .task {
@@ -64,6 +52,11 @@ struct ProfileStudentView: View{
             .refreshable {
                 await profileViewModel.loadAdminProfile()
                 await policyViewModel.getAllRule(role: "STUDENT")
+            }
+            .overlay{
+                if authViewModel.isLoading{
+                    ProgressView("Logout...")
+                }
             }
         }
         .navigationTitle(languageManager.localizedString(forKey:  "profile"))
