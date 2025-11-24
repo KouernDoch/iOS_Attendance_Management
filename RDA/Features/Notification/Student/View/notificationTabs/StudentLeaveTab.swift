@@ -4,85 +4,81 @@ struct StudentLeaveTab: View {
     @Binding var notifications: [StudentNotificationModel]
     @Binding var leaveNoticBadge: Int?
     @ObservedObject var viewModel: StudentNotificationViewModel
-    @State private var selectedNotification: StudentNotificationModel?
+    @Binding var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
-    @StateObject var leaveViewModel = LeaveRequestViewModel()
     
     var body: some View {
-        if notifications.isEmpty {
-            ScrollView {
-                VStack {
-                    Spacer(minLength: 150)
-                    NoneNotification()
-                    Spacer()
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .refreshable {
-                await viewModel.fetchAll()
-            }
-        } else {
-            ScrollView(.vertical, showsIndicators: false) {
-                VStack {
-                    ForEach(
-                        Array(notifications.enumerated()),
-                        id: \.element.notificationID
-                    ) { index, notification in
-                        Button {
-                            Task {
-                                await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
-                            }
-                            selectedNotification = notification
-                        } label: {
-                            NotificationCard(
-                                description: notification.message,
-                                userName: notification.sender.userName,
-                                userProfile: notification.sender.imageURL ?? "",
-                                timeStemp: notification.createdAt,
-                                isRead: notification.isRead
-                            )
+        contentView
+    }
+    
+    @ViewBuilder
+    private var contentView: some View {
+                if notifications.isEmpty {
+                    ScrollView {
+                        VStack {
+                            Spacer(minLength: 150)
+                            NoneNotification()
+                            Spacer()
                         }
+                        .frame(maxWidth: .infinity)
                     }
-                    // See More button
-                    if viewModel.hasMoreMyRequest {
-                        Button {
-                            Task {
-                                await viewModel.loadMoreMyRequest()
-                            }
-                        } label: {
-                            HStack {
-                                if viewModel.isLoadingMore {
-                                    ProgressView()
-                                        .progressViewStyle(
-                                            CircularProgressViewStyle()
-                                        )
-                                        .scaleEffect(0.8)
+                    .refreshable {
+                        await viewModel.fetchAll()
+                    }
+                } else {
+                    ScrollView(.vertical, showsIndicators: false) {
+                        VStack {
+                            ForEach(
+                                Array(notifications.enumerated()),
+                                id: \.element.notificationID
+                            ) { index, notification in
+                                Button {
+                                    Task {
+                                        await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
+                                    }
+                                    selectedNotification = notification
+                                } label: {
+                                    NotificationCard(
+                                        description: notification.message,
+                                        userName: notification.sender.userName,
+                                        userProfile: notification.sender.imageURL ?? "",
+                                        timeStemp: notification.createdAt,
+                                        isRead: notification.isRead
+                                    )
                                 }
-                                Text(
-                                    viewModel.isLoadingMore
-                                        ? "Loading..." : "See More"
-                                )
-                                .font(.system(size: 16, weight: .medium))
-                                .foregroundColor(.blue)
                             }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
+                            // See More button
+                            if viewModel.hasMoreMyRequest {
+                                Button {
+                                    Task {
+                                        await viewModel.loadMoreMyRequest()
+                                    }
+                                } label: {
+                                    HStack {
+                                        if viewModel.isLoadingMore {
+                                            ProgressView()
+                                                .progressViewStyle(
+                                                    CircularProgressViewStyle()
+                                                )
+                                                .scaleEffect(0.8)
+                                        }
+                                        Text(
+                                            viewModel.isLoadingMore
+                                            ? "Loading..." : "See More"
+                                        )
+                                        .font(.system(size: 16, weight: .medium))
+                                        .foregroundColor(.blue)
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 16)
+                                }
+                                .disabled(viewModel.isLoadingMore)
+                            }
                         }
-                        .disabled(viewModel.isLoadingMore)
+                    }
+                    .refreshable {
+                        await viewModel.fetchAll()
                     }
                 }
-            }
-            .refreshable {
-                await viewModel.fetchAll()
-            }
-            .navigationDestination(item: $selectedNotification){ notification in
-                LeaveDetailRequestView(
-                    role: UserRoles.student,
-                    leaveId: notification.relatedEntityId,
-                    leaveViewModel: leaveViewModel,
-                    isNotification: true
-                )
             }
         }
-    }
-}

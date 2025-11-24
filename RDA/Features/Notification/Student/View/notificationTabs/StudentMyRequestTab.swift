@@ -4,14 +4,15 @@ struct StudentMyRequestTab: View {
     @Binding var notifications: [StudentNotificationModel]
     @Binding var myReqNoticBadge: Int?
     @ObservedObject var viewModel: StudentNotificationViewModel
-    @State private var selectedNotification: StudentNotificationModel?
+    @Binding var selectedNotification: StudentNotificationModel?
     @State private var userRoles: UserRoles = .student
     
-    @StateObject var leaveViewModel = LeaveRequestViewModel()
-    @StateObject var permissionViewModel = PermissionViewModel()
-    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
-    
     var body: some View {
+        contentView
+    }
+    
+    @ViewBuilder
+    private var contentView: some View {
         if notifications.isEmpty{
             ScrollView {
                 VStack {
@@ -33,7 +34,10 @@ struct StudentMyRequestTab: View {
                     ) { index, notification in
                         Button {
                             Task {
-                                await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
+                                await viewModel
+                                    .updateNotificationStatus(
+                                        notificationID: notification.notificationID
+                                    )
                             }
                             selectedNotification = notification
                         } label: {
@@ -46,7 +50,7 @@ struct StudentMyRequestTab: View {
                             )
                         }
                     }
-                    
+                            
                     // See More button
                     if viewModel.hasMoreMyRequest {
                         Button {
@@ -57,12 +61,16 @@ struct StudentMyRequestTab: View {
                             HStack {
                                 if viewModel.isLoadingMore {
                                     ProgressView()
-                                        .progressViewStyle(CircularProgressViewStyle())
+                                        .progressViewStyle(
+                                            CircularProgressViewStyle()
+                                        )
                                         .scaleEffect(0.8)
                                 }
-                                Text(viewModel.isLoadingMore ? "Loading..." : "See More")
-                                    .font(.system(size: 16, weight: .medium))
-                                    .foregroundColor(.blue)
+                                Text(
+                                    viewModel.isLoadingMore ? "Loading..." : "See More"
+                                )
+                                .font(.system(size: 16, weight: .medium))
+                                .foregroundColor(.blue)
                             }
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
@@ -74,33 +82,7 @@ struct StudentMyRequestTab: View {
             .refreshable {
                 await viewModel.fetchAll()
             }
-            .navigationDestination(item: $selectedNotification) { notification in
-                // datil my request 
-                switch notification.notificationType {
-                case "LEAVE":
-                    LeaveDetailRequestView(
-                        role: UserRoles.student,
-                        leaveId: notification.relatedEntityId,
-                        leaveViewModel: leaveViewModel,
-                        isNotification: true
-                    )
-                case "PERMISSION":
-                    PermissionDetailRequestView(
-                        role: UserRoles.student,
-                        permissionId: notification.relatedEntityId,
-                        permissionViewModel:    permissionViewModel,
-                        isNotification: true
-                    )
-                case "OVERTIME":
-                    OvertimeDetailRequestView(
-                        role: "student",
-                        overtimeId: notification.relatedEntityId,
-                        overtimeViewModel: overtimeViewModel)
-                default:
-                    EmptyView()
-                }
-            }
         }
     }
+            
 }
-

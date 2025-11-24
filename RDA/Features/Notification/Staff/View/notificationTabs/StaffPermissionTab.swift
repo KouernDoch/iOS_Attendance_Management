@@ -4,12 +4,15 @@ struct StaffPermissionTab: View {
     @Binding var notifications: [StaffNotificationModel]
     @Binding var permissionNoticBadge: Int?
     @ObservedObject var viewModel: StaffNotificationViewModel
-    @State private var selectedNotification: StaffNotificationModel?
+    @Binding var selectedNotification: StaffNotificationModel?
     @State private var userRoles: UserRoles = .staff
-    
-    @StateObject var permissionViewModel = PermissionViewModel()
 
     var body: some View {
+        contentView
+    }
+    
+    @ViewBuilder
+    private var contentView: some View {
         if notifications.isEmpty{
             ScrollView {
                 VStack {
@@ -71,16 +74,6 @@ struct StaffPermissionTab: View {
             .refreshable {
                 await viewModel.fetchAll()
             }
-            .navigationDestination(item: $selectedNotification) { notification in
-                // Permission detail
-                PermissionDetailRequestView(
-                    role: UserRoles.staff,
-                    permissionId: notification.relatedEntityId,
-                    permissionViewModel: permissionViewModel,
-                    isNotification: true
-                )
-            }
         }
-
     }
 }

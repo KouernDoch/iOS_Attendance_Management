@@ -5,20 +5,20 @@ struct AdminAllTab: View {
     @Binding var allNoticBadge: Int?
     var isLoading: Bool
     @ObservedObject var viewModel: AdminNotificationViewModel
-    @State private var selectedNotification: AdminNotificationModel?
+    @Binding var selectedNotification: AdminNotificationModel?
     @State private var userRoles: UserRoles = .admin
     
-    @StateObject var leaveViewModel = LeaveRequestViewModel()
-    @StateObject var permissionViewModel = PermissionViewModel()
-    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
-    
     var body: some View {
+        contentView
+    }
+    
+    @ViewBuilder
+    private var contentView: some View {
         if isLoading {
             VStack{
                 NotificationSkeletonView()
             }
         } else {
-            if notifications.isEmpty{
                 if notifications.isEmpty {
                     ScrollView {
                         VStack {
@@ -31,7 +31,7 @@ struct AdminAllTab: View {
                     .refreshable {
                         await viewModel.fetchAll()
                     }
-                }else{
+            } else {
                     ScrollView(.vertical){
                         VStack{
                             ForEach(
@@ -80,33 +80,6 @@ struct AdminAllTab: View {
                     }
                     .refreshable {
                         await viewModel.fetchAll()
-                    }
-                    .navigationDestination(item: $selectedNotification) { notification in
-                        switch notification.notificationType {
-                        case "LEAVE":
-                            LeaveDetailRequestView(
-                                role: UserRoles.admin,
-                                leaveId: notification.relatedEntityId ?? "",
-                                leaveViewModel: leaveViewModel,
-                                isNotification: true
-                            )
-                        case "PERMISSION":
-                            PermissionDetailRequestView(
-                                role: UserRoles.admin,
-                                permissionId: notification.relatedEntityId ?? "",
-                                permissionViewModel: permissionViewModel,
-                                isNotification: true
-                            )
-                        case "OVERTIME":
-                            OvertimeDetailRequestView(
-                                role: "admin",
-                                overtimeId: notification.relatedEntityId ?? "",
-                                overtimeViewModel: overtimeViewModel
-                            )
-                        default:
-                            EmptyView()
-                        }
-                    }
                 }
             }
         }

@@ -33,7 +33,7 @@ struct PermissionDetailView : View {
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(geometry: geometry, fullname: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.fullName ?? "", studentClass: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.userInfo.university ?? "", status: adminPermissionViewModel.adminPermissionDetailResponse?.status ?? .pending, imageUrl: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.userInfo.imageURL ?? "")
+                        CustomToolBarProfile(geometry: geometry, fullname: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.fullName ?? "", studentClass: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.className ?? "PVH", status: adminPermissionViewModel.adminPermissionDetailResponse?.status ?? .pending, imageUrl: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.userInfo.imageURL ?? "")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             HStack{

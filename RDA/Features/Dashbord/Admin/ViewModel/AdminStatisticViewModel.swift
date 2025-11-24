@@ -102,6 +102,12 @@ class AdminStatisticViewModel: ObservableObject {
             adminStatisticModelPayload = nil
             do{
                 isLoading = true
+                
+//                var url = APIEndpoints.statistic
+//                
+//                if let classId {
+//                    url += "?classId=\(classId)"
+//                }
                 let response = try await DashboardAdminService.shared.getAdminStatistic()
                 adminStatistic = response
                 

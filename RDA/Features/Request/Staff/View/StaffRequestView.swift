@@ -176,16 +176,16 @@ struct StaffRequestView : View {
                                 .id(tabname)
                                 .id(refreshID)
                                 
-//                                .refreshable {
-//                                    permissionViewModel.refresh()
-//                                }
                                 .onAppear {
                                     if permissionViewModel.permissionResponseList.isEmpty {
                                         permissionViewModel.getRequestPermission(month: "")
                                     }
                                 }
                                 
-                                
+                            }
+                            .refreshable {
+                                await staffOvertimeViewModel.getStaffOvertime()
+                                permissionViewModel.refresh()
                             }
                             .padding(.top, -8)
                             
@@ -214,10 +214,6 @@ struct StaffRequestView : View {
             }
             .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
             
-            .onReceive(leaveViewModel.$leaveRequestListResponse){ newLeaveList in
-                //                leaveViewModel.getAllLeaveRequest()
-                //                refreshID = UUID()
-            }
             .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
                 if newValue {
                     leaveViewModel.getAllLeaveRequest(month: "")
@@ -243,10 +239,6 @@ struct StaffRequestView : View {
             }
             .task {
                 await staffOvertimeViewModel.getStaffOvertime()
-            }
-            .refreshable {
-                await staffOvertimeViewModel.getStaffOvertime()
-                permissionViewModel.refresh()
             }
         }
     }
