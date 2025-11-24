@@ -1,6 +1,6 @@
 // app
 "version_label" = "Version: %@";
-
+"Error" = "Error";
 
 "home" = "Home";
 "attendance" = "Attendance";
@@ -13,7 +13,7 @@
 "done" = "Done";
 
 // Authentication
-"distance_to_school_message" = "Distance to school: %.2f m → %@";
+"distance_to_school_message" = "%1$@ away from school %2$@";
 
 
 // admin header

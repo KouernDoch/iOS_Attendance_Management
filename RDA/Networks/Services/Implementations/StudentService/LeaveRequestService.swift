@@ -41,11 +41,6 @@ class LeaveRequestService {
                     throw URLError(.badServerResponse)
                 }
                 
-                
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
-                
                 return result.data
             }
             .decode(type: StudentLeaveResponse.self, decoder: decoder)

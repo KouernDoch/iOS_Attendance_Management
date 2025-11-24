@@ -29,21 +29,99 @@ class StaffLeaveRequestViewModel: ObservableObject {
     @Published var category: String = ""
     @Published var postResponse : StaffLeaveResponseDetail?
     
+    @Published var isLoadingMore: Bool = false
+    private var currentPage: Int = 1
+    private var pageSize: Int = 1
+    private var totalPages: Int = 1
+    private var canLoadMore: Bool = true
+    private var isCurrentlyLoadingMore: Bool = false
+    
+    
+    
     func getAllLeaveRequest(month: String?) {
+        currentPage = 1
+        canLoadMore = true
+        isCurrentlyLoadingMore = false
+        isLoadingMore = false
+        leaveRequestListResponse = []
+
         isLoading = true
-        service.getAllOwnLeaveRequest(page: 1, size: 10, month: month)
+        errorMessage = nil
+
+        
+        service.getAllOwnLeaveRequest(page: currentPage, size: pageSize, month: month)
             .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
-                    print("❌ Error fetching permissions: \(error)")
+                    print("❌ Error fetching leave requests: \(error)")
                     self?.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] leaveRequestResponse in
+                guard let self = self else { return }
                 print("✅ Successfully fetched leave request items")
-                self?.leaveRequestResponse = leaveRequestResponse
-                self?.leaveRequestListResponse = leaveRequestResponse.payload.items
+                
+                self.leaveRequestResponse = leaveRequestResponse
+                self.leaveRequestListResponse = leaveRequestResponse.payload.items
+                
+                // Update pagination info
+                self.totalPages = leaveRequestResponse.payload.pagination.totalPages
+                self.canLoadMore = self.currentPage < self.totalPages
+                
+                print("📄 Page \(self.currentPage)/\(self.totalPages)")
             })
             .store(in: &cancellables)
+    }
+
+    func loadMoreLeaveRequests(month: String?) {
+        guard canLoadMore, !isCurrentlyLoadingMore, !isLoading else {
+            print("⚠️ Cannot load more: canLoadMore=\(canLoadMore), isCurrentlyLoadingMore=\(isCurrentlyLoadingMore)")
+            return
+        }
+        
+        isCurrentlyLoadingMore = true
+        isLoadingMore = true
+        currentPage += 1
+        
+        print("📥 Loading page \(currentPage)...")
+        
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+            guard let self = self else { return }
+            
+            self.service.getAllOwnLeaveRequest(page: self.currentPage, size: self.pageSize, month: month)
+                .sink(receiveCompletion: { [weak self] completion in
+                    guard let self = self else { return }
+                    self.isLoadingMore = false
+                    self.isCurrentlyLoadingMore = false
+                    
+                    if case let .failure(error) = completion {
+                        print("❌ Error loading more: \(error)")
+                        self.errorMessage = error.localizedDescription
+                        self.currentPage -= 1
+                    }
+                }, receiveValue: { [weak self] leaveRequestResponse in
+                    guard let self = self else { return }
+                    print("✅ Successfully loaded more items")
+                    
+                    self.leaveRequestListResponse.append(contentsOf: leaveRequestResponse.payload.items)
+                    
+                    self.totalPages = leaveRequestResponse.payload.pagination.totalPages
+                    self.canLoadMore = self.currentPage < self.totalPages
+                    
+                    print("📄 Page \(self.currentPage)/\(self.totalPages), Total items: \(self.leaveRequestListResponse.count)")
+                })
+                .store(in: &self.cancellables)
+        }
+    }
+
+   
+    func shouldLoadMore(currentItem item: StaffLeaveitem) -> Bool {
+        guard let lastItem = leaveRequestListResponse.last else { return false }
+        return item.leaveID == lastItem.leaveID && canLoadMore  // Update property name
+    }
+    
+    func refresh() {
+        getAllLeaveRequest(month: "")
     }
     
     func getLeaveRequestById(leaveId: String) {

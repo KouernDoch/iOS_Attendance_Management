@@ -1,6 +1,6 @@
 // App
 "version_label" = "កំណែ: %@";
-
+"error" = "កំហុស";
 
 "home" = "ទំព័រដើម";
 "attendance" = "វត្តមាន";
@@ -12,8 +12,7 @@
 "done" = "រួចរាល់";
 
 // Authentication
-"distance_to_school_message" = "ចម្ងាយពីសាលា៖ %.2f ម៉ែត្រ → %@";
-
+"distance_to_school_message" = "%1$@ ពី​សាលា %2$@";
 // admin header
 "welcom_back_admin" = "សូមស្វាគមន៍​​ Admin";
 "attendance_management_dashboard" = "ផ្ទាំងគ្រប់គ្រងវត្តមាន";

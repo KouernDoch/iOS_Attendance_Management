@@ -218,7 +218,7 @@ struct StaffOvertimeRequestView: View {
         //Duty date must not be in the past
         let today = Calendar.current.startOfDay(for: Date())
         let selectedDay = Calendar.current.startOfDay(for: selectedDate)
-        guard selectedDay >= today else { return false }
+        guard selectedDay >= today else { return false } 
         
         // Start time selected
         guard isStartTimeSelected else { return false }
