@@ -118,7 +118,7 @@ struct AdminAttendenceView: View {
                             
                             if adminViewModel.isLoading {
                                 ForEach(0..<4, id: \.self) { _ in
-                                    SkeletonAttendanceCard(geometry: geometry)
+                                    SkeletonAttendanceCard()
                                         .padding(.horizontal)
                                         .padding(.bottom)
                                         .listRowInsets(EdgeInsets())
@@ -200,8 +200,8 @@ struct AdminAttendenceView: View {
                                     }
                                     
                                     if adminViewModel.isLoadingMore {
-                                        ForEach(0..<4, id: \.self) { _ in
-                                            SkeletonAttendanceCard(geometry: geometry)
+                                        ForEach(0..<2, id: \.self) { _ in
+                                            SkeletonAttendanceCard()
                                                 .padding(.horizontal)
                                                 .padding(.bottom)
                                                 .listRowInsets(EdgeInsets())
