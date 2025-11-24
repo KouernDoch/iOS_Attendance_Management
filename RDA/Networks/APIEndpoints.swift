@@ -37,7 +37,7 @@ enum APIEndpoints {
         return "\(baseURL)/auths/get-pin"
     }
     static func getAllRule(role: String)-> String{
-        return "\(baseURL)/rule?page=1&size=10&direction=ASC&ruleOf=\(role)"
+        return "\(baseURL)/rule?page=1&size=10&direction=DESC&ruleOf=\(role)"
     }
     static func createRule(ruleFor: String)-> String{
         return "\(baseURL)/admin/rule?ruleFor=\(ruleFor)"
