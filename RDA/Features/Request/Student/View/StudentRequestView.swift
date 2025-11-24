@@ -103,7 +103,7 @@ struct StudentRequestView : View {
                                         if let items = overtimeViewModel.overtimeResponsePayload?.items {
                                             if items.isEmpty {
                                                 Text("You don't have any overtime request")
-                                                    .foregroundStyle(.error)
+                                                    .foregroundStyle(.primary)
                                             }
                                             ForEach(items,id: \.overtimeID) { item in
                                                 NavigationLink(

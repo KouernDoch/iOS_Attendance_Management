@@ -10,7 +10,7 @@ import SwiftUI
 struct CustomSubmitRequestButton : View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
-    @Environment(\.dismiss) private var dismiss
+//    @Environment(\.dismiss) private var dismiss
     
     let iconUrl: String
     let title: String

@@ -35,7 +35,12 @@ struct OvertimeDetailRequestView : View {
     @State private var showDeleteAlert = false
     var status : Status = .pending
     
-    private let objectiveRegex = #"^[A-Za-z0-9 .,\-']+$"#
+    // alert variable
+    @State private var showAlert = false
+    @State private var alertTitle = ""
+    @State private var alertMessage = ""
+    @State private var isSuccess = false
+    
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     
     var duration: String {
@@ -184,9 +189,15 @@ struct OvertimeDetailRequestView : View {
                                                 overtimeId: overtimeId
                                             )
                                             if overtimeViewModel.isUpdateSuccess?.status == "OK" {
-                                                DispatchQueue.main.asyncAfter(wallDeadline: .now() + 0.5){
-                                                    dismiss()
-                                                }
+                                                isSuccess = true
+                                                alertTitle = "update overtime successfully"
+                                                alertMessage = "your overtime request have been updated."
+                                                showAlert = true
+                                            } else {
+                                                isSuccess = false
+                                                alertTitle = "warning update overtime"
+                                                alertMessage = overtimeViewModel.errorMessage ?? "Something went wrong."
+                                                showAlert = true
                                             }
                                         }
                                     }
@@ -308,6 +319,15 @@ struct OvertimeDetailRequestView : View {
                     }
                 }
             }
+            .alert(alertTitle, isPresented: $showAlert) {
+                Button("OK") {
+                    if isSuccess {
+                        dismiss()
+                    }
+                }
+            } message: {
+                Text(alertMessage)
+            }
             .onTapGesture {
                 hideKeyboard()
             }
@@ -323,9 +343,6 @@ struct OvertimeDetailRequestView : View {
         
         // Objective length must be 10–255
         guard trimmed.count >= 10 && trimmed.count <= 255 else { return false }
-        
-        //Objective must match allowed regex (alphanumeric, spaces, commas, periods, hyphens, apostrophes)
-        guard trimmed.range(of: objectiveRegex, options: .regularExpression) != nil else { return false }
         
         //Duty date must not be in the past
         let today = Calendar.current.startOfDay(for: Date())
