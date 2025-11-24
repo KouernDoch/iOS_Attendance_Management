@@ -1,6 +1,6 @@
 // app
 "version_label" = "Version: %@";
-
+"Error" = "Error";
 
 "home" = "Home";
 "attendance" = "Attendance";

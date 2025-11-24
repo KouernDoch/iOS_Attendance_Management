@@ -1,5 +1,6 @@
 // App
 "version_label" = "버전: %@";
+"Error" = "오류";
 
 
 "home" = "홈";

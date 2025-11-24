@@ -1,6 +1,6 @@
 // App
 "version_label" = "កំណែ: %@";
-
+"error" = "កំហុស";
 
 "home" = "ទំព័រដើម";
 "attendance" = "វត្តមាន";
