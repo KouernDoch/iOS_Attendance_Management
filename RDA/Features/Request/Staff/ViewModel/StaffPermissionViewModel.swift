@@ -23,7 +23,7 @@ class StaffPermissionViewModel : ObservableObject {
 
     @Published var isLoadingMore: Bool = false
     private var currentPage: Int = 1
-    private var pageSize: Int = 5
+    private var pageSize: Int = 1
     private var totalPages: Int = 1
     private var canLoadMore: Bool = true
     private var isCurrentlyLoadingMore: Bool = false
@@ -35,97 +35,97 @@ class StaffPermissionViewModel : ObservableObject {
     @Published var shiftType: ShiftType = .defaultValue
     @Published var briefReason: String = ""
     
+
+        
     func getRequestPermission(month: String?) {
         currentPage = 1
-        permissionResponseList = []
         canLoadMore = true
         isCurrentlyLoadingMore = false
-        
+        isLoadingMore = false
+        permissionResponseList = []
+
         isLoading = true
         errorMessage = nil
-        
+
         service.getAllOwnPermission(page: currentPage, size: pageSize, month: month)
+            .receive(on: DispatchQueue.main)
             .sink(receiveCompletion: { [weak self] completion in
-                self?.isLoading = false
+                guard let self = self else { return }
+                self.isLoading = false
+
                 if case let .failure(error) = completion {
                     print("❌ Error fetching permissions: \(error)")
-                    self?.errorMessage = error.localizedDescription
+                    self.errorMessage = error.localizedDescription
                 }
             }, receiveValue: { [weak self] permissionResponse in
                 guard let self = self else { return }
-                print("✅ Successfully fetched \(permissionResponse.payload.items.count) items")
-                
+
+                print("✅ Successfully fetched first page of permissions")
+
                 self.permissionResponse = permissionResponse
                 self.permissionResponseList = permissionResponse.payload.items
-                
-                
+
+                // Pagination info
                 self.totalPages = permissionResponse.payload.pagination.totalPages
                 self.canLoadMore = self.currentPage < self.totalPages
-                
-                print("📄 Page \(self.currentPage) of \(self.totalPages)")
+
+                print("📄 Page \(self.currentPage)/\(self.totalPages)")
             })
             .store(in: &cancellables)
     }
-        
-      
-    func loadMoreIfNeeded(currentItem item: Item, month: String?) {
-        
-        guard !isCurrentlyLoadingMore else { return }
-        
-        
-        let thresholdIndex = permissionResponseList.index(permissionResponseList.endIndex, offsetBy: -2)
-        
-        
-        guard thresholdIndex >= 0,
-              let itemIndex = permissionResponseList.firstIndex(where: { $0.permissionID == item.permissionID }),
-              itemIndex >= thresholdIndex else {
+
+    func loadMorePermissions(month: String?) {
+        guard canLoadMore,
+              !isCurrentlyLoadingMore,
+              !isLoading else {
+            print("⚠️ Cannot load more permissions: canLoadMore=\(canLoadMore), isCurrentlyLoadingMore=\(isCurrentlyLoadingMore)")
             return
         }
-        
-        loadMore(month: month)
-    }
-        
-    private func loadMore(month: String?) {
-        
-        guard !isLoadingMore && !isCurrentlyLoadingMore && canLoadMore else {
-            print("⚠️ Cannot load more: isLoadingMore=\(isLoadingMore), isCurrentlyLoadingMore=\(isCurrentlyLoadingMore), canLoadMore=\(canLoadMore)")
-            return
-        }
-        
-        currentPage += 1
-        isLoadingMore = true
+
         isCurrentlyLoadingMore = true
-        
-        print("📥 Loading page \(currentPage)...")
-        
-        service.getAllOwnPermission(page: currentPage, size: pageSize, month: month)
-            .delay(for: .milliseconds(1000), scheduler: DispatchQueue.main)
-            .sink(receiveCompletion: { [weak self] completion in
-                
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    self?.isLoadingMore = false
-                    self?.isCurrentlyLoadingMore = false
-                }
-                
-                if case let .failure(error) = completion {
-                    print("❌ Error loading more: \(error)")
-                    self?.currentPage -= 1
-                }
-            }, receiveValue: { [weak self] permissionResponse in
-                guard let self = self else { return }
-                print("✅ Loaded \(permissionResponse.payload.items.count) more items")
-                
-                self.permissionResponseList.append(contentsOf: permissionResponse.payload.items)
-                
-                
-                self.totalPages = permissionResponse.payload.pagination.totalPages
-                self.canLoadMore = self.currentPage < self.totalPages
-                
-                print("📄 Now at page \(self.currentPage) of \(self.totalPages)")
-            })
-            .store(in: &cancellables)
+        isLoadingMore = true
+        currentPage += 1
+
+        print("📥 Loading permissions page \(currentPage)...")
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+            guard let self = self else { return }
+
+            self.service.getAllOwnPermission(page: self.currentPage, size: self.pageSize, month: month)
+                .receive(on: DispatchQueue.main)
+                .sink(receiveCompletion: { [weak self] completion in
+                    guard let self = self else { return }
+
+                    self.isLoadingMore = false
+                    self.isCurrentlyLoadingMore = false
+
+                    if case let .failure(error) = completion {
+                        print("❌ Error loading more permissions: \(error)")
+                        self.errorMessage = error.localizedDescription
+                        self.currentPage -= 1
+                    }
+                }, receiveValue: { [weak self] permissionResponse in
+                    guard let self = self else { return }
+
+                    print("✅ Loaded \(permissionResponse.payload.items.count) more permissions")
+
+                    self.permissionResponseList.append(contentsOf: permissionResponse.payload.items)
+
+                    self.totalPages = permissionResponse.payload.pagination.totalPages
+                    self.canLoadMore = self.currentPage < self.totalPages
+
+                    print("📄 Page \(self.currentPage)/\(self.totalPages), Total items: \(self.permissionResponseList.count)")
+                })
+                .store(in: &self.cancellables)
+        }
     }
-        
+
+    func shouldLoadMorePermissions(currentItem item: Item) -> Bool {
+        guard let lastItem = permissionResponseList.last else { return false }
+        return item.permissionID == lastItem.permissionID && canLoadMore
+    }
+
+    
     func refresh() {
         getRequestPermission(month: "")
     }

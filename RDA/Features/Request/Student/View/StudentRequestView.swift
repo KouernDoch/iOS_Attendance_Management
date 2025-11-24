@@ -150,6 +150,9 @@ struct StudentRequestView : View {
                                 .id(tabname)
                                 .id(refreshID)
                             }
+                            .refreshable {
+                                await overtimeViewModel.getMyOvertime()
+                            }
                             .padding(.top, -8)
                         }
                         .padding(.horizontal)
@@ -200,9 +203,6 @@ struct StudentRequestView : View {
                 if tabname == "Overtime"{
                     Task { await overtimeViewModel.getMyOvertime() }
                 }
-            }
-            .refreshable {
-                await overtimeViewModel.getMyOvertime()
             }
         }
     }
