@@ -4,12 +4,15 @@ struct StaffLeaveTab: View {
     @Binding var notifications: [StaffNotificationModel]
     @Binding var leaveNoticBadge: Int?
     @ObservedObject var viewModel: StaffNotificationViewModel
-    @State private var selectedNotification: StaffNotificationModel?
+    @Binding var selectedNotification: StaffNotificationModel?
     @State private var userRoles: UserRoles = .staff
     
-    @StateObject var leaveViewModel = LeaveRequestViewModel()
-    
     var body: some View {
+        contentView
+    }
+    
+    @ViewBuilder
+    private var contentView: some View {
         if notifications.isEmpty{
             ScrollView {
                 VStack {
@@ -75,15 +78,6 @@ struct StaffLeaveTab: View {
             }
             .refreshable {
                 await viewModel.fetchAll()
-            }
-            .navigationDestination(item: $selectedNotification) { notification in
-                // Leave detail view
-                LeaveDetailRequestView(
-                    role: UserRoles.staff,
-                    leaveId: notification.relatedEntityId,
-                    leaveViewModel: leaveViewModel,
-                    isNotification: true
-                )
             }
         }
     }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AdminNotificationView: View {
     @Environment(\.colorScheme) var colorScheme
+    @Environment(\.dismiss) var dismiss
     @State private var selectedTab: NotificationTabAdmin = .all
     @StateObject private var notifications = AdminNotificationViewModel()
     
@@ -9,6 +10,14 @@ struct AdminNotificationView: View {
     @State var permissionNoticBadge: Int?
     @State var leaveNoticBadge: Int?
     @State var overtimeNoticBadge: Int?
+    
+    // Shared state for navigation
+    @State private var selectedNotification: AdminNotificationModel?
+    
+    // ViewModels for detail views
+    @StateObject private var leaveViewModel = LeaveRequestViewModel()
+    @StateObject private var permissionViewModel = PermissionViewModel()
+    @StateObject private var overtimeViewModel = OvertimeRequestViewModel()
     
     var body: some View {
         ZStack{
@@ -21,7 +30,8 @@ struct AdminNotificationView: View {
                     allNoticBadge: $allNoticBadge,
                     permissionNoticBadge: $permissionNoticBadge,
                     leaveNoticBadge: $leaveNoticBadge,
-                    overtimeNoticBadge: $overtimeNoticBadge
+                    overtimeNoticBadge: $overtimeNoticBadge,
+                    viewModel: notifications
                 )
 
                 // notification container
@@ -30,28 +40,32 @@ struct AdminNotificationView: View {
                         notifications: $notifications.all,
                         allNoticBadge: $allNoticBadge,
                         isLoading: notifications.isLoading,
-                        viewModel: notifications
+                        viewModel: notifications,
+                        selectedNotification: $selectedNotification
                     )
                     .tag(NotificationTabAdmin.all)
 
                     AdminPermissionTab(
                         notifications: $notifications.permission,
                         permissionNoticBadge: $permissionNoticBadge,
-                        viewModel: notifications
+                        viewModel: notifications,
+                        selectedNotification: $selectedNotification
                     )
                     .tag(NotificationTabAdmin.permission)
 
                     AdminLeaveTab(
                         notifications: $notifications.leave,
                         leaveNoticBadge: $leaveNoticBadge,
-                        viewModel: notifications
+                        viewModel: notifications,
+                        selectedNotification: $selectedNotification
                     )
                     .tag(NotificationTabAdmin.leave)
 
                     AdminOvertimeTab(
                         notifications: $notifications.overtime,
                         overtimeNoticBadge: $overtimeNoticBadge,
-                        viewModel: notifications
+                        viewModel: notifications,
+                        selectedNotification: $selectedNotification
                     )
                     .tag(NotificationTabAdmin.overtime)
                 }
@@ -63,8 +77,16 @@ struct AdminNotificationView: View {
         .navigationBarBackButtonHidden(true)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar{
-            ToolbarItem(placement: .navigationBarLeading){
-                CustomBackButtonView(icon: "chevron.left")
+            ToolbarItem(placement: .navigationBarLeading) {
+                            Button(action: {
+                                dismiss()
+                            }) {
+                                Image(systemName: "chevron.backward")
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .foregroundStyle(Color.primary)
+                                    .padding(8)
+                                    .background(Color.clear)
+                            }
             }
             ToolbarItem(placement: .principal){
                 Text("notification")
@@ -98,6 +120,33 @@ struct AdminNotificationView: View {
         }
         .onChange(of: notifications.readCountOvertime) {
             updateAllBadgeCounts()
+        }
+        .navigationDestination(item: $selectedNotification) { notification in
+            switch notification.notificationType {
+            case "LEAVE":
+                LeaveDetailRequestView(
+                    role: UserRoles.admin,
+                    leaveId: notification.relatedEntityId ?? "",
+                    leaveViewModel: leaveViewModel,
+                    isNotification: true
+                )
+            case "PERMISSION":
+                PermissionDetailRequestView(
+                    role: UserRoles.admin,
+                    permissionId: notification.relatedEntityId ?? "",
+                    permissionViewModel: permissionViewModel,
+                    isNotification: true
+                )
+            case "OVERTIME":
+                OvertimeDetailRequestView(
+                    role: "admin",
+                    overtimeId: notification.relatedEntityId ?? "",
+                    overtimeViewModel: overtimeViewModel,
+                    isNotification: true
+                )
+            default:
+                EmptyView()
+            }
         }
     }
     

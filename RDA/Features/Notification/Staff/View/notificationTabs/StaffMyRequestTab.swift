@@ -4,14 +4,15 @@ struct StaffMyRequestTab: View {
     @Binding var notifications: [StaffNotificationModel]
     @Binding var myReqNoticBadge: Int?
     @ObservedObject var viewModel: StaffNotificationViewModel
-    @State private var selectedNotification: StaffNotificationModel?
+    @Binding var selectedNotification: StaffNotificationModel?
     @State private var userRoles: UserRoles = .staff
-    
-    @StateObject var leaveViewModel = LeaveRequestViewModel()
-    @StateObject var permissionViewModel = PermissionViewModel()
-    @StateObject var overtimeViewModel: OvertimeRequestViewModel = OvertimeRequestViewModel()
 
     var body: some View {
+        contentView
+    }
+    
+    @ViewBuilder
+    private var contentView: some View {
         if notifications.isEmpty{
             ScrollView {
                 VStack {
@@ -70,37 +71,10 @@ struct StaffMyRequestTab: View {
                         }
                         .disabled(viewModel.isLoadingMore)
                     }
+                    }
                 }
                 .refreshable {
                     await viewModel.fetchAll()
-                }
-                .navigationDestination(item: $selectedNotification) { notification in
-                    // to implement navigate to detail notic
-                    switch notification.notificationType {
-                    case "LEAVE":
-                        LeaveDetailRequestView(
-                            role: UserRoles.staff,
-                            leaveId: notification.relatedEntityId,
-                            leaveViewModel: leaveViewModel,
-                            isNotification: true
-                        )
-                    case "PERMISSION":
-                        PermissionDetailRequestView(
-                            role: UserRoles.staff,
-                            permissionId: notification.relatedEntityId,
-                            permissionViewModel: permissionViewModel,
-                            isNotification: true
-                        )
-                    case "OVERTIME":
-                        OvertimeDetailRequestView(
-                            role: "staff",
-                            overtimeId: notification.relatedEntityId,
-                            overtimeViewModel: overtimeViewModel
-                        )
-                    default:
-                        EmptyView()
-                    }
-                }
             }
         }
     }

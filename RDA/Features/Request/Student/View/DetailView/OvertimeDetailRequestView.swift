@@ -99,7 +99,7 @@ struct OvertimeDetailRequestView : View {
     var overtimeId: String = ""
     @ObservedObject var overtimeViewModel: OvertimeRequestViewModel
     @StateObject var alertManager = NativeAlertManager.shared
-    
+    var isNotification = false
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
@@ -235,85 +235,87 @@ struct OvertimeDetailRequestView : View {
                             .font(.headline)
                             .foregroundStyle(.black)
                     }
-                    if(status == .pending){
-                        ToolbarItem(placement: .navigationBarTrailing) {
-                            VStack{
-                                Button(action: {
-                                    showPicker.toggle()
-                                }) {
-                                    Image(systemName: "ellipsis")
-                                        .font(.system(size: 18))
-                                        .foregroundStyle(.black)
-                                        .padding(8)
-                                        .background(.clear)
-                                        .rotationEffect(Angle.degrees(90))
-                                        .background(Color.clear)
+                    if (!isNotification){
+                        if(status == .pending){
+                            ToolbarItem(placement: .navigationBarTrailing) {
+                                VStack{
+                                    Button(action: {
+                                        showPicker.toggle()
+                                    }) {
+                                        Image(systemName: "ellipsis")
+                                            .font(.system(size: 18))
+                                            .foregroundStyle(.black)
+                                            .padding(8)
+                                            .background(.clear)
+                                            .rotationEffect(Angle.degrees(90))
+                                            .background(Color.clear)
+                                    }
                                 }
-                            }
-                            .popover(isPresented: $showPicker, attachmentAnchor: .point(.bottom)) {
-                                VStack(spacing: 15) {
-                                    Button(action:{
-                                        isEdit.toggle()
-                                        isDelete = false
-                                        showPicker = false
-                                        
-                                        if isEdit {
-                                            if let payload = overtimeViewModel.overtimeDetailPayload {
-                                                if let start = payload.startedTime.toTimeDate() {
-                                                    selectedStartTime = start
-                                                    isStartTimeSelected = true
+                                .popover(isPresented: $showPicker, attachmentAnchor: .point(.bottom)) {
+                                    VStack(spacing: 15) {
+                                        Button(action:{
+                                            isEdit.toggle()
+                                            isDelete = false
+                                            showPicker = false
+                                            
+                                            if isEdit {
+                                                if let payload = overtimeViewModel.overtimeDetailPayload {
+                                                    if let start = payload.startedTime.toTimeDate() {
+                                                        selectedStartTime = start
+                                                        isStartTimeSelected = true
+                                                    }
+                                                    if let end = payload.endedTime.toTimeDate() {
+                                                        selectedEndTime = end
+                                                        isEndTimeSelected = true
+                                                    }
+                                                    if let reqDate = payload.requestTime.toRequestDate() {
+                                                        selectedDate = reqDate
+                                                        showDatePicker = true
+                                                    }
+                                                    briefReason = payload.objective
                                                 }
-                                                if let end = payload.endedTime.toTimeDate() {
-                                                    selectedEndTime = end
-                                                    isEndTimeSelected = true
-                                                }
-                                                if let reqDate = payload.requestTime.toRequestDate() {
-                                                    selectedDate = reqDate
-                                                    showDatePicker = true
-                                                }
-                                                briefReason = payload.objective
+                                            }
+                                        }){
+                                            HStack{
+                                                Image(systemName: "pencil.and.list.clipboard")
+                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                    .foregroundStyle(.prime)
+                                                Text(languageManager.localizedString(forKey: "Edit"))
+                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                    .foregroundStyle(.blac)
+                                                Spacer()
                                             }
                                         }
-                                    }){
-                                        HStack{
-                                            Image(systemName: "pencil.and.list.clipboard")
-                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                                .foregroundStyle(.prime)
-                                            Text(languageManager.localizedString(forKey: "Edit"))
-                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                                .foregroundStyle(.blac)
-                                            Spacer()
+                                        Button(action:{
+                                            showPicker = false
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                                                alertManager.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_delete_overtime"), message: LanguageManager.shared.localizedString(forKey: "this_will_delete_the_overtime_record"), confirmTitle: languageManager.localizedString(forKey: "ok"), cancelTitle: languageManager.localizedString(forKey: "cancel"), confirmAction: {
+                                                    Task{
+                                                        await overtimeViewModel.deleteOvertime(overtimeId: overtimeId)
+                                                        dismiss()
+                                                        isDelete = true
+                                                        isEdit = false
+                                                        showPicker = false
+                                                    }
+                                                })
+                                            }
+                                        }){
+                                            HStack{
+                                                Image(systemName: "trash")
+                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                    .foregroundStyle(.error)
+                                                Text(languageManager.localizedString(forKey: "Delete"))
+                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                    .foregroundStyle(.blac)
+                                                Spacer()
+                                            }
                                         }
                                     }
-                                    Button(action:{
-                                        showPicker = false
-                                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                                            alertManager.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_delete_overtime"), message: LanguageManager.shared.localizedString(forKey: "this_will_delete_the_overtime_record"), confirmTitle: languageManager.localizedString(forKey: "ok"), cancelTitle: languageManager.localizedString(forKey: "cancel"), confirmAction: {
-                                                Task{
-                                                    await overtimeViewModel.deleteOvertime(overtimeId: overtimeId)
-                                                    dismiss()
-                                                    isDelete = true
-                                                    isEdit = false
-                                                    showPicker = false
-                                                }
-                                            })
-                                        }
-                                    }){
-                                        HStack{
-                                            Image(systemName: "trash")
-                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                                .foregroundStyle(.error)
-                                            Text(languageManager.localizedString(forKey: "Delete"))
-                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                                .foregroundStyle(.blac)
-                                            Spacer()
-                                        }
-                                    }
+                                    .padding(.leading, 20)
+                                    .padding()
+                                    .frame(minWidth: 180)
+                                    .presentationCompactAdaptation(.popover)
                                 }
-                                .padding(.leading, 20)
-                                .padding()
-                                .frame(minWidth: 180)
-                                .presentationCompactAdaptation(.popover)
                             }
                         }
                     }
