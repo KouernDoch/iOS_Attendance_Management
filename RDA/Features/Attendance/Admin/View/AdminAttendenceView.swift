@@ -87,7 +87,6 @@ struct AdminAttendenceView: View {
                                     ) { role, classId, attendanceStatus, fromDate, toDate in
                                         Task {
                                             isLoading = true
-                                            // Apply filters (will handle clearing if all are nil)
                                             await adminViewModel.applyFilters(
                                                 role: role,
                                                 classId: classId,
@@ -245,7 +244,6 @@ struct AdminAttendenceView: View {
                 }
             }
             .onChange(of: adminViewModel.searchText) { oldValue, newValue in
-                // Only update if text actually changed (prevents unnecessary updates)
                 if oldValue != newValue {
                     adminViewModel.updateSearchText(newValue)
                 }
@@ -255,7 +253,6 @@ struct AdminAttendenceView: View {
             self.hideKeyboard()
         }
         .task {
-            // Use loadInitialData to ensure it only runs once
             await adminViewModel.loadInitialData()
         }
     }
