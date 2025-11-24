@@ -117,7 +117,7 @@ struct AdminAttendenceView: View {
                             .listRowBackground(Color.clear)
                             
                             if adminViewModel.isLoading {
-                                ForEach(0..<5, id: \.self) { _ in
+                                ForEach(0..<4, id: \.self) { _ in
                                     SkeletonAttendanceCard(geometry: geometry)
                                         .padding(.horizontal)
                                         .padding(.bottom)
@@ -200,7 +200,7 @@ struct AdminAttendenceView: View {
                                     }
                                     
                                     if adminViewModel.isLoadingMore {
-                                        ForEach(0..<5, id: \.self) { _ in
+                                        ForEach(0..<4, id: \.self) { _ in
                                             SkeletonAttendanceCard(geometry: geometry)
                                                 .padding(.horizontal)
                                                 .padding(.bottom)
