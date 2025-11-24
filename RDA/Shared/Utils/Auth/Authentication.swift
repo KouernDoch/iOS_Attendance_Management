@@ -181,10 +181,25 @@ class Authentication: ObservableObject {
             }
         } catch {
             print("Token refresh failed: \(error.localizedDescription)")
+            if error.localizedDescription == "Invalid refresh token"{
+                DispatchQueue.main.async {
+                    self.logout()
+                }
+            }
+            
             if (error as NSError).code == 401 {
                 print("Refresh token expired, logging out...")
                 DispatchQueue.main.async {
                     self.logout()
+                }
+            }else if (error as NSError).code == 400{
+                let code = (error as NSError).code
+                
+                print("Status UAh: \(code)")
+                print("Logout .......................")
+                DispatchQueue.main.async {
+                    self.logout()
+                    print("Logout .......................Ed")
                 }
             }
             throw error

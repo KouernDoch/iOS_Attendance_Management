@@ -198,8 +198,6 @@ struct StaffHome: View {
             .refreshable{
                 await standByInstructorViewModel.fetchStandByInstructor()
                 await staffStatisticViewModel.fetchStaffStatistic()
-                await checkinCheckoutViewModel.checkin()
-                await checkinCheckoutViewModel.checkout()
                 await checkinCheckoutViewModel.getAttendanceToday()
             }
 //            .onChange(of: currentAction){

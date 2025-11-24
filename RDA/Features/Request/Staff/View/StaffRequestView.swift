@@ -147,7 +147,7 @@ struct StaffRequestView : View {
                                         if let items = staffOvertimeViewModel.listStaffOvertime?.items{
                                             if items.isEmpty {
                                                 Text("You don't have any overtime request")
-                                                    .foregroundStyle(.error)
+                                                    .foregroundStyle(.primary)
                                             }
                                             ForEach(items, id: \.standbyInstructorId) { item in
                                                 NavigationLink(

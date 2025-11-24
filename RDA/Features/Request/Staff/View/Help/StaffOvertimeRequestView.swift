@@ -25,9 +25,13 @@ struct StaffOvertimeRequestView: View {
     @State private var briefReason : String = ""
     @State private var isStartTimeSelected: Bool = false
     @State private var isEndTimeSelected: Bool = false
-
     
-    private let objectiveRegex = #"^[A-Za-z0-9 .,\-']+$"#
+    // alert variable
+    @State private var showAlert = false
+    @State private var alertTitle = ""
+    @State private var alertMessage = ""
+    @State private var isSuccess = false
+
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     
     var calendar = Calendar.current
@@ -161,9 +165,15 @@ struct StaffOvertimeRequestView: View {
                     Task {
                         await staffOvertimeViewModel.createStaffOvertime(requestBody: request)
                         if staffOvertimeViewModel.isCreateSuccess?.status == "CREATED" {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                                dismiss()
-                            }
+                            isSuccess = true
+                            alertTitle = "create overtime successfully"
+                            alertMessage = "your overtime request have been created."
+                            showAlert = true
+                        } else {
+                            isSuccess = false
+                            alertTitle = "warning create overtime"
+                            alertMessage = staffOvertimeViewModel.errorMessage ?? "Something went wrong."
+                            showAlert = true
                         }
                     }
                 }
@@ -186,6 +196,15 @@ struct StaffOvertimeRequestView: View {
                 }
             }
         }
+        .alert(alertTitle, isPresented: $showAlert) {
+            Button("OK") {
+                if isSuccess {
+                    dismiss()
+                }
+            }
+        } message: {
+            Text(alertMessage)
+        }
         .onTapGesture {
             hideKeyboard()
         }
@@ -195,9 +214,6 @@ struct StaffOvertimeRequestView: View {
         //Objective must not be blank
         let trimmed = briefReason.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return false }
-        
-        //Objective must match regex (same as backend @ValidObjective)
-        guard trimmed.range(of: objectiveRegex, options: .regularExpression) != nil else { return false }
         
         //Duty date must not be in the past
         let today = Calendar.current.startOfDay(for: Date())

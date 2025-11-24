@@ -7,6 +7,7 @@ final class AuthViewModel: ObservableObject {
     @Published var password = ""
     
     @Published var errorMessage: String?
+    @Published var logoutErrorMessage: String?
     @Published var isAuthenticated = false
     @Published var currentUser: AuthModel?
     @Published var isLoading = false
@@ -115,10 +116,16 @@ final class AuthViewModel: ObservableObject {
                 UserService.shared.refreshFCMToken()
             }
         } catch {
-            errorMessage = error.localizedDescription
+            logoutErrorMessage = error.localizedDescription
             print(" Logout error:", errorMessage ?? "")
             NativeAlertManager.shared.showError(title: "can't_logout", message: error.localizedDescription)
             isLoading = false
+            if (error as NSError).code == 401 {
+                print("Refresh token expired, logging out...")
+                DispatchQueue.main.async {
+                    Authentication.shared.logout()
+                }
+            }
 //            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
 //                Authentication.shared.clearCredentials()
 //                UserService.shared.refreshFCMToken()

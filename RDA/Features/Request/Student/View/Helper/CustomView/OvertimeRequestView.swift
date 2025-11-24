@@ -26,62 +26,67 @@ struct OvertimeRequestView: View {
     @State private var isStartTimeSelected: Bool = false
     @State private var isEndTimeSelected: Bool = false
     
-    private let objectiveRegex = #"^[A-Za-z0-9 .,\-']+$"#
+    // alert variable
+    @State private var showAlert = false
+    @State private var alertTitle = ""
+    @State private var alertMessage = ""
+    @State private var isSuccess = false
+    
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     
     var calendar = Calendar.current
-
+    
     var startHour: Int {
         Calendar.current.component(.hour, from: selectedStartTime)
     }
-
+    
     var endHour: Int {
         Calendar.current.component(.hour, from: selectedEndTime)
     }
-
+    
     var duration: String {
         guard isStartTimeSelected && isEndTimeSelected else {
             return "--:--"
         }
-
+        
         let calendar = Calendar.current
         let startComponents = calendar.dateComponents([.hour, .minute], from: selectedStartTime)
         let endComponents = calendar.dateComponents([.hour, .minute], from: selectedEndTime)
-
+        
         guard let startHour = startComponents.hour,
               let startMinute = startComponents.minute,
               let endHour = endComponents.hour,
               let endMinute = endComponents.minute else {
             return "--:--"
         }
-
+        
         let startTotalMinutes = startHour * 60 + startMinute
         let endTotalMinutes = endHour * 60 + endMinute
-
+        
         // handle time wrap around midnight
         var durationMinutes = endTotalMinutes - startTotalMinutes
         if durationMinutes < 0 {
             durationMinutes += 24 * 60
         }
-
+        
         // break time from 12:00PM to 1:30PM
         let breakStart = 12 * 60
         let breakEnd = 13 * 60 + 30
-
+        
         // compute overlap between working time and break
         let overlapStart = max(startTotalMinutes, breakStart)
         let overlapEnd = min(endTotalMinutes, breakEnd)
         if overlapEnd > overlapStart {
             durationMinutes -= (overlapEnd - overlapStart)
         }
-
+        
         // convert back to hours and minutes
         let hours = durationMinutes / 60
         let minutes = durationMinutes % 60
-
+        
         return "\(hours)h \(minutes)mn"
     }
-
+    
     @ObservedObject var overViewModel : OvertimeRequestViewModel
     @StateObject var alert = NativeAlertManager.shared
     
@@ -108,7 +113,6 @@ struct OvertimeRequestView: View {
                     .frame(minWidth: 300)
                     .presentationCompactAdaptation(.popover)
                 }
-                
                 HStack{
                     VStack{
                         TimePickerLabel(labelName: "Start Time", selectedCheckInTime: $selectedStartTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
@@ -155,12 +159,19 @@ struct OvertimeRequestView: View {
                     Task{
                         await overViewModel.createOvertime(requestBody: request)
                         if overViewModel.isCreateSuccess?.status == "CREATED" {
-                            DispatchQueue.main.asyncAfter(wallDeadline: .now() + 0.5) {
-                                dismiss()
-                            }
+                            isSuccess = true
+                            alertTitle = "create overtime successfully"
+                            alertMessage = "your overtime request have been created."
+                            showAlert = true
+                        } else {
+                            isSuccess = false
+                            alertTitle = "warning create overtime"
+                            alertMessage = overViewModel.errorMessage ?? "Something went wrong."
+                            showAlert = true
                         }
                     }
                 }
+                
                 //Spacer()
             }
             .padding(.top, -15)
@@ -179,11 +190,19 @@ struct OvertimeRequestView: View {
                 }
             }
         }
+        .alert(alertTitle, isPresented: $showAlert) {
+            Button("OK") {
+                if isSuccess {
+                    dismiss()
+                }
+            }
+        } message: {
+            Text(alertMessage)
+        }
         .onTapGesture {
             hideKeyboard()
         }
     }
-    
     private func isFormatValid() -> Bool {
         //  Objective must not be blank
         let trimmed = briefReason.trimmingCharacters(in: .whitespaces)
@@ -191,9 +210,6 @@ struct OvertimeRequestView: View {
         
         // Objective length must be 10–255
         guard trimmed.count >= 10 && trimmed.count <= 255 else { return false }
-        
-        //Objective must match allowed regex (alphanumeric, spaces, commas, periods, hyphens, apostrophes)
-        guard trimmed.range(of: objectiveRegex, options: .regularExpression) != nil else { return false }
         
         //Duty date must not be in the past
         let today = Calendar.current.startOfDay(for: Date())
