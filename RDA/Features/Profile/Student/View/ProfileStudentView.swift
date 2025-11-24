@@ -41,17 +41,6 @@ struct ProfileStudentView: View{
                     }
                     .padding(.horizontal)
                 }
-                .scrollIndicators(.hidden)
-                .task {
-                    if !profileViewModel.hasLoad{
-                        await profileViewModel.fethcLoadProfile()
-                    }
-                    await policyViewModel.getAllRule(role: "STUDENT")
-                }
-                .refreshable {
-                    await profileViewModel.loadAdminProfile()
-                    await policyViewModel.getAllRule(role: "STUDENT")
-                }
                 if authViewModel.isLoading{
                     ProgressView {
                         HStack{
@@ -64,6 +53,17 @@ struct ProfileStudentView: View{
                     .tint(Color.prime)
                 }
                 
+            }
+            .scrollIndicators(.hidden)
+            .task {
+                if !profileViewModel.hasLoad{
+                    await profileViewModel.fethcLoadProfile()
+                }
+                await policyViewModel.getAllRule(role: "STUDENT")
+            }
+            .refreshable {
+                await profileViewModel.loadAdminProfile()
+                await policyViewModel.getAllRule(role: "STUDENT")
             }
         }
         .navigationTitle(languageManager.localizedString(forKey:  "profile"))

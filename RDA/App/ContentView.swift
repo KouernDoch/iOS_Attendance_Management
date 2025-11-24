@@ -4,9 +4,10 @@ struct ContentView: View {
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var language: LanguageManager
     
-    @StateObject private var tracker = RealTimeSchoolTracker.shared
+    @EnvironmentObject var tracker: RealTimeSchoolTracker
     @StateObject private var pinCodeViewModel = PinCodeViewModel()
     @StateObject var profileViewModel = ProfileAdminViewModel()
+    @StateObject var center = CenterViewModel()
     
     @State private var selectedTab = 0
     @State private var checkBio = true
@@ -55,10 +56,9 @@ struct ContentView: View {
             }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
-                //                LocalNotificationManager.shared.askPermission(completion: <#(Bool) -> Void#>)
-                //                LocalNotificationManager.shared.cancelNotifications()
                 Task{
                     await pinCodeViewModel.checkStatus()
+                    await center.getCurrentCenter()
                 }
                 if role != .admin {
                     LocalNotificationManager.shared.scheduleReminders()

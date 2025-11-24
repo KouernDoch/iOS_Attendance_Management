@@ -5,6 +5,7 @@ struct RDA: App {
     @AppStorage("appearance") private var selectedAppearance: Appearance = .system
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @ObservedObject private var auth = Authentication.shared
+    @StateObject private var tracker = RealTimeSchoolTracker.shared
         var colorScheme: ColorScheme? {
             switch selectedAppearance {
             case .light:
@@ -28,6 +29,7 @@ struct RDA: App {
                     ContentView()
                         .environmentObject(languageManager)
                         .environment(\.locale, languageManager.currentLocale)
+                        .environmentObject(tracker)
                         .preferredColorScheme(colorScheme)
                         .onAppear {
                             UNUserNotificationCenter.current().delegate = appDelegate
