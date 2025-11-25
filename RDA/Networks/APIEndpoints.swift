@@ -65,10 +65,48 @@ enum APIEndpoints {
         
         return urlString
     }
-    static func getSchedule()-> String{
-        return "\(baseURL)/standby-instructor/overtime/21-11-2025?page=1&size=10&direction=ASC"
+    static func getSchedule(
+            page: Int,
+            size: Int = 10,
+            month: Int? = nil,
+            year: Int? = nil,
+            startDate: String? = nil,
+            endDate: String? = nil,
+            status: String? = nil,
+            isWeekday: Bool? = nil,
+            direction: String = "ASC"
+    ) -> String {
+        var components = URLComponents(string: "\(baseURL)/standby-instructor/overtime/month")!
+        
+        var queryItems: [URLQueryItem] = [
+            URLQueryItem(name: "page", value: "\(page)"),
+            URLQueryItem(name: "size", value: "\(size)"),
+            URLQueryItem(name: "direction", value: direction)
+        ]
+        
+        if let month = month {
+            queryItems.append(URLQueryItem(name: "month", value: "\(month)"))
+        }
+        if let year = year {
+            queryItems.append(URLQueryItem(name: "year", value: "\(year)"))
+        }
+        if let startDate = startDate {
+            queryItems.append(URLQueryItem(name: "startDate", value: startDate))
+        }
+        if let endDate = endDate {
+            queryItems.append(URLQueryItem(name: "endDate", value: endDate))
+        }
+        if let status = status {
+            queryItems.append(URLQueryItem(name: "status", value: status))
+        }
+        if let isWeekday = isWeekday {
+            queryItems.append(URLQueryItem(name: "isWeekday", value: "\(isWeekday)"))
+        }
+        
+        components.queryItems = queryItems
+        
+        return components.url?.absoluteString ?? ""
     }
-
     // notification end-point
     static func notification(page: Int)-> String{
         return "\(baseURL)/notification?filter=ALL&page=\(page)&size=10"
