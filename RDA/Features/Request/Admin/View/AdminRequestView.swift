@@ -182,6 +182,14 @@ struct AdminRequestView : View {
                                 
                                 .padding(.vertical)
                             }
+                            .refreshable {
+                                adminOTViewModel.getAllOTRequest()
+                                adminOTViewModel.getAllStaffOTRequest(
+                                    date: Date().toRequestDateStringFormat()
+                                )
+                                adminLeaveViewModel.getAllRequestLeave(roleType: selectedRole ?? "".uppercased(), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
+                                adminPermissionViewModel.getRequestPermission(roleType: "", requestDate: "", statusType: "", categoryType: "")
+                            }
                             //.id(refreshID)
                             .id(tabname)
                             .padding(.top, -10)
@@ -250,7 +258,7 @@ struct AdminRequestView : View {
                 }
             }
             .onAppear{
-                if tabname == "Leave" {
+                if tabname == "Leave" && adminLeaveViewModel.adminLeaveRequestListResponse.isEmpty {
                     adminLeaveViewModel.getAllRequestLeave(roleType: selectedRole ?? "".uppercased(), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
                 }
             }

@@ -47,6 +47,11 @@ struct StaffPermissionDetailRequestView : View {
         }
     }
     
+    @State private var showAlert = false
+    @State private var alertTitle = ""
+    @State private var alertMessage = ""
+    @State private var isSuccess = false
+    
     var status : Status = .pending
     var permissionId: String = ""
     @ObservedObject var permissionViewModel: StaffPermissionViewModel
@@ -154,7 +159,6 @@ struct StaffPermissionDetailRequestView : View {
 //
                                         permissionViewModel.updateRequestPermission(permissionId: permissionId, categoryType: permissionViewModel.category, shiftType: permissionViewModel.shiftType, permissionRequest: permissionRequest
                                         )
-                                        dismiss()
                                     }
                                 }
                             }
@@ -264,6 +268,37 @@ struct StaffPermissionDetailRequestView : View {
                     permissionViewModel.shiftType = permissionViewModel.permissionDetail?.shift ?? .defaultValue
                     permissionViewModel.category = permissionViewModel.permissionDetail?.categoryType ?? ""
                 }
+            }
+            .onReceive(permissionViewModel.$permissionDetailResponse) { response in
+                if response?.status == "OK" {
+                    isSuccess = true
+                    alertTitle = "Successfully"
+                    alertMessage = "your leave request have been created."
+                    showAlert = true
+                    
+                    // Clear form
+                    permissionViewModel.selectedDate = Date()
+                    permissionViewModel.selectedCheckInTime = Date()
+                    permissionViewModel.briefReason = ""
+                    permissionViewModel.category = ""
+                    permissionViewModel.shiftType = .defaultValue
+                }
+            }
+            .onReceive(permissionViewModel.$errorResponse) { errorResp in
+                guard let errorResp = errorResp else { return }
+                isSuccess = false
+                alertTitle = "Error"
+                alertMessage = errorResp.errors.errorMessage
+                showAlert = true
+            }
+            .alert(alertTitle, isPresented: $showAlert) {
+                Button("OK") {
+                    if isSuccess {
+                        dismiss()
+                    }
+                }
+            } message: {
+                Text(alertMessage)
             }
             .onAppear{
                 permissionViewModel.getRequestPermissionByID(perimissionID: permissionId)

@@ -22,7 +22,7 @@ struct StaffPopupButton: View {
        [
                 ("OvertimeRequest", "gauge.with.needle", "Overtime Request"),
                 ("LeaveRequest", "ipad.and.arrow.forward", "Leave Request"),
-                ("PermissionRequest", "text.document", "Permission Request")
+                //("PermissionRequest", "text.document", "Permission Request")
         ]
 
     @ObservedObject var permissionViewModel: StaffPermissionViewModel
