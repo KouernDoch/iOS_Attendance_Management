@@ -14,6 +14,7 @@ enum ShiftType: String, Codable, CaseIterable {
     case afternoon = "AFTERNOON"
     case fullday = "FULL_DAY"
     case defaultValue
+    
 }
 enum CategoryType : String, CaseIterable {
     case Late
@@ -50,6 +51,11 @@ struct PermissionRequestView: View {
             return "00:00"
         }
     }
+    
+    @State private var showAlert = false
+    @State private var alertTitle = ""
+    @State private var alertMessage = ""
+    @State private var isSuccess = false
 
     @ObservedObject var permissionViewModel: PermissionViewModel
     @StateObject private var alert = NativeAlertManager.shared
@@ -136,7 +142,7 @@ struct PermissionRequestView: View {
 //
                         permissionViewModel.postRequestPermission(categoryType: permissionViewModel.category, shiftType: permissionViewModel.shiftType, permissionRequest: permissionRequest
                         )
-//                        dismiss()
+                        
                     }
                 }
                 .padding(.top, -15)
@@ -157,7 +163,42 @@ struct PermissionRequestView: View {
                 .onAppear{
                 }
             }
-            .nativeAlert(alert: $alert.alert)
+            .onReceive(permissionViewModel.$permissionDetailResponse) { response in
+                if response?.status == "CREATED" {
+                    isSuccess = true
+                    alertTitle = "Create Leave Request"
+                    alertMessage = "your leave request have been created."
+                    showAlert = true
+                    
+                    // Clear form
+                    isSuccess = true
+                    alertTitle = "Successfully"
+                    alertMessage = "your permission request have been created."
+                    showAlert = true
+                    
+                    permissionViewModel.selectedDate = Date()
+                    permissionViewModel.selectedCheckInTime = Date()
+                    permissionViewModel.briefReason = ""
+                    permissionViewModel.category = ""
+                    permissionViewModel.shiftType = .defaultValue
+                }
+            }
+            .onReceive(permissionViewModel.$errorResponse) { errorResp in
+                guard let errorResp = errorResp else { return }
+                isSuccess = false
+                alertTitle = "Error"
+                alertMessage = errorResp.errors.errorMessage
+                showAlert = true
+            }
+            .alert(alertTitle, isPresented: $showAlert) {
+                Button("OK") {
+                    if isSuccess {
+                        dismiss()
+                    }
+                }
+            } message: {
+                Text(alertMessage)
+            }
             .onTapGesture {
                 hideKeyboard()
             }

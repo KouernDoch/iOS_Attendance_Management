@@ -11,6 +11,7 @@ class StaffLeaveRequestService {
     private let baseURL = APIEndpoints.baseURL
     private let cancellables = Set<AnyCancellable>()
     let token = Authentication.shared.getAccessToken()
+    var errorMessage: String?
     
     func getAllOwnLeaveRequest(page: Int?, size: Int?, month: String?) -> AnyPublisher<StaffLeaveResponse, Error> {
         let url = URL(string: "\(baseURL)/leave/my-leave-request?page=\(page ?? 1)&size=\(size ?? 10)&month=\(month ?? "")")!
@@ -83,94 +84,12 @@ class StaffLeaveRequestService {
             .eraseToAnyPublisher()
     }
     
-    func editLeaveRequest(leaveId: String, categoryType:String, shiftType: ShiftType, leaveRequest: StaffLeaveRequest) -> AnyPublisher<StaffLeaveResponseDetail, Error> {
 
-        guard var components = URLComponents(string: "\(baseURL)/leave/leave-request/\(leaveId)") else {
-            return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
-        }
-        
-        components.queryItems = [
-            URLQueryItem(name: "leaveType", value: categoryType.uppercased().replacingOccurrences(of: " ", with: "_")),
-            URLQueryItem(name: "shiftType", value: shiftType.rawValue.uppercased())
-        ]
-        
-        guard let url = components.url else {
-            return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
-        }
-        
-        var request = URLRequest(url: url)
-        request.httpMethod = "PUT"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("application/json", forHTTPHeaderField: "accept")
-        request.setValue("Bearer \(token ?? "")", forHTTPHeaderField: "Authorization")
-        
-        
-        do {
-            let jsonData = try JSONEncoder().encode(leaveRequest)
-            request.httpBody = jsonData
-            
-            
-            if let jsonString = String(data: jsonData, encoding: .utf8) {
-                print("📤 Request body: \(jsonString)")
-            }
-        } catch {
-            return Fail(error: error).eraseToAnyPublisher()
-        }
-        
-        let decoder = JSONDecoder()
-        
-        return URLSession.shared.dataTaskPublisher(for: request)
-            .tryMap { result -> Data in
-                guard let response = result.response as? HTTPURLResponse else {
-                    throw URLError(.badServerResponse)
-                }
-                
-                print("📡 Response status code: \(response.statusCode) \(response)")
-                
-                guard (200...299).contains(response.statusCode) else {
-                    // Try to decode the error JSON
-                    do {
-                        let decoder = JSONDecoder()
-                        let errorResp = try decoder.decode(ErrorResponse.self, from: result.data)
-                        // Extract just the user-friendly message
-                        let message = errorResp.errors.errorMessage
-                        
-                        print("❌ Error message: \(message)")
-                        NativeAlertManager.shared.showError(title: "Error", message: message)
-                        
-                    } catch {
-                        // If decoding fails, fallback to showing the full JSON for debugging
-                        if let jsonString = String(data: result.data, encoding: .utf8) {
-                            print("❌ Error response (undecodable): \(jsonString)")
-                            NativeAlertManager.shared.showError(title: "Error", message: jsonString)
-                        } else {
-                            NativeAlertManager.shared.showError(title: "Error", message: "Unknown error")
-                        }
-                    }
-                    
-                    throw URLError(.badServerResponse)
-                }
-                
-                return result.data
-            }
-            .decode(type: StaffLeaveResponseDetail.self, decoder: decoder)
-            .map { response in
-                if response.status == "CREATED" {
-                    NativeAlertManager.shared.showSuccess(
-                        title: "Success",
-                        message: "Leave request has been created!"
-                    )
-                }
-                return response
-            }
-            .receive(on: DispatchQueue.main)
-            .eraseToAnyPublisher()
-    }
     
-    func createLeaveRequest(categoryType: String,shiftType: ShiftType, leaveRequest: StaffLeaveRequest) -> AnyPublisher<StaffLeaveResponseDetail, Error> {
+    func createLeaveRequest(categoryType: String, shiftType: ShiftType, leaveRequest: StaffLeaveRequest) -> AnyPublisher<StaffLeaveResponseDetail, APIError> {
 
         guard var components = URLComponents(string: "\(baseURL)/leave/leave-request") else {
-            return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
+            return Fail(error: APIError.unknown).eraseToAnyPublisher()
         }
         
         components.queryItems = [
@@ -179,7 +98,7 @@ class StaffLeaveRequestService {
         ]
         
         guard let url = components.url else {
-            return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
+            return Fail(error: APIError.unknown).eraseToAnyPublisher()
         }
         
         var request = URLRequest(url: url)
@@ -188,17 +107,15 @@ class StaffLeaveRequestService {
         request.setValue("application/json", forHTTPHeaderField: "accept")
         request.setValue("Bearer \(token ?? "")", forHTTPHeaderField: "Authorization")
         
-        
         do {
             let jsonData = try JSONEncoder().encode(leaveRequest)
             request.httpBody = jsonData
-            
             
             if let jsonString = String(data: jsonData, encoding: .utf8) {
                 print("📤 Request body: \(jsonString)")
             }
         } catch {
-            return Fail(error: error).eraseToAnyPublisher()
+            return Fail(error: APIError.networkError(error)).eraseToAnyPublisher()
         }
         
         let decoder = JSONDecoder()
@@ -206,47 +123,115 @@ class StaffLeaveRequestService {
         return URLSession.shared.dataTaskPublisher(for: request)
             .tryMap { result -> Data in
                 guard let response = result.response as? HTTPURLResponse else {
-                    throw URLError(.badServerResponse)
+                    throw APIError.unknown
                 }
                 
                 print("📡 Response status code: \(response.statusCode)")
                 
                 guard (200...299).contains(response.statusCode) else {
-                    // Try to decode the error JSON
+                    // Try to decode the error response
                     do {
-                        let decoder = JSONDecoder()
                         let errorResp = try decoder.decode(ErrorResponse.self, from: result.data)
-                        // Extract just the user-friendly message
-                        let message = errorResp.errors.errorMessage
-                        
-                        print("❌ Error message: \(message)")
-                        NativeAlertManager.shared.showError(title: "Error", message: message)
-                        
-                    } catch {
-                        // If decoding fails, fallback to showing the full JSON for debugging
+                        print("❌ Error message: \(errorResp.errors.errorMessage)")
+                        throw APIError.serverError(errorResp)
+                    } catch let decodingError as DecodingError {
                         if let jsonString = String(data: result.data, encoding: .utf8) {
                             print("❌ Error response (undecodable): \(jsonString)")
-                            NativeAlertManager.shared.showError(title: "Error", message: jsonString)
-                        } else {
-                            NativeAlertManager.shared.showError(title: "Error", message: "Unknown error")
                         }
+                        throw APIError.decodingError(decodingError)
+                    } catch let apiError as APIError {
+                        throw apiError
+                    } catch {
+                        throw APIError.unknown
                     }
-                    
-                    throw URLError(.badServerResponse)
                 }
-
                 
                 return result.data
             }
             .decode(type: StaffLeaveResponseDetail.self, decoder: decoder)
-            .map { response in
-                if response.status == "CREATED" {
-                    NativeAlertManager.shared.showSuccess(
-                        title: "Success",
-                        message: "Leave request has been created!"
-                    )
+            .mapError { error -> APIError in
+                if let apiError = error as? APIError {
+                    return apiError
+                } else if let decodingError = error as? DecodingError {
+                    return APIError.decodingError(decodingError)
+                } else {
+                    return APIError.networkError(error)
                 }
-                return response
+            }
+            .receive(on: DispatchQueue.main)
+            .eraseToAnyPublisher()
+    }
+
+    func editLeaveRequest(leaveId: String, categoryType: String, shiftType: ShiftType, leaveRequest: StaffLeaveRequest) -> AnyPublisher<StaffLeaveResponseDetail, APIError> {
+
+        guard var components = URLComponents(string: "\(baseURL)/leave/leave-request/\(leaveId)") else {
+            return Fail(error: APIError.unknown).eraseToAnyPublisher()
+        }
+        
+        components.queryItems = [
+            URLQueryItem(name: "leaveType", value: categoryType.uppercased().replacingOccurrences(of: " ", with: "_")),
+            URLQueryItem(name: "shiftType", value: shiftType.rawValue.uppercased())
+        ]
+        
+        guard let url = components.url else {
+            return Fail(error: APIError.unknown).eraseToAnyPublisher()
+        }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "PUT"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "accept")
+        request.setValue("Bearer \(token ?? "")", forHTTPHeaderField: "Authorization")
+        
+        do {
+            let jsonData = try JSONEncoder().encode(leaveRequest)
+            request.httpBody = jsonData
+            
+            if let jsonString = String(data: jsonData, encoding: .utf8) {
+                print("📤 Request body: \(jsonString)")
+            }
+        } catch {
+            return Fail(error: APIError.networkError(error)).eraseToAnyPublisher()
+        }
+        
+        let decoder = JSONDecoder()
+        
+        return URLSession.shared.dataTaskPublisher(for: request)
+            .tryMap { result -> Data in
+                guard let response = result.response as? HTTPURLResponse else {
+                    throw APIError.unknown
+                }
+                
+                print("📡 Response status code: \(response.statusCode)")
+                
+                guard (200...299).contains(response.statusCode) else {
+                    do {
+                        let errorResp = try decoder.decode(ErrorResponse.self, from: result.data)
+                        print("❌ Error message: \(errorResp.errors.errorMessage)")
+                        throw APIError.serverError(errorResp)
+                    } catch let decodingError as DecodingError {
+                        if let jsonString = String(data: result.data, encoding: .utf8) {
+                            print("❌ Error response (undecodable): \(jsonString)")
+                        }
+                        throw APIError.decodingError(decodingError)
+                    } catch let apiError as APIError {
+                        throw apiError
+                    } catch {
+                        throw APIError.unknown
+                    }
+                }
+                
+                return result.data
+            }
+            .decode(type: StaffLeaveResponseDetail.self, decoder: decoder)
+            .mapError { error -> APIError in
+                if let apiError = error as? APIError {
+                    return apiError
+                } else if let decodingError = error as? DecodingError {
+                    return APIError.decodingError(decodingError)
+                } else {
+                    return APIError.networkError(error)
+                }
             }
             .receive(on: DispatchQueue.main)
             .eraseToAnyPublisher()
@@ -301,5 +286,26 @@ class StaffLeaveRequestService {
             .decode(type: DeleteResponse.self, decoder: decoder)
             .receive(on: DispatchQueue.main)
             .eraseToAnyPublisher()
+    }
+}
+
+
+enum APIError: Error {
+    case serverError(ErrorResponse)
+    case networkError(Error)
+    case decodingError(Error)
+    case unknown
+    
+    var errorMessage: String {
+        switch self {
+        case .serverError(let errorResponse):
+            return errorResponse.errors.errorMessage
+        case .networkError(let error):
+            return error.localizedDescription
+        case .decodingError(let error):
+            return "Failed to decode response: \(error.localizedDescription)"
+        case .unknown:
+            return "An unknown error occurred"
+        }
     }
 }

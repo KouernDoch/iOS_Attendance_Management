@@ -27,7 +27,7 @@ class AdminPermissionViewModel : ObservableObject, AllowedAdminViewModel {
         isLoading = true
         errorMessage = nil
         
-        service.getAllPermissionRequest(roleType: roleType, requestDate: requestDate, statusType: statusType, categoryType: categoryType)
+        service.getAllPermissionRequest(page:1, size:10, roleType: roleType, requestDate: requestDate, statusType: statusType, categoryType: categoryType)
             .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
@@ -37,7 +37,7 @@ class AdminPermissionViewModel : ObservableObject, AllowedAdminViewModel {
             }, receiveValue: { [weak self] permissionResponse in
                 //print("✅ Successfully fetched \(permissionResponse.payload.items.count) items")
                 self?.adminPermissionResponse = permissionResponse
-                self?.adminPermissionListResponse = permissionResponse.payload
+                self?.adminPermissionListResponse = permissionResponse.payload.items
             })
             .store(in: &cancellables)
     }

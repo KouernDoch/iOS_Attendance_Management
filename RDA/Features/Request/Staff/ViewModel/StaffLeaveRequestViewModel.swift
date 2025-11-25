@@ -11,6 +11,7 @@ class StaffLeaveRequestViewModel: ObservableObject {
     @Published var leaveRequestResponse: StaffLeaveResponse?
     @Published var leaveRequestListResponse: [StaffLeaveitem] = []
     @Published var leaveRequestDetailResponse: StaffLeaveDetailPayload?
+    @Published var leaveDetailResponse : StaffLeaveResponseDetail?
     
     @Published var errorMessage: String?
     @Published var isLoading: Bool = false
@@ -36,6 +37,8 @@ class StaffLeaveRequestViewModel: ObservableObject {
     private var canLoadMore: Bool = true
     private var isCurrentlyLoadingMore: Bool = false
     
+    @Published var errorResponse: ErrorResponse?
+    
     
     
     func getAllLeaveRequest(month: String?) {
@@ -55,6 +58,7 @@ class StaffLeaveRequestViewModel: ObservableObject {
                 if case let .failure(error) = completion {
                     print("❌ Error fetching leave requests: \(error)")
                     self?.errorMessage = error.localizedDescription
+                    
                 }
             }, receiveValue: { [weak self] leaveRequestResponse in
                 guard let self = self else { return }
@@ -85,7 +89,7 @@ class StaffLeaveRequestViewModel: ObservableObject {
         print("📥 Loading page \(currentPage)...")
         
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
             guard let self = self else { return }
             
             self.service.getAllOwnLeaveRequest(page: self.currentPage, size: self.pageSize, month: month)
@@ -140,51 +144,99 @@ class StaffLeaveRequestViewModel: ObservableObject {
             .store(in: &cancellables)
     }
     
-    func updateLeaveRequest(leaveId: String, categoryType: String, shiftType: ShiftType, leaveRequest: StaffLeaveRequest) {
-        isLoading = true
-        errorMessage = nil
-        
-        service.editLeaveRequest(leaveId: leaveId, categoryType: categoryType , shiftType: shiftType, leaveRequest: leaveRequest)
-            .sink(receiveCompletion: {
-                [weak self] completion in
-                self?.isLoading = false
-                if case let .failure(error) = completion {
-                    print("Error updating permission: \(error)")
-                    self?.errorMessage = error.localizedDescription
-                    
-                }
-            }, receiveValue: { [weak self] leaveDetailResponse in
-                print("\(leaveDetailResponse.message)")
-                self?.leaveRequestDetailResponse = leaveDetailResponse.payload
-                self?.postResponse = leaveDetailResponse
-                //NativeAlertManager.shared.showSuccess(title: "Success", message: "\(leaveDetailResponse.message)")
-                self?.isPostSuccess = true
-               
-            })
-            .store(in: &cancellables)
-    }
+
     
     func postLeaveRequest(categoryType: String, shiftType: ShiftType, leaveRequest: StaffLeaveRequest) {
         isLoading = true
         errorMessage = nil
+        errorResponse = nil
         
-        service.createLeaveRequest(categoryType: categoryType ,shiftType: shiftType, leaveRequest: leaveRequest)
-            .sink(receiveCompletion: {
-                [weak self] completion in
+        service.createLeaveRequest(categoryType: categoryType, shiftType: shiftType, leaveRequest: leaveRequest)
+            .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
-                    print("Error updating Leave: \(error)")
-                    self?.errorMessage = error.localizedDescription
+                    print("Error creating Leave: \(error)")
+                    
+                    
+                    switch error {
+                    case .serverError(let errorResponse):
+                        self?.errorResponse = errorResponse
+                        self?.errorMessage = errorResponse.errors.errorMessage
+                        
+                    case .networkError(let networkError):
+                        self?.errorMessage = networkError.localizedDescription
+                        NativeAlertManager.shared.showError(
+                            title: "Network Error",
+                            message: networkError.localizedDescription
+                        )
+                        
+                    case .decodingError(let decodingError):
+                        self?.errorMessage = "Failed to decode response"
+                       
+                    case .unknown:
+                        self?.errorMessage = "An unknown error occurred"
+                        
+                    }
                 }
             }, receiveValue: { [weak self] leaveDetailResponse in
                 print("\(leaveDetailResponse.message)")
                 self?.postResponse = leaveDetailResponse
+                self?.leaveDetailResponse = leaveDetailResponse
                 self?.leaveRequestDetailResponse = leaveDetailResponse.payload
-                //NativeAlertManager.shared.showSuccess(title: "Success", message: "\(leaveDetailResponse.message)")
                 self?.isPostSuccess = true
-                
+            })
+            .store(in: &cancellables)
+    }
 
-                
+    func updateLeaveRequest(leaveId: String, categoryType: String, shiftType: ShiftType, leaveRequest: StaffLeaveRequest) {
+        isLoading = true
+        errorMessage = nil
+        errorResponse = nil
+        
+        service.editLeaveRequest(leaveId: leaveId, categoryType: categoryType, shiftType: shiftType, leaveRequest: leaveRequest)
+            .sink(receiveCompletion: { [weak self] completion in
+                self?.isLoading = false
+                if case let .failure(error) = completion {
+                    print("Error updating permission: \(error)")
+                    
+                    switch error {
+                    case .serverError(let errorResponse):
+                        self?.errorResponse = errorResponse
+                        self?.errorMessage = errorResponse.errors.errorMessage
+                        
+                        NativeAlertManager.shared.showError(
+                            title: "Error",
+                            message: errorResponse.errors.errorMessage
+                        )
+                        
+                    case .networkError(let networkError):
+                        self?.errorMessage = networkError.localizedDescription
+                        NativeAlertManager.shared.showError(
+                            title: "Network Error",
+                            message: networkError.localizedDescription
+                        )
+                        
+                    case .decodingError:
+                        self?.errorMessage = "Failed to decode response"
+                        NativeAlertManager.shared.showError(
+                            title: "Error",
+                            message: "Failed to decode server response"
+                        )
+                        
+                    case .unknown:
+                        self?.errorMessage = "An unknown error occurred"
+                        NativeAlertManager.shared.showError(
+                            title: "Error",
+                            message: "An unknown error occurred"
+                        )
+                    }
+                }
+            }, receiveValue: { [weak self] leaveDetailResponse in
+                print("\(leaveDetailResponse.message)")
+                self?.leaveRequestDetailResponse = leaveDetailResponse.payload
+                self?.leaveDetailResponse = leaveDetailResponse
+                self?.postResponse = leaveDetailResponse
+                self?.isPostSuccess = true
             })
             .store(in: &cancellables)
     }
