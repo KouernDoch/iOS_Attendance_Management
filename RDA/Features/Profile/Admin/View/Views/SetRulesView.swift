@@ -32,7 +32,9 @@ struct SetRulesView: View {
                 RulesRow(title: "Set Overtime Rule", subtitle: "Set and edit permission rule")
             }
             Divider()
-            
+                .frame(height: 0.6)
+                .background(colorScheme == .light ? Color.gray : Color.white.opacity(0.3))
+
             NavigationLink(destination: RuleEditorScreen(
                 title: "Set Attendance Rule",
                 fieldTitle: "Attendance rule",
@@ -44,7 +46,9 @@ struct SetRulesView: View {
                 RulesRow(title: "Set Attendance Rule", subtitle: "Set and edit attendance rule")
             }
             Divider()
-            
+                .frame(height: 0.6)
+                .background(colorScheme == .light ? Color.gray : Color.white.opacity(0.3))
+
             NavigationLink(destination: RuleEditorScreen(
                 title: "Set Permission Rule",
                 fieldTitle: "Permission rule",
@@ -56,6 +60,8 @@ struct SetRulesView: View {
                 RulesRow(title: "Set Permission Rule", subtitle: "Set and edit overtime rule")
             }
             Divider()
+                .frame(height: 0.6)
+                .background(colorScheme == .light ? Color.gray : Color.white.opacity(0.3))
             
             NavigationLink(destination: RuleEditorScreen(
                 title: "Set Checkin/Checkout Rule",
@@ -83,15 +89,16 @@ struct RulesRow: View {
     @EnvironmentObject var languageManager: LanguageManager
     let title: String
     let subtitle: String
+    @Environment(\.colorScheme) var colorScheme: ColorScheme
     
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(languageManager.localizedString(forKey: title))
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title3).pointSize))
-                    .foregroundColor(.black)
+                    .foregroundColor(colorScheme == .light ? Color.black : Color.white)
                 Text(languageManager.localizedString(forKey: subtitle))
-                    .foregroundStyle(.gray)
+                    .foregroundStyle(colorScheme == .light ? Color.gray : Color.white)
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
             }
             Spacer()

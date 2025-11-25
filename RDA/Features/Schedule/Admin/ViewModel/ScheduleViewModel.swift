@@ -12,6 +12,8 @@ class ScheduleViewModel: ObservableObject {
     @Published var isShowDownload: Bool = false
     @Published var showFileImporter: Bool = false
     @Published var selectedFilterDate: Set<String> = []
+    @Published var selectedMonth: Int? = nil
+    @Published var selectedYear: Int? = nil
     
     @Published var importedData: [String] = []
     @Published var importedSchedules: [ScheduleItem] = []
@@ -72,6 +74,16 @@ class ScheduleViewModel: ObservableObject {
             await MainActor.run {
                 self.isLoading = true
                 self.errorMessage = nil
+                
+                // Store the selected month and year
+                if let month = month {
+                    self.selectedMonth = month
+                }
+                if let year = year {
+                    self.selectedYear = year
+                } else if month != nil {
+                    self.selectedYear = Calendar.current.component(.year, from: Date())
+                }
             }
             
             do {
@@ -169,11 +181,16 @@ class ScheduleViewModel: ObservableObject {
     ) {
         scheduleResponse = nil
         schedules = []
+        
+        // Use stored selected month/year if not provided, otherwise use provided values
+        let finalMonth = month ?? selectedMonth
+        let finalYear = year ?? selectedYear ?? (finalMonth != nil ? Calendar.current.component(.year, from: Date()) : nil)
+        
         getSchedule(
             page: page,
             size: size,
-            month: month,
-            year: year,
+            month: finalMonth,
+            year: finalYear,
             startDate: startDate,
             endDate: endDate,
             status: status,

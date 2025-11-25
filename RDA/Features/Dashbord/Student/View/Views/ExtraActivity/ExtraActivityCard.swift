@@ -33,7 +33,6 @@ struct ExtraActivityCardView: View {
                             geo: geo,
                             colorScheme: colorScheme
                         )
-
                         .onTapGesture {
                             standByInstructorViewModel.instructorID = activity.standbyInstructorId
                             id = activity.standbyInstructorId
@@ -51,6 +50,7 @@ struct ExtraActivityCardView: View {
                     }) { activity in
                         NavigationStack{
                             OvertimeSheet(
+//                                standbyInstructorViewModel: standByInstructorViewModel,
                                 instructorID: $id,
                                 geo: geo,
                                 activity: activity,

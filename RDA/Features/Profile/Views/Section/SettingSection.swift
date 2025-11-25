@@ -1,6 +1,7 @@
 import SwiftUI
 struct SettingSection: View {
     @EnvironmentObject var languageManager: LanguageManager
+    @EnvironmentObject private var profileViewModel: ProfileAdminViewModel
     @Binding var isShowChangeLanguage: Bool
     
     @StateObject var authViewModel: AuthViewModel = AuthViewModel()
@@ -12,6 +13,7 @@ struct SettingSection: View {
     @State private var showSheetScheme: Bool = false
     
     @Environment(\.colorScheme) var colorScheme
+    @Environment(\.scenePhase) var scenePhase
     
     var body: some View {
         Section {
@@ -50,6 +52,11 @@ struct SettingSection: View {
         .onAppear {
             userDefaultsManager.syncNotificationPermissionToToggle()
         }
+        .onChange(of: scenePhase) { oldPhase, newPhase in
+            if newPhase == .active {
+                checkNotificationPermissionAndUpdateUI()
+            }
+        }
     }
     
     private var notificationToggle: some View {
@@ -71,6 +78,9 @@ struct SettingSection: View {
         .overlay {
             RoundedRectangle(cornerRadius: 15)
                 .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+        }
+        .onChange(of: userDefaultsManager.isPushNotificationEnabled) { oldValue, newValue in
+            
         }
     }
     
@@ -116,6 +126,7 @@ struct SettingSection: View {
     private var changePasswordLink: some View {
         NavigationLink {
             ChangePassword()
+                .environmentObject(profileViewModel)
         } label: {
             settingRow(
                 icon: colorScheme == .dark ? "key_light" : "key",
@@ -196,10 +207,13 @@ struct SettingSection: View {
     @ViewBuilder
     private var confirmAlertButtons: some View {
         Button(role: .destructive) {
-            LocalNotificationManager.shared.cancelNotifications()
-            userDefaultsManager.isPushNotificationEnabled = false
+            DispatchQueue.main.async {
+                LocalNotificationManager.shared.cancelNotifications()
+                self.userDefaultsManager.isPushNotificationEnabled = false
+            }
+            NotificationHelper.shared.openAppSettings()
         } label: {
-            Text(languageManager.localizedString(forKey: "ok"))
+            Text(languageManager.localizedString(forKey: "open_settings"))
                 .font(.custom(
                     languageManager.getFont(),
                     size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize
@@ -207,6 +221,7 @@ struct SettingSection: View {
         }
         
         Button(role: .cancel) {
+            userDefaultsManager.isPushNotificationEnabled = true
         } label: {
             Text(languageManager.localizedString(forKey: "cancel"))
                 .font(.custom(
@@ -237,6 +252,7 @@ struct SettingSection: View {
         }
         
         Button {
+            // Open Settings - UI will update when user returns via scenePhase onChange
             NotificationHelper.shared.openAppSettings()
         } label: {
             Text(languageManager.localizedString(forKey: "open_settings"))
@@ -266,27 +282,58 @@ struct SettingSection: View {
     
     private func enableNotifications() {
         NotificationHelper.shared.getPermissionStatus { status in
-            if status.isGranted {
-                print("Already authorized - scheduling reminders")
-                LocalNotificationManager.shared.scheduleReminders()
-                userDefaultsManager.isPushNotificationEnabled = true
-            } else if status.canRequestPermission {
-                print("❔ Requesting notification permission...")
-                NotificationHelper.shared.requestPermission { granted, _ in
-                    if granted {
-                        print("Permission granted - scheduling reminders")
-                        LocalNotificationManager.shared.scheduleReminders()
-                        userDefaultsManager.isPushNotificationEnabled = true
-                    } else {
-                        print("Permission denied")
-                        userDefaultsManager.isPushNotificationEnabled = false
-                        showPermissionAlert = true
+            DispatchQueue.main.async {
+                if status.isGranted {
+                    print("Already authorized - scheduling reminders")
+                    LocalNotificationManager.shared.scheduleReminders()
+                    self.userDefaultsManager.isPushNotificationEnabled = true
+                } else if status.canRequestPermission {
+                    print("❔ Requesting notification permission...")
+                    NotificationHelper.shared.requestPermission { granted, _ in
+                        DispatchQueue.main.async {
+                            if granted {
+                                print("Permission granted - scheduling reminders")
+                                LocalNotificationManager.shared.scheduleReminders()
+                                self.userDefaultsManager.isPushNotificationEnabled = true
+                            } else {
+                                print("Permission denied")
+                                self.userDefaultsManager.isPushNotificationEnabled = false
+                                self.showPermissionAlert = true
+                            }
+                        }
                     }
+                } else if status.needsSettings {
+                    print("Permission previously denied - showing Settings alert")
+                    self.userDefaultsManager.isPushNotificationEnabled = false
+                    self.showPermissionAlert = true
                 }
-            } else if status.needsSettings {
-                print("Permission previously denied - showing Settings alert")
-                userDefaultsManager.isPushNotificationEnabled = false
-                showPermissionAlert = true
+            }
+        }
+    }
+    
+    // Check notification permission when app becomes active (after returning from Settings)
+    private func checkNotificationPermissionAndUpdateUI() {
+        NotificationHelper.shared.getPermissionStatus { status in
+            DispatchQueue.main.async {
+                switch status {
+                case .authorized, .provisional, .ephemeral:
+                    // Permission is granted - update toggle if needed
+                    if !self.userDefaultsManager.isPushNotificationEnabled {
+                        print("Permission granted in Settings - enabling notifications")
+                        self.userDefaultsManager.isPushNotificationEnabled = true
+                        LocalNotificationManager.shared.scheduleReminders()
+                    }
+                case .denied:
+                    // Permission is denied - ensure toggle is off
+                    if self.userDefaultsManager.isPushNotificationEnabled {
+                        print("Permission denied in Settings - disabling notifications")
+                        self.userDefaultsManager.isPushNotificationEnabled = false
+                        LocalNotificationManager.shared.cancelNotifications()
+                    }
+                case .notDetermined:
+                    // Permission not determined - keep current state
+                    print("Permission not determined")
+                }
             }
         }
     }
