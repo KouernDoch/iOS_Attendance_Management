@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ChangePassword: View {
     @StateObject private var viewModel = ChangePasswordViewModel()
+    @EnvironmentObject private var profileViewModel: ProfileAdminViewModel
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
 
@@ -78,10 +79,12 @@ struct ChangePassword: View {
             }
             .navigationDestination(isPresented: $isNavigateToLogin) {
                 ProfileAdminView()
+                    .environmentObject(profileViewModel)
             }
             .navigationBarBackButtonHidden(true)
             .navigationDestination(isPresented: $viewModel.isChangedPassword) {
                 ProfileAdminView()
+                    .environmentObject(profileViewModel)
             }
             .navigationBarBackButtonHidden(true)
             .toolbar {
