@@ -6,7 +6,7 @@ struct RequestEndPoint {
     
     // student request url overtime
     static func overtimeMyOvertime(page: Int,month: String?) -> String {
-        return "\(baseURL)/overtime/my-overtime?page=\(page)&size=10&direction=ASC&month=\(month ?? "")"
+        return "\(baseURL)/overtime/my-overtime?page=\(page)&size=10&direction=DESC&month=\(month ?? "")"
     }
     
     static func overtimeById(overtimeId: String) -> String {
@@ -28,7 +28,7 @@ struct RequestEndPoint {
     
     // staff request url overtime
     static func staffMyOvertime(page: Int,month: String?) -> String {
-        return "\(baseURL)/standby-instructor/my-overtime?page=\(page)&size=10&direction=ASC&month=\(month ?? "")"
+        return "\(baseURL)/standby-instructor/my-overtime?page=\(page)&size=10&direction=DESC&month=\(month ?? "")"
     }
     
     static func staffOvertimeById(staffId: String) -> String {

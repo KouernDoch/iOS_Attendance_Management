@@ -2,11 +2,12 @@ import SwiftUI
 
 struct TimeSettingsSection: View {
     @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.dismiss) private var dismiss
     // Accordion control injected from parent to ensure single-open behavior
     @Binding var expandedSection: String?
     
     @Environment(\.colorScheme) var colorScheme: ColorScheme
-
+    
     // Time states
     @State private var startTime: Date = {
         var comps = DateComponents(); comps.hour = 8; comps.minute = 0
@@ -36,7 +37,15 @@ struct TimeSettingsSection: View {
     @State private var hasBreakEnd: Bool = true
     // Break enable toggle
     @State private var isBreakEnabled: Bool = true
-
+    
+    // alert
+    @State private var showAlert = false
+    @State private var alertTitle = ""
+    @State private var alertMessage = ""
+    @State private var isSuccess = false
+    
+    @ObservedObject var attendanceConfigViewModel = AttendanceConfigViewModel()
+    
     var body: some View {
         DropDownMenu(
             isExpanded: Binding(get: { expandedSection == "time" }, set: { expandedSection = $0 ? "time" : nil }),
@@ -53,7 +62,7 @@ struct TimeSettingsSection: View {
                                 .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
                             TimePickerLabel(labelName: "", selectedCheckInTime: $startTime, isSelectedTime: $hasStart, showTimePicker: $showStartPicker)
                         }
-                                            
+                        
                         VStack(alignment: .leading, spacing: 8){
                             Text(languageManager.localizedString(forKey: "End Time"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
@@ -90,15 +99,25 @@ struct TimeSettingsSection: View {
                                 .allowsHitTesting(isBreakEnabled)
                         }
                     }
+                    HStack{
+                        Spacer()
+                        PrimaryButton(title: "Save",isInfinity: false, action: {
+                            saveTimeSettings()
+                        })
+                        .alert(alertTitle, isPresented: $showAlert) {
+                            Button("OK") {
+                           
+                            }
+                        } message: {
+                            Text(alertMessage)
+                        }
+                    }
                 }
                 .padding()
                 .overlay {
                     RoundedRectangle(cornerRadius: 15)
                         .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
                 }
-
-                
-                
                 .overlay{
                     ZStack{
                         if showStartPicker {
@@ -121,6 +140,9 @@ struct TimeSettingsSection: View {
                 }
             }
         )
+        .task{
+            await loadAttendanceConfig()
+        }
         .padding()
         .overlay {
             RoundedRectangle(cornerRadius: 16)
@@ -128,6 +150,65 @@ struct TimeSettingsSection: View {
         }
         .background(colorScheme == .dark ? Color.clear : Color.white)
         .cornerRadius(16)
+    }
+    
+    private func loadAttendanceConfig() async {
+        await attendanceConfigViewModel.getAttendanceConfig()
+        
+        guard let config = attendanceConfigViewModel.attendanceConfigPayload else { return }
+        
+        // set check-in time
+        if let checkIn = config.checkInTime.toTimeDate() {
+            startTime = checkIn
+            hasStart = true
+        }
+        
+        // set check-out time
+        if let checkOut = config.checkOutTime.toTimeDate() {
+            endTime = checkOut
+            hasEnd = true
+        }
+        
+        // break toggle
+        isBreakEnabled = config.isBreakTimeEnable
+        
+        // set break start time
+        if let breakStart = config.breakTimeStart.toTimeDate() {
+            breakStartTime = breakStart
+            hasBreakStart = true
+        }
+        
+        // set break end time
+        if let breakEnd = config.breakTimeEnd.toTimeDate() {
+            breakEndTime = breakEnd
+            hasBreakEnd = true
+        }
+    }
+    
+    private func saveTimeSettings() {
+        let request = AttendanceConfigRequest(
+            checkInTime: startTime.toRequestTimeString(),
+            checkOutTime: endTime.toRequestTimeString(),
+            isBreakTimeEnable: isBreakEnabled,
+            breakTimeStart: breakStartTime.toRequestTimeString(),
+            breakTimeEnd: breakEndTime.toRequestTimeString()
+        )
+        
+        Task {
+            await attendanceConfigViewModel.createAttendanceConfig(requestBody: request)
+            
+            if attendanceConfigViewModel.isCreateSuccess?.status == "OK" {
+                isSuccess = true
+                alertTitle = "set time setting successfully"
+                alertMessage = "set time setting have been set successfully."
+                showAlert = true
+            } else {
+                isSuccess = false
+                alertTitle = "warning set time setting"
+                alertMessage = attendanceConfigViewModel.errorMessage ?? "Something went wrong."
+                showAlert = true
+            }
+        }
     }
 }
 #Preview {

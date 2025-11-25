@@ -48,10 +48,24 @@ enum APIEndpoints {
     static func createCenter() -> String{
         return "\(baseURL)/center"
     }
-    static func exportExcel(month: Int)-> String{
-        return "\(baseURL)/attendance/export?month=\(month)"
+    static func exportExcel(
+            month: Int,
+            role: String,
+            classId: String? = nil,
+            status: String? = nil
+    ) -> String {
+        var urlString = "\(baseURL)/attendance/export?month=\(month)&role=\(role)"
+        
+        if let classId = classId {
+            urlString += "&classId=\(classId)"
+        }
+        
+        if let status = status {
+            urlString += "&status=\(status)"
+        }
+        
+        return urlString
     }
-    
     static func getSchedule()-> String{
         return "\(baseURL)/standby-instructor/overtime/21-11-2025?page=1&size=10&direction=ASC"
     }
