@@ -3,6 +3,7 @@ import SwiftUI
 struct NotificationSettingsSection: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme : ColorScheme
+    @State private var expandedSection: String? = nil
     
     @State private var lateArrival: Bool = true
     @State private var earlyCheckin: Bool = true
@@ -11,28 +12,31 @@ struct NotificationSettingsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16){
             HStack(spacing: 12){
-                Image("notificationSetRule")
+                Image("setRuleWarning")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 27, height: 27)
-                Text(languageManager.localizedString(forKey: "Notification Settings"))
+                Text(languageManager.localizedString(forKey: "Rule Settings"))
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title2).pointSize))
             }
-            notificationRow(
-                title: languageManager.localizedString(forKey: "Late Arrival"),
-                subtitle: languageManager.localizedString(forKey: "Get notified when someone is late"),
-                isOn: $lateArrival
-            )
-            notificationRow(
-                title: languageManager.localizedString(forKey: "Early Check-in"),
-                subtitle: languageManager.localizedString(forKey: "Require GPS location for check-in"),
-                isOn: $earlyCheckin
-            )
-            notificationRow(
-                title: languageManager.localizedString(forKey: "Check-out"),
-                subtitle: languageManager.localizedString(forKey: "Get notified when someone is check-out"),
-                isOn: $checkout
-            )
+//            notificationRow(
+//                title: languageManager.localizedString(forKey: "Late Arrival"),
+//                subtitle: languageManager.localizedString(forKey: "Get notified when someone is late"),
+//                isOn: $lateArrival
+//            )
+//            notificationRow(
+//                title: languageManager.localizedString(forKey: "Early Check-in"),
+//                subtitle: languageManager.localizedString(forKey: "Require GPS location for check-in"),
+//                isOn: $earlyCheckin
+//            )
+//            notificationRow(
+//                title: languageManager.localizedString(forKey: "Check-out"),
+//                subtitle: languageManager.localizedString(forKey: "Get notified when someone is check-out"),
+//                isOn: $checkout
+//            )
+            TimeSettingsSection(expandedSection: $expandedSection)
+            WarningAlertSettingsSection(expandedSection: $expandedSection)
+            CardLinkRow()
         }
         .padding()
         .overlay {

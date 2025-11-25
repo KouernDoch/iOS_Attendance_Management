@@ -4,7 +4,7 @@ struct WarningAlertSettingsSection: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Binding var expandedSection: String?
     @Environment(\.colorScheme) var colorScheme : ColorScheme
-
+    
     @State private var lateWarning: String = "0"
     @State private var lateAlert: String = "0"
     @State private var leaveWarning: String = "0"
@@ -15,7 +15,15 @@ struct WarningAlertSettingsSection: View {
     @State private var outsideAlert: String = "0"
     @State private var earlyWarning: String = "0"
     @State private var earlyAlert: String = "0"
-
+    
+    // alert
+    @State private var showAlert = false
+    @State private var alertTitle = ""
+    @State private var alertMessage = ""
+    @State private var isSuccess = false
+    
+    @ObservedObject private var warningAlertSettingViewModel = WarningAlertSettingViewModel()
+    
     var body: some View {
         DropDownMenu(
             isExpanded: Binding(get: { expandedSection == "warn" }, set: { expandedSection = $0 ? "warn" : nil }),
@@ -36,6 +44,19 @@ struct WarningAlertSettingsSection: View {
                         WarningRow(title: languageManager.localizedString(forKey: "Absent without info"), leftValue: $absentWarning, rightValue: $absentAlert)
                         WarningRow(title: languageManager.localizedString(forKey: "Go outside"), leftValue: $outsideWarning, rightValue: $outsideAlert)
                         WarningRow(title: languageManager.localizedString(forKey: "Leave early"), leftValue: $earlyWarning, rightValue: $earlyAlert)
+                        HStack{
+                            Spacer()
+                            PrimaryButton(title: "Save",isInfinity: false, action: {
+                                saveWarningAlertSetting()
+                            })
+                            .alert(alertTitle, isPresented: $showAlert) {
+                                Button("OK") {
+                               
+                                }
+                            } message: {
+                                Text(alertMessage)
+                            }
+                        }
                     }
                     .padding()
                     .overlay {
@@ -45,6 +66,7 @@ struct WarningAlertSettingsSection: View {
                 }
             }
         )
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .padding()
         .overlay {
             RoundedRectangle(cornerRadius: 16)
@@ -52,6 +74,61 @@ struct WarningAlertSettingsSection: View {
         }
         .background(colorScheme == .dark ? Color.clear : Color.white)
         .cornerRadius(16)
+        .task {
+            await loadWarningAlertSetting()
+        }
+    }
+    
+    private func loadWarningAlertSetting() async {
+        await warningAlertSettingViewModel.fetchWarningAlertSetting()
+        
+        guard let config = warningAlertSettingViewModel.warningAlertSettingPayload else { return }
+        
+        // Convert  Double → String
+        lateWarning = String(config.late)
+        lateAlert = String(config.maxLate)
+        
+        leaveWarning = String(config.leave)
+        leaveAlert = String(config.maxLeave)
+        
+        absentWarning = String(config.absent)
+        absentAlert = String(config.maxAbsent)
+        
+        outsideWarning = String(config.gotOutSide)
+        outsideAlert = String(config.maxGotOut)
+        
+        earlyWarning = String(config.leaveEarly)
+        earlyAlert = String(config.maxLeaveEarly)
+    }
+    
+    private func saveWarningAlertSetting() {
+        let request = WarningAlertSettingRequest(
+            totalScore: 5,
+            late: Double(lateWarning) ?? 0.0,
+            leave: Double(leaveWarning) ?? 0.0,
+            gotOutSide: Double(outsideWarning) ?? 0.0,
+            leaveEarly: Double(earlyWarning) ?? 0.0,
+            absent: Double(absentWarning) ?? 0.0,
+            maxLate: Int(lateAlert) ?? 0,
+            maxLeave: Int(leaveAlert) ?? 0,
+            maxAbsent: Int(absentAlert) ?? 0,
+            maxGotOut: Int(outsideAlert) ?? 0,
+            maxLeaveEarly: Int(earlyAlert) ?? 0
+        )
+        Task{
+            await warningAlertSettingViewModel.createWarningAlertSetting(requestBody: request)
+            if warningAlertSettingViewModel.isCreateSuccess?.status == "OK"{
+                isSuccess  = true
+                alertTitle = "set warning alert setting successfully"
+                alertMessage = "set warning alert setting have been set succesfully."
+                showAlert = true
+            }else {
+                isSuccess = false
+                alertTitle = "warning set warning alert setting"
+                alertMessage = warningAlertSettingViewModel.isCreateSuccess?.message ?? "Something went wrong."
+                showAlert = true
+            }
+        }
     }
 }
 
@@ -74,8 +151,8 @@ struct RoundedLabel: View {
     var body: some View {
         Text(text)
             .padding(.vertical,5)
-            .padding(.horizontal, 12)
-            .frame(width: 95, height: 55)
+            .padding(.horizontal, 10)
+            .frame(width: 75, height: 55)
             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
             .overlay {
                 RoundedRectangle(cornerRadius: 16)
@@ -88,26 +165,48 @@ struct NumberField: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Binding var text: String
     @FocusState private var focused: Bool
+    
     var body: some View {
         TextField("0", text: $text)
-            .keyboardType(.numberPad)
+            .keyboardType(.default)
+            .autocorrectionDisabled(true)
+            .textInputAutocapitalization(.never)
             .multilineTextAlignment(.center)
             .focused($focused)
             .padding(.vertical,5)
-            .padding(.horizontal, 12)
-            .frame(width: 95, height: 55)
+            .padding(.horizontal, 10)
+            .frame(width: 75, height: 55)
             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
             .overlay {
                 RoundedRectangle(cornerRadius: 16)
                     .stroke(Color.gray.opacity(0.3), style: StrokeStyle(lineWidth: 1))
             }
-            .onChange(of: text) { oldValue, newValue in
-                let filtered = newValue.filter { $0.isNumber }
-                if filtered != newValue { text = filtered }
-                if text.isEmpty { text = "0" }
+            .onChange(of: text) { old, new in
+                
+                // 1. Allow only numbers + one dot
+                var filtered = new.filter { $0.isNumber || $0 == "." }
+                
+                // 2. Keep only ONE dot
+                let dots = filtered.filter { $0 == "." }.count
+                if dots > 1 {
+                    filtered = old
+                }
+                
+                if filtered != new {
+                    text = filtered
+                }
+            }
+            .onChange(of: focused) { _, isFocused in
+                if !isFocused {
+                    // If user ends with ".", convert "0." → "0"
+                    if text.last == "." { text.removeLast() }
+                    if text.isEmpty { text = "0" }
+                }
             }
     }
 }
+
+
 
 #Preview {
     SetRule()
