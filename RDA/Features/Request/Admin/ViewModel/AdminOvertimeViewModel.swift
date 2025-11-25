@@ -17,14 +17,14 @@ class AdminOvertimeViewModel: ObservableObject {
     
     @Published var isLoadingMore: Bool = false
     private var currentPage: Int = 1
-    private var pageSize: Int = 1
+    private var pageSize: Int = 5
     private var totalPages: Int = 1
     private var canLoadMore: Bool = true
     private var isCurrentlyLoadingMore: Bool = false
     
     @Published var isLoadingMoreST: Bool = false
     private var currentPageST: Int = 1
-    private var pageSizeST: Int = 1
+    private var pageSizeST: Int = 5
     private var totalPagesST: Int = 1
     private var canLoadMoreST: Bool = true
     private var isCurrentlyLoadingMoreST: Bool = false

@@ -56,6 +56,12 @@ struct PermissionDetailRequestView : View {
     var permissionId: String = ""
     @ObservedObject var permissionViewModel: PermissionViewModel
     @StateObject private var alert = NativeAlertManager.shared
+    
+    @State private var showAlert = false
+    @State private var alertTitle = ""
+    @State private var alertMessage = ""
+    @State private var isSuccess = false
+    
     var isNotification: Bool = false
     var body: some View {
         GeometryReader { geometry in
@@ -76,64 +82,85 @@ struct PermissionDetailRequestView : View {
                             HStack{
                                 if isEdit {
                                     VStack{
-                                        CalendaLabel( label: "Date", selectedDate: $permissionViewModel.selectedDate, showDatePicker: $showEndDatePicker, isDateSelected: true)
-                                        if !permissionViewModel.isValidDate(permissionViewModel.selectedDate) {
-                                            Text("Permission in Morning Must Be Today")
-                                                .foregroundColor(.red)
-                                                .font(.caption)
+                                        HStack{
+                                            VStack{
+                                                CalendaLabel( label: "Date", selectedDate: $permissionViewModel.selectedDate, showDatePicker: $showEndDatePicker, isDateSelected: true)
+                                               
+                                            }
+                                            .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomLeading)) {
+                                                VStack{
+                                                    DatePickerPopup(
+                                                        isPresented: $showEndDatePicker,
+                                                        selectedDate: $permissionViewModel.selectedDate
+                                                    )
+                                                }
+                                                .frame(minWidth: 300)
+                                                .presentationCompactAdaptation(.popover)
+                                            }
+                                            VStack{
+                                                TimePickerLabel(labelName: "Time", selectedCheckInTime: $permissionViewModel.selectedCheckInTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
+                                                
+                                            }
+                                            .popover(isPresented: $showStartTimePicker, attachmentAnchor: .point(.bottomTrailing)) {
+                                                VStack{
+                                                    TimePickerPopup(
+                                                        isPresented: $showStartTimePicker,
+                                                        selectedTime: $permissionViewModel.selectedCheckInTime,
+                                                        isSelectedTime: $isStartTimeSelected
+                                                    )
+                                                }
+                                                .frame(minWidth: 300)
+                                                .presentationCompactAdaptation(.popover)
+                                            }
                                         }
+                                        HStack{
+                                            if !permissionViewModel.isValidDate(permissionViewModel.selectedDate) {
+                                                Text("Permission in Morning Must Be Today")
+                                                    .foregroundColor(.red)
+                                                    .font(.caption)
+                                            }
+                                            HStack{
+                                                if permissionViewModel.shiftType == .morning &&
+                                                    !permissionViewModel.isValidTimeMorning(permissionViewModel.selectedCheckInTime) {
+                                                    Text("Permission in Morning Must Be 2 hours Before 12 PM")
+                                                        .foregroundColor(.red)
+                                                        .font(.caption)
+                                                }
+                                                
+                                                if permissionViewModel.shiftType == .afternoon &&
+                                                    !permissionViewModel.isValidTimeAfterNoon(permissionViewModel.selectedCheckInTime) {
+                                                    Text("Permission in Afternoon Must Be 2 hours Before 5 PM")
+                                                        .foregroundColor(.red)
+                                                        .font(.caption)
+                                                }
+                                            }
+                                        }
+                                        
                                     }
-                                    .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomLeading)) {
-                                        VStack{
-                                            DatePickerPopup(
-                                                isPresented: $showEndDatePicker,
-                                                selectedDate: $permissionViewModel.selectedDate
-                                            )
-                                        }
-                                        .frame(minWidth: 300)
-                                        .presentationCompactAdaptation(.popover)
-                                    }
-                                    VStack{
-                                        TimePickerLabel(labelName: "Time", selectedCheckInTime: $permissionViewModel.selectedCheckInTime, isSelectedTime: $isStartTimeSelected, showTimePicker: $showStartTimePicker)
-                                        if permissionViewModel.shiftType == .morning &&
-                                            !permissionViewModel.isValidTimeMorning(permissionViewModel.selectedCheckInTime) {
-                                            Text("Permission in Morning Must Be 2 hours Before 12 PM")
-                                                .foregroundColor(.red)
-                                                .font(.caption)
-                                        }
-                                                        
-                                        if permissionViewModel.shiftType == .afternoon &&
-                                            !permissionViewModel.isValidTimeAfterNoon(permissionViewModel.selectedCheckInTime) {
-                                            Text("Permission in Afternoon Must Be 2 hours Before 5 PM")
-                                                .foregroundColor(.red)
-                                                .font(.caption)
-                                        }
-                                    }
-                                    .popover(isPresented: $showStartTimePicker, attachmentAnchor: .point(.bottomTrailing)) {
-                                        VStack{
-                                            TimePickerPopup(
-                                                isPresented: $showStartTimePicker,
-                                                selectedTime: $permissionViewModel.selectedCheckInTime,
-                                                isSelectedTime: $isStartTimeSelected
-                                            )
-                                        }
-                                        .frame(minWidth: 300)
-                                        .presentationCompactAdaptation(.popover)
-                                    }
-                                    
                                 } else {
                                     DateView(label: "Date", selectedDate: permissionViewModel.permissionDetail?.requestDate ?? " ", iconUrl: "calendar")
 //                                    DurationLabel(duration: "10 days", isViewOnly: true)
-                                    DateView(label: "Time", selectedDate: permissionViewModel.permissionDetail?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "Time", selectedDate: permissionViewModel.permissionDetail?.requestTime.toAMPM() ?? "", iconUrl: "clock.arrow.circlepath")
                                 }
                             }
-                            DurationLabel(duration: permissionViewModel.permissionDetail?.categoryType ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
+                            HStack{
+                                if isEdit {
+                                    
+                                    VStack(alignment: .leading){
+                                        Text(languageManager.localizedString(forKey: "request_type"))
+                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                        CategorySelectionPopup(selectedCategory: $permissionViewModel.category, geometry: geometry, typeRequest: "Permission Request")
+                                    }
+                                } else {
+                                    DurationLabel(duration: permissionViewModel.permissionDetail?.categoryType.toReadableTitle() ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
+                                }
+                            }
                             HStack{
                                 if isEdit {
                                     VStack(alignment: .leading){
                                         Text(languageManager.localizedString(forKey: "Shift"))
                                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                                        HStack(spacing: 70) {
+                                        HStack(spacing: 60) {
                                             TickLabelView(shiftType: $permissionViewModel.shiftType, label: ShiftType.morning)
                                             TickLabelView(shiftType: $permissionViewModel.shiftType, label: ShiftType.afternoon)
                                             VStack{
@@ -146,18 +173,7 @@ struct PermissionDetailRequestView : View {
                                     FieldView(labelName: "Shift", text: (permissionViewModel.permissionDetail?.shift ?? .defaultValue).rawValue)
                                 }
                             }
-                            HStack{
-                                if isEdit {
-                                    
-                                    VStack(alignment: .leading){
-                                        Text(languageManager.localizedString(forKey: "request_type"))
-                                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                                        CategorySelectionPopup(selectedCategory: $permissionViewModel.category, geometry: geometry, typeRequest: "Permission Request")
-                                    }
-                                } else {
-//                                    DurationLabel(duration: permissionViewModel.permissionDetail?.categoryType ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
-                                }
-                            }
+                            
                             if isEdit {
                                 TextEditField(label: reasonType, briefReasonPlaceholder: permissionViewModel.permissionDetail?.reason ?? " ", briefReason: $permissionViewModel.briefReason, isViewOnly: false)
                             } else{
@@ -175,7 +191,6 @@ struct PermissionDetailRequestView : View {
 //
                                         permissionViewModel.updateRequestPermission(permissionId: permissionId, categoryType: permissionViewModel.category, shiftType: permissionViewModel.shiftType, permissionRequest: permissionRequest
                                         )
-                                        dismiss()
                                     }
                                 }
                             }
@@ -245,12 +260,19 @@ struct PermissionDetailRequestView : View {
                                                 Spacer()
                                             }
                                         }
+                                        
                                         Button(action:{
-                                            permissionViewModel.deletePermission(permissionId: permissionId)
-                                            isEdit = false
-                                            isDelete = true
                                             showPicker = false
-                                            dismiss()
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                                                alert.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_delete_permission"), message: LanguageManager.shared.localizedString(forKey: "this_will_delete_the_permission_record"), confirmTitle: languageManager.localizedString(forKey: "ok"), cancelTitle: languageManager.localizedString(forKey: "cancel"), confirmAction: {
+                                                    
+                                                    permissionViewModel.deletePermission(permissionId: permissionId)
+                                                    isEdit = false
+                                                    isDelete = true
+                                                    showPicker = false
+                                                    dismiss()
+                                                })
+                                            }
                                         }){
                                             HStack{
                                                 Image(systemName: "trash")
@@ -273,18 +295,51 @@ struct PermissionDetailRequestView : View {
                     }
                 }
             }
-            .nativeAlert(alert: $alert.alert)
+            
             .onTapGesture {
                 hideKeyboard()
             }
             .onChange(of: isEdit) { oldValue, newValue in
                 if newValue {
                     permissionViewModel.selectedDate = (permissionViewModel.permissionDetail?.requestDate.toRequestDutyDate()) ?? Date()
-                    permissionViewModel.selectedCheckInTime = (permissionViewModel.permissionDetail?.requestTime.toTimeDate()) ?? Date()
+                    permissionViewModel.selectedCheckInTime = (permissionViewModel.permissionDetail?.requestTime.toDateTimeP()) ?? Date()
+                    permissionViewModel.category = permissionViewModel.permissionDetail?.categoryType ?? ""
                     permissionViewModel.briefReason = permissionViewModel.permissionDetail?.reason ?? ""
                     permissionViewModel.shiftType = permissionViewModel.permissionDetail?.shift ?? .defaultValue
-                    permissionViewModel.category = permissionViewModel.permissionDetail?.categoryType ?? ""
+                    
                 }
+            }
+            .onReceive(permissionViewModel.$permissionDetailResponse) { response in
+                if response?.status == "OK" {
+                    
+                    // Clear form
+                    isSuccess = true
+                    alertTitle = "Update successfully"
+                    alertMessage = "your permission request have been created."
+                    showAlert = true
+                    
+                    permissionViewModel.selectedDate = Date()
+                    permissionViewModel.selectedCheckInTime = Date()
+                    permissionViewModel.briefReason = ""
+                    permissionViewModel.category = ""
+                    permissionViewModel.shiftType = .defaultValue
+                }
+            }
+            .onReceive(permissionViewModel.$errorResponse) { errorResp in
+                guard let errorResp = errorResp else { return }
+                isSuccess = false
+                alertTitle = "Error"
+                alertMessage = errorResp.errors.errorMessage
+                showAlert = true
+            }
+            .alert(alertTitle, isPresented: $showAlert) {
+                Button("OK") {
+                    if isSuccess {
+                        dismiss()
+                    }
+                }
+            } message: {
+                Text(alertMessage)
             }
             .onAppear{
                 permissionViewModel.getRequestPermissionByID(perimissionID: permissionId)

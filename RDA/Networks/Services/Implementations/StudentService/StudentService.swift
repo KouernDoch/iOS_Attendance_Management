@@ -86,7 +86,7 @@ class StudentService {
     }
 
     
-    func deletePermissionRequest(permissionId: String) -> AnyPublisher<PermissionDetailResponse, Error>{
+    func deletePermissionRequest(permissionId: String) -> AnyPublisher<PermissionDeleteResponse, Error>{
         let url = URL(string: "\(APIEndpoints.baseURL)/permission/\(permissionId)")!
         
         var request = URLRequest(url: url)
@@ -133,7 +133,7 @@ class StudentService {
                 
                 return result.data
             }
-            .decode(type: PermissionDetailResponse.self, decoder: decoder)
+            .decode(type: PermissionDeleteResponse.self, decoder: decoder)
             .receive(on: DispatchQueue.main)
             .eraseToAnyPublisher()
     }

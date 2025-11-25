@@ -159,6 +159,7 @@ struct StudentRequestView : View {
                                                 NavigationLink(
                                                     destination: OvertimeDetailRequestView(
                                                         role: role,
+                                                        status: item.status,
                                                         overtimeId: item.overtimeID,
                                                         overtimeViewModel: overtimeViewModel
                                                     )
@@ -234,6 +235,20 @@ struct StudentRequestView : View {
                     permissionViewModel.getRequestPermission(month: "")
                     permissionViewModel.isPostSuccess = false
                 }
+            }
+            .onChange(of: permissionViewModel.isPostSuccess){ oldValue, newValue in
+                if newValue {
+                    permissionViewModel.getRequestPermission(month: "")
+                    permissionViewModel.isPostSuccess = false
+                }
+            }
+            
+            .onReceive(permissionViewModel.$deletePermissionResponse){ response in
+                if response?.status == "OK"{
+                    permissionViewModel.getRequestPermission(month: "")
+                    permissionViewModel.isPostSuccess = false
+                }
+                
             }
             .onAppear {
                 if leaveViewModel.leaveRequestListResponse.isEmpty{

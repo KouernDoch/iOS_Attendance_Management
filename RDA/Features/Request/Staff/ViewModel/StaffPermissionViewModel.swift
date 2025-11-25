@@ -23,7 +23,7 @@ class StaffPermissionViewModel : ObservableObject {
 
     @Published var isLoadingMore: Bool = false
     private var currentPage: Int = 1
-    private var pageSize: Int = 1
+    private var pageSize: Int = 5
     private var totalPages: Int = 1
     private var canLoadMore: Bool = true
     private var isCurrentlyLoadingMore: Bool = false
@@ -89,7 +89,7 @@ class StaffPermissionViewModel : ObservableObject {
 
         print("📥 Loading permissions page \(currentPage)...")
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
             guard let self = self else { return }
 
             self.service.getAllOwnPermission(page: self.currentPage, size: self.pageSize, month: month)
@@ -212,7 +212,7 @@ class StaffPermissionViewModel : ObservableObject {
                     }
                 }
             }, receiveValue: { [weak self] permissionDetailResponse in
-                print("✅ Successfully update permission")
+                print("✅ Successfully update permission", permissionDetailResponse.status)
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
                 self?.isPostSuccess = true

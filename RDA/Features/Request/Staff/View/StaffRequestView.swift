@@ -12,7 +12,8 @@ struct StaffRequestView : View {
     @Environment(\.colorScheme) var colorScheme
     
     @State private var tabname: String = "Leave"
-    let tabNames: [String] = ["Leave", "Permission", "Overtime"]
+    let tabNames: [String] = ["Leave", "Overtime"]
+    //let tabNames: [String] = ["Leave", "Permission", "Overtime"]
     @State private var isPopup: Bool = false
     @State private var showOvertimeRequest = false
     @State private var showLeaveRequest = false
@@ -113,44 +114,44 @@ struct StaffRequestView : View {
                                         }
                                     }
                                     
-                                    if tabname == "Permission" {
-                                        if permissionViewModel.permissionResponseList.isEmpty && !permissionViewModel.isLoading {
-                                            Text("You don't have any permission request")
-                                                .foregroundStyle(.primary)
-                                        }
-
-                                        ForEach(permissionViewModel.permissionResponseList, id: \.permissionID) { item in
-                                            NavigationLink(
-                                                destination: StaffPermissionDetailRequestView(
-                                                    role: role,
-                                                    status: item.status,
-                                                    permissionId: item.permissionID,
-                                                    permissionViewModel: permissionViewModel
-                                                )
-                                            ) {
-                                                CustomRequestCard(
-                                                    title: item.categoryType.toReadableTitle(),
-                                                    desc: item.reason,
-                                                    date: item.requestDate,
-                                                    time: (item.requestTime ?? "2-hour").toAMPM(),
-                                                    status: .constant(item.status)
-                                                )
-                                            }
-                                            .onAppear {
-                                                // Use updated pagination method
-                                                if permissionViewModel.shouldLoadMorePermissions(currentItem: item) {
-                                                    permissionViewModel.loadMorePermissions(month: String(selectedFilterMonth ?? 0))
-                                                }
-                                            }
-                                        }
-
-                                        // Show skeleton cards while loading more
-                                        if permissionViewModel.isLoadingMore {
-                                            ForEach(0..<2, id: \.self) { _ in
-                                                CustomRequestCardSkeleton()
-                                            }
-                                        }
-                                    }
+//                                    if tabname == "Permission" {
+//                                        if permissionViewModel.permissionResponseList.isEmpty && !permissionViewModel.isLoading {
+//                                            Text("You don't have any permission request")
+//                                                .foregroundStyle(.primary)
+//                                        }
+//
+//                                        ForEach(permissionViewModel.permissionResponseList, id: \.permissionID) { item in
+//                                            NavigationLink(
+//                                                destination: StaffPermissionDetailRequestView(
+//                                                    role: role,
+//                                                    status: item.status,
+//                                                    permissionId: item.permissionID,
+//                                                    permissionViewModel: permissionViewModel
+//                                                )
+//                                            ) {
+//                                                CustomRequestCard(
+//                                                    title: item.categoryType.toReadableTitle(),
+//                                                    desc: item.reason,
+//                                                    date: item.requestDate,
+//                                                    time: (item.requestTime ?? "2-hour").toAMPM(),
+//                                                    status: .constant(item.status)
+//                                                )
+//                                            }
+//                                            .onAppear {
+//                                                // Use updated pagination method
+//                                                if permissionViewModel.shouldLoadMorePermissions(currentItem: item) {
+//                                                    permissionViewModel.loadMorePermissions(month: String(selectedFilterMonth ?? 0))
+//                                                }
+//                                            }
+//                                        }
+//
+//                                        // Show skeleton cards while loading more
+//                                        if permissionViewModel.isLoadingMore {
+//                                            ForEach(0..<2, id: \.self) { _ in
+//                                                CustomRequestCardSkeleton()
+//                                            }
+//                                        }
+//                                    }
 
 
                                     if tabname == "Overtime" {

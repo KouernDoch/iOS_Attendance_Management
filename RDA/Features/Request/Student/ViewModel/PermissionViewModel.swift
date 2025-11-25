@@ -33,12 +33,13 @@ class PermissionViewModel : ObservableObject {
     
     @Published var isLoadingMore: Bool = false
     private var currentPage: Int = 1
-    private var pageSize: Int = 1
+    private var pageSize: Int = 5
     private var totalPages: Int = 1
     private var canLoadMore: Bool = true
     private var isCurrentlyLoadingMore: Bool = false
 
     @Published var errorResponse: ErrorResponse?
+    @Published var deletePermissionResponse : PermissionDeleteResponse?
     
     func getRequestPermission(month: String?) {
         currentPage = 1
@@ -91,7 +92,7 @@ class PermissionViewModel : ObservableObject {
 
         print("📥 Loading permissions page \(currentPage)...")
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
             guard let self = self else { return }
 
             self.service.getAllOwnPermission(page: self.currentPage, size: self.pageSize, month: month)
@@ -146,7 +147,7 @@ class PermissionViewModel : ObservableObject {
                 }
             }, receiveValue: { [weak self] permissionDetailResponse in
                 
-                self?.permissionDetailResponse = permissionDetailResponse
+                //self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
             })
             .store(in: &cancellables)
@@ -175,9 +176,9 @@ class PermissionViewModel : ObservableObject {
                 print("📊 Status: \(response.status)")
                 print("🕐 Time: \(response.requestedTime)")
                 
+                self?.deletePermissionResponse = response
+                self?.isPostSuccess = true
                 
-                self?.deleteSuccessMessage = response.message
-                self?.isDeleteSuccess = response.status == "OK"
             })
             .store(in: &cancellables)
     }
