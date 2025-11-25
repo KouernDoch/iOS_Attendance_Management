@@ -155,7 +155,7 @@ class StudentAttendanceViewModel: ObservableObject {
         case .permission:
             return "PERMISSION"
         case .missCheckIn:
-            return "MISS_CHECK"
+            return "MISS_SCAN"
         default:
             return "ON_TIME"
         }
