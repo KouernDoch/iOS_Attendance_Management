@@ -120,7 +120,9 @@ struct ContentView: View {
                     isUnlockBio = true
                 } else {
                     isUnlockBio = false
-                    showingAlert = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1){
+                        showingAlert = true
+                    }
                 }
             } else {
                 if let error = errorMessage {
