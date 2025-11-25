@@ -66,6 +66,7 @@ struct WarningAlertSettingsSection: View {
                 }
             }
         )
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .padding()
         .overlay {
             RoundedRectangle(cornerRadius: 16)
@@ -150,8 +151,8 @@ struct RoundedLabel: View {
     var body: some View {
         Text(text)
             .padding(.vertical,5)
-            .padding(.horizontal, 12)
-            .frame(width: 95, height: 55)
+            .padding(.horizontal, 10)
+            .frame(width: 75, height: 55)
             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
             .overlay {
                 RoundedRectangle(cornerRadius: 16)
@@ -168,11 +169,13 @@ struct NumberField: View {
     var body: some View {
         TextField("0", text: $text)
             .keyboardType(.default)
+            .autocorrectionDisabled(true)
+            .textInputAutocapitalization(.never)
             .multilineTextAlignment(.center)
             .focused($focused)
             .padding(.vertical,5)
-            .padding(.horizontal, 12)
-            .frame(width: 95, height: 55)
+            .padding(.horizontal, 10)
+            .frame(width: 75, height: 55)
             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
             .overlay {
                 RoundedRectangle(cornerRadius: 16)

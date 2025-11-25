@@ -78,10 +78,10 @@ struct TimeSettingsSection: View {
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                         }
                         Spacer()
-                        Toggle("", isOn: $isBreakEnabled)
-                            .labelsHidden()
-                            .scaleEffect(0.8)
-                            .tint(Color.prime)
+//                        Toggle("", isOn: $isBreakEnabled)
+//                            .labelsHidden()
+//                            .scaleEffect(0.8)
+//                            .tint(Color.prime)
                     }
                     HStack(spacing: 16){
                         VStack(alignment: .leading, spacing: 8){
