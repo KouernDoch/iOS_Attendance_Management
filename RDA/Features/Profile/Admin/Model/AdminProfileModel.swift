@@ -4,12 +4,12 @@ struct AdminProfileModel: Codable {
     let payload: AdminProfilepayload?
 }
 struct AdminProfilepayload: Codable {
-    let userID, fullName, email: String?
+    let userID, fullName, email, className: String?
     let userInfo: UserInfo?
 
     enum CodingKeys: String, CodingKey {
         case userID = "userId"
-        case fullName, email, userInfo
+        case fullName, email, userInfo, className
     }
 }
 struct UserInfo: Codable {

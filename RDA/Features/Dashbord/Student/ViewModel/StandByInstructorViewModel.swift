@@ -16,6 +16,7 @@ class StandByInstructorViewModel: ObservableObject {
     
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
+//    @Published var userRoles: UserRoles = .student
     
     let month = Calendar.current.component(.month, from: Date())
     let year = Calendar.current.component(.year, from: Date())

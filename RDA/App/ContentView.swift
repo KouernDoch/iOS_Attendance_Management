@@ -97,9 +97,6 @@ struct ContentView: View {
         }
         .onChange(of: pinCodeViewModel.isUnlocked){
             isUnlockBio = true
-            Task{
-                await center.getCurrentCenter()
-            }
         }
     }
     private func performBiometricAuth() {
@@ -120,7 +117,9 @@ struct ContentView: View {
                     isUnlockBio = true
                 } else {
                     isUnlockBio = false
-                    showingAlert = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1){
+                        showingAlert = true
+                    }
                 }
             } else {
                 if let error = errorMessage {

@@ -5,6 +5,7 @@ struct CustomTabBar: View {
     @Environment(\.colorScheme) var colorScheme
     @Binding var selectedTab: Int
     @Binding var checkBio: Bool
+    @StateObject var center = CenterViewModel()
     let role: UserRoles
     let onFaceIDTap: () -> Void
     
@@ -77,7 +78,12 @@ struct CustomTabBar: View {
         if tab.isSpecial && role != .admin {
             return AnyView(
                 Button(action: {
-                    onFaceIDTap()
+                    Task{
+                        await center.getCurrentCenter()
+                        if center.response?.status == "OK"{
+                            onFaceIDTap()
+                        }
+                    }
                 }) {
                     VStack(spacing: responsiveSpacing(geometry)) {
                         ZStack {
@@ -108,6 +114,7 @@ struct CustomTabBar: View {
             return AnyView(
                 Button(action: {
                     withAnimation(.spring){
+                        print("Hello")
                         selectedTab = tab.id
                     }
                 }) {
