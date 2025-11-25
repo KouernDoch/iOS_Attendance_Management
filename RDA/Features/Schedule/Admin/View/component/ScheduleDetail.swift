@@ -109,23 +109,36 @@ struct ScheduleDetailView : View {
                                     .foregroundStyle(colorScheme == .light ? Color.black : Color.white)
                                     .padding(.horizontal)
                                 
-                                VStack(spacing: 12) {
-                                    ForEach(schedule.instructor, id: \.userID) { instructor in
-                                        InstructorCard(instructor: instructor)
+                                if scheduleViewModel.isLoading {
+                                    VStack(spacing : 12) {
+                                        ForEach(schedule.instructor, id: \.userID) { instructor in
+                                            InstructorCardSkeleton()
+                                        }
                                     }
+                                    .padding()
+                                    .overlay {
+                                        SkeletonView(shape: RoundedRectangle(cornerRadius: 15))
+                                    }
+                                    .cornerRadius(15)
+                                } else {
+                                    VStack(spacing: 12) {
+                                        ForEach(schedule.instructor, id: \.userID) { instructor in
+                                            InstructorCard(instructor: instructor)
+                                        }
+                                    }
+                                    .padding()
+                                    .background(
+                                        (colorScheme == .light ? Color.gray.opacity(0.03) : Color.white.opacity(0.05))
+                                    )
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 15)
+                                            .stroke(
+                                                (colorScheme == .light ? Color.clear : Color.gray.opacity(0.6)),
+                                                lineWidth: 1
+                                            )
+                                    }
+                                    .cornerRadius(15)
                                 }
-                                .padding()
-                                .background(
-                                    (colorScheme == .light ? Color.gray.opacity(0.03) : Color.white.opacity(0.05))
-                                )
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 15)
-                                        .stroke(
-                                            (colorScheme == .light ? Color.clear : Color.gray.opacity(0.6)),
-                                            lineWidth: 1
-                                        )
-                                }
-                                .cornerRadius(15)
                             }
                             
                             if !schedule.studentsWithOvertime.isEmpty {
@@ -145,6 +158,8 @@ struct ScheduleDetailView : View {
                                                 .foregroundStyle(colorScheme == .dark ? .white : .black)
                                         
                                     }
+                                    
+                                    
                                     
                                     VStack(spacing: 12) {
                                         ForEach(schedule.studentsWithOvertime, id: \.overtimeID) { student in
