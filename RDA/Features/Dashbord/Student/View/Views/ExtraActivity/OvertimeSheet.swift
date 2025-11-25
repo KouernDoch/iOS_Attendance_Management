@@ -8,6 +8,9 @@ struct OvertimeSheet: View {
     @Binding var instructorID : String
     
     @State var count: Int = 0
+        
+//    let currentUser: UserRoles = .student
+    let currentUser = AuthViewModel().getUserRole()
     
     var geo: GeometryProxy
 //    var standbyInstructorItem: StandbyInstructorItem
@@ -81,20 +84,37 @@ struct OvertimeSheet: View {
                     }
                     
                 }
+                .scrollIndicators(.hidden)
                 
                 Spacer()
-                
-                Button(action: {
-                    onJoinTap(instructorID)
-                    print("Testtttt id: \(instructorID)")
-                }) {
-                    Text(languageManager.localizedString(forKey: "join_overtime"))
-                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
-                        .background(.secon)
-                        .cornerRadius(geo.size.width * 0.03)
+                if currentUser == .student {
+                    Button(action: {
+                        onJoinTap(instructorID)
+                        print("Testtttt id: \(instructorID)")
+                    }) {
+                        Text(languageManager.localizedString(forKey: "join_overtime"))
+                            .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+                            .background(.secon)
+                            .cornerRadius(geo.size.width * 0.03)
+                    }
+                }else {
+                    Button(action: {
+                        onJoinTap(instructorID)
+                        print("Testtttt id: \(instructorID)")
+                    }) {
+                        Text(languageManager.localizedString(forKey: "join_overtime"))
+                            .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+                            .background(.secon)
+                            .cornerRadius(geo.size.width * 0.03)
+                    }
+                    .disabled(true)
+                    .opacity(0.5)
                 }
+                
             }
             .padding(.horizontal)
         }

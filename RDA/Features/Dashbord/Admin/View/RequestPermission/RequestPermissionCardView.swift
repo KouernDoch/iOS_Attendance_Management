@@ -62,6 +62,7 @@ struct requestPermissionCard: View {
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                     .padding(.horizontal, geo.size.width * 0.03)
                     .padding(.vertical, geo.size.width * 0.022)
+                    .frame(width: geo.size.width * 0.26)
                     .foregroundStyle(categoryColor)
                     .background(categoryColor.opacity(0.15))
                     .cornerRadius(7)
