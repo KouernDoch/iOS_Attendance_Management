@@ -77,12 +77,17 @@ struct ColorSchemePicker: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .background(selectedAppearance == appearance ? Color.blue.opacity(0.1) : Color.clear)
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+            .background(
+                selectedAppearance == appearance
+                ? Color.blue.opacity(0.1)
+                : Color.clear
+            )
         }
         .buttonStyle(ScaleButtonStyle())
         .disabled(isTransitioning)
     }
-    
     @MainActor
     private func smoothAppearanceChange(to newAppearance: Appearance) async {
         guard selectedAppearance != newAppearance && !isTransitioning else { return }
