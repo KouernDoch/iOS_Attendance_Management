@@ -2,12 +2,11 @@ import SwiftUI
 import Foundation
 
 struct FormDownloadExcell: View {
-    @State private var selectedRole = "Student"
-    @State private var selectedClass = "PVH"
+    @State private var selectedRole: String? = nil // nil = All roles
+    @State private var selectedClass: ClassModel? = nil // nil = All classes
+    @State private var selectedMonth: Int = Calendar.current.component(.month, from: Date())
     @State private var selectedType = "Attendance"
     @State private var selectedStatus = "Present"
-    @State private var selectedDate = Date()
-    @State private var showPicker = false
     @StateObject private var viewModel = ExportExcelViewModel()
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     
@@ -17,12 +16,12 @@ struct FormDownloadExcell: View {
                 roleSelectionSection
                 
                 HStack(spacing: 16) {
+                    monthPickerSection
                     classDropdown
-                    typeDropdown
                 }
                 
                 HStack(spacing: 16) {
-                    datePickerSection
+                    typeDropdown
                     statusDropdown
                 }
                 
@@ -86,16 +85,35 @@ struct FormDownloadExcell: View {
             HStack(spacing: 10) {
                 RoleButton(
                     title: LanguageManager.shared.localizedString(forKey: "student"),
-                    isSelected: selectedRole == "Student"
+                    isSelected: selectedRole == "STUDENT"
                 ) {
-                    selectedRole = "Student"
+                    selectedRole = "STUDENT"
                 }
                 RoleButton(
                     title: LanguageManager.shared.localizedString(forKey: "staff"),
-                    isSelected: selectedRole == "Staff"
+                    isSelected: selectedRole == "STAFF"
                 ) {
-                    selectedRole = "Staff"
+                    selectedRole = "STAFF"
                 }
+            }
+        }
+    }
+    
+    private var monthPickerSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(LanguageManager.shared.localizedString(forKey: "month"))
+                .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                .fontWeight(.medium)
+                .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
+            
+            Menu {
+                ForEach(1...12, id: \.self) { month in
+                    Button(monthName(month)) {
+                        selectedMonth = month
+                    }
+                }
+            } label: {
+                DropdownLabel(title: monthName(selectedMonth))
             }
         }
     }
@@ -108,13 +126,17 @@ struct FormDownloadExcell: View {
                 .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
             
             Menu {
-                Button("PVH") { selectedClass = "PVH" }
-                Button("BTB") { selectedClass = "BTB" }
-                Button("SR") { selectedClass = "SR" }
-                Button("KPS") { selectedClass = "KPS" }
-                Button("PP") { selectedClass = "PP" }
+                Button(LanguageManager.shared.localizedString(forKey: "all")) {
+                    selectedClass = nil
+                }
+                Divider()
+                ForEach(ClassModel.allClasses) { classItem in
+                    Button(classItem.name) {
+                        selectedClass = classItem
+                    }
+                }
             } label: {
-                DropdownLabel(title: selectedClass)
+                DropdownLabel(title: selectedClass?.name ?? LanguageManager.shared.localizedString(forKey: "all"))
             }
         }
     }
@@ -138,45 +160,6 @@ struct FormDownloadExcell: View {
                 }
             } label: {
                 DropdownLabel(title: selectedType)
-            }
-        }
-    }
-    
-    private var datePickerSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(LanguageManager.shared.localizedString(forKey: "date"))
-                .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                .fontWeight(.medium)
-                .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
-            
-            Button(action: {
-                showPicker = true
-            }) {
-                HStack {
-                    Text(formatDate(selectedDate))
-                        .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                        .foregroundColor(.gray)
-                    Spacer()
-                    Image(systemName: "calendar")
-                        .foregroundColor(.gray)
-                        .frame(width: 20, height: 20)
-                }
-                .padding()
-                .background(Color.gray.opacity(0.1))
-                .cornerRadius(8)
-            }
-            .popover(isPresented: $showPicker, attachmentAnchor: .point(.topLeading)) {
-                VStack {
-                    DatePicker(
-                        LanguageManager.shared.localizedString(forKey: "select_date"),
-                        selection: $selectedDate,
-                        displayedComponents: .date
-                    )
-                    .labelsHidden()
-                    .datePickerStyle(.graphical)
-                }
-                .frame(width: 350)
-                .presentationCompactAdaptation(.popover)
             }
         }
     }
@@ -208,9 +191,12 @@ struct FormDownloadExcell: View {
         VStack {
             Button(action: {
                 viewModel.clearMessages()
-                let month = Calendar.current.component(.month, from: selectedDate)
                 Task {
-                    await viewModel.exportExcel(month: month)
+                    await viewModel.exportExcel(
+                        month: selectedMonth,
+                        role: selectedRole,
+                        classId: selectedClass?.id
+                    )
                 }
             }) {
                 HStack {
@@ -237,11 +223,9 @@ struct FormDownloadExcell: View {
         }
     }
     
-    private func formatDate(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .none
-        return formatter.string(from: date)
+    private func monthName(_ month: Int) -> String {
+        let dateFormatter = DateFormatter()
+        return dateFormatter.monthSymbols[month - 1]
     }
 }
 
@@ -296,7 +280,6 @@ struct DropdownLabel: View {
     }
 }
 
-// Share Sheet for UIKit
 struct ShareSheet: UIViewControllerRepresentable {
     let items: [Any]
     

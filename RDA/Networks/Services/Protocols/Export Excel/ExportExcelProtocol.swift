@@ -1,11 +1,23 @@
 import Foundation
 protocol ExportExcelProtocol {
-    func exportExcel(month: Int) async throws -> (data: Data, filename: String)
+    func exportExcel(
+        month: Int,
+        role: String?,
+        classId: String?
+    ) async throws -> (data: Data, filename: String)
 }
 
 extension UserService: ExportExcelProtocol {
-    func exportExcel(month: Int) async throws -> (data: Data, filename: String) {
-        let endpoint = APIEndpoints.exportExcel(month: month)
+    func exportExcel(
+        month: Int,
+        role: String? = nil,
+        classId: String? = nil
+    ) async throws -> (data: Data, filename: String) {
+        let endpoint = APIEndpoints.exportExcel(
+            month: month,
+            role: role,
+            classId: classId
+        )
         return try await NetworkManager.shared.downloadFile(
             from: endpoint,
             requiresAuth: true
@@ -21,15 +33,22 @@ class ExportExcelViewModel: ObservableObject {
     @Published var fileURL: URL?
     @Published var showShareSheet: Bool = false
     
-    func exportExcel(month: Int) async {
+    func exportExcel(
+        month: Int,
+        role: String?,
+        classId: String?
+    ) async {
         isLoading = true
         errorMessage = nil
         successMessage = nil
         
         do {
-            let (data, filename) = try await UserService.shared.exportExcel(month: month)
+            let (data, filename) = try await UserService.shared.exportExcel(
+                month: month,
+                role: role,
+                classId: classId
+            )
             
-            // Save to temporary directory for sharing
             if let url = saveToTempDirectory(data: data, filename: filename) {
                 fileURL = url
                 showShareSheet = true
@@ -66,4 +85,17 @@ class ExportExcelViewModel: ObservableObject {
         errorMessage = nil
         successMessage = nil
     }
+}
+
+struct ClassModel: Identifiable, Hashable {
+    let id: String
+    let name: String
+    
+    static let allClasses = [
+        ClassModel(id: "1dde10e7-bd65-4f43-891c-25319e086abc", name: "PVH"),
+        ClassModel(id: "2dde10e7-bd65-4f43-891c-25319e086abc", name: "BTB"),
+        ClassModel(id: "3dde10e7-bd65-4f43-891c-25319e086abc", name: "SR"),
+        ClassModel(id: "4dde10e7-bd65-4f43-891c-25319e086abc", name: "KPS"),
+        ClassModel(id: "5dde10e7-bd65-4f43-891c-25319e086abc", name: "PP")
+    ]
 }
