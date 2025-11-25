@@ -84,13 +84,33 @@ class CheckinCheckoutViewModel: ObservableObject{
     }
     
     func getAttendanceToday() async{
-        do{
-            let response = try await DashboardService.shared.getAttendanceToday()
-            checkinCheckoutResponse = response
-        }catch {
-            print(
-                "error getting attendance for today:\(String(describing: errorMessage))"
-            )
+        loadTask?.cancel()
+        
+        loadTask = Task{
+            isLoading = true
+            errorMessage = nil
+            checkinCheckoutResponse = nil
+            
+            do{
+                isLoading = true
+                let response = try await DashboardService.shared.getAttendanceToday()
+                checkinCheckoutResponse = response
+                
+                guard !Task.isCancelled else{
+                    isLoading = false
+                    return
+                }
+                
+            }catch {
+                guard !Task.isCancelled else{
+                    isLoading = false
+                    return
+                }
+                isLoading = true
+                print(
+                    "error getting attendance for today:\(String(describing: errorMessage))"
+                )
+            }
         }
     }
 }
