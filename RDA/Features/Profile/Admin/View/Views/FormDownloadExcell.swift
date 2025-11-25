@@ -1,40 +1,78 @@
 import SwiftUI
 import Foundation
 
-struct FormDownloadExcell : View {
+struct FormDownloadExcell: View {
     @State private var selectedRole = "Student"
     @State private var selectedClass = "PVH"
     @State private var selectedType = "Attendance"
     @State private var selectedStatus = "Present"
     @State private var selectedDate = Date()
     @State private var showPicker = false
-    @Environment(\.colorScheme) var colorScheme : ColorScheme
+    @StateObject private var viewModel = ExportExcelViewModel()
+    @Environment(\.colorScheme) var colorScheme: ColorScheme
     
     var body: some View {
-        VStack(spacing: 20) {
-            roleSelectionSection
-            
-            HStack(spacing: 16) {
-                classDropdown
-                typeDropdown
+        ScrollView {
+            VStack(spacing: 20) {
+                roleSelectionSection
+                
+                HStack(spacing: 16) {
+                    classDropdown
+                    typeDropdown
+                }
+                
+                HStack(spacing: 16) {
+                    datePickerSection
+                    statusDropdown
+                }
+                
+                // Error message
+                if let errorMessage = viewModel.errorMessage {
+                    HStack {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundColor(.red)
+                        Text(errorMessage)
+                            .font(.custom(LanguageManager.shared.getFont(), size: 14))
+                            .foregroundColor(.red)
+                    }
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.red.opacity(0.1))
+                    .cornerRadius(8)
+                }
+                
+                // Success message
+                if let successMessage = viewModel.successMessage {
+                    HStack {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundColor(.green)
+                        Text(successMessage)
+                            .font(.custom(LanguageManager.shared.getFont(), size: 14))
+                            .foregroundColor(.green)
+                    }
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.green.opacity(0.1))
+                    .cornerRadius(8)
+                }
+                
+                exportButton
             }
-            
-            HStack(spacing: 16) {
-                datePickerSection
-                statusDropdown
+            .padding(20)
+            .frame(maxWidth: .infinity)
+            .background(colorScheme == .dark ? Color.clear : Color.white)
+            .overlay {
+                RoundedRectangle(cornerRadius: 20)
+                    .stroke(Color.gray.opacity(0.5), lineWidth: 1)
             }
-            
-            exportButton
+            .cornerRadius(20)
+            .shadow(radius: 0.4)
         }
-        .padding(20)
-        .frame(maxWidth: .infinity)
-        .background(colorScheme == .dark ? Color.clear : Color.white)
-        .overlay {
-            RoundedRectangle(cornerRadius: 20)
-                .stroke(Color.gray.opacity(0.5), lineWidth: 1)
+        .sheet(isPresented: $viewModel.showShareSheet) {
+            if let fileURL = viewModel.fileURL {
+                ShareSheet(items: [fileURL])
+            }
         }
-        .cornerRadius(20)
-        .shadow(radius: 0.4)
     }
     
     private var roleSelectionSection: some View {
@@ -167,26 +205,38 @@ struct FormDownloadExcell : View {
     }
     
     private var exportButton: some View {
-        VStack{
+        VStack {
             Button(action: {
-                // Export action
+                viewModel.clearMessages()
+                let month = Calendar.current.component(.month, from: selectedDate)
+                Task {
+                    await viewModel.exportExcel(month: month)
+                }
             }) {
-                Label(
-                    LanguageManager.shared.localizedString(forKey: "export_as_excel"),
-                    systemImage: "chart.bar.doc.horizontal"
-                )
-                .font(.custom(LanguageManager.shared.getFont(), size: 16))
-                .fontWeight(.semibold)
+                HStack {
+                    if viewModel.isLoading {
+                        ProgressView()
+                            .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                            .scaleEffect(0.8)
+                    }
+                    Label(
+                        LanguageManager.shared.localizedString(forKey: "export_as_excel"),
+                        systemImage: "chart.bar.doc.horizontal"
+                    )
+                    .font(.custom(LanguageManager.shared.getFont(), size: 16))
+                    .fontWeight(.semibold)
+                }
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(Color.green)
+                .background(viewModel.isLoading ? Color.green.opacity(0.6) : Color.green)
                 .foregroundColor(.white)
                 .cornerRadius(15)
             }
+            .disabled(viewModel.isLoading)
             .padding(.top, 10)
         }
     }
-        
+    
     private func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
@@ -199,7 +249,7 @@ struct RoleButton: View {
     var title: String
     var isSelected: Bool
     var action: () -> Void
-    @Environment(\.colorScheme) var colorScheme : ColorScheme
+    @Environment(\.colorScheme) var colorScheme: ColorScheme
     
     var body: some View {
         Button(action: action) {
@@ -227,7 +277,7 @@ struct RoleButton: View {
 
 struct DropdownLabel: View {
     var title: String
-    @Environment(\.colorScheme) var colorScheme : ColorScheme
+    @Environment(\.colorScheme) var colorScheme: ColorScheme
     
     var body: some View {
         HStack {
@@ -244,6 +294,18 @@ struct DropdownLabel: View {
         .background(Color.gray.opacity(0.1))
         .cornerRadius(8)
     }
+}
+
+// Share Sheet for UIKit
+struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+    
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        return controller
+    }
+    
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
 
 #Preview {

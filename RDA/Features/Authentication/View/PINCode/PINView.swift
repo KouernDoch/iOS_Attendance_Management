@@ -19,7 +19,7 @@ import SwiftUI
 
 struct PinView: View {
     @EnvironmentObject var languageManager: LanguageManager
-    @ObservedObject var pinCodeViewModel: PinCodeViewModel
+    @EnvironmentObject var pinCodeViewModel: PinCodeViewModel
     @Binding var showPin: Bool
     
     var body: some View {
