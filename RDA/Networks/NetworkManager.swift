@@ -28,10 +28,10 @@ struct ApiErrorResponse: Decodable, Error {
 final class NetworkManager {
     static let shared = NetworkManager()
     private let networkMonitor = NetworkMonitor.shared
-
+    
     
     private let timeout: TimeInterval = 30
-
+    
     private init() {}
     
     private func checkInternetConnection() throws {
@@ -54,11 +54,11 @@ final class NetworkManager {
         guard let url = URL(string: urlString) else {
             throw NetworkError.invalidURL
         }
-
+        
         var request = URLRequest(url: url)
         request.httpMethod = method?.rawValue ?? "GET"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-
+        
         if let body = body {
             request.httpBody = try JSONEncoder().encode(body)
         }
@@ -66,7 +66,7 @@ final class NetworkManager {
         if requiresAuth, let token = Authentication.shared.getAccessToken() {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
-
+        
         do {
             
             let (data, response) = try await URLSession.shared.data(for: request)
@@ -98,7 +98,11 @@ final class NetworkManager {
                     throw NetworkError.decodingError
                 }
             case 401:
-                throw NetworkError.unauthorized
+                if let apiError = try? JSONDecoder().decode(ApiErrorResponse.self, from: data) {
+                    throw NetworkError.custom(apiError.localizedDescription)
+                } else {
+                    throw NetworkError.unauthorized
+                }
             case 409...599:
                 NativeAlertManager.shared.showError(
                     title: "Server Update.",
@@ -126,7 +130,7 @@ final class NetworkManager {
             }
         }
     }
-
+    
     func postData<U: Decodable>(
         to urlString: String,
         body: Encodable? = nil,
@@ -175,10 +179,10 @@ final class NetworkManager {
         
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
-
+        
         let boundary = UUID().uuidString
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-
+        
         if requiresAuth, let token = Authentication.shared.getAccessToken() {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
@@ -189,15 +193,15 @@ final class NetworkManager {
         body.append(imageData)
         body.append("\r\n".data(using: .utf8)!)
         body.append("--\(boundary)--\r\n".data(using: .utf8)!)
-
+        
         request.httpBody = body
-
+        
         let (data, response) = try await URLSession.shared.data(for: request)
-
+        
         guard let httpResponse = response as? HTTPURLResponse else {
             throw NetworkError.invalidResponse
         }
-
+        
         switch httpResponse.statusCode {
         case 200..<300:
             do {
@@ -205,15 +209,83 @@ final class NetworkManager {
             } catch {
                 throw NetworkError.decodingError
             }
-
+            
         case 401:
             throw NetworkError.unauthorized
-
+            
         default:
             if let apiError = try? JSONDecoder().decode(ApiErrorResponse.self, from: data) {
                 throw NetworkError.custom(apiError.localizedDescription)
             } else {
                 throw NetworkError.invalidResponse
+            }
+        }
+    }
+    func downloadFile(
+        from urlString: String,
+        requiresAuth: Bool = false
+    ) async throws -> (data: Data, filename: String) {
+        
+        try checkInternetConnection()
+        
+        guard let url = URL(string: urlString) else {
+            throw NetworkError.invalidURL
+        }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        
+        if requiresAuth, let token = Authentication.shared.getAccessToken() {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            
+            guard let httpResponse = response as? HTTPURLResponse else {
+                throw NetworkError.invalidResponse
+            }
+            
+            print("Status Code: \(httpResponse.statusCode)")
+            
+            switch httpResponse.statusCode {
+            case 200..<300:
+                var filename = "attendance_export.xlsx"
+                if let contentDisposition = httpResponse.value(forHTTPHeaderField: "Content-Disposition") {
+                    if let filenameRange = contentDisposition.range(of: "filename=") {
+                        let filenameStart = contentDisposition.index(filenameRange.upperBound, offsetBy: 0)
+                        let extractedFilename = String(contentDisposition[filenameStart...])
+                            .trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+                        if !extractedFilename.isEmpty {
+                            filename = extractedFilename
+                        }
+                    }
+                }
+                return (data, filename)
+                
+            case 401:
+                throw NetworkError.unauthorized
+                
+            case 409...599:
+                NativeAlertManager.shared.showError(
+                    title: "Server Update.",
+                    message: "Our server is currently being updated. This may take a short moment. Thank you for your patience."
+                )
+                throw NetworkError.custom("Server update.")
+                
+            default:
+                throw NetworkError.invalidResponse
+            }
+        } catch let error as URLError {
+            switch error.code {
+            case .notConnectedToInternet, .networkConnectionLost:
+                throw NetworkError.noInternetConnection
+            case .timedOut:
+                throw NetworkError.custom("Request timed out. Please try again.")
+            case .cannotFindHost, .cannotConnectToHost:
+                throw NetworkError.custom("Unable to connect to server.")
+            default:
+                throw NetworkError.custom(error.localizedDescription)
             }
         }
     }

@@ -204,7 +204,13 @@ struct NativeAlertModifier: ViewModifier {
                 alert?.title ?? "",
                 isPresented: Binding(
                     get: { alert != nil },
-                    set: { if !$0 { alert = nil } }
+                    set: { isPresented in
+                        if !isPresented {
+                            DispatchQueue.main.async {
+                                alert = nil
+                            }
+                        }
+                    }
                 ),
                 presenting: alert
             ) { alertConfig in
@@ -214,14 +220,15 @@ struct NativeAlertModifier: ViewModifier {
                 
                 ForEach(alertConfig.buttons) { button in
                     Button(button.title, role: buttonRole(for: button.style)) {
-                        button.action()
-                        
-                        // Handle text field submission
-                        if alertConfig.style == .textField,
-                           button.style == .default,
-                           let onSubmit = getTextFieldSubmitAction(from: alertConfig) {
-                            onSubmit(textFieldInput)
-                            textFieldInput = ""
+                        DispatchQueue.main.async {
+                            button.action()
+                            // Handle text field submission
+                            if alertConfig.style == .textField,
+                               button.style == .default,
+                               let onSubmit = getTextFieldSubmitAction(from: alertConfig) {
+                                onSubmit(textFieldInput)
+                                textFieldInput = ""
+                            }
                         }
                     }
                 }

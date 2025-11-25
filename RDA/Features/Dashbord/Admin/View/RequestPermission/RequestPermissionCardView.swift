@@ -30,17 +30,19 @@ struct requestPermissionCard: View {
                 .frame(width: geo.size.width * 0.015, height: geo.size.width * 0.13)
                 .offset(y: geo.size.width * 0.02)
                 
-                Image(profile)
-                    .resizable()
-                    .frame(width: geo.size.width * 0.12, height: geo.size.width * 0.12)
-                    .clipShape(Circle())
-                    .overlay(content: {
-                        Circle()
-                            .stroke(Color.gray, lineWidth: 1)
-                    })
-                    .padding(.leading, geo.size.width * 0.01)
-//                    .padding(.top)
-                    .offset(y: geo.size.width * 0.02)
+                AsyncImage(url: URL(string: profile)){ profile in
+                    profile.resizable()
+                        .clipShape(Circle())
+                        .overlay {
+                            Circle()
+                                .stroke(.gray, lineWidth: 1)
+                        }
+                        .padding(.leading, geo.size.width * 0.01)
+                        .offset(y: geo.size.width * 0.02)
+                }placeholder: {
+                    SkeletonView(shape: .circle)
+                }
+                .frame(width: geo.size.width * 0.12, height: geo.size.width * 0.12)
                 
                 VStack(alignment: .leading) {
                     Text(languageManager.localizedString(forKey: name))
@@ -60,6 +62,7 @@ struct requestPermissionCard: View {
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption1).pointSize))
                     .padding(.horizontal, geo.size.width * 0.03)
                     .padding(.vertical, geo.size.width * 0.022)
+                    .frame(width: geo.size.width * 0.26)
                     .foregroundStyle(categoryColor)
                     .background(categoryColor.opacity(0.15))
                     .cornerRadius(7)

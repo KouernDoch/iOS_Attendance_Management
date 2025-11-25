@@ -36,6 +36,7 @@ struct ContentView: View {
                                 NavigationBarManager.shared.refreshNavigationAppearance()
                             }
                             .environmentObject(profileViewModel)
+                            .environmentObject(pinCodeViewModel)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     VStack {
@@ -54,7 +55,8 @@ struct ContentView: View {
                 }
             }
             .navigationDestination(isPresented: $showPin) {
-                PinView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
+                PinView(showPin: $showPin)
+                    .environmentObject(pinCodeViewModel)
             }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
@@ -95,9 +97,6 @@ struct ContentView: View {
         }
         .onChange(of: pinCodeViewModel.isUnlocked){
             isUnlockBio = true
-            Task{
-                await center.getCurrentCenter()
-            }
         }
     }
     private func performBiometricAuth() {
@@ -118,7 +117,9 @@ struct ContentView: View {
                     isUnlockBio = true
                 } else {
                     isUnlockBio = false
-                    showingAlert = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1){
+                        showingAlert = true
+                    }
                 }
             } else {
                 if let error = errorMessage {

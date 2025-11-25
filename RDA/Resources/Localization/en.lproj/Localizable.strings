@@ -1,6 +1,6 @@
 // app
 "version_label" = "Version: %@";
-
+"Error" = "Error";
 
 "home" = "Home";
 "attendance" = "Attendance";
@@ -12,8 +12,11 @@
 "edit_button" = "Edit";
 "done" = "Done";
 
+"all_status" = "All Status";
+"early_leave" = "Early Leave";
+
 // Authentication
-"distance_to_school_message" = "Distance to school: %.2f m → %@";
+"distance_to_school_message" = "You are %@ outside the allowed range.";
 
 
 // admin header
@@ -355,3 +358,6 @@
 "check_out_updated_successfully" = "Check-out updated successfully";
 
 "check_in_failed" = "Check-In Failed";
+
+"are_you_sure_to_delete_overtime" = "Are you sure to delete overtime?";
+"this_will_delete_the_overtime_record" = "This will delete the overtime record";

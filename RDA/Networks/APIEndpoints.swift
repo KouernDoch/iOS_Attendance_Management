@@ -33,11 +33,14 @@ enum APIEndpoints {
     static var createPINCode: String{
         return "\(baseURL)/auths/create-pin"
     }
+    static var updatePINCode: String{
+        return "\(baseURL)/auths/update-pin"
+    }
     static var checkPINStatus: String{
         return "\(baseURL)/auths/get-pin"
     }
     static func getAllRule(role: String)-> String{
-        return "\(baseURL)/rule?page=1&size=10&direction=ASC&ruleOf=\(role)"
+        return "\(baseURL)/rule?page=1&size=10&direction=DESC&ruleOf=\(role)"
     }
     static func createRule(ruleFor: String)-> String{
         return "\(baseURL)/admin/rule?ruleFor=\(ruleFor)"
@@ -45,11 +48,66 @@ enum APIEndpoints {
     static func createCenter() -> String{
         return "\(baseURL)/center"
     }
-    
-    static func getSchedule()-> String{
-        return "\(baseURL)/standby-instructor/overtime/21-11-2025?page=1&size=10&direction=ASC"
+    static func exportExcel(
+            month: Int,
+            role: String,
+            classId: String? = nil,
+            status: String? = nil
+    ) -> String {
+        var urlString = "\(baseURL)/attendance/export?month=\(month)&role=\(role)"
+        
+        if let classId = classId {
+            urlString += "&classId=\(classId)"
+        }
+        
+        if let status = status {
+            urlString += "&status=\(status)"
+        }
+        
+        return urlString
     }
-
+    static func getSchedule(
+            page: Int,
+            size: Int = 10,
+            month: Int? = nil,
+            year: Int? = nil,
+            startDate: String? = nil,
+            endDate: String? = nil,
+            status: String? = nil,
+            isWeekday: Bool? = nil,
+            direction: String = "ASC"
+    ) -> String {
+        var components = URLComponents(string: "\(baseURL)/standby-instructor/overtime/month")!
+        
+        var queryItems: [URLQueryItem] = [
+            URLQueryItem(name: "page", value: "\(page)"),
+            URLQueryItem(name: "size", value: "\(size)"),
+            URLQueryItem(name: "direction", value: direction)
+        ]
+        
+        if let month = month {
+            queryItems.append(URLQueryItem(name: "month", value: "\(month)"))
+        }
+        if let year = year {
+            queryItems.append(URLQueryItem(name: "year", value: "\(year)"))
+        }
+        if let startDate = startDate {
+            queryItems.append(URLQueryItem(name: "startDate", value: startDate))
+        }
+        if let endDate = endDate {
+            queryItems.append(URLQueryItem(name: "endDate", value: endDate))
+        }
+        if let status = status {
+            queryItems.append(URLQueryItem(name: "status", value: status))
+        }
+        if let isWeekday = isWeekday {
+            queryItems.append(URLQueryItem(name: "isWeekday", value: "\(isWeekday)"))
+        }
+        
+        components.queryItems = queryItems
+        
+        return components.url?.absoluteString ?? ""
+    }
     // notification end-point
     static func notification(page: Int)-> String{
         return "\(baseURL)/notification?filter=ALL&page=\(page)&size=10"

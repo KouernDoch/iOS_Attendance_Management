@@ -34,7 +34,7 @@ struct StaffHome: View {
     @Binding var isUnlocked: Bool
     @State var isUnlock: Bool = false
     
-    
+    @State private var showSkeleton = false
     @State var showingAlertCustom: Bool = false
     
     @StateObject var staffStatisticViewModel = StaffStatisticViewModel()
@@ -131,13 +131,31 @@ struct StaffHome: View {
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
                             
-                            ExtraActivityCardView(
-                                geo: geo,
-                                id: "",
-                                overViewModel: overViewModel,
-                                standByInstructorViewModel: standByInstructorViewModel
-                            )
-                            
+                            VStack{
+                                if standByInstructorViewModel.standbyInstructorItem.isEmpty {
+                                    EmptyDataView(geo: geo)
+                                }else{
+                                    if !showSkeleton {
+                                        SkeletonCardExtraActivity()
+                                    }else if let error = standByInstructorViewModel.errorMessage {
+                                        ErrorMessage(message: error)
+                                    }else{
+                                        ExtraActivityCardView(
+                                            geo: geo,
+                                            id: "",
+                                            overViewModel: overViewModel,
+                                            standByInstructorViewModel: standByInstructorViewModel
+                                        )
+                                    }
+                                }
+                            }
+                            .onAppear{
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5){
+                                    withAnimation(.easeInOut(duration: 0.3)){
+                                        showSkeleton = true
+                                    }
+                                }
+                            }
                         }
                         .padding(.horizontal)
                         .padding(.bottom)

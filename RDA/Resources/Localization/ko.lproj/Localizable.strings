@@ -1,5 +1,6 @@
 // App
 "version_label" = "버전: %@";
+"Error" = "오류";
 
 
 "home" = "홈";
@@ -13,11 +14,12 @@
 "done" = "완료";
 
 // Authentication
-"distance_to_school_message" = "학교까지 거리: %.2f m → %@";
-
+"distance_to_school_message" = "허용된 범위를 %@ 벗어났습니다.";
 // admin header
 "welcom_back_admin" = "다시 오신 것을 환영합니다, Admin";
 "attendance_management_dashboard" = "출석 관리 대시보드";
+"all_status" = "모든 상태";
+"early_leave" = "조퇴";
 
 // instructure header
 "it_instructor" = "IT 강사";
@@ -337,4 +339,7 @@
 "check_out_failed" = "체크아웃 실패";
 "check_out_updated_successfully" = "체크아웃이 성공적으로 업데이트되었습니다";
 "check_in_failed" = "체크인 실패";
+
+"are_you_sure_to_delete_overtime" = "초과 근무를 삭제하시겠습니까?";
+"this_will_delete_the_overtime_record" = "이 작업은 초과 근무 기록을 삭제합니다";
 

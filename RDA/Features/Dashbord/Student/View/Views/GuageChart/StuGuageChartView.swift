@@ -5,13 +5,13 @@ import SwiftUI
 struct StuGaugeChartView: View {
     @EnvironmentObject var languageManager : LanguageManager
 
-    let value: Double
-    let maxValue: Double
+    var value: Double
+    var maxValue: Double
     let backgroundColor: Color
     let foregroundColor: Color
-    let showValue: Bool
+    var showValue: Bool
     let valueColor: Color
-    let statusLabel: String
+    var statusLabel: String
     
     @State private var animatedValue: Double = 0
     
@@ -47,7 +47,7 @@ struct StuGaugeChartView: View {
 
                 // Progress circle
                 Circle()
-                    .trim(from: 0, to: animatedValue / maxValue)
+                    .trim(from: 0, to: value / maxValue)
                     .stroke(
                         foregroundColor,
                         style: StrokeStyle(
@@ -61,10 +61,11 @@ struct StuGaugeChartView: View {
                 // Value text
                 if showValue {
                     VStack(spacing: 4) {
-                        Text("\(Int(animatedValue))")
+                        Text("\(Int(value))")
                             .font(.system(size: valueFontSize, weight: .bold))
                             .foregroundColor(valueColor)
                             .minimumScaleFactor(0.5)
+                            .animation(.easeInOut(duration: 1.0), value: animatedValue)
 
                         Text(languageManager.localizedString(forKey: statusLabel))
                             .font(.system(size: labelFontSize))
@@ -73,7 +74,7 @@ struct StuGaugeChartView: View {
                     }
                 }
             }
-            .onAppear {
+            .onChange(of: value ) { oldValue, newValue in
                 withAnimation(.easeInOut(duration: 1.0)) {
                     animatedValue = value
                 }
@@ -86,7 +87,8 @@ struct StuGaugeChartView: View {
 struct StuMultiGaugeView: View {
     @EnvironmentObject var languageManager : LanguageManager
 //    @StateObject var studentStatisticViewModel = StudentStatisticViewModel()
-    var studentStatisticViewModel: StudentStatisticViewModel
+//    var studentStatisticViewModel: StudentStatisticViewModel
+    @ObservedObject var studentStatisticViewModel: StudentStatisticViewModel
     
     var attendanceStatisticsViewModel: AttendanceStatisticsViewModel = AttendanceStatisticsViewModel()
     
@@ -130,6 +132,7 @@ struct StuMultiGaugeView: View {
 //                            if let status = studentStatisticViewModel.studentStatistic?.status{
 //                                Text("Status Debug: \(status)")
 //                            }
+                            
                             StuGaugeChartView(
                                 value: present,
                                 maxValue: totalDays,
