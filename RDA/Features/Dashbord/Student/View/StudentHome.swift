@@ -92,6 +92,7 @@ struct StudentHome: View {
                                         ErrorMessage(message: error)
                                     }else{
                                         EmptyDataView(geo: geo)
+                                       
                                     }
                                 }
                             }
@@ -101,6 +102,9 @@ struct StudentHome: View {
                                         showSkeleton = true
                                     }
                                 }
+                            }
+                            .task {
+                                await standByInstructorViewModel.fetchStandByInstructor()
                             }
                         }
                         .padding(.horizontal)

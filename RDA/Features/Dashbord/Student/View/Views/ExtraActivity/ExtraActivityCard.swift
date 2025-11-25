@@ -76,9 +76,7 @@ struct ExtraActivityCardView: View {
                 )
                 .navigationBarBackButtonHidden(true)
             }
-            .task {
-                await standByInstructorViewModel.fetchStandByInstructor()
-            }
+
         }
     }
 }

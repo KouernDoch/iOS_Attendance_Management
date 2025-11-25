@@ -15,7 +15,7 @@ struct EmptyCard : View {
             VStack{
                 HStack{
                     Spacer()
-                    Image("empty_excel")
+                    Image("NoData")
                         .resizable()
                         .frame(width: geometry.size.width*0.25 , height: geometry.size.height*0.13)
                     Spacer()

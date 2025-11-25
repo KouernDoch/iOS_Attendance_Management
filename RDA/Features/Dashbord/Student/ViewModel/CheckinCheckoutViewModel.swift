@@ -88,7 +88,6 @@ class CheckinCheckoutViewModel: ObservableObject{
             let response = try await DashboardService.shared.getAttendanceToday()
             checkinCheckoutResponse = response
         }catch {
-            errorMessage = error.localizedDescription
             print(
                 "error getting attendance for today:\(String(describing: errorMessage))"
             )

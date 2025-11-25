@@ -91,6 +91,8 @@ final class AuthTestModeViewModel: ObservableObject {
                     return "f9e8d7c6-v7a4-3210-fedc-ba9876543210"
                 }else if email == "moeurnsovanara181004@gmail.com"{
                     return "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                } else if email == "liip28369@gmail.com" {
+                    return "g1b2c3d4-e5f6-6890-afcd-ef1234567877"
                 }
                 return "XXXXXXXX-XXXXXXXXXXXXXX"
             }
@@ -100,6 +102,8 @@ final class AuthTestModeViewModel: ObservableObject {
                     return "dGVzdF9mY21fdG9rZW5fc3RhZmZfYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnc3eHl6MTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3"
                 }else if email == "moeurnsovanara181004@gmail.com"{
                     return "dGVzdF9mY21fdG9rZW5fc3R1ZGVudF8xMjM0NTY3ODkwYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnc3eHl6MTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3"
+                } else if email == "liip28369@gmail.com" {
+                    return "dGVzdF9mY21fdG9rZW5fi3R1ZGVudF8xMjM0NTY3ODkwYKJjZGVmZ2hpamtsbW5vcHDyc3R1knc3eHl6MTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3BxgvN0dXZ3"
                 }
                 return "XXXXXXXX-XXXXXXXXXXXXXX"
             }

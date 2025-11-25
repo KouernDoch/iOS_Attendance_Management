@@ -32,7 +32,6 @@ struct UploadButton: View {
                     
             if scheduleViewModel.isPopup {
                 
-                // or click out side hidden popup
                 Color.black.opacity(0.001)
                             .ignoresSafeArea()
                             .onTapGesture {

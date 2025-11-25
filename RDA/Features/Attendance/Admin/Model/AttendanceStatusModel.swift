@@ -96,6 +96,8 @@ enum AttendanceStatus: String, CaseIterable, Codable, Hashable {
             self = .missCheckIn
         case "MISS_CHECK_OUT", "MISSCHECKOUT", "MISS CHECK OUT":
             self = .missCheckOut
+        case "MISS_SCAN", "MISSSCAN", "MISS SCAN":
+            self = isCheckOut ? .missCheckOut : .missCheckIn
         default:
             if isCheckOut {
                 print("Unknown attendance status: '\(status)' - defaulting to missCheckOut")
@@ -108,7 +110,6 @@ enum AttendanceStatus: String, CaseIterable, Codable, Hashable {
     }
 }
 
-// MARK: - Export Filter Status
 enum ExportStatus: String, CaseIterable, Identifiable {
     case all = "ALL"
     case onTime = "ON_TIME"

@@ -172,7 +172,7 @@ struct ScheduleCard: View {
                 .padding(.horizontal)
             }
             .background(
-                (colorScheme == .light ? Color.white : Color.white.opacity(0.05))
+                (colorScheme == .light ? Color.whi : Color.white.opacity(0.05))
             )
             .overlay {
                 RoundedRectangle(cornerRadius: 12)
