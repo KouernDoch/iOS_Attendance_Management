@@ -8,13 +8,13 @@ struct RequestPermissionCardView: View {
     var geo: GeometryProxy
     var role: UserRoles
     
-    let permission: TodayRequestPerModelItem
+    var permission: TodayRequestPerModelItem
     
     var body: some View {
         VStack{
             requestPermissionCard(
                 geo: geo,
-                profile: permission.appUser.userInfo.imageUrl ?? "profile_avatar",
+                profile: permission.appUser.userInfo.image_url ?? "profile_avatar",
                 name: permission.appUser.fullName,
                 className: permission.appUser.email,
                 status: permission.categoryType.rawValue,

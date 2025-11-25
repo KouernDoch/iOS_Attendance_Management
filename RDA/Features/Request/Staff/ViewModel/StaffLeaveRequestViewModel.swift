@@ -36,22 +36,6 @@ class StaffLeaveRequestViewModel: ObservableObject {
     private var canLoadMore: Bool = true
     private var isCurrentlyLoadingMore: Bool = false
     
-//    func getAllLeaveRequest(month: String?) {
-//        isLoading = true
-//        service.getAllOwnLeaveRequest(page: 1, size: 10, month: month)
-//            .sink(receiveCompletion: { [weak self] completion in
-//                self?.isLoading = false
-//                if case let .failure(error) = completion {
-//                    print("❌ Error fetching permissions: \(error)")
-//                    self?.errorMessage = error.localizedDescription
-//                }
-//            }, receiveValue: { [weak self] leaveRequestResponse in
-//                print("✅ Successfully fetched leave request items")
-//                self?.leaveRequestResponse = leaveRequestResponse
-//                self?.leaveRequestListResponse = leaveRequestResponse.payload.items
-//            })
-//            .store(in: &cancellables)
-//    }
     
     
     func getAllLeaveRequest(month: String?) {

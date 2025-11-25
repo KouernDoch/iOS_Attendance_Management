@@ -36,6 +36,7 @@ struct ContentView: View {
                                 NavigationBarManager.shared.refreshNavigationAppearance()
                             }
                             .environmentObject(profileViewModel)
+                            .environmentObject(pinCodeViewModel)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     VStack {
@@ -54,7 +55,8 @@ struct ContentView: View {
                 }
             }
             .navigationDestination(isPresented: $showPin) {
-                PinView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
+                PinView(showPin: $showPin)
+                    .environmentObject(pinCodeViewModel)
             }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {

@@ -48,6 +48,7 @@ struct StudentRequestView : View {
         return "\(totalDays) day" + (totalDays > 1 ? "s" : "")
     }
 
+    @State private var selectedFilterMonth : String?
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -60,6 +61,7 @@ struct StudentRequestView : View {
                             HeaderComponentView(userRoles: $userRoles, geometry: geo)
                             VStack {
                                 DateSelect { selectedMonth in
+                                    selectedFilterMonth = String(selectedMonth)
                                     print("Filtering by month: \(selectedMonth)")
                                     leaveViewModel.getAllLeaveRequest(month: String(selectedMonth))
                                     permissionViewModel.getRequestPermission(month: String(selectedMonth))
@@ -99,6 +101,17 @@ struct StudentRequestView : View {
                                                     isLoadingContent: leaveViewModel.isLoading
                                                 )
                                             }
+                                            .onAppear {
+                                                if leaveViewModel.shouldLoadMore(currentItem: item) {
+                                                    leaveViewModel.loadMoreLeaveRequests(month: "")
+                                                }
+                                            }
+                                        }
+                                        if leaveViewModel.isLoadingMore {
+                                            ForEach(0..<2, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
+
                                         }
                                     }
                                     
@@ -120,8 +133,20 @@ struct StudentRequestView : View {
                                                     isLoadingContent: permissionViewModel.isLoading
                                                 )
                                             }
+                                            .onAppear {
+                                                if permissionViewModel.shouldLoadMorePermissions(currentItem: item){
+                                                    permissionViewModel.loadMorePermissions(month: selectedFilterMonth ?? "")
+                                                }
+                                            }
+
+                                        }
+                                        if permissionViewModel.isLoadingMore {
+                                            ForEach(0..<2, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
                                         }
                                     }
+
                                     if tabname == "Overtime" {
                                         if overtimeViewModel.isLoading && overtimeViewModel.overtimeResponseList.isEmpty {
                                             ProgressView()
@@ -169,6 +194,8 @@ struct StudentRequestView : View {
                                 .id(refreshID)
                             }
                             .refreshable {
+                                leaveViewModel.refresh()
+                                permissionViewModel.refresh()
                                 await overtimeViewModel.getMyOvertime(month: "")
                             }
                             .padding(.top, -8)
@@ -209,12 +236,14 @@ struct StudentRequestView : View {
                 }
             }
             .onAppear {
-                leaveViewModel.getAllLeaveRequest(month: "")
-            }
-            .onChange(of: tabname){
-                if tabname == "Leave"{
+                if leaveViewModel.leaveRequestListResponse.isEmpty{
                     leaveViewModel.getAllLeaveRequest(month: "")
                 }
+            }
+            .onChange(of: tabname){
+//                if tabname == "Leave"{
+//                    leaveViewModel.getAllLeaveRequest(month: "")
+//                }
                 if tabname == "Permission"{
                     permissionViewModel.getRequestPermission(month: "")
                 }
@@ -227,8 +256,8 @@ struct StudentRequestView : View {
 }
 
 
-#Preview {
-    //ContentView()
-    StudentRequestView()
-        .environmentObject(LanguageManager.shared)
-}
+//#Preview {
+//    //ContentView()
+//    StudentRequestView()
+//        .environmentObject(LanguageManager.shared)
+//}

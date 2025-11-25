@@ -223,8 +223,123 @@ struct CustomOvertimeCard : View {
 }
 
 
-//#Preview {
+struct CustomOvertimeCardSkeleton: View {
+    @Environment(\.colorScheme) var colorScheme
+    
+    var body: some View {
+        HStack(spacing: 20) {
+            // Status Color Bar Skeleton
+            Rectangle()
+                .fill(Color.gray.opacity(0.3))
+                .frame(width: 3.5, height: 100)
+                .cornerRadius(15)
+            
+            HStack(spacing: 30) {
+                // First Column - Instructor Info
+                VStack(alignment: .leading, spacing: 10) {
+                    // "Stand By Instructor" label
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.3))
+                        .frame(width: 80, height: 10)
+                        .cornerRadius(5)
+                    
+                    // Name
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.3))
+                        .frame(width: 60, height: 12)
+                        .cornerRadius(6)
+                    
+                    // "Start from" label
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.3))
+                        .frame(width: 50, height: 10)
+                        .cornerRadius(5)
+                    
+                    // Start Time
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.3))
+                        .frame(width: 50, height: 12)
+                        .cornerRadius(6)
+                }
+                
+                // Second Column - Date and End Time
+                VStack(alignment: .leading, spacing: 10) {
+                    // "Date" label
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.3))
+                        .frame(width: 30, height: 10)
+                        .cornerRadius(5)
+                    
+                    // Date
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.3))
+                        .frame(width: 70, height: 12)
+                        .cornerRadius(6)
+                    
+                    // "End at" label
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.3))
+                        .frame(width: 35, height: 10)
+                        .cornerRadius(5)
+                    
+                    // End Time
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.3))
+                        .frame(width: 50, height: 12)
+                        .cornerRadius(6)
+                }
+                
+                // Third Column - Member and Status
+                VStack(alignment: .leading, spacing: 10) {
+                    // "Member" label
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.3))
+                        .frame(width: 45, height: 10)
+                        .cornerRadius(5)
+                    
+                    // Member count
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.3))
+                        .frame(width: 30, height: 12)
+                        .cornerRadius(6)
+                    
+                    // "Status" label
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.3))
+                        .frame(width: 35, height: 10)
+                        .cornerRadius(5)
+                    
+                    // Status button
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.3))
+                        .frame(width: 60, height: 20)
+                        .cornerRadius(10)
+                }
+            }
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(Color.whi.opacity(0.8))
+            }
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .shadow(radius: 0.2)
+        .overlay {
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color.gray.opacity(0.2), style: StrokeStyle(lineWidth: 1))
+        }
+        .redacted(reason: .placeholder)
+        .shimmering() // Optional: Add shimmer effect
+    }
+}
+
+#Preview {
 //    CustomOvertimeCard(status: .constant(.approved), overtimeID: "", adminOvertimeViewModel: AdminOvertimeViewModel())
 //        .environmentObject(LanguageManager.shared)
 //        .preferredColorScheme(.dark)
-//}
+    CustomOvertimeCardSkeleton()
+        .environmentObject(LanguageManager.shared)
+}
