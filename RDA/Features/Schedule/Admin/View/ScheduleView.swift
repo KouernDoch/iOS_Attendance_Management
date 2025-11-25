@@ -139,26 +139,36 @@ struct ScheduleView: View {
             .frame(maxWidth: .infinity, alignment: .center)
             .padding()
         } else {
-            VStack(spacing: 10) {
-                ForEach(filteredSchedules, id: \.standbyInstructorID) { schedule in
-                    Button(action: {
-                        selectedSchedule = schedule
-                    }) {
-                        ScheduleCard(
-                            instructorName: schedule.instructor.first?.fullName ?? "Unknown",
-                            shift: scheduleViewModel.parseShift(from: schedule.startTime),
-                            startTime: schedule.startTime,
-                            endTime: schedule.endTime,
-                            weekdayType: schedule.isWeekday ? .Weekday : .Weekend,
-                            duration: schedule.duration ?? "0:00",
-                            status: scheduleViewModel.parseStatus(from: schedule.status)
-                        )
+            if scheduleViewModel.isLoading {
+                VStack(spacing : 10) {
+                    ForEach(1...5, id: \.self) { schedule in
+                        ScheduleSkeletonCard()
                     }
-                    .buttonStyle(PlainButtonStyle())
                 }
+                .padding(.horizontal)
+                .padding(.bottom,10)
+            } else {
+                VStack(spacing: 10) {
+                    ForEach(filteredSchedules, id: \.standbyInstructorID) { schedule in
+                        Button(action: {
+                            selectedSchedule = schedule
+                        }) {
+                            ScheduleCard(
+                                instructorName: schedule.instructor.first?.fullName ?? "Unknown",
+                                shift: scheduleViewModel.parseShift(from: schedule.startTime),
+                                startTime: schedule.startTime,
+                                endTime: schedule.endTime,
+                                weekdayType: schedule.isWeekday ? .Weekday : .Weekend,
+                                duration: schedule.duration ?? "0:00",
+                                status: scheduleViewModel.parseStatus(from: schedule.status)
+                            )
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.bottom,10)
             }
-            .padding(.horizontal)
-            .padding(.bottom,10)
         }
     }
     
