@@ -192,8 +192,66 @@ struct CustomRequestCard: View {
     }
 }
 
+struct CustomRequestCardSkeleton: View {
+    @Environment(\.colorScheme) var colorScheme
+
+    var body: some View {
+        HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 15) {
+
+                // Title + Status Skeleton
+                VStack(alignment: .leading, spacing: 15) {
+
+                    HStack {
+                        SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
+                            .frame(width: 160, height: 18) // title
+
+                        Spacer()
+
+                        SkeletonView(shape: RoundedRectangle(cornerRadius: 10))
+                            .frame(width: 80, height: 24) // status pill
+                    }
+
+                    SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
+                        .frame(height: 12) // subtitle line
+                        .padding(.top, 4)
+                }
+
+                // Date + Time Skeleton Row
+                HStack(spacing: 12) {
+                    SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
+                        .frame(width: 120, height: 14)
+
+                    SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
+                        .frame(width: 120, height: 14)
+                }
+                .padding(.top, 5)
+
+            }
+            .padding()
+            .padding(.leading, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 14)
+                        .fill(Color(colorScheme == .dark ? .black : .white))
+
+                    SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
+                        .frame(width: 14)
+                        .clipShape(.rect(topLeadingRadius: 14,
+                                         bottomLeadingRadius: 14))
+                }
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .shadow(radius: 1)
+        }
+        .padding(.vertical, 2)
+    }
+}
+
 #Preview {
-    CustomRequestCard(status: .constant(.pending))
+//    CustomRequestCard(status: .constant(.pending))
+    CustomRequestCardSkeleton()
         .environmentObject(LanguageManager.shared)
-        .preferredColorScheme(.dark)
+        
 }

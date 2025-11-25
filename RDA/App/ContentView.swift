@@ -19,6 +19,9 @@ struct ContentView: View {
 
     let role: UserRoles = AuthViewModel().getUserRole()
     var biometricManager = BiometricManager.shared
+    
+    @StateObject var center = CenterViewModel()
+    
     @State var showPin: Bool = false
     
     var body: some View {
@@ -33,6 +36,7 @@ struct ContentView: View {
                                 NavigationBarManager.shared.refreshNavigationAppearance()
                             }
                             .environmentObject(profileViewModel)
+                            .environmentObject(pinCodeViewModel)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     VStack {
@@ -51,7 +55,8 @@ struct ContentView: View {
                 }
             }
             .navigationDestination(isPresented: $showPin) {
-                PinView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
+                PinView(showPin: $showPin)
+                    .environmentObject(pinCodeViewModel)
             }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
@@ -78,13 +83,13 @@ struct ContentView: View {
                 }
             }
             .alert(
-                Text(
-                    String(
-                        format: language.localizedString(forKey: "distance_to_school_message"),
-                        tracker.distanceToSchool,
-                        tracker.isInSchool ? "🏫" : "🚶‍♂️"
-                    )
-                ),
+                Text(String(
+                    format: language.localizedString(forKey: "distance_to_school_message"),
+                    tracker.distanceToSchool >= 1000
+                        ? String(format: "%.2f km", tracker.distanceToSchool / 1000)
+                        : String(format: "%.0f m", tracker.distanceToSchool),
+                    tracker.isInSchool ? "🏫" : "🚶‍♂️"
+                )),
                 isPresented: $showingAlert
             ) {
                 Button(language.localizedString(forKey: "ok"), role: .cancel) { }
@@ -92,6 +97,9 @@ struct ContentView: View {
         }
         .onChange(of: pinCodeViewModel.isUnlocked){
             isUnlockBio = true
+            Task{
+                await center.getCurrentCenter()
+            }
         }
     }
     private func performBiometricAuth() {

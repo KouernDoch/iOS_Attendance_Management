@@ -33,17 +33,23 @@ enum APIEndpoints {
     static var createPINCode: String{
         return "\(baseURL)/auths/create-pin"
     }
+    static var updatePINCode: String{
+        return "\(baseURL)/auths/update-pin"
+    }
     static var checkPINStatus: String{
         return "\(baseURL)/auths/get-pin"
     }
     static func getAllRule(role: String)-> String{
-        return "\(baseURL)/rule?page=1&size=10&direction=ASC&ruleOf=\(role)"
+        return "\(baseURL)/rule?page=1&size=10&direction=DESC&ruleOf=\(role)"
     }
     static func createRule(ruleFor: String)-> String{
         return "\(baseURL)/admin/rule?ruleFor=\(ruleFor)"
     }
     static func createCenter() -> String{
         return "\(baseURL)/center"
+    }
+    static func exportExcel(month: Int)-> String{
+        return "\(baseURL)/attendance/export?month=\(month)"
     }
     
     static func getSchedule()-> String{

@@ -16,7 +16,7 @@ class AttendanceService: AttendanceServiceProtocol {
     // for Student
     func getOwnAttendance(
         page: Int = 1,
-        size: Int = 10,
+        size: Int = 31,
         month: String? = nil,
         attendanceFilter: String? = nil
     ) async throws -> StudentAttendanceResponse {
@@ -38,7 +38,7 @@ class AttendanceService: AttendanceServiceProtocol {
     // for staff
     func getOwnStaffAttendance(
         page: Int = 1,
-        size: Int = 10,
+        size: Int = 31,
         month: String? = nil,
         attendanceFilter: String? = nil
     ) async throws -> StaffAttendanceResponse {
@@ -60,7 +60,7 @@ class AttendanceService: AttendanceServiceProtocol {
     // for admin 
     func getAllAttendance(
         page: Int = 1,
-        size: Int = 30,
+        size: Int = 31,
         role: String? = nil,
         classId: String? = nil,
         attendanceStatus: String? = nil,

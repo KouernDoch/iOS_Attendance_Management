@@ -1,14 +1,13 @@
 import Foundation
 
 class OvertimeService: OvertimeProtocol {
- 
-    
+
     static let shared = OvertimeService()
     init() {}
     
-    func getMyOvertime() async throws -> OvertimeResponse {
+    func getMyOvertime(page: Int,month: String?) async throws -> OvertimeResponse {
         let response = try await NetworkManager.shared.fetchData(
-            from: RequestEndPoint.overtimeMyOvertime,
+            from: RequestEndPoint.overtimeMyOvertime(page: page,month: month),
             method: .GET,
             type: OvertimeResponse.self,
             requiresAuth: true

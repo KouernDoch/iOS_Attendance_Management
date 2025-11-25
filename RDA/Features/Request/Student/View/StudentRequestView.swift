@@ -48,6 +48,7 @@ struct StudentRequestView : View {
         return "\(totalDays) day" + (totalDays > 1 ? "s" : "")
     }
 
+    @State private var selectedFilterMonth : String?
     var body: some View {
         GeometryReader { geo in
             NavigationStack {
@@ -60,9 +61,13 @@ struct StudentRequestView : View {
                             HeaderComponentView(userRoles: $userRoles, geometry: geo)
                             VStack {
                                 DateSelect { selectedMonth in
+                                    selectedFilterMonth = String(selectedMonth)
                                     print("Filtering by month: \(selectedMonth)")
                                     leaveViewModel.getAllLeaveRequest(month: String(selectedMonth))
                                     permissionViewModel.getRequestPermission(month: String(selectedMonth))
+                                    Task{
+                                        await overtimeViewModel.getMyOvertime(month: String(selectedMonth))
+                                    }
                                 }
                             }
                         }
@@ -96,6 +101,17 @@ struct StudentRequestView : View {
                                                     isLoadingContent: leaveViewModel.isLoading
                                                 )
                                             }
+                                            .onAppear {
+                                                if leaveViewModel.shouldLoadMore(currentItem: item) {
+                                                    leaveViewModel.loadMoreLeaveRequests(month: "")
+                                                }
+                                            }
+                                        }
+                                        if leaveViewModel.isLoadingMore {
+                                            ForEach(0..<2, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
+
                                         }
                                     }
                                     
@@ -117,21 +133,35 @@ struct StudentRequestView : View {
                                                     isLoadingContent: permissionViewModel.isLoading
                                                 )
                                             }
+                                            .onAppear {
+                                                if permissionViewModel.shouldLoadMorePermissions(currentItem: item){
+                                                    permissionViewModel.loadMorePermissions(month: selectedFilterMonth ?? "")
+                                                }
+                                            }
+
+                                        }
+                                        if permissionViewModel.isLoadingMore {
+                                            ForEach(0..<2, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
                                         }
                                     }
+
                                     if tabname == "Overtime" {
-                                        if let items = overtimeViewModel.overtimeResponsePayload?.items {
-                                            if items.isEmpty {
-                                                Text("You don't have any overtime request")
-                                                    .foregroundStyle(.primary)
-                                            }
-                                            ForEach(items,id: \.overtimeID) { item in
+                                        if overtimeViewModel.isLoading && overtimeViewModel.overtimeResponseList.isEmpty {
+                                            ProgressView()
+                                                .padding()
+                                        } else if overtimeViewModel.overtimeResponseList.isEmpty {
+                                            Text("You don't have any overtime request")
+                                                .foregroundStyle(.primary)
+                                        } else {
+                                            ForEach(overtimeViewModel.overtimeResponseList, id: \.overtimeID) { item in
                                                 NavigationLink(
                                                     destination: OvertimeDetailRequestView(
                                                         role: role,
                                                         overtimeId: item.overtimeID,
-                                                        overtimeViewModel: overtimeViewModel)
-                                                    
+                                                        overtimeViewModel: overtimeViewModel
+                                                    )
                                                 ) {
                                                     CustomRequestCard(
                                                         title: "Overtime",
@@ -142,6 +172,19 @@ struct StudentRequestView : View {
                                                         isLoadingContent: overtimeViewModel.isLoading
                                                     )
                                                 }
+                                                .task {
+                                                    // Trigger pagination when scrolling near the end
+                                                    await overtimeViewModel.loadMoreOvertimeIfNeeded(currentItem: item)
+                                                }
+                                            }
+                                            // Loading indicator at bottom when loading more pages
+                                            if overtimeViewModel.isLoadingMore {
+                                                HStack {
+                                                    Spacer()
+                                                    ProgressView()
+                                                        .padding()
+                                                    Spacer()
+                                                }
                                             }
                                         }
                                     }
@@ -149,6 +192,11 @@ struct StudentRequestView : View {
                                 .padding(.vertical)
                                 .id(tabname)
                                 .id(refreshID)
+                            }
+                            .refreshable {
+                                leaveViewModel.refresh()
+                                permissionViewModel.refresh()
+                                await overtimeViewModel.getMyOvertime(month: "")
                             }
                             .padding(.top, -8)
                         }
@@ -188,29 +236,28 @@ struct StudentRequestView : View {
                 }
             }
             .onAppear {
-                leaveViewModel.getAllLeaveRequest(month: "")
-            }
-            .onChange(of: tabname){
-                if tabname == "Leave"{
+                if leaveViewModel.leaveRequestListResponse.isEmpty{
                     leaveViewModel.getAllLeaveRequest(month: "")
                 }
+            }
+            .onChange(of: tabname){
+//                if tabname == "Leave"{
+//                    leaveViewModel.getAllLeaveRequest(month: "")
+//                }
                 if tabname == "Permission"{
                     permissionViewModel.getRequestPermission(month: "")
                 }
                 if tabname == "Overtime"{
-                    Task { await overtimeViewModel.getMyOvertime() }
+                    Task { await overtimeViewModel.getMyOvertime(month: "") }
                 }
-            }
-            .refreshable {
-                await overtimeViewModel.getMyOvertime()
             }
         }
     }
 }
 
 
-#Preview {
-    //ContentView()
-    StudentRequestView()
-        .environmentObject(LanguageManager.shared)
-}
+//#Preview {
+//    //ContentView()
+//    StudentRequestView()
+//        .environmentObject(LanguageManager.shared)
+//}
