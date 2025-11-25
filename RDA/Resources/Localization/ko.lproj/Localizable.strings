@@ -14,7 +14,7 @@
 "done" = "완료";
 
 // Authentication
-"distance_to_school_message" = "학교에서 %1$@ 떨어져 있습니다 %2$@";
+"distance_to_school_message" = "허용된 범위를 %@ 벗어났습니다.";
 // admin header
 "welcom_back_admin" = "다시 오신 것을 환영합니다, Admin";
 "attendance_management_dashboard" = "출석 관리 대시보드";
