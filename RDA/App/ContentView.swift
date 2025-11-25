@@ -97,9 +97,6 @@ struct ContentView: View {
         }
         .onChange(of: pinCodeViewModel.isUnlocked){
             isUnlockBio = true
-            Task{
-                await center.getCurrentCenter()
-            }
         }
     }
     private func performBiometricAuth() {
