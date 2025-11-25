@@ -62,10 +62,16 @@ struct StudentHome: View {
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
                             
-                            StuMultiGaugeView(
-                                studentStatisticViewModel: studentStatisticViewModel
-                            )
-                                .frame(height: geo.size.width * 0.31)
+                            VStack{
+                                StuMultiGaugeView(
+                                    studentStatisticViewModel: studentStatisticViewModel
+                                )
+//                                .task {
+//                                    await studentStatisticViewModel.fetchStudentStatistic()
+//                                }
+                            }
+                            .frame(height: geo.size.width * 0.31)
+
                             Text(languageManager.localizedString(forKey: "extra_activity"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
@@ -115,8 +121,12 @@ struct StudentHome: View {
                     isClose = false
                 }
             }
+//            .task {
+//                await studentStatisticViewModel.fetchStudentStatistic()
+//            }
             .onAppear {
                 Task{
+                    await studentStatisticViewModel.fetchStudentStatistic()
                     await checkinCheckoutViewModel.getAttendanceToday()
                     if ((checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn) != nil) {
                         currentAction = .checkOut
