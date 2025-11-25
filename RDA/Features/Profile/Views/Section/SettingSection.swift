@@ -1,6 +1,7 @@
 import SwiftUI
 struct SettingSection: View {
     @EnvironmentObject var languageManager: LanguageManager
+    @EnvironmentObject private var profileViewModel: ProfileAdminViewModel
     @Binding var isShowChangeLanguage: Bool
     
     @StateObject var authViewModel: AuthViewModel = AuthViewModel()
@@ -125,6 +126,7 @@ struct SettingSection: View {
     private var changePasswordLink: some View {
         NavigationLink {
             ChangePassword()
+                .environmentObject(profileViewModel)
         } label: {
             settingRow(
                 icon: colorScheme == .dark ? "key_light" : "key",

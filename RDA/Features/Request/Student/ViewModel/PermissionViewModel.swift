@@ -247,6 +247,7 @@ class PermissionViewModel : ObservableObject {
                 }
             }, receiveValue: { [weak self] permissionDetailResponse in
                 print("✅ Successfully update permission")
+                //if permissionDetailResponse.status == "OK"
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
                 self?.isPostSuccess = true

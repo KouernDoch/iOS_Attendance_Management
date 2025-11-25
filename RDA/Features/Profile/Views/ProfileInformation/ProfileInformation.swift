@@ -42,10 +42,6 @@ struct ProfileInformation: View {
         }
     }
 }
-#Preview {
-    ProfileStaffView()
-        .environmentObject(LanguageManager.shared)
-}
 
 struct AdminProfileListView: View {
     @EnvironmentObject var languageManager: LanguageManager

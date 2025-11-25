@@ -104,7 +104,3 @@ struct ProfileAdminView: View{
         .navigationTitle(languageManager.localizedString(forKey: "profile"))
     }
 }
-#Preview {
-    ProfileAdminView()
-        .environmentObject(LanguageManager.shared)
-}
