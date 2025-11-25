@@ -33,7 +33,7 @@ struct TickLabelView: View {
                     }
             }
             
-            Text(languageManager.localizedString(forKey: label.rawValue.capitalized))
+            Text(languageManager.localizedString(forKey: label.rawValue.toReadableTitle().capitalized))
                 .foregroundStyle(.gra)
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
         }
