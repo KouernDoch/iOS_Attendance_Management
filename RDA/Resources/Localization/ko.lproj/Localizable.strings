@@ -18,6 +18,8 @@
 // admin header
 "welcom_back_admin" = "다시 오신 것을 환영합니다, Admin";
 "attendance_management_dashboard" = "출석 관리 대시보드";
+"all_status" = "모든 상태";
+"early_leave" = "조퇴";
 
 // instructure header
 "it_instructor" = "IT 강사";
