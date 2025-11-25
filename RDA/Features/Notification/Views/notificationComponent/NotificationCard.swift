@@ -61,6 +61,7 @@ var body: some View {
                     .lineLimit(2)
                     .font(.custom(languageManager.getFont(), size: 12))
                     .foregroundStyle(.gra)
+                    .multilineTextAlignment(.leading)
             }
         }
         .padding()

@@ -552,7 +552,6 @@ class AdminAttendanceViewModel: ObservableObject {
                 (item.attendanceUserDTO?.userName?.lowercased().contains(query) ?? false)
             }
         }
-        
         filteredAttendanceData = filtered
     }
 }
