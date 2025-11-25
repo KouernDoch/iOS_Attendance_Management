@@ -1,5 +1,5 @@
 //
-//  InstructorCardSkeleton'.swift
+//  InstructorCardSkeleton.swift
 //  RDA
 //
 //  Created by sovanara  on 25/11/25.
@@ -12,14 +12,25 @@ struct InstructorCardSkeleton: View {
         HStack(spacing: 15) {
             SkeletonView(shape: Circle())
                 .frame(width: 60, height: 60)
-        }
-        
-        VStack(alignment: .leading, spacing: 5) {
-            SkeletonView(shape: Rectangle())
-                .frame(width: 40, height: 10)
             
-            SkeletonView(shape: Rectangle())
-                .frame(width: 40, height: 10)
+            VStack(alignment: .leading, spacing: 5) {
+                // Name
+                SkeletonView(shape: Rectangle())
+                    .frame(width: 120, height: 16)
+                    .cornerRadius(4)
+                
+                // Email
+                SkeletonView(shape: Rectangle())
+                    .frame(width: 150, height: 14)
+                    .cornerRadius(4)
+                
+                // Optional university
+                SkeletonView(shape: Rectangle())
+                    .frame(width: 100, height: 12)
+                    .cornerRadius(4)
+            }
+            
+            Spacer()
         }
     }
 }

@@ -111,7 +111,7 @@ struct ScheduleDetailView : View {
                                 
                                 if scheduleViewModel.isLoading {
                                     VStack(spacing : 12) {
-                                        ForEach(schedule.instructor, id: \.userID) { instructor in
+                                        ForEach(1...2, id: \.self) { _ in
                                             InstructorCardSkeleton()
                                         }
                                     }
@@ -141,7 +141,7 @@ struct ScheduleDetailView : View {
                                 }
                             }
                             
-                            if !schedule.studentsWithOvertime.isEmpty {
+                            if scheduleViewModel.isLoading || !schedule.studentsWithOvertime.isEmpty {
                                 VStack(alignment: .leading, spacing: 15) {
                                     HStack {
                                         Text("Students with Overtime")
@@ -150,34 +150,46 @@ struct ScheduleDetailView : View {
                                             .padding(.horizontal)
                                         Spacer()
                                         
-                                        Image(systemName: "person.3")
-                                            .font(Font.system(size: 13))
-                                            .foregroundColor(colorScheme == .light ? Color.black : Color.white)
-                                        Text("\(schedule.totalStudentOvertimes) \(schedule.totalStudentOvertimes == 1 ? "student" : "students")")
-                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                                                .foregroundStyle(colorScheme == .dark ? .white : .black)
-                                        
-                                    }
-                                    
-                                    
-                                    
-                                    VStack(spacing: 12) {
-                                        ForEach(schedule.studentsWithOvertime, id: \.overtimeID) { student in
-                                            StudentOvertimeCard(student: student)
+                                        if !scheduleViewModel.isLoading {
+                                            Image(systemName: "person.3")
+                                                .font(Font.system(size: 13))
+                                                .foregroundColor(colorScheme == .light ? Color.black : Color.white)
+                                            Text("\(schedule.totalStudentOvertimes) \(schedule.totalStudentOvertimes == 1 ? "student" : "students")")
+                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                                                    .foregroundStyle(colorScheme == .dark ? .white : .black)
                                         }
                                     }
-                                    .padding()
-                                    .background(
-                                        (colorScheme == .light ? Color.gray.opacity(0.03) : Color.white.opacity(0.05))
-                                    )
-                                    .overlay {
-                                        RoundedRectangle(cornerRadius: 15)
-                                            .stroke(
-                                                (colorScheme == .light ? Color.clear : Color.gray.opacity(0.6)),
-                                                lineWidth: 1
-                                            )
+                                    
+                                    if scheduleViewModel.isLoading {
+                                        VStack(spacing: 12) {
+                                            ForEach(1...3, id: \.self) { _ in
+                                                StudentOvertimeCardSkeleton()
+                                            }
+                                        }
+                                        .padding()
+                                        .overlay {
+                                            SkeletonView(shape: RoundedRectangle(cornerRadius: 15))
+                                        }
+                                        .cornerRadius(15)
+                                    } else {
+                                        VStack(spacing: 12) {
+                                            ForEach(schedule.studentsWithOvertime, id: \.overtimeID) { student in
+                                                StudentOvertimeCard(student: student)
+                                            }
+                                        }
+                                        .padding()
+                                        .background(
+                                            (colorScheme == .light ? Color.gray.opacity(0.03) : Color.white.opacity(0.05))
+                                        )
+                                        .overlay {
+                                            RoundedRectangle(cornerRadius: 15)
+                                                .stroke(
+                                                    (colorScheme == .light ? Color.clear : Color.gray.opacity(0.6)),
+                                                    lineWidth: 1
+                                                )
+                                        }
+                                        .cornerRadius(15)
                                     }
-                                    .cornerRadius(15)
                                 }
                             }
                             

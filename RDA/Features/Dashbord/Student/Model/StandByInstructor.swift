@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 // MARK: - Main Response
 struct StandbyInstructorResponse: Codable {
@@ -38,6 +39,21 @@ struct StandbyInstructorItem: Codable, Identifiable {
     let updatedAt: String
     let duration: String?  // Optional - only present in some items
     let objective: String?  // Optional - only present in some items
+}
+
+extension StandbyInstructorItem {
+    var statusColor: Color {
+        switch self.status.uppercased() {
+        case "PENDING":
+            return .yellow
+        case "REJECT":
+            return .red
+        case "APPROVED":
+            return .green
+        default:
+            return .red
+        }
+    }
 }
 
 // MARK: - Instructor
