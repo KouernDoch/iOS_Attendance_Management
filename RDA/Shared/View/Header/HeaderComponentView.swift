@@ -44,9 +44,19 @@ struct HeaderComponentView: View {
                         .font(.custom(languageManager.getFont(),
                                       size: geometry.size.width * 0.04))
                         .fontWeight(.semibold)
-                        Text(profile.userInfo?.role?.capitalized ?? "Unkown")
-                        .font(.custom(languageManager.getFont(),
-                                      size: geometry.size.width * 0.035))
+                        if userRoles == .admin{
+                            Text(languageManager.localizedString(forKey: adminSubtitle))
+                                .font(.custom(languageManager.getFont(),
+                                              size: geometry.size.width * 0.035))
+                        }else if userRoles == .staff{
+                            Text(languageManager.localizedString(forKey: "it_instructor"))
+                                .font(.custom(languageManager.getFont(),
+                                              size: geometry.size.width * 0.035))
+                        }else{
+                            Text(profile.userInfo?.role?.capitalized ?? "Unkown")
+                                .font(.custom(languageManager.getFont(),
+                                              size: geometry.size.width * 0.035))
+                        }
                     }
                 }else{
                     if let error = profileViewModel.errorMessage{

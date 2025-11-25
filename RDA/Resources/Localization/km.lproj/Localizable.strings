@@ -12,7 +12,7 @@
 "done" = "រួចរាល់";
 
 // Authentication
-"distance_to_school_message" = "%1$@ ពី​សាលា %2$@";
+"distance_to_school_message" = "អ្នកនៅចម្ងាយ %@ ខាងក្រៅតំបន់ដែលបានអនុញ្ញាត។";
 // admin header
 "welcom_back_admin" = "សូមស្វាគមន៍​​ Admin";
 "attendance_management_dashboard" = "ផ្ទាំងគ្រប់គ្រងវត្តមាន";

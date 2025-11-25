@@ -28,7 +28,7 @@ class ProfileAdminViewModel: ObservableObject {
             
             do {
                 async let profileTask = UserService.shared.loadAdminProfile()
-                async let delayTask: () = Task.sleep(nanoseconds: 1_000_000_000)
+                async let delayTask: () = Task.sleep(nanoseconds: 1_000_000_00)
                 
                 let (response, _) = try await (profileTask, delayTask)
                 
