@@ -37,6 +37,7 @@ struct LanguagePicker: View {
     @State var selectedLanguage: Int = 0
     private let languages = LanguagePickerModel.allLanguages
     @State private var currentLocale: Locale? = nil
+    @Environment(\.dismiss) var dissmiss
     var body: some View {
         VStack(spacing: 16){
             ForEach(languages){ lang in
@@ -48,6 +49,7 @@ struct LanguagePicker: View {
             PrimaryButton(title: languageManager.localizedString(forKey:  "select")){
                 if let locale = currentLocale{
                     languageManager.currentLocale = locale
+                    dissmiss()
                 }
 
             }
