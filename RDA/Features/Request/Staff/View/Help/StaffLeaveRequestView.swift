@@ -23,6 +23,11 @@ struct StaffLeaveRequestView: View {
    
     @State private var isTicked = false
     
+    @State private var showAlert = false
+    @State private var alertTitle = ""
+    @State private var alertMessage = ""
+    @State private var isSuccess = false
+    
     @State private var isStartTimeSelected: Bool = false
     @State private var isEndTimeSelected: Bool = false
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
@@ -108,23 +113,23 @@ struct StaffLeaveRequestView: View {
                             endedDate: leaveViewModel.endDate.toRequestDateStringFormat(),
                             reason: leaveViewModel.briefReason)
                         leaveViewModel.postLeaveRequest(categoryType: leaveViewModel.category, shiftType: leaveViewModel.shiftType, leaveRequest: leaveRequest)
-
+                        if leaveViewModel.leaveRequestResponse?.status == "CREATED" {
+                            isSuccess = true
+                            alertTitle = "create leave request successfully"
+                            alertMessage = "your leave request have been created."
+                            showAlert = true
+                            
+                            
+                            leaveViewModel.briefReason = ""
+                            leaveViewModel.category = ""
+                            leaveViewModel.shiftType = .defaultValue
+                            leaveViewModel.startDate = Date.now
+                            leaveViewModel.endDate = Date.now
+                        }
                     }
                     
                     Spacer()
                 }
-                .nativeAlert(alert: $alert.alert)
-//                .onReceive(leaveViewModel.$postResponse) { res in
-////                    if res?.status == "CREATED" {
-////                        leaveViewModel.briefReason = ""
-////                        leaveViewModel.category = ""
-////                        leaveViewModel.shiftType = .defaultValue
-//////                        DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
-//////                            isPresented = false
-//////                        }
-//                    }
-//                }
-
                 .padding(.top, -15)
                 .padding()
                 .toolbarBackground(.visible, for: .navigationBar)
@@ -141,6 +146,37 @@ struct StaffLeaveRequestView: View {
                     }
                 }
             }
+            .onReceive(leaveViewModel.$leaveDetailResponse) { response in
+                if response?.status == "CREATED" {
+                    isSuccess = true
+                    alertTitle = "Successfully"
+                    alertMessage = "your leave request have been created."
+                    showAlert = true
+                    
+                    // Clear form
+                    leaveViewModel.briefReason = ""
+                    leaveViewModel.category = ""
+                    leaveViewModel.shiftType = .defaultValue
+                    leaveViewModel.startDate = Date.now
+                    leaveViewModel.endDate = Date.now
+                }
+            }
+            .onReceive(leaveViewModel.$errorResponse) { errorResp in
+                guard let errorResp = errorResp else { return }
+                isSuccess = false
+                alertTitle = "Error"
+                alertMessage = errorResp.errors.errorMessage
+                showAlert = true
+            }
+            .alert(alertTitle, isPresented: $showAlert) {
+                Button("OK") {
+                    if isSuccess {
+                        dismiss()
+                    }
+                }
+            } message: {
+                Text(alertMessage)
+            }
             .onTapGesture {
                 hideKeyboard()
             }
@@ -149,9 +185,3 @@ struct StaffLeaveRequestView: View {
     
 }
 
-//#Preview {
-//    NavigationStack{
-//        StaffLeaveRequestView(leaveViewModel: StaffLeaveRequestViewModel())
-//            .environmentObject(LanguageManager.shared)
-//    }
-//}

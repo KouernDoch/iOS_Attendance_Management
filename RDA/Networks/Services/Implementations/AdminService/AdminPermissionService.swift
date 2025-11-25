@@ -12,9 +12,9 @@ class AdminPermissionService {
     private let cancellables = Set<AnyCancellable>()
     let token = Authentication.shared.getAccessToken()
     
-    func getAllPermissionRequest(roleType: String?, requestDate: String?, statusType: String?, categoryType: String? ) -> AnyPublisher<AdminPermissionResponse, Error> {
+    func getAllPermissionRequest(page: Int?,size: Int?,roleType: String?, requestDate: String?, statusType: String?, categoryType: String? ) -> AnyPublisher<AdminPermissionResponse, Error> {
        
-        guard var components = URLComponents(string: "\(baseURL)/admin/filter/permission") else {
+        guard var components = URLComponents(string: "\(baseURL)/admin/filter/permission/pagination?page=\(page ?? 1)&size=\(size ?? 10)") else {
                 return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
             }
             
@@ -56,9 +56,6 @@ class AdminPermissionService {
                 }
 
                 
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
 
                 return result.data
             }
@@ -89,16 +86,12 @@ class AdminPermissionService {
                 
                 guard (200...299).contains(response.statusCode) else {
                     
-//                    if let jsonString = String(data: result.data, encoding: .utf8) {
-//                        print("❌ Error response: \(jsonString)")
-//                    }
+
                     throw URLError(.badServerResponse)
                 }
                 
                
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
+
                 
                 return result.data
             }

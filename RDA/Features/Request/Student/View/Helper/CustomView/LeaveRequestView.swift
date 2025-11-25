@@ -46,6 +46,11 @@ struct LeaveRequestView: View {
         }
     }
     
+    @State private var showAlert = false
+    @State private var alertTitle = ""
+    @State private var alertMessage = ""
+    @State private var isSuccess = false
+    
     @ObservedObject var leaveViewModel: LeaveRequestViewModel
     @StateObject private var alert = NativeAlertManager.shared
     var body: some View {
@@ -130,7 +135,6 @@ struct LeaveRequestView: View {
                             endedDate: leaveViewModel.endDate.toRequestDateStringFormat(),
                             reason: leaveViewModel.briefReason)
                         leaveViewModel.postLeaveRequest(shiftType: leaveViewModel.shiftType, leaveRequest: leaveRequest)
-                        //dismiss()
                     }
                     
                     Spacer()
@@ -152,7 +156,36 @@ struct LeaveRequestView: View {
                     }
                 }
             }
-            .nativeAlert(alert: $alert.alert)
+            .onReceive(leaveViewModel.$leaveDetailResponse) { response in
+                if response?.status == "CREATED" {
+                    isSuccess = true
+                    alertTitle = "Successfully"
+                    alertMessage = "your leave request have been created."
+                    showAlert = true
+                    
+                    // Clear form
+                    leaveViewModel.briefReason = ""
+                    leaveViewModel.shiftType = .defaultValue
+                    leaveViewModel.startDate = Date.now
+                    leaveViewModel.endDate = Date.now
+                }
+            }
+            .onReceive(leaveViewModel.$errorResponse) { errorResp in
+                guard let errorResp = errorResp else { return }
+                isSuccess = false
+                alertTitle = "Error"
+                alertMessage = errorResp.errors.errorMessage
+                showAlert = true
+            }
+            .alert(alertTitle, isPresented: $showAlert) {
+                Button("OK") {
+                    if isSuccess {
+                        dismiss()
+                    }
+                }
+            } message: {
+                Text(alertMessage)
+            }
             .onTapGesture {
                 hideKeyboard()
             }

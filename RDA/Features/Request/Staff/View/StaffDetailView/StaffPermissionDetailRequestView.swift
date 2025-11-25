@@ -27,7 +27,7 @@ struct StaffPermissionDetailRequestView : View {
     @State private var showStartTimePicker = false
     @State private var showEndTimePicker = false
     @State private var isTicked = false
-    @State private var isStartTimeSelected: Bool = false
+    @State private var isStartTimeSelected: Bool = true
     @State private var isEndTimeSelected: Bool = false
     @State private var showStartDatePicker = false
     @State private var showEndDatePicker = false
@@ -71,13 +71,13 @@ struct StaffPermissionDetailRequestView : View {
                             HStack{
                                 if isEdit {
                                     VStack{
-                                        CalendaLabel( label: "Date", selectedDate: $permissionViewModel.selectedDate, showDatePicker: $showEndDatePicker)
+                                        CalendaLabel( label: "Date", selectedDate: $permissionViewModel.selectedDate, showDatePicker: $showEndDatePicker, isDateSelected: true)
                                     }
                                     .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomLeading)) {
                                         VStack{
                                             DatePickerPopup(
                                                 isPresented: $showEndDatePicker,
-                                                selectedDate: $permissionViewModel.selectedDate
+                                                selectedDate: $permissionViewModel.selectedDate,
                                             )
                                         }
                                         .frame(minWidth: 300)
@@ -109,8 +109,9 @@ struct StaffPermissionDetailRequestView : View {
                                     VStack(alignment: .leading){
                                         Text(languageManager.localizedString(forKey: "Shift"))
                                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                                        HStack(spacing: 70) {
+                                        HStack(spacing: 60) {
                                             TickLabelView(shiftType: $permissionViewModel.shiftType, label: ShiftType.morning)
+                                            
                                             TickLabelView(shiftType: $permissionViewModel.shiftType, label: ShiftType.afternoon)
                                             VStack{
                                                 
@@ -119,8 +120,8 @@ struct StaffPermissionDetailRequestView : View {
                                         .frame(maxWidth: .infinity)
                                     }
                                 } else {
-                                    FieldView(labelName: "Shift", text: permissionViewModel.permissionDetail?.shift ?? "")
-//                                    DateView(label: "Time", selectedDate: permissionViewModel.permissionDetail?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
+                                    FieldView(labelName: "Shift", text: (permissionViewModel.permissionDetail?.shift ?? .defaultValue).rawValue)
+
                                     DurationLabel(duration: permissionViewModel.permissionDetail?.categoryType ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
                                 }
                             }
@@ -133,7 +134,7 @@ struct StaffPermissionDetailRequestView : View {
                                         CategorySelectionPopup(selectedCategory: $permissionViewModel.category, geometry: geometry, typeRequest: "Permission Request")
                                     }
                                 } else {
-//                                    DurationLabel(duration: permissionViewModel.permissionDetail?.categoryType ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
+
                                 }
                             }
                             if isEdit {
@@ -144,7 +145,7 @@ struct StaffPermissionDetailRequestView : View {
                             
                             if isEdit{
                                 HStack{
-                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: permissionViewModel.isFormValid(), isLoading: permissionViewModel.isPostSuccess){
+                                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: permissionViewModel.isFormValidUpdate(), isLoading: permissionViewModel.isPostSuccess){
                                         let permissionRequest = StaffPermissionRequest(
                                             requestDate: permissionViewModel.selectedDate.toYMD(),
                                             requestTime: permissionViewModel.selectedCheckInTime.toRequestTimeString(),
@@ -254,6 +255,15 @@ struct StaffPermissionDetailRequestView : View {
             .nativeAlert(alert: $alert.alert)
             .onTapGesture {
                 hideKeyboard()
+            }
+            .onChange(of: isEdit) { oldValue,newValue in
+                if newValue {
+                    permissionViewModel.selectedDate = (permissionViewModel.permissionDetail?.requestDate.toRequestDutyDate()) ?? Date()
+                    permissionViewModel.selectedCheckInTime = (permissionViewModel.permissionDetail?.requestTime.toTimeDate()) ?? Date()
+                    permissionViewModel.briefReason = permissionViewModel.permissionDetail?.reason ?? ""
+                    permissionViewModel.shiftType = permissionViewModel.permissionDetail?.shift ?? .defaultValue
+                    permissionViewModel.category = permissionViewModel.permissionDetail?.categoryType ?? ""
+                }
             }
             .onAppear{
                 permissionViewModel.getRequestPermissionByID(perimissionID: permissionId)

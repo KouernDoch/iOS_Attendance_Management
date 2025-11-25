@@ -95,9 +95,9 @@ struct AdminRequestView : View {
                                             }
                                         }
                                         //if leaveViewModel.isLoadingMore {
-                                            ForEach(0..<2, id: \.self) { _ in
-                                                CustomAdminRequestCardSkeleton()
-                                            }
+//                                            ForEach(0..<2, id: \.self) { _ in
+//                                                CustomAdminRequestCardSkeleton()
+//                                            }
 
                                         //}
                                     }
@@ -112,31 +112,38 @@ struct AdminRequestView : View {
                                             }
                                         }
                                         
-                                        ForEach(0..<2, id: \.self) { _ in
-                                            CustomAdminRequestCardSkeleton()
-                                        }
+//                                        ForEach(0..<2, id: \.self) { _ in
+//                                            CustomAdminRequestCardSkeleton()
+//                                        }
                                         
                                     }
                                         
                                     
                                     if(tabname == "Overtime"){
                                         ForEach(adminOTViewModel.overtimeResponseList, id:\.standbyInstructorID){ item in
-                                            
-                                            NavigationLink(
-                                                destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.standbyInstructorID, adminOvertimeViewModel: adminOTViewModel)
-                                            ){
-                                                CustomOvertimeCard(
-                                                    name: item.instructor.map { $0.fullName }.joined(separator: ", "),
-                                                    startTime: item.startTime.formattedTime(),
-                                                    endTime: item.endTime.formattedTime(),
-                                                    date: item.dutyDate.formattedDate(),
-                                                    member: String(item.totalStudentOvertimes),
-                                                    status: .constant(item.status),
-                                                    overtimeID: item.standbyInstructorID,
-                                                    adminOvertimeViewModel: adminOTViewModel,
-                                                    isApproved: item.isApproved
-                                                )
+                                            if (item.totalStudentOvertimes >=  4 && item.isApproved == true){
+                                                NavigationLink(
+                                                    destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.standbyInstructorID, adminOvertimeViewModel: adminOTViewModel)
+                                                ){
+                                                    CustomOvertimeCard(
+                                                        name: item.instructor.map { $0.fullName }.joined(separator: ", "),
+                                                        startTime: item.startTime.formattedTime(),
+                                                        endTime: item.endTime.formattedTime(),
+                                                        date: item.dutyDate.formattedDate(),
+                                                        member: String(item.totalStudentOvertimes),
+                                                        status: .constant(item.status),
+                                                        overtimeID: item.standbyInstructorID,
+                                                        adminOvertimeViewModel: adminOTViewModel,
+                                                        isApproved: item.isApproved
+                                                    )
+                                                }
+                                                .onAppear{
+                                                    if adminOTViewModel.shouldLoadMoreOT(currentItem: item){
+                                                        adminOTViewModel.loadMoreOTRequests()
+                                                    }
+                                                }
                                             }
+                                            
                                         }
                                         
                                         ForEach(adminOTViewModel.overtimeStaffResponseList, id:\.standbyInstructorID){ item in
@@ -156,15 +163,21 @@ struct AdminRequestView : View {
                                                         isApproved: item.isApproved,
                                                     )
                                                 }
+                                                .onAppear{
+                                                    if adminOTViewModel.shouldLoadMoreStaffOT(currentItem: item){
+                                                        adminOTViewModel.loadMoreStaffOTRequests(date: Date().toRequestDateStringFormat())
+                                                    }
+                                                }
                                             }
-                                            
                                         }
-                                        
-                                        ForEach(0..<2, id: \.self) { _ in
-                                            CustomOvertimeCardSkeleton()
+                                        if adminOTViewModel.isLoadingMore || adminOTViewModel.isLoadingMoreST{
+                                            ForEach(0..<2, id: \.self) { _ in
+                                                CustomOvertimeCardSkeleton()
+                                            }
                                         }
                                         
                                     }
+                                    
                                 }
                                 
                                 .padding(.vertical)
