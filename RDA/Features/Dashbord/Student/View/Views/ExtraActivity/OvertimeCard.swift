@@ -96,7 +96,7 @@ struct OvertimeCard: View {
                                     Text(languageManager.localizedString(forKey: durationTitle))
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.032))
                                         .foregroundColor(.blac.opacity(0.6))
-                                    Text("\(duration )h")
+                                    Text("\(duration )")
                                         .font(.custom(languageManager.getFont(),size :geometry.size.width*0.035))
                                         .fontWeight(.semibold)
                                         .foregroundColor(.blac)

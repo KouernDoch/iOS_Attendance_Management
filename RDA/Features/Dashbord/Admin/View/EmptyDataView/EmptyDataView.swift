@@ -10,7 +10,7 @@ struct EmptyDataView : View {
         VStack{
             HStack{
                 Spacer()
-                Image("empty_excel")
+                Image("NoData")
                     .resizable()
                     .frame(width: geo.size.width*0.25 , height: geo.size.height*0.13)
                 Spacer()

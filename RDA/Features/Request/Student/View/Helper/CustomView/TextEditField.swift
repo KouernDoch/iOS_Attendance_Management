@@ -105,7 +105,16 @@ struct TextEditField: View {
                         }
                     }
                 }
-                .background(.thinMaterial)
+                .background(
+                    (colorScheme == .light ? Color.gray.opacity(0.13) : Color.white.opacity(0.05))
+                )
+                .overlay {
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(
+                            (colorScheme == .light ? Color.clear : Color.gray.opacity(0.6)),
+                            lineWidth: 1
+                        )
+                }
                 .cornerRadius(10)
             }
             
