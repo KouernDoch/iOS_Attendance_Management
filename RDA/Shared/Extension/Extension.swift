@@ -101,6 +101,14 @@ extension String {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter.date(from: self)
     }
+    
+    func toDateTimeP() -> Date? {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm:ss"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter.date(from: self)
+    }
+
 
     func toRequestDate() -> Date? {
         let formatter = DateFormatter()

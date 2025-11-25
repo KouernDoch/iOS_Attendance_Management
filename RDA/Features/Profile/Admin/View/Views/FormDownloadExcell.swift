@@ -5,7 +5,7 @@ struct FormDownloadExcell: View {
     @State private var selectedRole: String = "STUDENT"
     @State private var selectedClass: ClassModel? = nil
     @State private var selectedMonth: Int = Calendar.current.component(.month, from: Date())
-    @State private var selectedStatus: ExportStatus = .all // Changed to ExportStatus
+    @State private var selectedStatus: ExportStatus = .all
     @StateObject private var viewModel = ExportExcelViewModel()
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     
@@ -72,6 +72,10 @@ struct FormDownloadExcell: View {
                 ShareSheet(items: [fileURL])
             }
         }
+        .task {
+            // Fetch classes when view appears
+            await viewModel.fetchClasses()
+        }
         .onChange(of: selectedRole) { oldValue, newValue in
             if newValue == "STAFF" {
                 selectedClass = nil
@@ -131,18 +135,37 @@ struct FormDownloadExcell: View {
                 .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
             
             Menu {
-                Button(LanguageManager.shared.localizedString(forKey: "all")) {
-                    selectedClass = nil
-                }
-                Divider()
-                ForEach(ClassModel.allClasses) { classItem in
-                    Button(classItem.name) {
-                        selectedClass = classItem
+                if viewModel.isLoadingClasses {
+                    Button("Loading...") { }
+                        .disabled(true)
+                } else if viewModel.classes.isEmpty {
+                    Button("No classes available") { }
+                        .disabled(true)
+                } else {
+                    Button(LanguageManager.shared.localizedString(forKey: "all")) {
+                        selectedClass = nil
+                    }
+                    Divider()
+                    ForEach(viewModel.classes, id: \.id) { classItem in
+                        Button(classItem.name) {
+                            selectedClass = classItem
+                        }
                     }
                 }
             } label: {
-                DropdownLabel(title: selectedClass?.name ?? LanguageManager.shared.localizedString(forKey: "all"))
+                HStack {
+                    if viewModel.isLoadingClasses {
+                        ProgressView()
+                            .scaleEffect(0.7)
+                        Text("Loading...")
+                            .font(.custom(LanguageManager.shared.getFont(), size: 15))
+                            .foregroundColor(.gray)
+                    } else {
+                        DropdownLabel(title: selectedClass?.name ?? LanguageManager.shared.localizedString(forKey: "all"))
+                    }
+                }
             }
+            .disabled(viewModel.isLoadingClasses)
         }
     }
     

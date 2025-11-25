@@ -361,3 +361,9 @@
 
 "are_you_sure_to_delete_overtime" = "Are you sure to delete overtime?";
 "this_will_delete_the_overtime_record" = "This will delete the overtime record";
+
+"are_you_sure_to_delete_permission" = "Are you sure to delete permission?";
+"this_will_delete_the_permission_record" = "This will delete the permission record";
+
+"are_you_sure_to_delete_leave_request" = "Are you sure to delete leave request?";
+"this_will_delete_the_leave_request_record" = "This will delete the leave request record";

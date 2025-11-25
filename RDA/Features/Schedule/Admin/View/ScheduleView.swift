@@ -20,6 +20,8 @@ struct ScheduleView: View {
                                     DateSelect { selectedMonth in
                                         print("Filtering by month: \(selectedMonth)")
                                         let currentYear = Calendar.current.component(.year, from: Date())
+                                        scheduleViewModel.selectedMonth = selectedMonth
+                                        scheduleViewModel.selectedYear = currentYear
                                         scheduleViewModel.getSchedule(month: selectedMonth, year: currentYear)
                                     }
                                     
@@ -48,13 +50,15 @@ struct ScheduleView: View {
             if scheduleViewModel.schedules.isEmpty && !scheduleViewModel.isLoading {
                 let currentMonth = Calendar.current.component(.month, from: Date())
                 let currentYear = Calendar.current.component(.year, from: Date())
+                scheduleViewModel.selectedMonth = currentMonth
+                scheduleViewModel.selectedYear = currentYear
                 scheduleViewModel.getSchedule(month: currentMonth, year: currentYear)
             }
         }
         .refreshable {
-            let currentMonth = Calendar.current.component(.month, from: Date())
-            let currentYear = Calendar.current.component(.year, from: Date())
-            scheduleViewModel.getSchedule(month: currentMonth, year: currentYear)
+            let monthToUse = scheduleViewModel.selectedMonth ?? Calendar.current.component(.month, from: Date())
+            let yearToUse = scheduleViewModel.selectedYear ?? Calendar.current.component(.year, from: Date())
+            scheduleViewModel.refreshSchedule(month: monthToUse, year: yearToUse)
         }
         .navigationDestination(item: $selectedSchedule) { schedule in
             ScheduleDetailView(
@@ -116,8 +120,6 @@ struct ScheduleView: View {
             }
             .frame(maxWidth: .infinity, alignment: .center)
             .padding()
-        } else if scheduleViewModel.isLoading {
-            ProgressView()
         } else {
             scheduleListSection()
         }
@@ -127,17 +129,17 @@ struct ScheduleView: View {
     private func scheduleListSection() -> some View {
         let filteredSchedules = scheduleViewModel.filteredSchedules
         
-        if filteredSchedules.isEmpty {
-            VStack(spacing: 10) {
-                Image(systemName: "calendar.badge.exclamationmark")
-                    .font(.system(size: 40))
-                    .foregroundColor(.gray)
-                Text("No schedules found")
-                    .font(.body)
-                    .foregroundColor(.gray)
+        if scheduleViewModel.isLoading {
+            VStack(spacing : 10) {
+                ForEach(1...5, id: \.self) { schedule in
+                    ScheduleSkeletonCard()
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .center)
-            .padding()
+            .padding(.horizontal)
+            .padding(.bottom,10)
+        } else if filteredSchedules.isEmpty {
+            EmptyCard()
+                .frame(height: 300)
         } else {
             VStack(spacing: 10) {
                 ForEach(filteredSchedules, id: \.standbyInstructorID) { schedule in

@@ -13,9 +13,10 @@ struct CategorySelectionPopup: View {
     @Environment(\.colorScheme) var colorScheme
     
     //@Binding var isPopup: Bool
+    @StateObject var permissionViewModel = PermissionViewModel()
     @Binding var selectedCategory: String
     @State private var showMenu = false
-    @State private var selectMenu = ""
+    //@State private var selectMenu = ""
     var geometry : GeometryProxy
     var typeRequest: String
     var categories: [(String, String)] {
@@ -41,7 +42,7 @@ struct CategorySelectionPopup: View {
                 
                 Button {
                     selectedCategory = category.0
-                    selectMenu = category.0
+                    permissionViewModel.category = category.0
                 } label: {
                     Label(category.0, systemImage: category.1)
                 }
@@ -52,7 +53,7 @@ struct CategorySelectionPopup: View {
             }
          } label: {
              HStack{
-                 Text(selectMenu.isEmpty ? languageManager.localizedString(forKey: "select_category") : selectMenu)
+                 Text(selectedCategory.isEmpty ? languageManager.localizedString(forKey: "select_category") : selectedCategory.toReadableTitle())
                      .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                      .fontWeight(.medium)
                      .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))

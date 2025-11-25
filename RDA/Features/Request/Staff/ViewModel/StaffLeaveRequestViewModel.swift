@@ -32,7 +32,7 @@ class StaffLeaveRequestViewModel: ObservableObject {
     
     @Published var isLoadingMore: Bool = false
     private var currentPage: Int = 1
-    private var pageSize: Int = 1
+    private var pageSize: Int = 5
     private var totalPages: Int = 1
     private var canLoadMore: Bool = true
     private var isCurrentlyLoadingMore: Bool = false
@@ -89,7 +89,7 @@ class StaffLeaveRequestViewModel: ObservableObject {
         print("📥 Loading page \(currentPage)...")
         
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
             guard let self = self else { return }
             
             self.service.getAllOwnLeaveRequest(page: self.currentPage, size: self.pageSize, month: month)
@@ -233,6 +233,7 @@ class StaffLeaveRequestViewModel: ObservableObject {
                 }
             }, receiveValue: { [weak self] leaveDetailResponse in
                 print("\(leaveDetailResponse.message)")
+                print("Ts status:\(leaveDetailResponse.status)")
                 self?.leaveRequestDetailResponse = leaveDetailResponse.payload
                 self?.leaveDetailResponse = leaveDetailResponse
                 self?.postResponse = leaveDetailResponse

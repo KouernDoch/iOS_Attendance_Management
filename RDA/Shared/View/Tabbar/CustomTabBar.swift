@@ -6,6 +6,7 @@ struct CustomTabBar: View {
     @Binding var selectedTab: Int
     @Binding var checkBio: Bool
     @StateObject var center = CenterViewModel()
+    @StateObject var checkinCheckoutViewModel = CheckinCheckoutViewModel()
     let role: UserRoles
     let onFaceIDTap: () -> Void
     
@@ -80,6 +81,7 @@ struct CustomTabBar: View {
                 Button(action: {
                     Task{
                         await center.getCurrentCenter()
+                        await checkinCheckoutViewModel.getAttendanceToday()
                         if center.response?.status == "OK"{
                             onFaceIDTap()
                         }
@@ -114,7 +116,6 @@ struct CustomTabBar: View {
             return AnyView(
                 Button(action: {
                     withAnimation(.spring){
-                        print("Hello")
                         selectedTab = tab.id
                     }
                 }) {

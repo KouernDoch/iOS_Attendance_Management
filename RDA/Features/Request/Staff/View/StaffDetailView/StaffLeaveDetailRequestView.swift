@@ -36,6 +36,12 @@ struct StaffLeaveDetailRequestView: View {
     var leaveId: String = ""
     @ObservedObject var leaveViewModel: StaffLeaveRequestViewModel
     @StateObject private var alert = NativeAlertManager.shared
+    
+    @State private var showAlert = false
+    @State private var alertTitle = ""
+    @State private var alertMessage = ""
+    @State private var isSuccess = false
+    
     var isNotification: Bool = false
     var body: some View {
         GeometryReader { geometry in
@@ -126,7 +132,7 @@ struct StaffLeaveDetailRequestView: View {
                                         isViewOnly: true
                                     )
 
-                                    FieldView(labelName: "Shift", text: leaveViewModel.leaveRequestDetailResponse?.shiftType.rawValue ?? "")
+                                    FieldView(labelName: "Shift", text: leaveViewModel.leaveRequestDetailResponse?.shiftType.rawValue.toReadableTitle() ?? "")
                                 }
                             }
                 
@@ -142,7 +148,6 @@ struct StaffLeaveDetailRequestView: View {
                                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: leaveViewModel.isValid, isLoading: leaveViewModel.isPostSuccess){
                                         let leaveRequest = StaffLeaveRequest(startedDate: leaveViewModel.startDate.toRequestDateStringFormat(), endedDate: leaveViewModel.endDate.toRequestDateStringFormat(), reason: leaveViewModel.briefReason)
                                         leaveViewModel.updateLeaveRequest(leaveId: leaveId,categoryType: leaveViewModel.category, shiftType: leaveViewModel.shiftType, leaveRequest: leaveRequest)
-                                        dismiss()
                                     }
                                 }
                             }
@@ -211,12 +216,19 @@ struct StaffLeaveDetailRequestView: View {
                                             Spacer()
                                         }
                                     }
+                                    
                                     Button(action:{
-                                        leaveViewModel.deleteLeaveRequestById(leaveId: leaveId)
-                                        isEdit = false
-                                        isDelete = true
                                         showPicker = false
-                                        dismiss()
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                                            alert.showConfirmation(title: LanguageManager.shared.localizedString(forKey: "are_you_sure_to_delete_leave_request"), message: LanguageManager.shared.localizedString(forKey: "this_will_delete_the_leave_request_record"), confirmTitle: languageManager.localizedString(forKey: "ok"), cancelTitle: languageManager.localizedString(forKey: "cancel"), confirmAction: {
+                                                
+                                                leaveViewModel.deleteLeaveRequestById(leaveId: leaveId)
+                                                isEdit = false
+                                                isDelete = true
+                                                showPicker = false
+                                                dismiss()
+                                            })
+                                        }
                                     }){
                                         HStack{
                                             Image(systemName: "trash")
@@ -238,7 +250,6 @@ struct StaffLeaveDetailRequestView: View {
                     }
                 }
             }
-            .nativeAlert(alert: $alert.alert)
             .onTapGesture {
                 hideKeyboard()
             }
@@ -253,6 +264,37 @@ struct StaffLeaveDetailRequestView: View {
                     leaveViewModel.shiftType = leaveViewModel.leaveRequestDetailResponse?.shiftType ?? .defaultValue
                     leaveViewModel.briefReason = leaveViewModel.leaveRequestDetailResponse?.reason ?? ""
                 }
+            }
+            .onReceive(leaveViewModel.$leaveDetailResponse) { response in
+                if response?.status == "OK" {
+                    isSuccess = true
+                    alertTitle = "Successfully"
+                    alertMessage = "your leave request have been Update."
+                    showAlert = true
+                    
+                    // Clear form
+                    leaveViewModel.briefReason = ""
+                    leaveViewModel.category = ""
+                    leaveViewModel.shiftType = .defaultValue
+                    leaveViewModel.startDate = Date.now
+                    leaveViewModel.endDate = Date.now
+                }
+            }
+            .onReceive(leaveViewModel.$errorResponse) { errorResp in
+                guard let errorResp = errorResp else { return }
+                isSuccess = false
+                alertTitle = "Error"
+                alertMessage = errorResp.errors.errorMessage
+                showAlert = true
+            }
+            .alert(alertTitle, isPresented: $showAlert) {
+                Button("OK") {
+                    if isSuccess {
+                        dismiss()
+                    }
+                }
+            } message: {
+                Text(alertMessage)
             }
             
         }

@@ -36,6 +36,26 @@ class ExportExcelViewModel: ObservableObject {
     @Published var fileURL: URL?
     @Published var showShareSheet: Bool = false
     
+    // Add classes list
+    @Published var classes: [ClassModel] = []
+    @Published var isLoadingClasses: Bool = false
+    
+    func fetchClasses() async {
+        isLoadingClasses = true
+        
+        do {
+            let response = try await DashboardAdminService.shared.getAllClass()
+            
+            if response.status == "OK" {
+                classes = response.payload.map { ClassModel(from: $0) }
+            }
+        } catch {
+            errorMessage = "Failed to load classes: \(error.localizedDescription)"
+        }
+        
+        isLoadingClasses = false
+    }
+    
     func exportExcel(
         month: Int,
         role: String,
@@ -91,16 +111,32 @@ class ExportExcelViewModel: ObservableObject {
         successMessage = nil
     }
 }
+//struct ClassModel: Identifiable, Hashable {
+//    let id: String
+//    let name: String
+//    
+//    static let allClasses = [
+//        ClassModel(id: "1dde10e7-bd65-4f43-891c-25319e086abc", name: "PVH"),
+//        ClassModel(id: "2dde10e7-bd65-4f43-891c-25319e086abc", name: "BTB"),
+//        ClassModel(id: "3dde10e7-bd65-4f43-891c-25319e086abc", name: "SR"),
+//        ClassModel(id: "4dde10e7-bd65-4f43-891c-25319e086abc", name: "KPS"),
+//        ClassModel(id: "5dde10e7-bd65-4f43-891c-25319e086abc", name: "PP")
+//    ]
+//}
 
 struct ClassModel: Identifiable, Hashable {
     let id: String
     let name: String
     
-    static let allClasses = [
-        ClassModel(id: "1dde10e7-bd65-4f43-891c-25319e086abc", name: "PVH"),
-        ClassModel(id: "2dde10e7-bd65-4f43-891c-25319e086abc", name: "BTB"),
-        ClassModel(id: "3dde10e7-bd65-4f43-891c-25319e086abc", name: "SR"),
-        ClassModel(id: "4dde10e7-bd65-4f43-891c-25319e086abc", name: "KPS"),
-        ClassModel(id: "5dde10e7-bd65-4f43-891c-25319e086abc", name: "PP")
-    ]
+    // Initialize from API response
+    init(id: String, name: String) {
+        self.id = id
+        self.name = name
+    }
+    
+    // Initialize from GetAllClassModelPayload
+    init(from payload: GetAllClassModelPayload) {
+        self.id = payload.classID
+        self.name = payload.className
+    }
 }
