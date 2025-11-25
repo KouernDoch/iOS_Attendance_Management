@@ -13,10 +13,19 @@ class AdminOvertimeService {
     private let cancellables = Set<AnyCancellable>()
     let token = Authentication.shared.getAccessToken()
     
-    func getAllOvertimeRequest() -> AnyPublisher<AdminOvertimeResponse, Error> {
-        guard let url = URL(string: "\(baseURL)/admin/standby-instructor/today-standby") else {
-            return Fail(error: URLError(.badURL))
-                .eraseToAnyPublisher()
+    func getAllOvertimeRequest(page: Int?, size: Int?) -> AnyPublisher<AdminOvertimeResponse, Error> {
+        guard var components = URLComponents(string: "\(baseURL)/admin/standby-instructor/today-standby") else {
+                return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
+            }
+            
+            components.queryItems = [
+                URLQueryItem(name: "page", value: "\(page ?? 1)"),
+                URLQueryItem(name: "size", value: "\(size ?? 10)"),
+               
+            ]
+            
+        guard let url = components.url else {
+            return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
         }
         
         var request = URLRequest(url: url)
@@ -54,7 +63,18 @@ class AdminOvertimeService {
         size: Int? = nil
     ) -> AnyPublisher<AdminOvertimeStaffResponse, Error> {
 
-        var components = URLComponents(string: "\(baseURL)/standby-instructor/overtime/\(date ?? "")")!
+        guard var components = URLComponents(string: "\(baseURL)/standby-instructor/overtime/\(date ?? "")") else {
+            return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
+        }
+            
+            components.queryItems = [
+                URLQueryItem(name: "page", value: "\(page ?? 1)"),
+                URLQueryItem(name: "size", value: "\(size ?? 10)")
+            ]
+            
+        guard let url = components.url else {
+            return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
+        }
 
         components.queryItems = [
             page.map { URLQueryItem(name: "page", value: "\($0)") },

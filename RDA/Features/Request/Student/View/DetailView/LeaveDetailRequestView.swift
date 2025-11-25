@@ -77,7 +77,7 @@ struct LeaveDetailRequestView: View {
                                 }
                                 HStack{
                                     VStack{
-                                        CalendaLabel( label: "Start Date", selectedDate: $leaveViewModel.startDate, showDatePicker: $showStartDatePicker)
+                                        CalendaLabel( label: "Start Date", selectedDate: $leaveViewModel.startDate, showDatePicker: $showStartDatePicker, isDateSelected: true)
                                     }
                                     .popover(isPresented: $showStartDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
                                         VStack{
@@ -90,7 +90,7 @@ struct LeaveDetailRequestView: View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                     VStack{
-                                        CalendaLabel( label: "End Date", selectedDate: $leaveViewModel.endDate, showDatePicker: $showEndDatePicker)
+                                        CalendaLabel( label: "End Date", selectedDate: $leaveViewModel.endDate, showDatePicker: $showEndDatePicker, isDateSelected: true)
                                     }
                                     .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
                                         VStack{
@@ -263,6 +263,15 @@ struct LeaveDetailRequestView: View {
             .onTapGesture {
                 hideKeyboard()
             }
+            .onChange(of: isEdit) { oldValue,newValue in
+                if newValue {
+                    //leaveViewModel.category = leaveViewModel.leaveRequestDetailResponse?.leaveType ?? ""
+                    leaveViewModel.startDate = (leaveViewModel.leaveRequestDetailResponse?.startedDate.toRequestDutyDate()) ?? Date()
+                    leaveViewModel.endDate = (leaveViewModel.leaveRequestDetailResponse?.endedDate.toRequestDutyDate()) ?? Date()
+                    leaveViewModel.shiftType = leaveViewModel.leaveRequestDetailResponse?.shiftType ?? .defaultValue
+                    leaveViewModel.briefReason = leaveViewModel.leaveRequestDetailResponse?.reason ?? ""
+                }
+            }
             .onAppear{
                 leaveViewModel.getLeaveRequestById(leaveId: leaveId)
             }
@@ -303,12 +312,12 @@ struct LeaveDetailRequestView: View {
             return ""
         }
         
-        // Calculate number of days
+        
         let calendar = Calendar.current
         let components = calendar.dateComponents([.day], from: start, to: end)
         let days = (components.day ?? 0) + 1  // +1 to include both start and end
         
-        // Return formatted text
+        
         return days == 1 ? "1 day" : "\(days) days"
     }
 

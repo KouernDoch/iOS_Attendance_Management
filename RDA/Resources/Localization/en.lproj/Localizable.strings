@@ -12,6 +12,9 @@
 "edit_button" = "Edit";
 "done" = "Done";
 
+"all_status" = "All Status";
+"early_leave" = "Early Leave";
+
 // Authentication
 "distance_to_school_message" = "You are %@ outside the allowed range.";
 

@@ -59,20 +59,20 @@ struct StaffLeaveDetailRequestView: View {
                                 
                                 HStack{
                                     VStack{
-                                        CalendaLabel( label: "Start Date", selectedDate: $leaveViewModel.startDate, showDatePicker: $showStartDatePicker)
+                                        CalendaLabel( label: "Start Date", selectedDate: $leaveViewModel.startDate, showDatePicker: $showStartDatePicker, isDateSelected: true)
                                     }
                                     .popover(isPresented: $showStartDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
                                         VStack{
                                             DatePickerPopup(
                                                 isPresented: $showStartDatePicker,
-                                                selectedDate: $leaveViewModel.startDate
+                                                selectedDate: $leaveViewModel.startDate,
                                             )
                                         }
                                         .frame(minWidth: 300)
                                         .presentationCompactAdaptation(.popover)
                                     }
                                     VStack{
-                                        CalendaLabel( label: "End Date", selectedDate: $leaveViewModel.endDate, showDatePicker: $showEndDatePicker)
+                                        CalendaLabel( label: "End Date", selectedDate: $leaveViewModel.endDate, showDatePicker: $showEndDatePicker, isDateSelected: true)
                                     }
                                     .popover(isPresented: $showEndDatePicker, attachmentAnchor: .point(.bottomTrailing)) {
                                         VStack{
@@ -84,17 +84,18 @@ struct StaffLeaveDetailRequestView: View {
                                         .frame(minWidth: 300)
                                         .presentationCompactAdaptation(.popover)
                                     }
-                                    VStack(alignment: .leading){
-                                        if leaveViewModel.isWeekend(leaveViewModel.startDate) || leaveViewModel.isWeekend(leaveViewModel.endDate) {
-                                            Text("Can not request leave on weekend")
-                                                .foregroundColor(.red)
-                                                .font(.caption)
-                                        }
-                                        if !leaveViewModel.isStartBeforeOrEqualEnd{
-                                            Text("Start date must be before or Equal end date")
-                                                .foregroundColor(.red)
-                                                .font(.caption)
-                                        }
+                                    
+                                }
+                                VStack(alignment: .leading){
+                                    if leaveViewModel.isWeekend(leaveViewModel.startDate) || leaveViewModel.isWeekend(leaveViewModel.endDate) {
+                                        Text("Can not request leave on weekend")
+                                            .foregroundColor(.red)
+                                            .font(.caption)
+                                    }
+                                    if !leaveViewModel.isStartBeforeOrEqualEnd{
+                                        Text("Start date must be before or Equal end date")
+                                            .foregroundColor(.red)
+                                            .font(.caption)
                                     }
                                 }
                             } else {
@@ -178,67 +179,62 @@ struct StaffLeaveDetailRequestView: View {
                             .foregroundStyle(.black)
                     }
                     
-                    if (!isNotification){
-                        
-                        
-                        if(status == .pending){
-                            ToolbarItem(placement: .navigationBarTrailing) {
-                                VStack{
-                                    Button(action: {
-                                        showPicker.toggle()
-                                    }) {
-                                        Image(systemName: "ellipsis")
-                                            .font(.system(size: 18))
-                                            .foregroundStyle(.black)
-                                            .padding(8)
-                                            .background(.clear)
-                                            .rotationEffect(Angle.degrees(90))
-                                            .background(Color.clear)
-                                    }
-                                }
-                                .popover(isPresented: $showPicker, attachmentAnchor: .point(.bottom)) {
-                                    VStack(spacing: 15) {
-                                        Button(action:{
-                                            isEdit.toggle()
-                                            isDelete = false
-                                            showPicker = false
-                                        }){
-                                            HStack{
-                                                Image(systemName: "pencil.and.list.clipboard")
-                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                                    .foregroundStyle(.prime)
-                                                Text(languageManager.localizedString(forKey: "Edit"))
-                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                                    .foregroundStyle(.blac)
-                                                Spacer()
-                                            }
-                                        }
-                                        Button(action:{
-                                            leaveViewModel.deleteLeaveRequestById(leaveId: leaveId)
-                                            isEdit = false
-                                            isDelete = true
-                                            showPicker = false
-                                            dismiss()
-                                        }){
-                                            HStack{
-                                                Image(systemName: "trash")
-                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                                    .foregroundStyle(.error)
-                                                Text(languageManager.localizedString(forKey: "Delete"))
-                                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                                    .foregroundStyle(.blac)
-                                                Spacer()
-                                            }
-                                        }
-                                    }
-                                    .padding(.leading, 20)
-                                    .padding()
-                                    .frame(minWidth: 180)
-                                    .presentationCompactAdaptation(.popover)
+                    if !isNotification && status == .pending {
+                        ToolbarItem(placement: .navigationBarTrailing) {
+                            VStack{
+                                Button(action: {
+                                    showPicker.toggle()
+                                }) {
+                                    Image(systemName: "ellipsis")
+                                        .font(.system(size: 18))
+                                        .foregroundStyle(.black)
+                                        .padding(8)
+                                        .background(.clear)
+                                        .rotationEffect(Angle.degrees(90))
+                                        .background(Color.clear)
                                 }
                             }
+                            .popover(isPresented: $showPicker, attachmentAnchor: .point(.bottom)) {
+                                VStack(spacing: 15) {
+                                    Button(action:{
+                                        isEdit.toggle()
+                                        isDelete = false
+                                        showPicker = false
+                                    }){
+                                        HStack{
+                                            Image(systemName: "pencil.and.list.clipboard")
+                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                .foregroundStyle(.prime)
+                                            Text(languageManager.localizedString(forKey: "Edit"))
+                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                .foregroundStyle(.blac)
+                                            Spacer()
+                                        }
+                                    }
+                                    Button(action:{
+                                        leaveViewModel.deleteLeaveRequestById(leaveId: leaveId)
+                                        isEdit = false
+                                        isDelete = true
+                                        showPicker = false
+                                        dismiss()
+                                    }){
+                                        HStack{
+                                            Image(systemName: "trash")
+                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                .foregroundStyle(.error)
+                                            Text(languageManager.localizedString(forKey: "Delete"))
+                                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                .foregroundStyle(.blac)
+                                            Spacer()
+                                        }
+                                    }
+                                }
+                                .padding(.leading, 20)
+                                .padding()
+                                .frame(minWidth: 180)
+                                .presentationCompactAdaptation(.popover)
+                            }
                         }
-                        
                     }
                 }
             }
@@ -248,6 +244,15 @@ struct StaffLeaveDetailRequestView: View {
             }
             .onAppear{
                 leaveViewModel.getLeaveRequestById(leaveId: leaveId)
+            }
+            .onChange(of: isEdit) { oldValue,newValue in
+                if newValue {
+                    leaveViewModel.category = leaveViewModel.leaveRequestDetailResponse?.leaveType ?? ""
+                    leaveViewModel.startDate = (leaveViewModel.leaveRequestDetailResponse?.startedDate.toRequestDutyDate()) ?? Date()
+                    leaveViewModel.endDate = (leaveViewModel.leaveRequestDetailResponse?.endedDate.toRequestDutyDate()) ?? Date()
+                    leaveViewModel.shiftType = leaveViewModel.leaveRequestDetailResponse?.shiftType ?? .defaultValue
+                    leaveViewModel.briefReason = leaveViewModel.leaveRequestDetailResponse?.reason ?? ""
+                }
             }
             
         }

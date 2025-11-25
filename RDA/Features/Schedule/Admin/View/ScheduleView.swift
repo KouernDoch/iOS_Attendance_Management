@@ -4,27 +4,30 @@ struct ScheduleView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     @StateObject private var scheduleViewModel = ScheduleViewModel()
+    @State private var selectedSchedule: ScheduleItem?
     
     var body: some View {
         NavigationStack {
             GeometryReader { geometry in
-                let _ = scheduleViewModel.checkAndResetIfNeeded()
                 ZStack {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
-                    VStack(spacing: 20) {
+                    VStack {
                         HeaderComponentView(userRoles: $scheduleViewModel.userRole, geometry: geometry)
                         VStack(alignment: .leading, spacing: 15) {
                             ScrollView {
-                                VStack {
+                                VStack(spacing: 15) {
                                     DateSelect { selectedMonth in
                                         print("Filtering by month: \(selectedMonth)")
+                                        let currentYear = Calendar.current.component(.year, from: Date())
+                                        scheduleViewModel.getSchedule(month: selectedMonth, year: currentYear)
                                     }
+                                    
+                                    headerSection(geometry: geometry)
+                                    contentSection()
                                 }
-                                headerSection(geometry: geometry)
-                                contentSection()
                             }
-                            .frame(maxHeight: geometry.size.height * 1)
+                            .frame(maxHeight: geometry.size.height)
                         }
                     }
                 }
@@ -39,15 +42,28 @@ struct ScheduleView: View {
             } message: {
                 Text(scheduleViewModel.successMessage)
             }
-            .onAppear {
-                scheduleViewModel.checkAndResetIfNeeded()
+        }
+        .onAppear {
+            scheduleViewModel.checkAndResetIfNeeded()
+            if scheduleViewModel.schedules.isEmpty && !scheduleViewModel.isLoading {
+                let currentMonth = Calendar.current.component(.month, from: Date())
+                let currentYear = Calendar.current.component(.year, from: Date())
+                scheduleViewModel.getSchedule(month: currentMonth, year: currentYear)
             }
         }
-        .task {
-            await scheduleViewModel.getSchedule()
+        .refreshable {
+            let currentMonth = Calendar.current.component(.month, from: Date())
+            let currentYear = Calendar.current.component(.year, from: Date())
+            scheduleViewModel.getSchedule(month: currentMonth, year: currentYear)
+        }
+        .navigationDestination(item: $selectedSchedule) { schedule in
+            ScheduleDetailView(
+                role: UserRoles.admin,
+                schedule: schedule,
+                scheduleViewModel: scheduleViewModel
+            )
         }
     }
-    
     
     @ViewBuilder
     private func headerSection(geometry: GeometryProxy) -> some View {
@@ -88,7 +104,18 @@ struct ScheduleView: View {
     @ViewBuilder
     private func contentSection() -> some View {
         if let error = scheduleViewModel.errorMessage {
-            ErrorMessage(message: error)
+            VStack(spacing: 10) {
+                Image(systemName: "exclamationmark.triangle")
+                    .font(.system(size: 40))
+                    .foregroundColor(.red)
+                Text(error)
+                    .font(.body)
+                    .foregroundColor(.red)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal)
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+            .padding()
         } else if scheduleViewModel.isLoading {
             ProgressView()
         } else {
@@ -98,13 +125,40 @@ struct ScheduleView: View {
     
     @ViewBuilder
     private func scheduleListSection() -> some View {
-        if let items = scheduleViewModel.adminSchedule?.payload?.items {
+        let filteredSchedules = scheduleViewModel.filteredSchedules
+        
+        if filteredSchedules.isEmpty {
             VStack(spacing: 10) {
-                ForEach(items, id: \.standbyInstructorID) { schedule in
-                    ScheduleCard(instructorName: "instructor name", shift: .Evening, startTime: "", endTime: "", weekdayType: .Weekend, duration: "", status: .Completed)
+                Image(systemName: "calendar.badge.exclamationmark")
+                    .font(.system(size: 40))
+                    .foregroundColor(.gray)
+                Text("No schedules found")
+                    .font(.body)
+                    .foregroundColor(.gray)
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+            .padding()
+        } else {
+            VStack(spacing: 10) {
+                ForEach(filteredSchedules, id: \.standbyInstructorID) { schedule in
+                    Button(action: {
+                        selectedSchedule = schedule
+                    }) {
+                        ScheduleCard(
+                            instructorName: schedule.instructor.first?.fullName ?? "Unknown",
+                            shift: scheduleViewModel.parseShift(from: schedule.startTime),
+                            startTime: schedule.startTime,
+                            endTime: schedule.endTime,
+                            weekdayType: schedule.isWeekday ? .Weekday : .Weekend,
+                            duration: schedule.duration ?? "0:00",
+                            status: scheduleViewModel.parseStatus(from: schedule.status)
+                        )
+                    }
+                    .buttonStyle(PlainButtonStyle())
                 }
             }
             .padding(.horizontal)
+            .padding(.bottom,10)
         }
     }
     

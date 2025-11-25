@@ -81,6 +81,7 @@ struct StudentAttendenceView: View {
                                     }
                                 }
                                 .padding(.horizontal)
+                                .padding(.bottom,14)
                             }
                         }
                         .frame(maxHeight: geometry.size.height)

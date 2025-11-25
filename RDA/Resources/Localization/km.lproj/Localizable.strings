@@ -16,7 +16,8 @@
 // admin header
 "welcom_back_admin" = "សូមស្វាគមន៍​​ Admin";
 "attendance_management_dashboard" = "ផ្ទាំងគ្រប់គ្រងវត្តមាន";
-
+"all_status" = "ស្ថានភាពទាំងអស់";
+"early_leave" = "ចាកចេញមុនពេល";
 // instructure IT
 "it_instructor" = "គ្រូបង្រៀនវិស័យព័ត៌មានវិទ្យា";
 
