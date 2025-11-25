@@ -11,6 +11,7 @@ import SwiftUI
 struct PermissionDetailView : View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) var colorScheme: ColorScheme
     
     var requestDetailType = "Permission Request"
     var reasonType: String = "Brief Reason"
@@ -35,6 +36,9 @@ struct PermissionDetailView : View {
                     VStack(spacing: 18) {
                         CustomToolBarProfile(geometry: geometry, fullname: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.fullName ?? "", studentClass: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.className ?? "PVH", status: adminPermissionViewModel.adminPermissionDetailResponse?.status ?? .pending, imageUrl: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.userInfo.imageURL ?? "")
                         Divider()
+                            .background(colorScheme == .light ? Color.gray : Color.white.opacity(0.4))
+                            .frame(height: 1)
+
                         VStack(alignment:.leading, spacing: 20){
                             HStack{
                                 Text(requestDetailType)
@@ -43,6 +47,8 @@ struct PermissionDetailView : View {
                                 Spacer()
                             }
                             Divider()
+                                .background(colorScheme == .light ? Color.gray : Color.white.opacity(0.4))
+                                .frame(height: 1)
                             
                             HStack{
                                 DateView(label: "Date", selectedDate: adminPermissionViewModel.adminPermissionDetailResponse?.requestDate ?? "", iconUrl: "calendar")
@@ -90,7 +96,7 @@ struct PermissionDetailView : View {
                         }) {
                             Image(systemName: "chevron.backward")
                                 .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(.black)
+                                .foregroundStyle(colorScheme == .light ? .black : .white)
                                 .padding(8)
                                 .background(Color.clear)
                         }
@@ -99,7 +105,7 @@ struct PermissionDetailView : View {
                     ToolbarItem(placement: .principal) {
                         Text("Permission Details")
                             .font(.headline)
-                            .foregroundStyle(.black)
+                            .foregroundStyle(colorScheme == .light ? .black : .white)
                     }
                     
                 }
