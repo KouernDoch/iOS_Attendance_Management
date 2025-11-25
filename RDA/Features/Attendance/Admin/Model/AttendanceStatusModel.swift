@@ -1,10 +1,3 @@
-//
-//  AttendanceStatusModel.swift
-//  RDA
-//
-//  Created by sovanara  on 30/10/25.
-//
-
 import Foundation
 import SwiftUI
 
@@ -111,6 +104,40 @@ enum AttendanceStatus: String, CaseIterable, Codable, Hashable {
                 print("Unknown attendance status: '\(status)' - defaulting to missCheckIn")
                 self = .missCheckIn
             }
+        }
+    }
+}
+
+// MARK: - Export Filter Status
+enum ExportStatus: String, CaseIterable, Identifiable {
+    case all = "ALL"
+    case onTime = "ON_TIME"
+    case late = "LATE"
+    case permission = "PERMISSION"
+    case missScan = "MISS_SCAN"
+    case earlyLeave = "EARLY_LEAVE"
+    
+    var id: String { rawValue }
+    
+    var displayName: String {
+        switch self {
+        case .all: return "All Status"
+        case .onTime: return "On Time"
+        case .late: return "Late"
+        case .permission: return "Permission"
+        case .missScan: return "Miss Scan"
+        case .earlyLeave: return "Early Leave"
+        }
+    }
+    
+    var localizedKey: String {
+        switch self {
+        case .all: return "all_status"
+        case .onTime: return "on_time"
+        case .late: return "late"
+        case .permission: return "permission"
+        case .missScan: return "miss_scan"
+        case .earlyLeave: return "early_leave"
         }
     }
 }
