@@ -250,10 +250,14 @@ class LeaveRequestViewModel: ObservableObject {
                 }
             }, receiveValue: { [weak self] leaveDetailResponse in
                 print("This is \(leaveDetailResponse.status)")
-                self?.leaveRequestDetailResponse = leaveDetailResponse.payload
-                self?.leaveDetailResponse = leaveDetailResponse
-                print("This is it ke mk hx", leaveDetailResponse.status)
-                self?.isPostSuccess = true
+                
+                if leaveDetailResponse.status == "OK"{
+                    self?.leaveRequestDetailResponse = leaveDetailResponse.payload
+                    self?.leaveDetailResponse = leaveDetailResponse
+                   
+                    self?.isPostSuccess = true
+                }
+                
             })
             .store(in: &cancellables)
     }

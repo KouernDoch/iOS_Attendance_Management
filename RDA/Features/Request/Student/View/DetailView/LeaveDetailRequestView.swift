@@ -282,18 +282,36 @@ struct LeaveDetailRequestView: View {
                     leaveViewModel.briefReason = leaveViewModel.leaveRequestDetailResponse?.reason ?? ""
                 }
             }
-            .onReceive(leaveViewModel.$leaveDetailResponse) { response in
-                if response?.status == "OK" {
+//            .onReceive(leaveViewModel.$leaveDetailResponse) { response in
+//                if response?.status == "OK" {
+//                    isSuccess = true
+//                    alertTitle = "Update successfully"
+//                    alertMessage = "your leave request have been update"
+//                    showAlert = true
+//                    
+//                    // Clear form
+//                    leaveViewModel.briefReason = ""
+//                    leaveViewModel.shiftType = .defaultValue
+//                    leaveViewModel.startDate = Date.now
+//                    leaveViewModel.endDate = Date.now
+//                }
+//            }
+            .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
+                if newValue && isEdit {
                     isSuccess = true
-                    alertTitle = "Update successfully"
-                    alertMessage = "your leave request have been update"
+                    alertTitle = "Successfully"
+                    alertMessage = "Your leave request has been updated."
                     showAlert = true
+                    isEdit = false
                     
                     // Clear form
                     leaveViewModel.briefReason = ""
                     leaveViewModel.shiftType = .defaultValue
                     leaveViewModel.startDate = Date.now
                     leaveViewModel.endDate = Date.now
+                    
+                    // Reset the success flag
+                    leaveViewModel.isPostSuccess = false
                 }
             }
             .onReceive(leaveViewModel.$errorResponse) { errorResp in

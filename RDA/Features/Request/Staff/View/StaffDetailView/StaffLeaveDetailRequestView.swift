@@ -265,12 +265,31 @@ struct StaffLeaveDetailRequestView: View {
                     leaveViewModel.briefReason = leaveViewModel.leaveRequestDetailResponse?.reason ?? ""
                 }
             }
-            .onReceive(leaveViewModel.$leaveDetailResponse) { response in
-                if response?.status == "OK" {
+//            .onReceive(leaveViewModel.$leaveDetailResponse) { response in
+//                if response?.status == "OK" {
+//                    isSuccess = true
+//                    alertTitle = "Successfully"
+//                    alertMessage = "your leave request have been Update."
+//                    showAlert = true
+//                    
+//                    // Clear form
+//                    leaveViewModel.briefReason = ""
+//                    leaveViewModel.category = ""
+//                    leaveViewModel.shiftType = .defaultValue
+//                    leaveViewModel.startDate = Date.now
+//                    leaveViewModel.endDate = Date.now
+//                    
+//                }
+//                //leaveViewModel.leaveDetailResponse = nil
+//            }
+            
+            .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
+                if newValue && isEdit {
                     isSuccess = true
                     alertTitle = "Successfully"
-                    alertMessage = "your leave request have been Update."
+                    alertMessage = "Your leave request has been updated."
                     showAlert = true
+                    isEdit = false
                     
                     // Clear form
                     leaveViewModel.briefReason = ""
@@ -278,6 +297,9 @@ struct StaffLeaveDetailRequestView: View {
                     leaveViewModel.shiftType = .defaultValue
                     leaveViewModel.startDate = Date.now
                     leaveViewModel.endDate = Date.now
+                    
+                    // Reset the success flag
+                    leaveViewModel.resetPostSuccess()
                 }
             }
             .onReceive(leaveViewModel.$errorResponse) { errorResp in
@@ -286,6 +308,10 @@ struct StaffLeaveDetailRequestView: View {
                 alertTitle = "Error"
                 alertMessage = errorResp.errors.errorMessage
                 showAlert = true
+                
+//                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+//                    leaveViewModel.errorResponse = nil
+//                }
             }
             .alert(alertTitle, isPresented: $showAlert) {
                 Button("OK") {

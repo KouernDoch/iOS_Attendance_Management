@@ -309,20 +309,39 @@ struct PermissionDetailRequestView : View {
                     
                 }
             }
-            .onReceive(permissionViewModel.$permissionDetailResponse) { response in
-                if response?.status == "OK" {
+//            .onReceive(permissionViewModel.$permissionDetailResponse) { response in
+//                if response?.status == "OK" {
+//                    
+//                    // Clear form
+//                    isSuccess = true
+//                    alertTitle = "Update successfully"
+//                    alertMessage = "your permission request have been created."
+//                    showAlert = true
+//                    
+//                    permissionViewModel.selectedDate = Date()
+//                    permissionViewModel.selectedCheckInTime = Date()
+//                    permissionViewModel.briefReason = ""
+//                    permissionViewModel.category = ""
+//                    permissionViewModel.shiftType = .defaultValue
+//                }
+//            }
+            .onChange(of: permissionViewModel.isPostSuccess) { oldValue, newValue in
+                if newValue && isEdit {
+                    isSuccess = true
+                    alertTitle = "Successfully"
+                    alertMessage = "Your leave request has been updated."
+                    showAlert = true
+                    isEdit = false
                     
                     // Clear form
-                    isSuccess = true
-                    alertTitle = "Update successfully"
-                    alertMessage = "your permission request have been created."
-                    showAlert = true
-                    
                     permissionViewModel.selectedDate = Date()
                     permissionViewModel.selectedCheckInTime = Date()
                     permissionViewModel.briefReason = ""
                     permissionViewModel.category = ""
                     permissionViewModel.shiftType = .defaultValue
+                    
+                    // Reset the success flag
+                    permissionViewModel.isPostSuccess = false
                 }
             }
             .onReceive(permissionViewModel.$errorResponse) { errorResp in
