@@ -473,7 +473,7 @@ struct AdminSheetView: View {
         case "On Time": return "ON_TIME"
         case "Late": return "LATE"
         case "Permission": return "PERMISSION"
-        case "Miss Check": return "MISS_CHECK_IN"
+        case "Miss Check": return "MISS_SCAN"
         default: return nil
         }
     }
