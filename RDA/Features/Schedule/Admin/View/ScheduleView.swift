@@ -4,6 +4,7 @@ struct ScheduleView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     @StateObject private var scheduleViewModel = ScheduleViewModel()
+    @State private var selectedSchedule: ScheduleItem?
     
     var body: some View {
         NavigationStack {
@@ -54,6 +55,13 @@ struct ScheduleView: View {
             let currentMonth = Calendar.current.component(.month, from: Date())
             let currentYear = Calendar.current.component(.year, from: Date())
             scheduleViewModel.getSchedule(month: currentMonth, year: currentYear)
+        }
+        .navigationDestination(item: $selectedSchedule) { schedule in
+            ScheduleDetailView(
+                role: UserRoles.admin,
+                schedule: schedule,
+                scheduleViewModel: scheduleViewModel
+            )
         }
     }
     
@@ -133,15 +141,20 @@ struct ScheduleView: View {
         } else {
             VStack(spacing: 10) {
                 ForEach(filteredSchedules, id: \.standbyInstructorID) { schedule in
-                    ScheduleCard(
-                        instructorName: schedule.instructor.first?.fullName ?? "Unknown",
-                        shift: scheduleViewModel.parseShift(from: schedule.startTime),
-                        startTime: schedule.startTime,
-                        endTime: schedule.endTime,
-                        weekdayType: schedule.isWeekday ? .Weekday : .Weekend,
-                        duration: schedule.duration ?? "0:00",
-                        status: scheduleViewModel.parseStatus(from: schedule.status)
-                    )
+                    Button(action: {
+                        selectedSchedule = schedule
+                    }) {
+                        ScheduleCard(
+                            instructorName: schedule.instructor.first?.fullName ?? "Unknown",
+                            shift: scheduleViewModel.parseShift(from: schedule.startTime),
+                            startTime: schedule.startTime,
+                            endTime: schedule.endTime,
+                            weekdayType: schedule.isWeekday ? .Weekday : .Weekend,
+                            duration: schedule.duration ?? "0:00",
+                            status: scheduleViewModel.parseStatus(from: schedule.status)
+                        )
+                    }
+                    .buttonStyle(PlainButtonStyle())
                 }
             }
             .padding(.horizontal)

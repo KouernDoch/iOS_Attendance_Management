@@ -18,8 +18,8 @@ struct ScheduleCard: View {
             return .warning
         }else if (status.rawValue == "Completed"){
             return .success
-        }else{
-            return .black
+        }else {
+            return colorScheme == .dark ? .white : .black
         }
     }
     
@@ -161,7 +161,7 @@ struct ScheduleCard: View {
                                     Text(durationText)
                                         .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.035))
                                         .fontWeight(.semibold)
-                                        .foregroundColor(.black)
+                                        .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
                                 }
                             }
                         }
@@ -171,7 +171,16 @@ struct ScheduleCard: View {
                 }
                 .padding(.horizontal)
             }
-            .background(colorScheme == .dark ? Color.gra : Color.whi)
+            .background(
+                (colorScheme == .light ? Color.white : Color.white.opacity(0.05))
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(
+                        (colorScheme == .light ? Color.clear : Color.gray.opacity(0.5)),
+                        lineWidth: 1
+                    )
+            }
             .cornerRadius(12)
             .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
         }

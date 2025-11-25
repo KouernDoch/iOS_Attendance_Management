@@ -10,7 +10,7 @@ struct SchedulePayload: Codable {
     let pagination: SchedulePagination
 }
 
-struct ScheduleItem: Codable {
+struct ScheduleItem: Codable, Hashable {
     let standbyInstructorID, dutyDate: String
     let instructor: [StandByInstructor]
     let startTime, endTime: String
@@ -26,9 +26,17 @@ struct ScheduleItem: Codable {
         case standbyInstructorID = "standbyInstructorId"
         case dutyDate, instructor, startTime, endTime, isWeekday, status, isApproved, totalStudentOvertimes, studentsWithOvertime, createdAt, updatedAt, duration, objective
     }
+    
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(standbyInstructorID)
+    }
+    
+    static func == (lhs: ScheduleItem, rhs: ScheduleItem) -> Bool {
+        return lhs.standbyInstructorID == rhs.standbyInstructorID
+    }
 }
 
-struct StandByInstructor: Codable {
+struct StandByInstructor: Codable, Hashable {
     let userID, fullName, email: String
     let userInfo: StandByInstructorUserInfo
     let className: String?
@@ -39,7 +47,7 @@ struct StandByInstructor: Codable {
     }
 }
 
-struct StandByInstructorUserInfo: Codable {
+struct StandByInstructorUserInfo: Codable, Hashable {
     let role: String
     let imageURL: String?
     let university: String?
@@ -52,10 +60,10 @@ struct StandByInstructorUserInfo: Codable {
     }
 }
 
-struct ScheduleAdditionalProp: Codable {
+struct ScheduleAdditionalProp: Codable, Hashable {
 }
 
-struct StudentsWithOT: Codable {
+struct StudentsWithOT: Codable, Hashable {
     let overtimeID, requestTime, startedTime, endedTime: String
     let objective, duration, status: String
     let isWeekDay: Bool
@@ -67,7 +75,7 @@ struct StudentsWithOT: Codable {
     }
 }
 
-struct CurrentUser: Codable {
+struct CurrentUser: Codable, Hashable {
     let userID, fullName, email, className: String
     let userInfo: CurrentUserUserInfo
 
@@ -77,7 +85,7 @@ struct CurrentUser: Codable {
     }
 }
 
-struct CurrentUserUserInfo: Codable {
+struct CurrentUserUserInfo: Codable, Hashable {
     let role: String
     let imageURL: String
     let university: String

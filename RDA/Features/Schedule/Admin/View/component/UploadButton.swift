@@ -8,7 +8,6 @@ struct UploadButton: View {
     
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
-            
             Button(action: {
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.7, blendDuration: 0.1)) {
                     scheduleViewModel.isPopup.toggle()
@@ -30,7 +29,18 @@ struct UploadButton: View {
             .padding(.bottom, 55)
             .animation(.spring(response: 0.4, dampingFraction: 0.7), value: scheduleViewModel.isPopup)
             
+                    
             if scheduleViewModel.isPopup {
+                
+                // or click out side hidden popup
+                Color.black.opacity(0.001)
+                            .ignoresSafeArea()
+                            .onTapGesture {
+                                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                                    scheduleViewModel.isPopup = false
+                                }
+                            }
+                
                 VStack(spacing: 10) {
                     Button(action: {
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
