@@ -116,8 +116,6 @@ struct ScheduleView: View {
             }
             .frame(maxWidth: .infinity, alignment: .center)
             .padding()
-        } else if scheduleViewModel.isLoading {
-            ProgressView()
         } else {
             scheduleListSection()
         }
