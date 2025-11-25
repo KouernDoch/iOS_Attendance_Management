@@ -28,7 +28,7 @@ struct PermissionDetailRequestView : View {
 
     @State private var isTicked = false
    
-    @State private var isStartTimeSelected: Bool = false
+    @State private var isStartTimeSelected: Bool = true
     @State private var isEndTimeSelected: Bool = false
     @State private var showStartDatePicker = false
     @State private var showEndDatePicker = false
@@ -76,7 +76,7 @@ struct PermissionDetailRequestView : View {
                             HStack{
                                 if isEdit {
                                     VStack{
-                                        CalendaLabel( label: "Date", selectedDate: $permissionViewModel.selectedDate, showDatePicker: $showEndDatePicker)
+                                        CalendaLabel( label: "Date", selectedDate: $permissionViewModel.selectedDate, showDatePicker: $showEndDatePicker, isDateSelected: true)
                                         if !permissionViewModel.isValidDate(permissionViewModel.selectedDate) {
                                             Text("Permission in Morning Must Be Today")
                                                 .foregroundColor(.red)
@@ -120,6 +120,7 @@ struct PermissionDetailRequestView : View {
                                         .frame(minWidth: 300)
                                         .presentationCompactAdaptation(.popover)
                                     }
+                                    
                                 } else {
                                     DateView(label: "Date", selectedDate: permissionViewModel.permissionDetail?.requestDate ?? " ", iconUrl: "calendar")
 //                                    DurationLabel(duration: "10 days", isViewOnly: true)
@@ -142,9 +143,7 @@ struct PermissionDetailRequestView : View {
                                         .frame(maxWidth: .infinity)
                                     }
                                 } else {
-                                    FieldView(labelName: "Shift", text: permissionViewModel.permissionDetail?.shift ?? "")
-//                                    DateView(label: "Time", selectedDate: permissionViewModel.permissionDetail?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
-                                    
+                                    FieldView(labelName: "Shift", text: (permissionViewModel.permissionDetail?.shift ?? .defaultValue).rawValue)
                                 }
                             }
                             HStack{
@@ -277,6 +276,15 @@ struct PermissionDetailRequestView : View {
             .nativeAlert(alert: $alert.alert)
             .onTapGesture {
                 hideKeyboard()
+            }
+            .onChange(of: isEdit) { oldValue, newValue in
+                if newValue {
+                    permissionViewModel.selectedDate = (permissionViewModel.permissionDetail?.requestDate.toRequestDutyDate()) ?? Date()
+                    permissionViewModel.selectedCheckInTime = (permissionViewModel.permissionDetail?.requestTime.toTimeDate()) ?? Date()
+                    permissionViewModel.briefReason = permissionViewModel.permissionDetail?.reason ?? ""
+                    permissionViewModel.shiftType = permissionViewModel.permissionDetail?.shift ?? .defaultValue
+                    permissionViewModel.category = permissionViewModel.permissionDetail?.categoryType ?? ""
+                }
             }
             .onAppear{
                 permissionViewModel.getRequestPermissionByID(perimissionID: permissionId)

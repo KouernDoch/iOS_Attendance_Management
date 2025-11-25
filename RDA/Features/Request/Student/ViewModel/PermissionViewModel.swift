@@ -38,6 +38,7 @@ class PermissionViewModel : ObservableObject {
     private var canLoadMore: Bool = true
     private var isCurrentlyLoadingMore: Bool = false
 
+    @Published var errorResponse: ErrorResponse?
     
     func getRequestPermission(month: String?) {
         currentPage = 1
@@ -153,27 +154,6 @@ class PermissionViewModel : ObservableObject {
     
     
     
-    func updateRequestPermission(permissionId: String, categoryType: String, shiftType: ShiftType, permissionRequest: PermissionRequest) {
-        isLoading = true
-        errorMessage = nil
-        
-        service.editpermissionRequest(permissionId: permissionId, categoryType: categoryType, shiftType: shiftType, permissionRequest: permissionRequest)
-            .sink(receiveCompletion: {
-                [weak self] completion in
-                self?.isLoading = false
-                if case let .failure(error) = completion {
-                    print("Error updating permission: \(error)")
-                    self?.errorMessage = error.localizedDescription
-                }
-            }, receiveValue: { [weak self] permissionDetailResponse in
-                print("✅ Successfully get Permission data")
-                self?.permissionDetailResponse = permissionDetailResponse
-                self?.permissionDetail = permissionDetailResponse.payload
-               // NativeAlertManager.shared.showSuccess(title: "Success", message: "\(permissionDetailResponse.message)")
-                self?.isPostSuccess = true
-            })
-            .store(in: &cancellables)
-    }
     
     func deletePermission(permissionId: String) {
         isLoading = true
@@ -206,20 +186,68 @@ class PermissionViewModel : ObservableObject {
     func postRequestPermission(categoryType: String, shiftType: ShiftType, permissionRequest: PermissionRequest) {
         isLoading = true
         errorMessage = nil
+        errorResponse = nil
         
         service.createRequestPermission(categoryType: categoryType, shiftType: shiftType, permissionRequest: permissionRequest)
-            .sink(receiveCompletion: {
-                [weak self] completion in
+            .sink(receiveCompletion: { [weak self] completion in
+                self?.isLoading = false
+                if case let .failure(error) = completion {
+                    print("Error creating permission: \(error)")
+                    
+                    switch error {
+                    case .serverError(let errorResponse):
+                        self?.errorResponse = errorResponse
+                        self?.errorMessage = errorResponse.errors.errorMessage
+                        
+                    case .networkError(let networkError):
+                        self?.errorMessage = networkError.localizedDescription
+                        
+                    case .decodingError:
+                        self?.errorMessage = "Failed to decode response"
+                        
+                    case .unknown:
+                        self?.errorMessage = "An unknown error occurred"
+                    }
+                }
+            }, receiveValue: { [weak self] permissionDetailResponse in
+                print("✅ Successfully post permission request")
+                self?.permissionDetailResponse = permissionDetailResponse
+                self?.permissionDetail = permissionDetailResponse.payload
+                self?.isPostSuccess = true
+            })
+            .store(in: &cancellables)
+    }
+
+    func updateRequestPermission(permissionId: String, categoryType: String, shiftType: ShiftType, permissionRequest: PermissionRequest) {
+        isLoading = true
+        errorMessage = nil
+        errorResponse = nil
+        
+        service.editpermissionRequest(permissionId: permissionId, categoryType: categoryType, shiftType: shiftType, permissionRequest: permissionRequest)
+            .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
                     print("Error updating permission: \(error)")
-                    self?.errorMessage = error.localizedDescription
+                    
+                    switch error {
+                    case .serverError(let errorResponse):
+                        self?.errorResponse = errorResponse
+                        self?.errorMessage = errorResponse.errors.errorMessage
+                        
+                    case .networkError(let networkError):
+                        self?.errorMessage = networkError.localizedDescription
+                        
+                    case .decodingError:
+                        self?.errorMessage = "Failed to decode response"
+                        
+                    case .unknown:
+                        self?.errorMessage = "An unknown error occurred"
+                    }
                 }
             }, receiveValue: { [weak self] permissionDetailResponse in
-                print("✅ Successfully fetched \(permissionDetailResponse) items")
+                print("✅ Successfully update permission")
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
-                //NativeAlertManager.shared.showSuccess(title: "Success", message: "\(permissionDetailResponse.message)")
                 self?.isPostSuccess = true
             })
             .store(in: &cancellables)

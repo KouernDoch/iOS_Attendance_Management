@@ -113,7 +113,9 @@ final class AuthViewModel: ObservableObject {
                 errorMessage = nil
                 print("Logged out successfully")
                 print(" Logout successful")
-                UserService.shared.refreshFCMToken()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5){
+                    UserService.shared.refreshFCMToken()
+                }
             }
         } catch {
             logoutErrorMessage = error.localizedDescription

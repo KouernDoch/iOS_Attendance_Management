@@ -35,6 +35,7 @@ class StaffPermissionViewModel : ObservableObject {
     @Published var shiftType: ShiftType = .defaultValue
     @Published var briefReason: String = ""
     
+    @Published var errorResponse: ErrorResponse?
 
         
     func getRequestPermission(month: String?) {
@@ -88,7 +89,7 @@ class StaffPermissionViewModel : ObservableObject {
 
         print("📥 Loading permissions page \(currentPage)...")
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
             guard let self = self else { return }
 
             self.service.getAllOwnPermission(page: self.currentPage, size: self.pageSize, month: month)
@@ -148,23 +149,72 @@ class StaffPermissionViewModel : ObservableObject {
             })
             .store(in: &cancellables)
     }
+   
+    func postRequestPermission(categoryType: String, shiftType: ShiftType, permissionRequest: StaffPermissionRequest) {
+        isLoading = true
+        errorMessage = nil
+        errorResponse = nil
+        
+        service.createRequestPermission(categoryType: categoryType, shiftType: shiftType, permissionRequest: permissionRequest)
+            .sink(receiveCompletion: { [weak self] completion in
+                self?.isLoading = false
+                if case let .failure(error) = completion {
+                    print("Error creating permission: \(error)")
+                    
+                    switch error {
+                    case .serverError(let errorResponse):
+                        self?.errorResponse = errorResponse
+                        self?.errorMessage = errorResponse.errors.errorMessage
+                        
+                    case .networkError(let networkError):
+                        self?.errorMessage = networkError.localizedDescription
+                        
+                    case .decodingError:
+                        self?.errorMessage = "Failed to decode response"
+                        
+                    case .unknown:
+                        self?.errorMessage = "An unknown error occurred"
+                    }
+                }
+            }, receiveValue: { [weak self] permissionDetailResponse in
+                print("✅ Successfully post permission request")
+                self?.permissionDetailResponse = permissionDetailResponse
+                self?.permissionDetail = permissionDetailResponse.payload
+                self?.isPostSuccess = true
+            })
+            .store(in: &cancellables)
+    }
+
     func updateRequestPermission(permissionId: String, categoryType: String, shiftType: ShiftType, permissionRequest: StaffPermissionRequest) {
         isLoading = true
         errorMessage = nil
+        errorResponse = nil
         
         service.editpermissionRequest(permissionId: permissionId, categoryType: categoryType, shiftType: shiftType, permissionRequest: permissionRequest)
-            .sink(receiveCompletion: {
-                [weak self] completion in
+            .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case let .failure(error) = completion {
                     print("Error updating permission: \(error)")
-                    self?.errorMessage = error.localizedDescription
+                    
+                    switch error {
+                    case .serverError(let errorResponse):
+                        self?.errorResponse = errorResponse
+                        self?.errorMessage = errorResponse.errors.errorMessage
+                        
+                    case .networkError(let networkError):
+                        self?.errorMessage = networkError.localizedDescription
+                        
+                    case .decodingError:
+                        self?.errorMessage = "Failed to decode response"
+                        
+                    case .unknown:
+                        self?.errorMessage = "An unknown error occurred"
+                    }
                 }
             }, receiveValue: { [weak self] permissionDetailResponse in
                 print("✅ Successfully update permission")
                 self?.permissionDetailResponse = permissionDetailResponse
                 self?.permissionDetail = permissionDetailResponse.payload
-                //NativeAlertManager.shared.showSuccess(title: "Success", message: "\(permissionDetailResponse.message)")
                 self?.isPostSuccess = true
             })
             .store(in: &cancellables)
@@ -199,27 +249,7 @@ class StaffPermissionViewModel : ObservableObject {
     }
     
     
-    func postRequestPermission(categoryType: String, shiftType: ShiftType, permissionRequest: StaffPermissionRequest) {
-        isLoading = true
-        errorMessage = nil
-        
-        service.createRequestPermission(categoryType: categoryType, shiftType: shiftType, permissionRequest: permissionRequest)
-            .sink(receiveCompletion: {
-                [weak self] completion in
-                self?.isLoading = false
-                if case let .failure(error) = completion {
-                    print("Error updating permission: \(error)")
-                    self?.errorMessage = error.localizedDescription
-                }
-            }, receiveValue: { [weak self] permissionDetailResponse in
-                print("✅ Successfully post permission request")
-                self?.permissionDetailResponse = permissionDetailResponse
-                self?.permissionDetail = permissionDetailResponse.payload
-                //NativeAlertManager.shared.showSuccess(title: "Success", message: "\(permissionDetailResponse.message)")
-                self?.isPostSuccess = true
-            })
-            .store(in: &cancellables)
-    }
+    
 
     
     //Validation
@@ -263,6 +293,11 @@ class StaffPermissionViewModel : ObservableObject {
         isValidDate(selectedDate) &&
         isValidTime(selectedCheckInTime) &&
         (isValidTimeMorning(selectedCheckInTime) || isValidTimeAfterNoon(selectedCheckInTime)) &&
+        isReasonValid(briefReason)
+    }
+    
+    func isFormValidUpdate() -> Bool {
+        return !category.isEmpty &&
         isReasonValid(briefReason)
     }
     

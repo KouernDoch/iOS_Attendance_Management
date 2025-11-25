@@ -42,7 +42,10 @@ struct StaffPermissionRequestView: View {
         }
     }
 
-    
+    @State private var showAlert = false
+    @State private var alertTitle = ""
+    @State private var alertMessage = ""
+    @State private var isSuccess = false
     
     var body: some View {
         GeometryReader{ geo in
@@ -141,10 +144,9 @@ struct StaffPermissionRequestView: View {
                             shiftType: permissionViewModel.shiftType,
                             permissionRequest: permissionRequest
                         )
-                        //dismiss()
+                        
                     }
                 }
-                .nativeAlert(alert: $alert.alert)
                 .padding(.top, -15)
                 .padding()
                 .toolbarBackground(.visible, for: .navigationBar)
@@ -161,6 +163,37 @@ struct StaffPermissionRequestView: View {
                     }
                 }
               
+            }
+            .onReceive(permissionViewModel.$permissionDetailResponse) { response in
+                if response?.status == "CREATED" {
+                    isSuccess = true
+                    alertTitle = "Successfully"
+                    alertMessage = "your leave request have been created."
+                    showAlert = true
+                    
+                    // Clear form
+                    permissionViewModel.selectedDate = Date()
+                    permissionViewModel.selectedCheckInTime = Date()
+                    permissionViewModel.briefReason = ""
+                    permissionViewModel.category = ""
+                    permissionViewModel.shiftType = .defaultValue
+                }
+            }
+            .onReceive(permissionViewModel.$errorResponse) { errorResp in
+                guard let errorResp = errorResp else { return }
+                isSuccess = false
+                alertTitle = "Error"
+                alertMessage = errorResp.errors.errorMessage
+                showAlert = true
+            }
+            .alert(alertTitle, isPresented: $showAlert) {
+                Button("OK") {
+                    if isSuccess {
+                        dismiss()
+                    }
+                }
+            } message: {
+                Text(alertMessage)
             }
             .onTapGesture {
                 hideKeyboard()

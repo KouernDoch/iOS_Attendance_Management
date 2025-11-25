@@ -9,14 +9,13 @@ import Foundation
 
 struct AdminPermissionResponse: Codable {
     let message, status, requestedTime: String
-    let payload: [ItemAdmin]
+    let payload: OTPayload
 }
 
-
-//struct Payload: Codable {
-//    let items: [ItemAdmin]
-//}
-
+struct OTPayload: Codable {
+    let items: [ItemAdmin]
+    let pagination: Pagination
+}
 
 struct ItemAdmin: Codable {
     let permissionID: String
