@@ -1,6 +1,4 @@
 import SwiftUI
-import Foundation
-
 //struct CreatePINCode: View {
 //    @EnvironmentObject var languageManager: LanguageManager
 //    @Environment(\.colorScheme) var colorScheme
@@ -43,7 +41,10 @@ import Foundation
 //                NumberPaid(pinCodeViewModel: pinCodeViewModel)
 //            }
 //            .padding()
-//            
+//        }
+//        .onAppear {
+//            pinCodeViewModel.currentMode = .newPin
+//            pinCodeViewModel.clearPins()
 //        }
 //        .onChange(of: pinCodeViewModel.pinCode) { _, newValue in
 //            if newValue.count >= 6 {
@@ -60,14 +61,10 @@ import Foundation
 //    }
 //}
 //
-//#Preview {
-//    PINCodeForSetting()
-//    .environmentObject(LanguageManager.shared)
-//}
-//
 //struct PINCodeForSetting: View {
 //    @StateObject var pinCodeViewModel = PinCodeViewModel()
 //    @State var isUpdate: Bool = false
+//    
 //    var body: some View {
 //        Group{
 //            let saved = pinCodeViewModel.hasPIN
@@ -111,10 +108,9 @@ import Foundation
 //                        .fontWeight(.semibold)
 //                        .foregroundColor(Color.prime)
 //                    
-//                    Text(languageManager.localizedString(forKey: "please_set_up_a_pin_to_proceed"))
+//                    Text(languageManager.localizedString(forKey: "enter_your_current_pin"))
 //                }
 //                
-////                PINIndecatorView(pinCodeViewModel: pinCodeViewModel)
 //                OldPINIndecatorView()
 //                    .environmentObject(pinCodeViewModel)
 //                
@@ -135,11 +131,20 @@ import Foundation
 //                NumberPaid(pinCodeViewModel: pinCodeViewModel)
 //            }
 //            .padding()
-//            
+//        }
+//        .onAppear {
+//            pinCodeViewModel.currentMode = .oldPin
+//            pinCodeViewModel.clearPins()
 //        }
 //        .onChange(of: pinCodeViewModel.oldPinCode) { _, newValue in
 //            if newValue.count >= 6 {
-//                isUpdate = true
+//                Task {
+//                    await pinCodeViewModel.verifyOldPIN()
+//                    
+//                    if pinCodeViewModel.isOldPinVerified {
+//                        isUpdate = true
+//                    }
+//                }
 //            }
 //        }
 //        .onChange(of: pinCodeViewModel.isSetPinCode) { _, newValue in
@@ -149,8 +154,6 @@ import Foundation
 //        }
 //    }
 //}
-//
-//
 //
 //struct UpdatePINCode: View {
 //    @EnvironmentObject var languageManager: LanguageManager
@@ -172,7 +175,7 @@ import Foundation
 //                        .fontWeight(.semibold)
 //                        .foregroundColor(Color.prime)
 //                    
-//                    Text(languageManager.localizedString(forKey: "please_set_up_a_pin_to_proceed"))
+//                    Text(languageManager.localizedString(forKey: "enter_your_new_pin"))
 //                }
 //                
 //                PINIndecatorView(pinCodeViewModel: pinCodeViewModel)
@@ -194,7 +197,11 @@ import Foundation
 //                NumberPaid(pinCodeViewModel: pinCodeViewModel)
 //            }
 //            .padding()
-//            
+//        }
+//        .onAppear {
+//            pinCodeViewModel.currentMode = .newPin
+//            pinCodeViewModel.pinCode = ""
+//            pinCodeViewModel.errorMessage = nil
 //        }
 //        .onChange(of: pinCodeViewModel.pinCode) { _, newValue in
 //            if newValue.count >= 6 {
@@ -211,7 +218,7 @@ import Foundation
 //    }
 //}
 
-/// MARK: - Views (CreatePINCode.swift)
+// MARK: - Views (CreatePINCode.swift)
 
 struct CreatePINCode: View {
     @EnvironmentObject var languageManager: LanguageManager
@@ -360,6 +367,8 @@ struct oldPINCode: View {
                     if pinCodeViewModel.isOldPinVerified {
                         isUpdate = true
                     }
+                    // If verification failed, oldPinCode is already cleared in verifyOldPIN()
+                    // The UI will automatically update to show empty circles
                 }
             }
         }
@@ -423,6 +432,8 @@ struct UpdatePINCode: View {
             if newValue.count >= 6 {
                 Task {
                     await pinCodeViewModel.updatePIN()
+                    // After updatePIN(), both pins are cleared
+                    // The UI will automatically update to show empty circles
                 }
             }
         }
