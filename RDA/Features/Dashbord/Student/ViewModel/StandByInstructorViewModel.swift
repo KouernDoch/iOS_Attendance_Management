@@ -25,31 +25,6 @@ class StandByInstructorViewModel: ObservableObject {
     
     private var loadTask: Task<Void, Never>?
     
-//    func fetchStandByInstructor() async {
-//        do{
-//            isLoading = true
-//            let response = try await DashboardService.shared.getAttendanceToday()
-////            let response = try await DashboardService.shared.getStandByInstructor()
-////            standByInstructor = response
-//            if response.status == "OK"{
-////                standbyInstructorItem = response.payload
-////                standbyInstructorItemWithStdent = response.payload.items.flatMap{
-////                    $0.studentsWithOvertime
-////                }
-//                print("Stand by instructor success")
-//                isLoading = false
-//                print(
-//                    "fetch standby instructor: ",
-////                    response.payload.items[28].studentsWithOvertime
-//                )
-//            }
-//        }catch{
-//            errorMessage = error.localizedDescription
-//            isLoading = false
-//        }
-//        isLoading = false
-//    }
-    
     func fetchStandByInstructor() async {
         loadTask?.cancel()
 
@@ -68,23 +43,7 @@ class StandByInstructorViewModel: ObservableObject {
                 if response.status == "OK" {
                     standbyInstructorResponsePayload = response.payload
                     
-                    standbyInstructorItem = response.payload.items
-//                    let today = Calendar.current.startOfDay(for: Date())
-//                    let dateFormatter = DateFormatter()
-//                    dateFormatter.dateFormat = "dd-MM-yyyy"  // match your API format
-                    
-//                    standbyInstructorItem = response.payload.items.filter { item in
-//                        if let dutyDate = dateFormatter.date(from: item.dutyDate) {
-////                            print("Testtttt : \(response.payload.items.map {$0.dutyDate})")
-//                            let dutyDateStart = Calendar.current.startOfDay(for: dutyDate)
-//                            
-//                            print("Duty Dateeeeee: \(item.dutyDate) -> \(dutyDateStart), Today: \(today), Include: \(dutyDateStart >= today)")
-//
-//                            return dutyDateStart >= today
-//                        }
-//                        return false
-//                    }
-                    
+                    standbyInstructorItem = response.payload.items                    
                     isLoading = false
                 }
             }catch{
@@ -105,7 +64,6 @@ class StandByInstructorViewModel: ObservableObject {
             isLoading = true
             let response = try await DashboardService.shared.getStandByInstructorByID(instructorID: instructorID)
             if response.status == "OK"{
-//                standbyInstructorResponseStudentOvertime = response.payload as! [InstructorResponse]
                 instructorResponse = response.payload.studentsWithOvertime
 //                standByInstructorByIdResponse = response.payload
                 isLoading = false
