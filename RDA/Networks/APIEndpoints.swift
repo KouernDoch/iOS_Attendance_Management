@@ -50,17 +50,18 @@ enum APIEndpoints {
     }
     static func exportExcel(
             month: Int,
-            role: String? = nil,
-            classId: String? = nil
+            role: String,
+            classId: String? = nil,
+            status: String? = nil
     ) -> String {
-        var urlString = "\(baseURL)/attendance/export?month=\(month)"
-        
-        if let role = role {
-            urlString += "&role=\(role)"
-        }
+        var urlString = "\(baseURL)/attendance/export?month=\(month)&role=\(role)"
         
         if let classId = classId {
             urlString += "&classId=\(classId)"
+        }
+        
+        if let status = status {
+            urlString += "&status=\(status)"
         }
         
         return urlString

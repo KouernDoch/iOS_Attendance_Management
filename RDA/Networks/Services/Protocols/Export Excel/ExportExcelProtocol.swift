@@ -2,21 +2,24 @@ import Foundation
 protocol ExportExcelProtocol {
     func exportExcel(
         month: Int,
-        role: String?,
-        classId: String?
+        role: String,
+        classId: String?,
+        status: String?
     ) async throws -> (data: Data, filename: String)
 }
 
 extension UserService: ExportExcelProtocol {
     func exportExcel(
         month: Int,
-        role: String? = nil,
-        classId: String? = nil
+        role: String,
+        classId: String? = nil,
+        status: String? = nil
     ) async throws -> (data: Data, filename: String) {
         let endpoint = APIEndpoints.exportExcel(
             month: month,
             role: role,
-            classId: classId
+            classId: classId,
+            status: status
         )
         return try await NetworkManager.shared.downloadFile(
             from: endpoint,
@@ -35,8 +38,9 @@ class ExportExcelViewModel: ObservableObject {
     
     func exportExcel(
         month: Int,
-        role: String?,
-        classId: String?
+        role: String,
+        classId: String?,
+        status: String?
     ) async {
         isLoading = true
         errorMessage = nil
@@ -46,7 +50,8 @@ class ExportExcelViewModel: ObservableObject {
             let (data, filename) = try await UserService.shared.exportExcel(
                 month: month,
                 role: role,
-                classId: classId
+                classId: classId,
+                status: status
             )
             
             if let url = saveToTempDirectory(data: data, filename: filename) {

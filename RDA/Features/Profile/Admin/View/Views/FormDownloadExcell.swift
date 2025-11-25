@@ -2,11 +2,10 @@ import SwiftUI
 import Foundation
 
 struct FormDownloadExcell: View {
-    @State private var selectedRole: String? = nil // nil = All roles
-    @State private var selectedClass: ClassModel? = nil // nil = All classes
+    @State private var selectedRole: String = "STUDENT"
+    @State private var selectedClass: ClassModel? = nil
     @State private var selectedMonth: Int = Calendar.current.component(.month, from: Date())
-    @State private var selectedType = "Attendance"
-    @State private var selectedStatus = "Present"
+    @State private var selectedStatus: ExportStatus = .all // Changed to ExportStatus
     @StateObject private var viewModel = ExportExcelViewModel()
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     
@@ -17,13 +16,14 @@ struct FormDownloadExcell: View {
                 
                 HStack(spacing: 16) {
                     monthPickerSection
-                    classDropdown
+                    
+                    // Only show class dropdown if STUDENT is selected
+                    if selectedRole == "STUDENT" {
+                        classDropdown
+                    }
                 }
                 
-                HStack(spacing: 16) {
-                    typeDropdown
-                    statusDropdown
-                }
+                statusDropdown
                 
                 // Error message
                 if let errorMessage = viewModel.errorMessage {
@@ -70,6 +70,11 @@ struct FormDownloadExcell: View {
         .sheet(isPresented: $viewModel.showShareSheet) {
             if let fileURL = viewModel.fileURL {
                 ShareSheet(items: [fileURL])
+            }
+        }
+        .onChange(of: selectedRole) { oldValue, newValue in
+            if newValue == "STAFF" {
+                selectedClass = nil
             }
         }
     }
@@ -141,29 +146,6 @@ struct FormDownloadExcell: View {
         }
     }
     
-    private var typeDropdown: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(LanguageManager.shared.localizedString(forKey: "type"))
-                .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                .fontWeight(.medium)
-                .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
-            
-            Menu {
-                Button(LanguageManager.shared.localizedString(forKey: "attendance")) {
-                    selectedType = "Attendance"
-                }
-                Button(LanguageManager.shared.localizedString(forKey: "leave")) {
-                    selectedType = "Leave"
-                }
-                Button(LanguageManager.shared.localizedString(forKey: "permission")) {
-                    selectedType = "Permission"
-                }
-            } label: {
-                DropdownLabel(title: selectedType)
-            }
-        }
-    }
-    
     private var statusDropdown: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(LanguageManager.shared.localizedString(forKey: "status"))
@@ -172,17 +154,13 @@ struct FormDownloadExcell: View {
                 .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
             
             Menu {
-                Button(LanguageManager.shared.localizedString(forKey: "present")) {
-                    selectedStatus = "Present"
-                }
-                Button(LanguageManager.shared.localizedString(forKey: "absent")) {
-                    selectedStatus = "Absent"
-                }
-                Button(LanguageManager.shared.localizedString(forKey: "late")) {
-                    selectedStatus = "Late"
+                ForEach(ExportStatus.allCases) { status in
+                    Button(LanguageManager.shared.localizedString(forKey: status.localizedKey)) {
+                        selectedStatus = status
+                    }
                 }
             } label: {
-                DropdownLabel(title: selectedStatus)
+                DropdownLabel(title: LanguageManager.shared.localizedString(forKey: selectedStatus.localizedKey))
             }
         }
     }
@@ -191,11 +169,16 @@ struct FormDownloadExcell: View {
         VStack {
             Button(action: {
                 viewModel.clearMessages()
+                
+                // Determine status parameter
+                let statusParam = selectedStatus == .all ? nil : selectedStatus.rawValue
+                
                 Task {
                     await viewModel.exportExcel(
                         month: selectedMonth,
                         role: selectedRole,
-                        classId: selectedClass?.id
+                        classId: selectedClass?.id,
+                        status: statusParam
                     )
                 }
             }) {
