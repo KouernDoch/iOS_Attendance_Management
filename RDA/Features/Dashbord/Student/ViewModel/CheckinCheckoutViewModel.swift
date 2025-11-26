@@ -29,6 +29,7 @@ class CheckinCheckoutViewModel: ObservableObject{
                 
                 if response.status == "CREATED"{
                     isSuccess = true
+                    NativeAlertManager.shared.showSuccess(title: "Success", message: "You have checkin successfully.")
                 }
             }catch{
                 guard !Task.isCancelled else{
@@ -59,6 +60,7 @@ class CheckinCheckoutViewModel: ObservableObject{
                 isLoading = true
                 let response = try await DashboardService.shared.checkout()
                 checkinCheckoutResponse = response
+                NativeAlertManager.shared.showSuccess(title: "Success", message: "You have checkin successfully.")
                 
                 guard !Task.isCancelled else{
                     isLoading = false
@@ -112,5 +114,6 @@ class CheckinCheckoutViewModel: ObservableObject{
                 )
             }
         }
+        await loadTask?.value
     }
 }
