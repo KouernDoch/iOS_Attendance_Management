@@ -112,5 +112,6 @@ class CheckinCheckoutViewModel: ObservableObject{
                 )
             }
         }
+        await loadTask?.value
     }
 }
