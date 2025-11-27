@@ -185,6 +185,13 @@ struct StaffPermissionRequestView: View {
                 alertTitle = "Error"
                 alertMessage = errorResp.errors.errorMessage
                 showAlert = true
+                
+//                DispatchQueue.main.async {
+//                    permissionViewModel.errorResponse = nil 
+//                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    permissionViewModel.errorResponse = nil
+                }
             }
             .alert(alertTitle, isPresented: $showAlert) {
                 Button("OK") {

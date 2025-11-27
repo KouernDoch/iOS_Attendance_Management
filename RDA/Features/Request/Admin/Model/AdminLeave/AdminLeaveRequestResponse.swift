@@ -1,9 +1,4 @@
-//
-//  AdminLeaveRequestResponse.swift
-//  RDA
-//
-//  Created by Eang Kimlong on 11/12/25.
-//
+
 
 struct AdminLeaveRequestResponse: Codable {
     let message, status, requestedTime: String
@@ -61,13 +56,7 @@ struct AdditionalProp: Codable {
 
 
 
-////
-////  AdminLeaveRequestResponse.swift
-////  RDA
-////
-////  Created by Eang Kimlong on 11/12/25.
-////
-//
+
 //struct AdminLeaveRequestResponse: Codable {
 //    let message, status, requestedTime: String
 //    let payload: AdminLeavePayload

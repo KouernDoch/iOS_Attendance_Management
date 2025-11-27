@@ -156,26 +156,48 @@ struct LeaveRequestView: View {
                     }
                 }
             }
-            .onReceive(leaveViewModel.$leaveDetailResponse) { response in
-                if response?.status == "CREATED" {
-                    isSuccess = true
-                    alertTitle = "Successfully"
-                    alertMessage = "your leave request have been created."
-                    showAlert = true
-                    
-                    // Clear form
-                    leaveViewModel.briefReason = ""
-                    leaveViewModel.shiftType = .defaultValue
-                    leaveViewModel.startDate = Date.now
-                    leaveViewModel.endDate = Date.now
-                }
-            }
+//            .onReceive(leaveViewModel.$leaveDetailResponse) { response in
+//                if response?.status == "CREATED" {
+//                    isSuccess = true
+//                    alertTitle = "Successfully"
+//                    alertMessage = "your leave request have been created."
+//                    showAlert = true
+//                    
+//                    // Clear form
+//                    leaveViewModel.briefReason = ""
+//                    leaveViewModel.shiftType = .defaultValue
+//                    leaveViewModel.startDate = Date.now
+//                    leaveViewModel.endDate = Date.now
+//                }
+//            }
             .onReceive(leaveViewModel.$errorResponse) { errorResp in
                 guard let errorResp = errorResp else { return }
                 isSuccess = false
                 alertTitle = "Error"
                 alertMessage = errorResp.errors.errorMessage
                 showAlert = true
+                
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    leaveViewModel.errorResponse = nil
+                }
+            }
+            .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
+                if newValue {
+                    isSuccess = true
+                    alertTitle = "Successfully"
+                    alertMessage = "Your leave request has been Created."
+                    showAlert = true
+                    
+                    
+                    // Clear form
+                    leaveViewModel.briefReason = ""
+                    leaveViewModel.shiftType = .defaultValue
+                    leaveViewModel.startDate = Date.now
+                    leaveViewModel.endDate = Date.now
+                    
+                    // Reset the success flag
+                    leaveViewModel.isPostSuccess = false
+                }
             }
             .alert(alertTitle, isPresented: $showAlert) {
                 Button("OK") {

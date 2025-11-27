@@ -163,24 +163,43 @@ struct PermissionRequestView: View {
                 .onAppear{
                 }
             }
-            .onReceive(permissionViewModel.$permissionDetailResponse) { response in
-                if response?.status == "CREATED" {
-                    isSuccess = true
-                    alertTitle = "Create Leave Request"
-                    alertMessage = "your leave request have been created."
-                    showAlert = true
-                    
-                    // Clear form
+//            .onReceive(permissionViewModel.$permissionDetailResponse) { response in
+//                if response?.status == "CREATED" {
+//                    isSuccess = true
+//                    alertTitle = "Create Leave Request"
+//                    alertMessage = "your leave request have been created."
+//                    showAlert = true
+//                    
+//                    // Clear form
+//                    isSuccess = true
+//                    alertTitle = "Successfully"
+//                    alertMessage = "your permission request have been created."
+//                    showAlert = true
+//                    
+//                    permissionViewModel.selectedDate = Date()
+//                    permissionViewModel.selectedCheckInTime = Date()
+//                    permissionViewModel.briefReason = ""
+//                    permissionViewModel.category = ""
+//                    permissionViewModel.shiftType = .defaultValue
+//                }
+//            }
+            .onChange(of: permissionViewModel.isPostSuccess) { oldValue, newValue in
+                if newValue {
                     isSuccess = true
                     alertTitle = "Successfully"
                     alertMessage = "your permission request have been created."
                     showAlert = true
                     
+                    
+                    // Clear form
                     permissionViewModel.selectedDate = Date()
                     permissionViewModel.selectedCheckInTime = Date()
                     permissionViewModel.briefReason = ""
                     permissionViewModel.category = ""
                     permissionViewModel.shiftType = .defaultValue
+                    
+                    // Reset the success flag
+                    permissionViewModel.isPostSuccess = false
                 }
             }
             .onReceive(permissionViewModel.$errorResponse) { errorResp in
@@ -189,6 +208,10 @@ struct PermissionRequestView: View {
                 alertTitle = "Error"
                 alertMessage = errorResp.errors.errorMessage
                 showAlert = true
+                
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    permissionViewModel.errorResponse = nil
+                }
             }
             .alert(alertTitle, isPresented: $showAlert) {
                 Button("OK") {
