@@ -90,8 +90,10 @@ struct StaffRequestView : View {
                                     
                                     if tabname == "Leave" {
                                         if(leaveViewModel.leaveRequestListResponse.isEmpty){
-                                            Text("You don't have any leave request")
-                                                .foregroundStyle(.primary)
+                                            EmptyCard()
+                                                .frame(height: geo.size.height)
+                                                .listRowSeparator(.hidden)
+                                                .listRowBackground(Color.clear)
                                         }
                                         ForEach(leaveViewModel.leaveRequestListResponse, id: \.leaveID){ item in
                                             NavigationLink(
@@ -159,8 +161,10 @@ struct StaffRequestView : View {
                                             ProgressView()
                                                 .padding()
                                         } else if staffOvertimeViewModel.staffOvertimeList.isEmpty {
-                                            Text("You don't have any overtime request")
-                                                .foregroundStyle(.primary)
+                                            EmptyCard()
+                                                .frame(height: geo.size.height)
+                                                .listRowSeparator(.hidden)
+                                                .listRowBackground(Color.clear)
                                         } else {
                                             ForEach(staffOvertimeViewModel.staffOvertimeList, id: \.standbyInstructorId) { item in
                                                 NavigationLink(

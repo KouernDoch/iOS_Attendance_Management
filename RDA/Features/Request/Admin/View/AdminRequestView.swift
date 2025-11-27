@@ -73,7 +73,12 @@ struct AdminRequestView : View {
                             ScrollView(.vertical, showsIndicators: false){
                                 LazyVGrid(columns: columns, spacing: 16){
                                     if(tabname == "Leave"){
-                                       
+                                        if (adminLeaveViewModel.adminLeaveRequestListResponse.isEmpty){
+                                            EmptyCard()
+                                                .frame(height: geo.size.height)
+                                                .listRowSeparator(.hidden)
+                                                .listRowBackground(Color.clear)
+                                        }
                                         ForEach(adminLeaveViewModel.adminLeaveRequestListResponse, id:\.leaveID){ item in
                                             
                                             NavigationLink(
@@ -103,6 +108,12 @@ struct AdminRequestView : View {
                                     }
                                     
                                     if(tabname == "Permission"){
+                                        if (adminPermissionViewModel.adminPermissionListResponse.isEmpty){
+                                            EmptyCard()
+                                                .frame(height: geo.size.height)
+                                                .listRowSeparator(.hidden)
+                                                .listRowBackground(Color.clear)
+                                        }
                                         ForEach(adminPermissionViewModel.adminPermissionListResponse, id: \.permissionID){ item in
                                             NavigationLink(
                                                 destination: PermissionDetailView(role: UserRoles.admin, permissionId: item.permissionID, adminPermissionViewModel: adminPermissionViewModel)
@@ -119,65 +130,157 @@ struct AdminRequestView : View {
                                     }
                                         
                                     
+//                                    if(tabname == "Overtime"){
+//                                        if (adminOTViewModel.overtimeResponseList.isEmpty && adminOTViewModel.overtimeStaffResponseList.isEmpty){
+//                                            EmptyCard()
+//                                                .frame(height: geo.size.height)
+//                                                .listRowSeparator(.hidden)
+//                                                .listRowBackground(Color.clear)
+//                                        }
+//                                        
+//                                        ForEach(adminOTViewModel.overtimeResponseList, id:\.standbyInstructorID){ item in
+//                                            if (item.totalStudentOvertimes >=  4 && item.isApproved == true){
+//                                                NavigationLink(
+//                                                    destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.standbyInstructorID, adminOvertimeViewModel: adminOTViewModel)
+//                                                ){
+//                                                    CustomOvertimeCard(
+//                                                        name: item.instructor.map { $0.fullName }.joined(separator: ", "),
+//                                                        startTime: item.startTime.formattedTime(),
+//                                                        endTime: item.endTime.formattedTime(),
+//                                                        date: item.dutyDate.formattedDate(),
+//                                                        member: String(item.totalStudentOvertimes),
+//                                                        status: .constant(item.status),
+//                                                        overtimeID: item.standbyInstructorID,
+//                                                        adminOvertimeViewModel: adminOTViewModel,
+//                                                        isApproved: item.isApproved
+//                                                    )
+//                                                }
+//                                                .onAppear{
+//                                                    if adminOTViewModel.shouldLoadMoreOT(currentItem: item){
+//                                                        adminOTViewModel.loadMoreOTRequests()
+//                                                    }
+//                                                }
+//                                            } else {
+//                                                EmptyCard()
+//                                                    .frame(height: geo.size.height)
+//                                                    .listRowSeparator(.hidden)
+//                                                    .listRowBackground(Color.clear)
+//                                            }
+//                                            
+//                                        }
+//                                        
+//                                        ForEach(adminOTViewModel.overtimeStaffResponseList, id:\.standbyInstructorID){ item in
+//                                            if(item.isApproved == false){
+//                                                NavigationLink(
+//                                                    destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.standbyInstructorID, adminOvertimeViewModel: adminOTViewModel)
+//                                                ){
+//                                                    CustomOvertimeCard(
+//                                                        name: item.instructor.map { $0.fullName }.joined(separator: ", "),
+//                                                        startTime: item.startTime.formattedTime(),
+//                                                        endTime: item.endTime.formattedTime(),
+//                                                        date: item.dutyDate.formattedDate(),
+//                                                        member: String(item.totalStudentOvertimes),
+//                                                        status: .constant(item.status),
+//                                                        overtimeID: item.standbyInstructorID,
+//                                                        adminOvertimeViewModel: adminOTViewModel,
+//                                                        isApproved: item.isApproved,
+//                                                    )
+//                                                }
+//                                                .onAppear{
+//                                                    if adminOTViewModel.shouldLoadMoreStaffOT(currentItem: item){
+//                                                        adminOTViewModel.loadMoreStaffOTRequests(date: Date().toRequestDateStringFormat())
+//                                                    }
+//                                                }
+//                                            } 
+//                                        }
+//                                        if adminOTViewModel.isLoadingMore || adminOTViewModel.isLoadingMoreST{
+//                                            ForEach(0..<2, id: \.self) { _ in
+//                                                CustomOvertimeCardSkeleton()
+//                                            }
+//                                        }
+//                                        
+//                                    }
                                     if(tabname == "Overtime"){
-                                        ForEach(adminOTViewModel.overtimeResponseList, id:\.standbyInstructorID){ item in
-                                            if (item.totalStudentOvertimes >=  4 && item.isApproved == true){
-                                                NavigationLink(
-                                                    destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.standbyInstructorID, adminOvertimeViewModel: adminOTViewModel)
-                                                ){
-                                                    CustomOvertimeCard(
-                                                        name: item.instructor.map { $0.fullName }.joined(separator: ", "),
-                                                        startTime: item.startTime.formattedTime(),
-                                                        endTime: item.endTime.formattedTime(),
-                                                        date: item.dutyDate.formattedDate(),
-                                                        member: String(item.totalStudentOvertimes),
-                                                        status: .constant(item.status),
-                                                        overtimeID: item.standbyInstructorID,
-                                                        adminOvertimeViewModel: adminOTViewModel,
-                                                        isApproved: item.isApproved
-                                                    )
-                                                }
-                                                .onAppear{
-                                                    if adminOTViewModel.shouldLoadMoreOT(currentItem: item){
-                                                        adminOTViewModel.loadMoreOTRequests()
-                                                    }
-                                                }
-                                            }
-                                            
+                                        let approvedOvertimes = adminOTViewModel.overtimeResponseList.filter {
+                                            $0.totalStudentOvertimes >= 4 && $0.isApproved == true
+                                        }
+                                        let unapprovedStaffOvertimes = adminOTViewModel.overtimeStaffResponseList.filter {
+                                            $0.isApproved == false
                                         }
                                         
-                                        ForEach(adminOTViewModel.overtimeStaffResponseList, id:\.standbyInstructorID){ item in
-                                            if(item.isApproved == false){
-                                                NavigationLink(
-                                                    destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.standbyInstructorID, adminOvertimeViewModel: adminOTViewModel)
-                                                ){
-                                                    CustomOvertimeCard(
-                                                        name: item.instructor.map { $0.fullName }.joined(separator: ", "),
-                                                        startTime: item.startTime.formattedTime(),
-                                                        endTime: item.endTime.formattedTime(),
-                                                        date: item.dutyDate.formattedDate(),
-                                                        member: String(item.totalStudentOvertimes),
-                                                        status: .constant(item.status),
-                                                        overtimeID: item.standbyInstructorID,
-                                                        adminOvertimeViewModel: adminOTViewModel,
-                                                        isApproved: item.isApproved,
-                                                    )
-                                                }
-                                                .onAppear{
-                                                    if adminOTViewModel.shouldLoadMoreStaffOT(currentItem: item){
-                                                        adminOTViewModel.loadMoreStaffOTRequests(date: Date().toRequestDateStringFormat())
-                                                    }
+                                        // Show empty state only if BOTH filtered lists are empty
+                                        if approvedOvertimes.isEmpty && unapprovedStaffOvertimes.isEmpty {
+                                            EmptyCard()
+                                                .frame(height: geo.size.height)
+                                                .listRowSeparator(.hidden)
+                                                .listRowBackground(Color.clear)
+                                        }
+                                        
+                                        // Show approved overtimes (>= 4 students)
+                                        ForEach(approvedOvertimes, id: \.standbyInstructorID) { item in
+                                            NavigationLink(
+                                                destination: OvertimeDetailView(
+                                                    role: userRoles,
+                                                    status: item.status,
+                                                    overtimeId: item.standbyInstructorID,
+                                                    adminOvertimeViewModel: adminOTViewModel
+                                                )
+                                            ) {
+                                                CustomOvertimeCard(
+                                                    name: item.instructor.map { $0.fullName }.joined(separator: ", "),
+                                                    startTime: item.startTime.formattedTime(),
+                                                    endTime: item.endTime.formattedTime(),
+                                                    date: item.dutyDate.formattedDate(),
+                                                    member: String(item.totalStudentOvertimes),
+                                                    status: .constant(item.status),
+                                                    overtimeID: item.standbyInstructorID,
+                                                    adminOvertimeViewModel: adminOTViewModel,
+                                                    isApproved: item.isApproved
+                                                )
+                                            }
+                                            .onAppear {
+                                                if adminOTViewModel.shouldLoadMoreOT(currentItem: item) {
+                                                    adminOTViewModel.loadMoreOTRequests()
                                                 }
                                             }
                                         }
-                                        if adminOTViewModel.isLoadingMore || adminOTViewModel.isLoadingMoreST{
+                                        
+                                        // Show unapproved staff overtimes
+                                        ForEach(unapprovedStaffOvertimes, id: \.standbyInstructorID) { item in
+                                            NavigationLink(
+                                                destination: OvertimeDetailView(
+                                                    role: userRoles,
+                                                    status: item.status,
+                                                    overtimeId: item.standbyInstructorID,
+                                                    adminOvertimeViewModel: adminOTViewModel
+                                                )
+                                            ) {
+                                                CustomOvertimeCard(
+                                                    name: item.instructor.map { $0.fullName }.joined(separator: ", "),
+                                                    startTime: item.startTime.formattedTime(),
+                                                    endTime: item.endTime.formattedTime(),
+                                                    date: item.dutyDate.formattedDate(),
+                                                    member: String(item.totalStudentOvertimes),
+                                                    status: .constant(item.status),
+                                                    overtimeID: item.standbyInstructorID,
+                                                    adminOvertimeViewModel: adminOTViewModel,
+                                                    isApproved: item.isApproved
+                                                )
+                                            }
+                                            .onAppear {
+                                                if adminOTViewModel.shouldLoadMoreStaffOT(currentItem: item) {
+                                                    adminOTViewModel.loadMoreStaffOTRequests(date: Date().toRequestDateStringFormat())
+                                                }
+                                            }
+                                        }
+                                        
+                                        // Loading skeleton
+                                        if adminOTViewModel.isLoadingMore || adminOTViewModel.isLoadingMoreST {
                                             ForEach(0..<2, id: \.self) { _ in
                                                 CustomOvertimeCardSkeleton()
                                             }
                                         }
-                                        
                                     }
-                                    
                                 }
                                 
                                 .padding(.vertical)
