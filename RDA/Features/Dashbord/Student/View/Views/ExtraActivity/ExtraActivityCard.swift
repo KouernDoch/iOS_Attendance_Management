@@ -24,7 +24,11 @@ struct ExtraActivityCardView: View {
                         SkeletonExtraActivityCardView()
                     }
                 }else if !standByInstructorViewModel.standbyInstructorItem.isEmpty{
-                    ForEach(standByInstructorViewModel.standbyInstructorItem, id: \.standbyInstructorId) { activity in
+                    let approvedItems = standByInstructorViewModel.standbyInstructorItem
+                            .filter { $0.isApproved == true }
+                    
+//                    ForEach(standByInstructorViewModel.standbyInstructorItem, id: \.standbyInstructorId) { activity in
+                    ForEach(approvedItems, id: \.standbyInstructorId) { activity in
                         extraActivityCardView(
                             date: activity.dutyDate,
                             instructorName: activity.instructor.first?.fullName ?? "Unknown",
@@ -50,7 +54,7 @@ struct ExtraActivityCardView: View {
                     }) { activity in
                         NavigationStack{
                             OvertimeSheet(
-//                                standbyInstructorViewModel: standByInstructorViewModel,
+                                //                                standbyInstructorViewModel: standByInstructorViewModel,
                                 instructorID: $id,
                                 geo: geo,
                                 activity: activity,

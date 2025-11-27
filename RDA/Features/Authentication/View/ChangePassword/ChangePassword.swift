@@ -5,6 +5,7 @@ struct ChangePassword: View {
     @EnvironmentObject private var profileViewModel: ProfileAdminViewModel
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
+    @Environment(\.dismiss) var dismiss
 
     @State private var isHideOld = true
     @State private var isHideNew = true
@@ -77,16 +78,23 @@ struct ChangePassword: View {
                     .padding(.horizontal)
                 }
             }
-            .navigationDestination(isPresented: $isNavigateToLogin) {
-                ProfileAdminView()
-                    .environmentObject(profileViewModel)
+//            .navigationDestination(isPresented: $isNavigateToLogin) {
+//                ProfileAdminView()
+//                    .environmentObject(profileViewModel)
+//            }
+            .onChange(of: isNavigateToLogin){ oldValue, newValue in
+                dismiss()
             }
-            .navigationBarBackButtonHidden(true)
-            .navigationDestination(isPresented: $viewModel.isChangedPassword) {
-                ProfileAdminView()
-                    .environmentObject(profileViewModel)
+            .onChange(of: viewModel.isChangedPassword){ oldValue, newValue in
+                dismiss()
             }
-            .navigationBarBackButtonHidden(true)
+            
+//            .navigationBarBackButtonHidden(true)
+//            .navigationDestination(isPresented: $viewModel.isChangedPassword) {
+//                ProfileAdminView()
+//                    .environmentObject(profileViewModel)
+//            }
+//            .navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     CustomBackButtonView(icon: "arrow.left")
