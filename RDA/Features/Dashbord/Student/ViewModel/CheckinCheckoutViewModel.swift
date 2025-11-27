@@ -16,7 +16,7 @@ class CheckinCheckoutViewModel: ObservableObject{
         loadTask = Task{
             isLoading = true
             errorMessage = nil
-            checkinCheckoutResponse = nil
+//            checkinCheckoutResponse = nil
             do{
                 isLoading = true
                 let response = try await DashboardService.shared.checkin()
@@ -55,7 +55,7 @@ class CheckinCheckoutViewModel: ObservableObject{
         loadTask = Task{
             isLoading = true
             errorMessage = nil
-            checkinCheckoutResponse = nil
+//            checkinCheckoutResponse = nil
             do{
                 isLoading = true
                 let response = try await DashboardService.shared.checkout()
