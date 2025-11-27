@@ -156,20 +156,10 @@ struct LeaveRequestView: View {
                     }
                 }
             }
-//            .onReceive(leaveViewModel.$leaveDetailResponse) { response in
-//                if response?.status == "CREATED" {
-//                    isSuccess = true
-//                    alertTitle = "Successfully"
-//                    alertMessage = "your leave request have been created."
-//                    showAlert = true
-//                    
-//                    // Clear form
-//                    leaveViewModel.briefReason = ""
-//                    leaveViewModel.shiftType = .defaultValue
-//                    leaveViewModel.startDate = Date.now
-//                    leaveViewModel.endDate = Date.now
-//                }
-//            }
+            .onAppear{
+                leaveViewModel.shiftType = .defaultValue
+                leaveViewModel.briefReason = ""
+            }
             .onReceive(leaveViewModel.$errorResponse) { errorResp in
                 guard let errorResp = errorResp else { return }
                 isSuccess = false

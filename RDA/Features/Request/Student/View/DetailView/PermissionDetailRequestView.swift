@@ -120,18 +120,20 @@ struct PermissionDetailRequestView : View {
                                                     .font(.caption)
                                             }
                                             HStack{
-                                                if permissionViewModel.shiftType == .morning &&
-                                                    !permissionViewModel.isValidTimeMorning(permissionViewModel.selectedCheckInTime) {
-                                                    Text("Permission in Morning Must Be 2 hours Before 12 PM")
-                                                        .foregroundColor(.red)
-                                                        .font(.caption)
-                                                }
-                                                
-                                                if permissionViewModel.shiftType == .afternoon &&
-                                                    !permissionViewModel.isValidTimeAfterNoon(permissionViewModel.selectedCheckInTime) {
-                                                    Text("Permission in Afternoon Must Be 2 hours Before 5 PM")
-                                                        .foregroundColor(.red)
-                                                        .font(.caption)
+                                                HStack{
+                                                    if !permissionViewModel.isValidTime(permissionViewModel.selectedCheckInTime) {
+                                                            Text("Permission Must Be After Current time")
+                                                                .foregroundColor(.red)
+                                                                .font(.caption)
+                                                        } else if permissionViewModel.shiftType == .morning && !permissionViewModel.isValidTimeMorning(permissionViewModel.selectedCheckInTime) {
+                                                            Text("Morning Permission Must Be Before 10 AM")
+                                                                .foregroundColor(.red)
+                                                                .font(.caption)
+                                                        } else if permissionViewModel.shiftType == .afternoon && !permissionViewModel.isValidTimeAfterNoon(permissionViewModel.selectedCheckInTime) {
+                                                            Text("Afternoon Permission Must Be Between 1:30 PM PM and 3 PM")
+                                                                .foregroundColor(.red)
+                                                                .font(.caption)
+                                                        }
                                                 }
                                             }
                                         }

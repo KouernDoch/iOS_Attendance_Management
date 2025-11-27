@@ -146,21 +146,10 @@ struct StaffLeaveRequestView: View {
                     }
                 }
             }
-//            .onReceive(leaveViewModel.$leaveDetailResponse) { response in
-//                if response?.status == "CREATED" {
-//                    isSuccess = true
-//                    alertTitle = "Successfully"
-//                    alertMessage = "your leave request have been created."
-//                    showAlert = true
-//                    
-//                    // Clear form
-//                    leaveViewModel.briefReason = ""
-//                    leaveViewModel.category = ""
-//                    leaveViewModel.shiftType = .defaultValue
-//                    leaveViewModel.startDate = Date.now
-//                    leaveViewModel.endDate = Date.now
-//                }
-//            }
+            .onAppear{
+                leaveViewModel.shiftType = .defaultValue
+                leaveViewModel.briefReason = ""
+            }
             .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
                 if newValue  {
                     isSuccess = true
