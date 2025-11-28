@@ -96,7 +96,11 @@ struct ContentView: View {
             }
         }
         .onChange(of: pinCodeViewModel.isUnlocked){
-            isUnlockBio = true
+            if pinCodeViewModel.isUnlocked{
+                isUnlockBio = true
+            }else {
+                isUnlockBio = false
+            }
         }
     }
     private func performBiometricAuth() {
