@@ -3,9 +3,7 @@ struct CreatePINCode: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.dismiss) private var dismiss
-    
     @EnvironmentObject private var pinCodeViewModel: PinCodeViewModel
-    
     var body: some View {
         ZStack {
             VStack(spacing: 30) {
@@ -79,43 +77,31 @@ struct oldPINCode: View {
     @Environment(\.dismiss) private var dismiss
     
     @EnvironmentObject private var pinCodeViewModel: PinCodeViewModel
-    
     var body: some View {
         ZStack {
             VStack(spacing: 30) {
                 Image("KeyPinCodeYellow")
                     .resizable()
                     .frame(width: 70, height: 70)
-                
                 VStack(spacing: 10) {
                     Text(LanguageManager.shared.localizedString(forKey: "old_pin"))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .largeTitle).pointSize))
                         .fontWeight(.semibold)
                         .foregroundColor(Color.prime)
-                    
                     Text(languageManager.localizedString(forKey: "enter_your_current_pin"))
                 }
-                
                 OldPINIndecatorView()
                     .environmentObject(pinCodeViewModel)
-                
-                if let errorMessage = pinCodeViewModel.errorMessage {
-                    Text(errorMessage)
-                        .foregroundColor(.red)
-                        .font(.footnote)
-                }
-                
-                if pinCodeViewModel.isLoading {
-                    ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle())
-                        .tint(.blue)
-                }
-
                 Spacer()
-                
                 NumberPaid(pinCodeViewModel: pinCodeViewModel)
             }
             .padding()
+        }
+        .overlay{
+            if pinCodeViewModel.isLoading {
+                ProgressView()
+                    .progressViewStyle(CircularProgressViewStyle())
+            }
         }
         .onAppear {
             pinCodeViewModel.currentMode = .oldPin
@@ -124,15 +110,10 @@ struct oldPINCode: View {
         .onChange(of: pinCodeViewModel.oldPinCode) { _, newValue in
             if newValue.count >= 6 {
                 Task {
-                    // Verify old PIN first
                     await pinCodeViewModel.verifyOldPIN()
-                    
-                    // Only proceed if verification successful
                     if pinCodeViewModel.isOldPinVerified {
                         isUpdate = true
                     }
-                    // If verification failed, oldPinCode is already cleared in verifyOldPIN()
-                    // The UI will automatically update to show empty circles
                 }
             }
         }
@@ -157,7 +138,6 @@ struct UpdatePINCode: View {
                 Image("KeyPinCodeYellow")
                     .resizable()
                     .frame(width: 70, height: 70)
-                
                 VStack(spacing: 10) {
                     Text("update_pin")
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .largeTitle).pointSize))
@@ -166,38 +146,27 @@ struct UpdatePINCode: View {
                     
                     Text(languageManager.localizedString(forKey: "enter_your_new_pin"))
                 }
-                
                 PINIndecatorView(pinCodeViewModel: pinCodeViewModel)
-                
-                if let errorMessage = pinCodeViewModel.errorMessage {
-                    Text(errorMessage)
-                        .foregroundColor(.red)
-                        .font(.footnote)
-                }
-                
-                if pinCodeViewModel.isLoading {
-                    ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle())
-                        .tint(.blue)
-                }
-
                 Spacer()
-                
                 NumberPaid(pinCodeViewModel: pinCodeViewModel)
             }
             .padding()
         }
+        .overlay{
+            if pinCodeViewModel.isLoading {
+                ProgressView()
+                    .progressViewStyle(CircularProgressViewStyle())
+            }
+        }
         .onAppear {
             pinCodeViewModel.currentMode = .newPin
-            pinCodeViewModel.pinCode = "" // Clear only new PIN, keep old PIN
+            pinCodeViewModel.pinCode = ""
             pinCodeViewModel.errorMessage = nil
         }
         .onChange(of: pinCodeViewModel.pinCode) { _, newValue in
             if newValue.count >= 6 {
                 Task {
                     await pinCodeViewModel.updatePIN()
-                    // After updatePIN(), both pins are cleared
-                    // The UI will automatically update to show empty circles
                 }
             }
         }
