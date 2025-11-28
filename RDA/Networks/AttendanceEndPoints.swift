@@ -1,10 +1,3 @@
-//
-//  AttendanceEndPoints.swift
-//  RDA
-//
-//  Created by sovanara  on 10/11/25.
-//
-
 import Foundation
 
 enum AttendanceEndPoints {

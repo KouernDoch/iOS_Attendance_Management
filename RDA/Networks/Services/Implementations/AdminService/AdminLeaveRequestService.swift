@@ -58,11 +58,6 @@ class AdminLeaveRequestService {
                     throw URLError(.badServerResponse)
                 }
 
-//                // Debug successful response
-//                if let jsonString = String(data: result.data, encoding: .utf8) {
-//                    print("✅ Response data: \(jsonString)")
-//                }
-
                 return result.data
             }
             .decode(type: AdminLeaveRequestResponse.self, decoder: decoder)
@@ -117,10 +112,7 @@ class AdminLeaveRequestService {
     //                    throw URLError(.badServerResponse)
     //                }
     //
-    ////                // Debug successful response
-    ////                if let jsonString = String(data: result.data, encoding: .utf8) {
-    ////                    print("✅ Response data: \(jsonString)")
-    ////                }
+   
     //
     //                return result.data
     //            }

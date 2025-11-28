@@ -266,25 +266,92 @@ class PermissionViewModel : ObservableObject {
     }
         
     func isValidTime(_ date: Date) -> Bool {
-        date > Date()
+        let calendar = Calendar.current
+        
+        // Get time components from the selected time
+        let selectedTimeComponents = calendar.dateComponents([.hour, .minute], from: date)
+        
+        // Get time components from current time
+        let currentTimeComponents = calendar.dateComponents([.hour, .minute], from: Date())
+        
+        guard let selectedHour = selectedTimeComponents.hour,
+              let selectedMinute = selectedTimeComponents.minute,
+              let currentHour = currentTimeComponents.hour,
+              let currentMinute = currentTimeComponents.minute else {
+            return false
+        }
+        
+        // Convert to minutes for easier comparison
+        let selectedTotalMinutes = selectedHour * 60 + selectedMinute
+        let currentTotalMinutes = currentHour * 60 + currentMinute
+        
+        // Check if selected time is after current time
+        return selectedTotalMinutes > currentTotalMinutes
     }
         
     func isValidTimeMorning(_ date: Date) -> Bool {
         let calendar = Calendar.current
+        
+        // Combine selected date with selected time
+        let selectedDateTime = calendar.dateComponents([.year, .month, .day], from: selectedDate)
+        let timeComponents = calendar.dateComponents([.hour, .minute], from: date)
+        
+        var combinedComponents = selectedDateTime
+        combinedComponents.hour = timeComponents.hour
+        combinedComponents.minute = timeComponents.minute
+        
+        guard let fullDateTime = calendar.date(from: combinedComponents) else { return false }
+        
+        // Must be in the future
         let now = Date()
-        guard date > now else { return false }
-        let hour = calendar.component(.hour, from: date)
-        // Must be at least 2 hours before 12 PM → 10 AM or earlier
-        return hour <= 10
+        guard fullDateTime > now else { return false }
+        
+        // Get noon (12 PM) on the selected date
+        var noonComponents = selectedDateTime
+        noonComponents.hour = 12
+        noonComponents.minute = 0
+        guard let noon = calendar.date(from: noonComponents) else { return false }
+        
+        // Must be at least 2 hours before noon (10 AM or earlier)
+        let twoHoursBeforeNoon = calendar.date(byAdding: .hour, value: -2, to: noon)!
+        
+        return fullDateTime <= twoHoursBeforeNoon
     }
 
     func isValidTimeAfterNoon(_ date: Date) -> Bool {
         let calendar = Calendar.current
+        
+        // Combine selected date with selected time
+        let selectedDateTime = calendar.dateComponents([.year, .month, .day], from: selectedDate)
+        let timeComponents = calendar.dateComponents([.hour, .minute], from: date)
+        
+        var combinedComponents = selectedDateTime
+        combinedComponents.hour = timeComponents.hour
+        combinedComponents.minute = timeComponents.minute
+        
+        guard let fullDateTime = calendar.date(from: combinedComponents) else { return false }
+        
+        // Must be in the future
         let now = Date()
-        guard date > now else { return false }
-        let hour = calendar.component(.hour, from: date)
-        // Must be at least 2 hours before 5 PM → 3 PM or earlier
-        return hour <= 15
+        guard fullDateTime > now else { return false }
+        
+        // Get 12 PM on the selected date
+        var noonComponents = selectedDateTime
+        noonComponents.hour = 12
+        noonComponents.minute = 0
+        guard let noon = calendar.date(from: noonComponents) else { return false }
+        
+        // Get 5 PM on the selected date
+        var fivePMComponents = selectedDateTime
+        fivePMComponents.hour = 17
+        fivePMComponents.minute = 0
+        guard let fivePM = calendar.date(from: fivePMComponents) else { return false }
+        
+        // Must be at least 2 hours before 5 PM (3 PM or earlier)
+        let twoHoursBeforeFivePM = calendar.date(byAdding: .hour, value: -2, to: fivePM)!
+        
+        // Must be between 12 PM and 3 PM
+        return fullDateTime >= noon && fullDateTime <= twoHoursBeforeFivePM
     }
         
     func isReasonValid(_ reason: String) -> Bool {
@@ -292,11 +359,19 @@ class PermissionViewModel : ObservableObject {
     }
         
     func isFormValid() -> Bool {
+        let isValidShiftTime: Bool
+        
+        if shiftType == .morning {
+            isValidShiftTime = isValidTimeMorning(selectedCheckInTime)
+        } else if shiftType == .afternoon {
+            isValidShiftTime = isValidTimeAfterNoon(selectedCheckInTime)
+        } else {
+            isValidShiftTime = false
+        }
+        
         return !category.isEmpty &&
-        isValidDate(selectedDate) &&
-        isValidTime(selectedCheckInTime) &&
-        (isValidTimeMorning(selectedCheckInTime) || isValidTimeAfterNoon(selectedCheckInTime)) &&
-        isReasonValid(briefReason)
+               isValidDate(selectedDate) &&
+               isValidShiftTime &&
+               isReasonValid(briefReason)
     }
-
 }

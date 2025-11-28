@@ -23,6 +23,12 @@ class AdminLeaveRequestViewModel : ObservableObject, AllowedAdminViewModel {
     private let service = AdminLeaveRequestService()
     private var cancellables = Set<AnyCancellable>()
     
+    @Published var selectedRole: SelectFilterRoleUser?
+    @Published var selectedStartDate: Date?
+    @Published var selectedEndDate: Date?
+    @Published var selectedClassId: String?
+    @Published var selectedShiftType: ShiftType?
+    
 
     func getAllRequestLeave(roleType: String?, startDate: String?, endDate: String? = nil, classId: String? = nil, shiftType: String? = nil) {
         isLoading = true

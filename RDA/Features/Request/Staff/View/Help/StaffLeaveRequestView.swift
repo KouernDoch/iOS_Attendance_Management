@@ -146,12 +146,17 @@ struct StaffLeaveRequestView: View {
                     }
                 }
             }
-            .onReceive(leaveViewModel.$leaveDetailResponse) { response in
-                if response?.status == "CREATED" {
+            .onAppear{
+                leaveViewModel.shiftType = .defaultValue
+                leaveViewModel.briefReason = ""
+            }
+            .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
+                if newValue  {
                     isSuccess = true
                     alertTitle = "Successfully"
-                    alertMessage = "your leave request have been created."
+                    alertMessage = "Your leave request has been created."
                     showAlert = true
+                    
                     
                     // Clear form
                     leaveViewModel.briefReason = ""
@@ -159,6 +164,9 @@ struct StaffLeaveRequestView: View {
                     leaveViewModel.shiftType = .defaultValue
                     leaveViewModel.startDate = Date.now
                     leaveViewModel.endDate = Date.now
+                    
+                    // Reset the success flag
+                    leaveViewModel.resetPostSuccess()
                 }
             }
             .onReceive(leaveViewModel.$errorResponse) { errorResp in
@@ -167,6 +175,10 @@ struct StaffLeaveRequestView: View {
                 alertTitle = "Error"
                 alertMessage = errorResp.errors.errorMessage
                 showAlert = true
+                
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    leaveViewModel.errorResponse = nil
+                }
             }
             .alert(alertTitle, isPresented: $showAlert) {
                 Button("OK") {

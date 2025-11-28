@@ -309,9 +309,9 @@ struct StaffLeaveDetailRequestView: View {
                 alertMessage = errorResp.errors.errorMessage
                 showAlert = true
                 
-//                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-//                    leaveViewModel.errorResponse = nil
-//                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    leaveViewModel.errorResponse = nil
+                }
             }
             .alert(alertTitle, isPresented: $showAlert) {
                 Button("OK") {
