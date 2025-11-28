@@ -16,7 +16,7 @@ struct NotificationPermissionDetail: View {
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     
     var timeLabel: String {
-        switch permissionViewModel.category {
+        switch viewModel.permissionDetail?.categoryType ?? "" {
         case "":
             return "Time"
         case "Late":
@@ -31,8 +31,8 @@ struct NotificationPermissionDetail: View {
     }
     
     var status : Status = .pending
-    var permissionId: String = ""
-    @ObservedObject var permissionViewModel: PermissionViewModel
+    var notificationRelateId: String = ""
+    @StateObject var viewModel = NotificationPermissionDetailViewModel()
     
     var body: some View {
         GeometryReader { geometry in
@@ -41,9 +41,9 @@ struct NotificationPermissionDetail: View {
                     VStack(spacing: 18) {
                         CustomToolBarProfile(
                             geometry: geometry,
-                            fullname: permissionViewModel.permissionDetail?.appUser?.fullName ?? "",
-                            studentClass: permissionViewModel.permissionDetail?.appUser?.className ?? "PVH",
-                            status: permissionViewModel.permissionDetail?.status ?? .pending, imageUrl: permissionViewModel.permissionDetail?.appUser?.userInfo.imageURL ?? "")
+                            fullname: viewModel.permissionDetail?.appUser?.fullName ?? "",
+                            studentClass: viewModel.permissionDetail?.appUser?.className ?? "PVH",
+                            status: viewModel.permissionDetail?.status ?? .pending, imageUrl: viewModel.permissionDetail?.appUser?.userInfo.imageURL ?? "")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Request Information"))
@@ -51,17 +51,17 @@ struct NotificationPermissionDetail: View {
                                 .foregroundStyle(.prime)
                                 .bold()
                             HStack{
-                                DateView(label: "Date", selectedDate: permissionViewModel.permissionDetail?.requestDate ?? " ", iconUrl: "calendar")
-                                DateView(label: "Time", selectedDate: permissionViewModel.permissionDetail?.requestTime.toAMPM() ?? "", iconUrl: "clock.arrow.circlepath")
+                                DateView(label: "Date", selectedDate: viewModel.permissionDetail?.requestDate ?? " ", iconUrl: "calendar")
+                                DateView(label: "Time", selectedDate: viewModel.permissionDetail?.requestTime.toAMPM() ?? "", iconUrl: "clock.arrow.circlepath")
                             }
                             HStack{
-                                DurationLabel(duration: permissionViewModel.permissionDetail?.categoryType.toReadableTitle() ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
+                                DurationLabel(duration: viewModel.permissionDetail?.categoryType.toReadableTitle() ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
                             }
                             HStack{
-                                FieldView(labelName: "Shift", text: (permissionViewModel.permissionDetail?.shift ?? .defaultValue).rawValue)
+                                FieldView(labelName: "Shift", text: (viewModel.permissionDetail?.shift ?? .defaultValue).rawValue)
                             }
                             
-                            TextEditField(label: reasonType, briefReasonPlaceholder: permissionViewModel.permissionDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true)
+                            TextEditField(label: reasonType, briefReasonPlaceholder: viewModel.permissionDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true)
                         }
                         .padding()
                         .padding(.top, 20)
@@ -97,8 +97,9 @@ struct NotificationPermissionDetail: View {
                     }
                 }
             }
-            .onAppear{
-                permissionViewModel.getRequestPermissionByID(perimissionID: permissionId)
+            .task {
+                await viewModel
+                    .getPermissionNotificationDetail(notificationID: notificationRelateId)
             }
         }
     }
@@ -106,7 +107,10 @@ struct NotificationPermissionDetail: View {
 
 #Preview {
     NavigationStack{
-        NotificationPermissionDetail(role: UserRoles.admin, permissionViewModel: PermissionViewModel())
+        NotificationPermissionDetail(
+            role: UserRoles.admin,
+            notificationRelateId: ""
+        )
             .environmentObject(LanguageManager.shared)
     }
 }

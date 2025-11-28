@@ -177,9 +177,9 @@ struct StaffRequestView : View {
                                                 ) {
                                                     CustomRequestCard(
                                                         title: "Overtime",
-                                                        desc: item.objective,
+                                                        desc: item.objective ?? "",
                                                         date: item.dutyDate.formattedDutyDate(),
-                                                        time: item.duration.formattedDuration(),
+                                                        time: item.duration?.formattedDuration() ?? "--:--",
                                                         status: .constant(item.status),
                                                         isLoadingContent: staffOvertimeViewModel.isLoading
                                                     )

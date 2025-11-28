@@ -186,4 +186,26 @@ enum APIEndpoints {
     static func getAllClass()-> String {
         return "\(baseURL)/class"
     }
+    
+    // notification details
+    static func overtimeNotificationDetail(notificationID: String) -> String {
+        return "\(baseURL)/overtime/overtime-request/\(notificationID)"
+    }
+    static func leaveNotificationDetail(notificationID: String) -> String {
+        return "\(baseURL)/leave/\(notificationID)"
+    }
+    static func permissionNotificationDetail(notificationID: String) -> String {
+        return "\(baseURL)/permission/\(notificationID)"
+    }
+    
+    // overtime notification details by role
+    static func staffOvertimeNotificationDetail(notificationID: String) -> String {
+        return "\(baseURL)/overtime/overtime-request/\(notificationID)"
+    }
+    static func studentOvertimeNotificationDetail(notificationID: String) -> String {
+        return "\(baseURL)/overtime/overtime-request/\(notificationID)"
+    }
+    static func adminOvertimeNotificationDetail(notificationID: String) -> String {
+        return "\(baseURL)/admin/notification/\(notificationID)"
+    }
 }

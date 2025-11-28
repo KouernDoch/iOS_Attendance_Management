@@ -18,7 +18,8 @@ struct StandbyInstructorOvertime: Codable {
     let instructor: [StaffOvertimeDetailCurrentUser]?
     let startTime: String
     let endTime: String
-    let objective,duration: String
+    let objective: String?
+    let duration: String?
     let isWeekday: Bool
     let status: Status
     let isApproved: Bool

@@ -17,8 +17,6 @@ struct StudentNotificationView: View {
     
     // ViewModels for detail views
     @StateObject private var leaveViewModel = LeaveRequestViewModel()
-    @StateObject private var permissionViewModel = PermissionViewModel()
-    @StateObject private var overtimeViewModel = OvertimeRequestViewModel()
     
     var body: some View {
         ZStack{
@@ -144,18 +142,14 @@ struct StudentNotificationView: View {
                     isNotification: true
                 )
             case "PERMISSION":
-                PermissionDetailRequestView(
+                NotificationPermissionDetail(
                     role: UserRoles.student,
-                    permissionId: notification.relatedEntityId,
-                    permissionViewModel: permissionViewModel,
-                    isNotification: true
+                    notificationRelateId: notification.relatedEntityId,
                 )
             case "OVERTIME":
-                OvertimeDetailRequestView(
-                    role: "student",
-                    overtimeId: notification.relatedEntityId,
-                    overtimeViewModel: overtimeViewModel,
-                    isNotification: true
+                NotificationOvertimeDetail(
+                    role: UserRoles.student,
+                    notificationRelateId: notification.relatedEntityId
                 )
             default:
                 EmptyView()

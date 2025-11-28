@@ -17,8 +17,6 @@ struct StaffNotificationView: View {
     
     // ViewModels for detail views
     @StateObject private var leaveViewModel = LeaveRequestViewModel()
-    @StateObject private var permissionViewModel = PermissionViewModel()
-    @StateObject private var overtimeViewModel = OvertimeRequestViewModel()
     
     var body: some View {
         ZStack{
@@ -144,18 +142,14 @@ struct StaffNotificationView: View {
                     isNotification: true
                 )
             case "PERMISSION":
-                PermissionDetailRequestView(
+                NotificationPermissionDetail(
                     role: UserRoles.staff,
-                    permissionId: notification.relatedEntityId,
-                    permissionViewModel: permissionViewModel,
-                    isNotification: true
+                    notificationRelateId: notification.relatedEntityId
                 )
             case "OVERTIME":
-                OvertimeDetailRequestView(
-                    role: "staff",
-                    overtimeId: notification.relatedEntityId,
-                    overtimeViewModel: overtimeViewModel,
-                    isNotification: true
+                NotificationOvertimeDetail(
+                    role: UserRoles.staff,
+                    notificationRelateId: notification.relatedEntityId
                 )
             default:
                 EmptyView()
@@ -164,7 +158,6 @@ struct StaffNotificationView: View {
     }
     
     private func updateAllBadgeCounts() {
-        // Use the badge count properties that track initial count minus read count
         allNoticBadge = notifications.badgeCountAll
         myReqNoticBadge = notifications.badgeCountMyRequest
         permissionNoticBadge = notifications.badgeCountPermission
