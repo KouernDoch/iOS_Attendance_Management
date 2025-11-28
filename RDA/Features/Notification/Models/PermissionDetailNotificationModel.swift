@@ -1,9 +1,3 @@
-//
-//  PermissionDetailNotificationModel.swift
-//  RDA
-//
-//  Created by MacBook on 11/28/25.
-//
 import SwiftUI
 
 struct PermissionDetailNotificationModel: Codable {

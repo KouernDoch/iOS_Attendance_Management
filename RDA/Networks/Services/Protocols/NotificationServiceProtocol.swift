@@ -31,7 +31,7 @@ protocol NotificationServiceProtocol{
     // overtime notification details by role
     func getStaffOvertimeNotificationDetail(notificationID: String) async throws -> StaffOvertimeDetailResponse
     func getStudentOvertimeNotificationDetail(notificationID: String) async throws -> OvertimeDetailResponse
-    func getAdminOvertimeNotificationDetail(notificationID: String) async throws -> AdminOvertimeDetailResponse
+    func getAdminOvertimeNotificationDetail(notificationID: String) async throws -> AdminNotificationDetailResponse
     
 }
 

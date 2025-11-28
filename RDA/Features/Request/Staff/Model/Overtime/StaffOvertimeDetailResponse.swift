@@ -25,7 +25,7 @@ struct StaffOvertimeDetailPayload: Codable {
     }
 }
 
-struct StaffOvertimeDetailCurrentUser: Codable{
+struct StaffOvertimeDetailCurrentUser: Codable, Hashable {
     let userID, fullName, email: String
     let className: String?
     let userInfo: StaffOvertimeDetailUserInfo
@@ -38,7 +38,7 @@ struct StaffOvertimeDetailCurrentUser: Codable{
     
 }
 
-struct StaffOvertimeDetailUserInfo: Codable {
+struct StaffOvertimeDetailUserInfo: Codable, Hashable {
     let role: String?
     let imageURL: String?
     let university: String?

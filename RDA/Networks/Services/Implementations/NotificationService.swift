@@ -182,11 +182,11 @@ final class NotificationService: NotificationServiceProtocol{
         )
     }
     
-    func getAdminOvertimeNotificationDetail(notificationID: String) async throws -> AdminOvertimeDetailResponse {
+    func getAdminOvertimeNotificationDetail(notificationID: String) async throws -> AdminNotificationDetailResponse {
         return try await NetworkManager.shared.fetchData(
             from: APIEndpoints.adminOvertimeNotificationDetail(notificationID: notificationID),
             method: HTTPMethod.GET,
-            type: AdminOvertimeDetailResponse.self,
+            type: AdminNotificationDetailResponse.self,
             requiresAuth: true
         )
     }

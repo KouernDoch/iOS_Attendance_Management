@@ -30,7 +30,7 @@ class NotificationPermissionDetailViewModel: ObservableObject {
             await MainActor.run {
                 self.errorMessage = error.localizedDescription
                 self.isLoading = false
-                print("❌ Error fetching permission notification detail: \(error)")
+                print(" Error fetching permission notification detail: \(error)")
             }
         }
     }
