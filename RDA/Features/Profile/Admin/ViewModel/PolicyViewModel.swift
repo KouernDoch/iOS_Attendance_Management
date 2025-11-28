@@ -9,33 +9,111 @@ final class PolicyViewModel: ObservableObject {
     
     @Published var ruleModel: RuleModel?
     @Published var ruleModelPayload: RuleModelPayload?
+    @Published var ruleItems: [RuleModelItem] = []
     
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
+    var currentPage: Int = 1
+        var totalPages: Int = 1
+
+    var canLoadMore: Bool {
+        return currentPage < totalPages && !isLoading
+    }
     
     private var loadTask: Task<Void, Never>?
     
-    func getAllRule(role: String) async{
-        loadTask?.cancel()
-        loadTask = Task{
-            isLoading = true
-            errorMessage = nil
-            do{
-                let response = try await RuleService.shared.getAllRule(role: role)
-                guard !Task.isCancelled else{ return }
-                if response.status == "OK"{
-                    ruleModel = response
-                    ruleModelPayload = response.payload
-                }
-            }catch{
-                guard !Task.isCancelled else { return }
-                print("Policy Error: \(error.localizedDescription)")
-                errorMessage = error.localizedDescription
-            }
-            isLoading = false
+    func getAllRule(role: String) async {
+            currentPage = 1
+            ruleItems.removeAll()
+            await loadRules(role: role, page: currentPage)
         }
-    }
+        
+        // Load more (for pagination)
+        func loadMoreIfNeeded(role: String, currentItem item: RuleModelItem?) async {
+            guard let item = item else { return }
+            
+            // Trigger load more when reaching near the end (last 2 items)
+            let thresholdIndex = ruleItems.index(ruleItems.endIndex, offsetBy: -2)
+            if ruleItems.firstIndex(where: { $0.ruleID == item.ruleID }) == thresholdIndex {
+                await loadMore(role: role)
+            }
+        }
+        
+        // Load next page
+        func loadMore(role: String) async {
+            guard canLoadMore else { return }
+            currentPage += 1
+            await loadRules(role: role, page: currentPage)
+        }
+        
+        // Core loading function
+        private func loadRules(role: String, page: Int) async {
+            loadTask?.cancel()
+            loadTask = Task {
+                isLoading = true
+                errorMessage = nil
+                
+                do {
+                    // Add 1 second delay for smooth transition (only for pagination, not initial load)
+                    if page > 1 {
+                        try await Task.sleep(nanoseconds: 1_000_000_000) // 1 second
+                        guard !Task.isCancelled else { return }
+                    }
+                    
+                    let response = try await RuleService.shared.getAllRule(role: role, page: page)
+                    guard !Task.isCancelled else { return }
+                    
+                    // Update pagination info
+                    totalPages = response.payload?.pagination?.totalPages ?? 1
+                    
+                    // Append new items to existing array
+                    if let newItems = response.payload?.items {
+                        ruleItems.append(contentsOf: newItems)
+                    }
+                    
+                    if response.status == "OK" {
+                        ruleModel = response
+                        ruleModelPayload = response.payload
+                    }
+                } catch {
+                    guard !Task.isCancelled else { return }
+                    print("Policy Error: \(error.localizedDescription)")
+                    errorMessage = error.localizedDescription
+                }
+                
+                isLoading = false
+            }
+        }
+        
+        // Optional: Reset pagination
+        func reset() {
+            currentPage = 1
+            totalPages = 1
+            ruleItems.removeAll()
+            errorMessage = nil
+        }
     
+//    func getAllRule(role: String) async{
+//        loadTask?.cancel()
+//        loadTask = Task{
+//            isLoading = true
+//            errorMessage = nil
+//            do{
+//                let response = try await RuleService.shared.getAllRule(role: role)
+//                guard !Task.isCancelled else{ return }
+//                if response.status == "OK"{
+//                    ruleModel = response
+//                    ruleModelPayload = response.payload
+//                }
+//            }catch{
+//                guard !Task.isCancelled else { return }
+//                print("Policy Error: \(error.localizedDescription)")
+//                errorMessage = error.localizedDescription
+//            }
+//            isLoading = false
+//        }
+//    }
+//    
     
     
     var mockPolicies: [PolicyModel] = [
