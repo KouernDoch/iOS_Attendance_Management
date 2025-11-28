@@ -126,13 +126,3 @@ struct NotificationLeaveDetail: View {
         }
     }
 }
-
-//#Preview {
-//    NavigationStack{
-//        NotificationLeaveDetail(
-//            role: UserRoles.staff,
-//            leaveViewModel: LeaveRequestViewModel()
-//        )
-//        .environmentObject(LanguageManager.shared)
-//    }
-//}
