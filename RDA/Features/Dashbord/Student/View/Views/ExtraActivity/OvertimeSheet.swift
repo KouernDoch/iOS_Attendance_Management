@@ -89,7 +89,7 @@ struct OvertimeSheet: View {
                 Spacer()
                 
                
-                if currentUser != .student || activity.status == "APPROVED" {
+                if currentUser != .student || activity.status == "APPROVED" || activity.status == "REJECTED" {
                     Button(action: {
                         onJoinTap(instructorID)
                     }) {
