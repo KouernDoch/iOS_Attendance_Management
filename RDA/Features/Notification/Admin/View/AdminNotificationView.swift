@@ -122,11 +122,9 @@ struct AdminNotificationView: View {
         .navigationDestination(item: $selectedNotification) { notification in
             switch notification.notificationType {
             case "LEAVE":
-                LeaveDetailRequestView(
+                NotificationLeaveDetail(
                     role: UserRoles.admin,
-                    leaveId: notification.relatedEntityId ?? "",
-                    leaveViewModel: leaveViewModel,
-                    isNotification: true
+                    notificationRelateId: notification.relatedEntityId ?? ""
                 )
             case "PERMISSION":
                 NotificationPermissionDetail(

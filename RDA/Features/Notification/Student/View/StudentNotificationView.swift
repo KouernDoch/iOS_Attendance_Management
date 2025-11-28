@@ -135,11 +135,9 @@ struct StudentNotificationView: View {
         .navigationDestination(item: $selectedNotification) { notification in
             switch notification.notificationType {
             case "LEAVE":
-                LeaveDetailRequestView(
+                NotificationLeaveDetail(
                     role: UserRoles.student,
-                    leaveId: notification.relatedEntityId,
-                    leaveViewModel: leaveViewModel,
-                    isNotification: true
+                    notificationRelateId: notification.relatedEntityId
                 )
             case "PERMISSION":
                 NotificationPermissionDetail(

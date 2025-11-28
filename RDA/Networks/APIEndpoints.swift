@@ -187,18 +187,17 @@ enum APIEndpoints {
         return "\(baseURL)/class"
     }
     
-    // notification details
-    static func overtimeNotificationDetail(notificationID: String) -> String {
-        return "\(baseURL)/overtime/overtime-request/\(notificationID)"
-    }
+    // leave notification detail
     static func leaveNotificationDetail(notificationID: String) -> String {
         return "\(baseURL)/leave/\(notificationID)"
     }
+    
+    // permission notification detail
     static func permissionNotificationDetail(notificationID: String) -> String {
         return "\(baseURL)/permission/\(notificationID)"
     }
     
-    // overtime notification details by role
+    // overtime notification details
     static func staffOvertimeNotificationDetail(notificationID: String) -> String {
         return "\(baseURL)/standby-instructor/detail/\(notificationID)"
     }
@@ -208,5 +207,5 @@ enum APIEndpoints {
     static func adminOvertimeNotificationDetail(notificationID: String) -> String {
         return "\(baseURL)/admin/notification/\(notificationID)"
     }
-    // leave 
+    
 }

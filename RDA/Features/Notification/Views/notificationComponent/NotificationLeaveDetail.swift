@@ -10,93 +10,86 @@ struct NotificationLeaveDetail: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.dismiss) private var dismiss
     
-    var requestDetailType = "Overtime"
-    var reasonType: String = "Reason For Leave"
     var role: UserRoles
-    var status: Status = .pending
-    
-    @ObservedObject var leaveViewModel: LeaveRequestViewModel
-    @StateObject private var alert = NativeAlertManager.shared
+    var notificationRelateId: String = ""
+    @StateObject var viewModel = NotificationLeaveDetailViewModel()
     
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
-                    VStack(spacing: 18) {
-                        CustomToolBarProfile(
-                            geometry: geometry,
-                            fullname: leaveViewModel.leaveRequestDetailResponse?.appUser?.fullName ?? "",
-                            studentClass: leaveViewModel.leaveRequestDetailResponse?.appUser?.className ?? "PVH",
-                            status: leaveViewModel.leaveRequestDetailResponse?.statusType ?? .pending,
-                            imageUrl: leaveViewModel.leaveRequestDetailResponse?.appUser?.userInfo.imageURL ?? ""
-                        )
-                        Divider()
-                        VStack(alignment:.leading, spacing: 20){
-                            Text(
-                                languageManager
-                                    .localizedString(
-                                        forKey: "Request Information"
+                    if viewModel.isLoading {
+                        ProgressView()
+                            .padding()
+                    } else if let leaveDetail = viewModel.leaveDetail {
+                        VStack(spacing: 18) {
+                            CustomToolBarProfile(
+                                geometry: geometry,
+                                fullname: leaveDetail.appUser?.fullName ?? "",
+                                studentClass: leaveDetail.appUser?.className ?? "PVH",
+                                status: Status(rawValue: leaveDetail.statusType) ?? .pending,
+                                imageUrl: leaveDetail.appUser?.userInfo.imageURL ?? ""
+                            )
+                            Divider()
+                            VStack(alignment:.leading, spacing: 20){
+                                Text(
+                                    languageManager
+                                        .localizedString(
+                                            forKey: "Request Information"
+                                        )
+                                )
+                                .font(
+                                    .custom(
+                                        languageManager.getFont(),
+                                        size: UIFont
+                                            .preferredFont(
+                                                forTextStyle: .headline
+                                            ).pointSize
                                     )
-                            )
-                            .font(
-                                .custom(
-                                    languageManager.getFont(),
-                                    size: UIFont
-                                        .preferredFont(
-                                            forTextStyle: .headline
-                                        ).pointSize
                                 )
-                            )
-                            .foregroundStyle(.prime)
-                            .bold()
-                            // duration label
-                            DurationLabel(
-                                duration: "Leave Early",
-                                isViewOnly: true,
-                                labelName: "Request Type",
-                                iconUrl: "circle.grid.2x2"
-                            )
-                            HStack{
-                                DateView(
-                                    label: "Start Date",
-                                    selectedDate: leaveViewModel.leaveRequestDetailResponse?.startedDate ?? ""
-                                )
-                                DateView(
-                                    label: "End Date",
-                                    selectedDate: leaveViewModel.leaveRequestDetailResponse?.endedDate ?? ""
-                                )
-                            }
-                            
-                            // duration and shift
-                            HStack{
-                                DurationLabel(
-                                    duration: "2.5 hours",
-                                    isViewOnly: true
-                                )
-
+                                .foregroundStyle(.prime)
+                                .bold()
+                                
                                 FieldView(
-                                    labelName: "Shift",
-                                    text: "Morning"
+                                    labelName: "Shift Type",
+                                    text: leaveDetail.shiftType
                                 )
-                            }
+                                
+                                HStack{
+                                    DateView(
+                                        label: "Start Date",
+                                        selectedDate: leaveDetail.startedDate
+                                    )
+                                    DateView(
+                                        label: "End Date",
+                                        selectedDate: leaveDetail.endedDate
+                                    )
+                                }
                 
-                            HStack{
                                 TextEditField(
-                                    label: reasonType,
-                                    briefReasonPlaceholder: "reason for request",
+                                    label: "Reason For Leave",
+                                    briefReasonPlaceholder: leaveDetail.reason,
                                     briefReason: .constant(""),
                                     isViewOnly: true,
                                     height: 180
                                 )
                             }
+                            .padding()
+                            .padding(.top,20)
+                            .background(.whi)
+                            .cornerRadius(15)
                         }
                         .padding()
-                        .padding(.top,20)
-                        .background(.whi)
-                        .cornerRadius(15)
-                        Spacer()
+                    } else if let error = viewModel.errorMessage {
+                        VStack {
+                            Text("Error loading leave")
+                                .foregroundStyle(.error)
+                            Text(error)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding()
                     }
-                    .padding()
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)
@@ -122,21 +115,24 @@ struct NotificationLeaveDetail: View {
                     }
                 }
             }
+            .task {
+                switch role {
+                case .admin:
+                    await viewModel.getAdminLeaveNotificationDetail(notificationID: notificationRelateId)
+                default:
+                    await viewModel.getLeaveNotificationDetail(notificationID: notificationRelateId)
+                }
+            }
         }
-//        .onAppear{
-//            leaveViewModel.getLeaveRequestById(leaveId: leaveId)
-//        }
-           
     }
-        
 }
 
-#Preview {
-    NavigationStack{
-        NotificationLeaveDetail(
-            role: UserRoles.staff,
-            leaveViewModel: LeaveRequestViewModel()
-        )
-        .environmentObject(LanguageManager.shared)
-    }
-}
+//#Preview {
+//    NavigationStack{
+//        NotificationLeaveDetail(
+//            role: UserRoles.staff,
+//            leaveViewModel: LeaveRequestViewModel()
+//        )
+//        .environmentObject(LanguageManager.shared)
+//    }
+//}

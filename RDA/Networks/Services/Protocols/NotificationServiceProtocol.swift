@@ -25,10 +25,13 @@ protocol NotificationServiceProtocol{
     func updateNotificationStatus(notificationID: String) async throws -> NotificationStatusResponse
     func updateNotificationStatusAll() async throws -> NotificationStatusResponse
     
-    // notification detail
+    // permission notification detail
     func getPermissionNotificationDetail(notificationID: String) async throws -> PermissionDetailNotificationModel
     
-    // overtime notification details by role
+    // leave notification detail
+    func getLeaveNotificationDetail(notificationID: String) async throws -> LeaveDetailNotificationModel
+    
+    // overtime notification
     func getStaffOvertimeNotificationDetail(notificationID: String) async throws -> StaffOvertimeDetailResponse
     func getStudentOvertimeNotificationDetail(notificationID: String) async throws -> OvertimeDetailResponse
     func getAdminOvertimeNotificationDetail(notificationID: String) async throws -> AdminNotificationDetailResponse

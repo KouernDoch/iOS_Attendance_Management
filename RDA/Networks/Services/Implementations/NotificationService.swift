@@ -163,6 +163,15 @@ final class NotificationService: NotificationServiceProtocol{
         )
     }
     
+    func getLeaveNotificationDetail(notificationID: String) async throws -> LeaveDetailNotificationModel {
+        return try await NetworkManager.shared.fetchData(
+            from: APIEndpoints.leaveNotificationDetail(notificationID: notificationID),
+            method: HTTPMethod.GET,
+            type: LeaveDetailNotificationModel.self,
+            requiresAuth: true
+        )
+    }
+    
     // overtime notification details by role
     func getStaffOvertimeNotificationDetail(notificationID: String) async throws -> StaffOvertimeDetailResponse {
         return try await NetworkManager.shared.fetchData(
