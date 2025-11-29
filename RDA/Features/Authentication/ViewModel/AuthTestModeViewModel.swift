@@ -98,7 +98,7 @@ final class AuthTestModeViewModel: ObservableObject {
             }
             
             var FCMToken: String{
-                if email == "pozzliik1280@gmail.com"{
+                if email == "nhanhkimson.biu@gmail.com"{
                     return "dGVzdF9mY21fdG9rZW5fc3RhZmZfYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnc3eHl6MTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3"
                 }else if email == "moeurnsovanara181004@gmail.com"{
                     return "dGVzdF9mY21fdG9rZW5fc3R1ZGVudF8xMjM0NTY3ODkwYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnc3eHl6MTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3"

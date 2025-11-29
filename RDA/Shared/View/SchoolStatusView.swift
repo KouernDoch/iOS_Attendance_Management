@@ -112,6 +112,15 @@ struct RealTimeSchoolView: View {
                         }
                         
                         Button(action: {
+                            Task {
+                                await vm.createCenter(
+                                    centerName: centerName,
+                                    centerAddress: centerAddress,
+                                    longitude: location.longitude,
+                                    latitude: location.latitude,
+                                    radius: Int(radius)
+                                )
+                            }
                             tracker.updateSchoolLocation(to: schoolCoordinate, radius: radius)
                             updateMapPosition()
                         }) {
