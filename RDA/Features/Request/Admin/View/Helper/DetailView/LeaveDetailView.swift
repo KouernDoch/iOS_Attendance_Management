@@ -92,18 +92,33 @@ struct LeaveDetailView : View {
                         .background(.whi)
                         .cornerRadius(15)
                         
-                        HStack{
-                            CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-                                let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
-                                adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .rejected, responseDialog: responseDialog)
-                                dismiss()
-                            }
-                            CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
-                                let responseDialog = AdminPermissionRequest(responseDialog: "")
-                                adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .approved, responseDialog: responseDialog)
-                                dismiss()
+                        // Hide approve/reject buttons when status is approved or rejected
+                        if adminLeaveViewModel.adminLeaveDetailResponse?.statusType != .approved && adminLeaveViewModel.adminLeaveDetailResponse?.statusType != .rejected {
+                            HStack{
+                                CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
+                                    let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
+                                    adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .rejected, responseDialog: responseDialog)
+                                    dismiss()
+                                }
+                                CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
+                                    let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                    adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .approved, responseDialog: responseDialog)
+                                    dismiss()
+                                }
                             }
                         }
+//                        HStack{
+//                            CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
+//                                let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
+//                                adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .rejected, responseDialog: responseDialog)
+//                                dismiss()
+//                            }
+//                            CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
+//                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+//                                adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .approved, responseDialog: responseDialog)
+//                                dismiss()
+//                            }
+//                        }
                         Spacer()
                     }
                     .padding()

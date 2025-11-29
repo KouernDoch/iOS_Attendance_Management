@@ -136,28 +136,53 @@ struct OvertimeDetailView : View {
                             .background(.whi)
                             .cornerRadius(15)
                             
-                            HStack{
-                                CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-                                    let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
-                                    if adminOvertimeViewModel.overtimeDetailResponse?.isApproved == true {
-                                        adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeId, status: .rejected, responseDialog: responseDialog)
-                                    } else {
-                                        adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeId, status: .rejected, responseDialog: responseDialog)
+                            // Hide approve/reject buttons when status is approved or rejected
+                            if adminOvertimeViewModel.overtimeDetailResponse?.status != .approved && adminOvertimeViewModel.overtimeDetailResponse?.status != .rejected {
+                                HStack{
+                                    CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
+                                        let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
+                                        if adminOvertimeViewModel.overtimeDetailResponse?.isApproved == true {
+                                            adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeId, status: .rejected, responseDialog: responseDialog)
+                                        } else {
+                                            adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeId, status: .rejected, responseDialog: responseDialog)
+                                        }
+                                        
+                                        dismiss()
                                     }
-                                    
-                                    dismiss()
-                                }
-                                CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
-                                    let responseDialog = AdminPermissionRequest(responseDialog: "")
-                                    if adminOvertimeViewModel.overtimeDetailResponse?.isApproved == true {
-                                        adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeId, status: .approved, responseDialog: responseDialog)
-                                    } else {
-                                        adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeId, status: .approved, responseDialog: responseDialog)
+                                    CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
+                                        let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                        if adminOvertimeViewModel.overtimeDetailResponse?.isApproved == true {
+                                            adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeId, status: .approved, responseDialog: responseDialog)
+                                        } else {
+                                            adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeId, status: .approved, responseDialog: responseDialog)
+                                        }
+                                        
+                                        dismiss()
                                     }
-                                    
-                                    dismiss()
                                 }
                             }
+//                            HStack{
+//                                CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
+//                                    let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
+//                                    if adminOvertimeViewModel.overtimeDetailResponse?.isApproved == true {
+//                                        adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeId, status: .rejected, responseDialog: responseDialog)
+//                                    } else {
+//                                        adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeId, status: .rejected, responseDialog: responseDialog)
+//                                    }
+//                                    
+//                                    dismiss()
+//                                }
+//                                CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
+//                                    let responseDialog = AdminPermissionRequest(responseDialog: "")
+//                                    if adminOvertimeViewModel.overtimeDetailResponse?.isApproved == true {
+//                                        adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeId, status: .approved, responseDialog: responseDialog)
+//                                    } else {
+//                                        adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeId, status: .approved, responseDialog: responseDialog)
+//                                    }
+//                                    
+//                                    dismiss()
+//                                }
+//                            }
                             Spacer()
                         }
                         .padding()

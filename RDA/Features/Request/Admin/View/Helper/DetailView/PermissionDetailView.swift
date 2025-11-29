@@ -67,18 +67,33 @@ struct PermissionDetailView : View {
                         .background(.whi)
                         .cornerRadius(15)
                         
-                        HStack{
-                            CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-                                let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
-                                adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .rejected, responseDialog: responseDialog)
-                                dismiss()
-                            }
-                            CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
-                                let responseDialog = AdminPermissionRequest(responseDialog: "")
-                                adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .approved, responseDialog: responseDialog)
-                                dismiss()
+                        // Hide approve/reject buttons when status is approved or rejected
+                        if adminPermissionViewModel.adminPermissionDetailResponse?.status != .approved && adminPermissionViewModel.adminPermissionDetailResponse?.status != .rejected {
+                            HStack{
+                                CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
+                                    let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
+                                    adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .rejected, responseDialog: responseDialog)
+                                    dismiss()
+                                }
+                                CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
+                                    let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                    adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .approved, responseDialog: responseDialog)
+                                    dismiss()
+                                }
                             }
                         }
+//                        HStack{
+//                            CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
+//                                let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
+//                                adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .rejected, responseDialog: responseDialog)
+//                                dismiss()
+//                            }
+//                            CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
+//                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+//                                adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .approved, responseDialog: responseDialog)
+//                                dismiss()
+//                            }
+//                        }
                         Spacer()
                     }
                     .padding()
