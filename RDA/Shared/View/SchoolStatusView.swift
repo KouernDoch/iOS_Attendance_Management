@@ -6,6 +6,8 @@ struct RealTimeSchoolView: View {
     @StateObject private var tracker = RealTimeSchoolTracker.shared
     @StateObject var vm = CenterViewModel()
     
+    @State var centerNameString = ""
+    @State var centerAddressString = ""
     @State var latitude: Double = 11.575752
     @State var longitude: Double = 104.889410
     
@@ -114,10 +116,10 @@ struct RealTimeSchoolView: View {
                         Button(action: {
                             Task {
                                 await vm.createCenter(
-                                    centerName: centerName,
-                                    centerAddress: centerAddress,
-                                    longitude: location.longitude,
-                                    latitude: location.latitude,
+                                    centerName: centerNameString,
+                                    centerAddress: centerAddressString,
+                                    longitude: longitude ,
+                                    latitude: latitude,
                                     radius: Int(radius)
                                 )
                             }
@@ -167,6 +169,8 @@ struct RealTimeSchoolView: View {
                             tracker.updateSchoolLocation(to: newCoordinate, radius: self.radius)
                         }
                     ),
+                    centerNameString: $centerNameString,
+                    centerAddressString: $centerAddressString,
                     radius: Binding(
                         get: { self.radius },
                         set: { newValue in
@@ -227,6 +231,8 @@ struct IdentifiableCoordinate: Identifiable {
 struct EditLocationSheet: View {
     @Binding var latitude: Double
     @Binding var longitude: Double
+    @Binding var centerNameString: String
+    @Binding var centerAddressString: String
     @Binding var radius: Double
     
     @Environment(\.dismiss) var dismiss
@@ -235,6 +241,17 @@ struct EditLocationSheet: View {
         NavigationView {
             Form {
                 Section(header: Text("School Location")) {
+                    HStack {
+                        Text(LanguageManager.shared.localizedString(forKey: "Center Name"))
+                        Spacer()
+                        TextField("Latitude", text: $centerNameString)
+                    }
+                    HStack {
+                        Text("Center Addrees")
+                        Spacer()
+                        TextField("Latitude", text: $centerAddressString)
+                    }
+
                     HStack {
                         Text("Latitude")
                         Spacer()
