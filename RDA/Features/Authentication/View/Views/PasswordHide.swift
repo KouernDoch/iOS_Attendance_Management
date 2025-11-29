@@ -13,6 +13,9 @@ struct PasswordHide: View {
                     TextFieldSecure(value: $password, trailingPadding: 38, label: label ?? "Password")
                 }else{
                     TextFieldBase(value: $password, trailingPadding: 38, label: label ?? "Password")
+                        .textContentType(.password)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
                 }
                 Button(action: {
                     isHide.toggle()
@@ -47,6 +50,9 @@ struct PasswordHideWhiteBackground: View {
                     TextFieldSecureWhiteBackground(color: color, value: $password, trailingPadding: 38, label: label ?? "Password")
                 }else{
                     TextFieldBackground(color: color, value: $password, trailingPadding: 38, label: label ?? "Password")
+                        .textContentType(.password)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
                 }
                 Button(action: {
                     isHide.toggle()
