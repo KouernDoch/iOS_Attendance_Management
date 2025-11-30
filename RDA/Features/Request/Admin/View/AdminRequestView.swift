@@ -43,11 +43,11 @@ struct AdminRequestView : View {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
-                    VStack(spacing: 35){
+                    VStack{
                         HeaderComponentView(userRoles: $userRoles, geometry: geo)
                         
                         ScrollView(.vertical, showsIndicators: false){
-                            VStack(spacing: 20) {
+                            VStack {
                                 HStack(spacing: 10){
                                     ForEach(tabNames, id: \.self){ item in
                                         CustomTab(selectedTab: $tabname, tabName: item)

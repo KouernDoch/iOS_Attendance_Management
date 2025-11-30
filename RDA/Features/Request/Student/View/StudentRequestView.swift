@@ -56,12 +56,12 @@ struct StudentRequestView : View {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
-                    VStack(spacing: 35){
+                    VStack{
                         VStack{
                             HeaderComponentView(userRoles: $userRoles, geometry: geo)
                         }
                         ScrollView(.vertical, showsIndicators: false){
-                            VStack(spacing: 20) {
+                            VStack{
                                 VStack {
                                     DateSelect { selectedMonth in
                                         selectedFilterMonth = String(selectedMonth)
@@ -73,7 +73,6 @@ struct StudentRequestView : View {
                                         }
                                     }
                                 }
-                                .padding(.top, 8)
                                 HStack(spacing: 10){
                                     ForEach(tabNames.indices, id: \.self) { index in
                                         CustomTab(selectedTab: $tabname, tabName: tabNames[index])
