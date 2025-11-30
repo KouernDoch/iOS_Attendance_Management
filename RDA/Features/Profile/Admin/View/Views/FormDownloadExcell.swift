@@ -13,19 +13,13 @@ struct FormDownloadExcell: View {
         ScrollView {
             VStack(spacing: 20) {
                 roleSelectionSection
-                
                 HStack(spacing: 16) {
                     monthPickerSection
-                    
-                    // Only show class dropdown if STUDENT is selected
                     if selectedRole == "STUDENT" {
                         classDropdown
                     }
                 }
-                
                 statusDropdown
-                
-                // Error message
                 if let errorMessage = viewModel.errorMessage {
                     HStack {
                         Image(systemName: "exclamationmark.triangle.fill")
@@ -39,8 +33,6 @@ struct FormDownloadExcell: View {
                     .background(Color.red.opacity(0.1))
                     .cornerRadius(8)
                 }
-                
-                // Success message
                 if let successMessage = viewModel.successMessage {
                     HStack {
                         Image(systemName: "checkmark.circle.fill")
@@ -65,7 +57,6 @@ struct FormDownloadExcell: View {
             }
             .background(colorScheme == .dark ? Color.clear : Color.white)
             .cornerRadius(16)
-            .shadow(radius: 0.4)
         }
         .sheet(isPresented: $viewModel.showShareSheet) {
             if let fileURL = viewModel.fileURL {
@@ -73,7 +64,6 @@ struct FormDownloadExcell: View {
             }
         }
         .task {
-            // Fetch classes when view appears
             await viewModel.fetchClasses()
         }
         .onChange(of: selectedRole) { oldValue, newValue in
@@ -192,8 +182,6 @@ struct FormDownloadExcell: View {
         VStack {
             Button(action: {
                 viewModel.clearMessages()
-                
-                // Determine status parameter
                 let statusParam = selectedStatus == .all ? nil : selectedStatus.rawValue
                 
                 Task {
