@@ -240,6 +240,11 @@ struct StudentRequestView : View {
                         }
                     }
                 }
+                .onTapGesture {
+                    withAnimation(.bouncy){
+                        isPopup = false
+                    }
+                }
             }
             .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
             .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
