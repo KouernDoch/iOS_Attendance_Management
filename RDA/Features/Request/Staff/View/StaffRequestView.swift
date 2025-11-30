@@ -247,6 +247,11 @@ struct StaffRequestView : View {
                         }
                     }
                 }
+                .onTapGesture {
+                    withAnimation(.bouncy){
+                        isPopup = false
+                    }
+                }
             }
             .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
 

@@ -5,7 +5,7 @@ struct SkeletonView<S: Shape>: View {
     var color: Color
     @State private var isAnimating: Bool = false
 
-    init(shape: S, color: Color = .gray.opacity(0.3)) {
+    init(shape: S, color: Color = .gray.opacity(0.1)) {
         self.shape = shape
         self.color = color
     }
@@ -23,7 +23,7 @@ struct SkeletonView<S: Shape>: View {
                     let maxX = size.width + skeletonWidth + blurDiameter
                     
                     Rectangle()
-                        .fill(.gray.opacity(0.4))
+                        .fill(.gray.opacity(0.2))
                         .frame(width: skeletonWidth, height: size.height * 2)
                         .frame(height: size.height)
                         .blur(radius: blurRaduis)
