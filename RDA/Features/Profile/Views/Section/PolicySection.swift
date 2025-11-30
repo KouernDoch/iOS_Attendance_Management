@@ -9,7 +9,6 @@ struct PolicySection: View {
     var body: some View {
         Section {
             if policyViewModel.isLoading && policyViewModel.ruleItems.isEmpty {
-                // Show skeleton only on initial load
                 ForEach(0...4, id: \.self) { index in
                     SkeletonPolicyView()
                 }
@@ -95,7 +94,7 @@ struct SkeletonPolicyView: View {
         }
         .padding()
         .frame(height: 82)
-        .background(Color.white)
+        .background(Color.whi)
         .overlay {
             RoundedRectangle(cornerRadius: 15)
                 .stroke(Color.gray.opacity(0.3), style: StrokeStyle(lineWidth: 1))

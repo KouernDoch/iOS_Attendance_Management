@@ -120,6 +120,7 @@ struct CustomTabBar: View {
                         .animation(.linear, value: progress)
                     }
                 }
+                    .disabled(center.isLoading)
                 .buttonStyle(CustomButtonStyle())
                 .frame(maxWidth: .infinity)
                 .scaleEffect(selectedTab == tab.id ? 1.1 : 1.0)
@@ -191,16 +192,15 @@ struct CircularProgressView: View {
 
   var body: some View {
     ZStack {
-      // Background for the progress bar
       Circle()
-        .stroke(lineWidth: 5)
+        .stroke(lineWidth: 15)
         .opacity(0.1)
         .foregroundColor(.blue)
 
       // Foreground or the actual progress bar
       Circle()
         .trim(from: 0.0, to: min(progress, 1.0))
-        .stroke(style: StrokeStyle(lineWidth: 20, lineCap: .round, lineJoin: .round))
+        .stroke(style: StrokeStyle(lineWidth: 15, lineCap: .round, lineJoin: .round))
         .foregroundColor(.blue)
         .rotationEffect(Angle(degrees: 270.0))
         .animation(.linear, value: progress)
