@@ -88,31 +88,59 @@ struct OvertimeSheet: View {
                 
                 Spacer()
                 
-               
-                if currentUser != .student || activity.status == "APPROVED" || activity.status == "REJECTED" {
-                    Button(action: {
-                        onJoinTap(instructorID)
-                    }) {
-                        Text(languageManager.localizedString(forKey: "join_overtime"))
-                            .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
-                            .background(.secon)
-                            .cornerRadius(geo.size.width * 0.03)
+                if currentUser == .staff {
+                    if activity.status == "PENDING" || activity.status == "REJECTED" {
+                        Button(action: {
+                            onJoinTap(instructorID)
+                        }) {
+                            Text(languageManager.localizedString(forKey: "complet_overtime"))
+                                .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+                                .background(.secon)
+                                .cornerRadius(geo.size.width * 0.03)
+                        }
+                        .disabled(true)
+                        .opacity(0.5)
+                    } else {
+                        Button(action: {
+                            onJoinTap(instructorID)
+                            print("Testtttt id: \(instructorID)")
+                        }) {
+                            Text(languageManager.localizedString(forKey: "complet_overtime"))
+                                .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+                                .background(.secon)
+                                .cornerRadius(geo.size.width * 0.03)
+                        }
                     }
-                    .disabled(true)
-                    .opacity(0.5)
-                } else {
-                    Button(action: {
-                        onJoinTap(instructorID)
-                        print("Testtttt id: \(instructorID)")
-                    }) {
-                        Text(languageManager.localizedString(forKey: "join_overtime"))
-                            .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
-                            .background(.secon)
-                            .cornerRadius(geo.size.width * 0.03)
+                }else if currentUser == .student{
+                    if activity.status == "APPROVED" || activity.status == "REJECTED" {
+                        Button(action: {
+                            onJoinTap(instructorID)
+                        }) {
+                            Text(languageManager.localizedString(forKey: "join_overtime"))
+                                .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+                                .background(.secon)
+                                .cornerRadius(geo.size.width * 0.03)
+                        }
+                        .disabled(true)
+                        .opacity(0.5)
+                    } else {
+                        Button(action: {
+                            onJoinTap(instructorID)
+                            print("Testtttt id: \(instructorID)")
+                        }) {
+                            Text(languageManager.localizedString(forKey: "join_overtime"))
+                                .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+                                .background(.secon)
+                                .cornerRadius(geo.size.width * 0.03)
+                        }
                     }
                 }
             }

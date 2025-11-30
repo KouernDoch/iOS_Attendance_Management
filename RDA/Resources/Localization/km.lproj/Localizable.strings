@@ -63,6 +63,7 @@
 "student_name" = "ឈ្មោះសិស្ស";
 "pending" = "កំពុងរង់ចាំ";
 "duration" = "រយៈពេល";
+"complet_overtime" = "បញ្ចប់ម៉ោងបន្ថែម";
 
 // Attendance screen
 "list_attendance" = "បញ្ជីវត្តមាន";
