@@ -153,6 +153,7 @@ struct StudentNotificationView: View {
                 EmptyView()
             }
         }
+        .edgesIgnoringSafeArea(.bottom)
     }
     
     private func updateAllBadgeCounts() {

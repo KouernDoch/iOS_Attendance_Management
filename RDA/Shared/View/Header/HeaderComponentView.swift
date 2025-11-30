@@ -2,8 +2,6 @@ import Foundation
 import SwiftUI
 
 struct HeaderComponentView: View {
-    @StateObject private var networkMonitor = NetworkMonitor.shared
-    @State private var showNoInternetSheet = false
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     
@@ -84,23 +82,12 @@ struct HeaderComponentView: View {
             })
             .onAppear{
                 Task{
-                    if !networkMonitor.isConnected {
-                        showNoInternetSheet = true
-                        return
-                    }
                     if  !profileViewModel.hasLoad{
                         await profileViewModel.loadAdminProfile()
                         profileViewModel.hasLoad = true
                     }
                 }
             }
-            .sheet(isPresented: $showNoInternetSheet) {
-                NoInternetSheetView(
-                    networkMonitor: networkMonitor,
-                    isPresented: $showNoInternetSheet
-                )
-            }
-            
             Spacer()
             
             ZStack(alignment: .topTrailing) {
