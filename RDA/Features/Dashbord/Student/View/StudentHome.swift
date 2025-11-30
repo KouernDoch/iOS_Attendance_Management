@@ -115,15 +115,15 @@ struct StudentHome: View {
                     }
                     
                     VStack {
-                        if (isUnlock && !showSuccessMessage) {
-                            if !isClose {
-                                SwipeButtonView(
-                                    currentAction: currentAction,
-                                    swipeOffset: $swipeOffset,
-                                    onComplete: performAction
-                                )
-                            }
-                        }
+//                        if (isUnlock && !showSuccessMessage) {
+//                            if !isClose {
+//                                SwipeButtonView(
+//                                    currentAction: currentAction,
+//                                    swipeOffset: $swipeOffset,
+//                                    onComplete: performAction
+//                                )
+//                            }
+//                        }
                     }
                     .animation(.bouncy, value: isUnlock)
                     .onChange(of: isUnlock){ oldValue, newValue in
@@ -167,6 +167,18 @@ struct StudentHome: View {
                 await standByInstructorViewModel.fetchStandByInstructor()
                 await studentStatisticViewModel.fetchStudentStatistic()
                 await checkinCheckoutViewModel.getAttendanceToday()
+            }
+        }
+        .overlay(alignment: .bottom){
+            if (isUnlock && !showSuccessMessage) {
+                if !isClose {
+                    SwipeButtonView(
+                        currentAction: currentAction,
+                        swipeOffset: $swipeOffset,
+                        onComplete: performAction
+                    )
+                    .padding(.bottom, 12)
+                }
             }
         }
 //        .onChange(of: currentAction){
