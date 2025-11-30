@@ -333,6 +333,11 @@ struct AdminRequestView : View {
                         }
                     }
                 }
+                .onTapGesture {
+                    withAnimation(.bouncy){
+                        isPopup = false
+                    }
+                }
             }
             .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
             .onChange(of: adminLeaveViewModel.isUpdateSuccess) { oldValue, newValue in
