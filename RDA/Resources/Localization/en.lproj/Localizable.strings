@@ -67,6 +67,7 @@
 "student_name" = "Student Name";
 "pending" = "Pending";
 "duration" = "Duration";
+"complet_overtime" = "Complet Overtime";
 
 // Attendance screen
 "list_attendance" = "List Attendance";

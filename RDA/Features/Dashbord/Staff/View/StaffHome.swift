@@ -161,15 +161,15 @@ struct StaffHome: View {
                         .padding(.bottom)
                     }
                     VStack {
-                        if (isUnlock && !showSuccessMessage) {
-                            if !isClose {
-                                SwipeButtonView(
-                                    currentAction: currentAction,
-                                    swipeOffset: $swipeOffset,
-                                    onComplete: performAction
-                                )
-                            }
-                        }
+//                        if (isUnlock && !showSuccessMessage) {
+//                            if !isClose {
+//                                SwipeButtonView(
+//                                    currentAction: currentAction,
+//                                    swipeOffset: $swipeOffset,
+//                                    onComplete: performAction
+//                                )
+//                            }
+//                        }
                     }
                     .animation(.bouncy, value: isUnlock)
                     .onChange(of: isUnlock){ oldValue, newValue in
@@ -223,6 +223,18 @@ struct StaffHome: View {
 //            .onChange(of: currentAction){
 //                currentAction = currentAction == .checkIn ? .checkOut : .checkOut
 //            }
+        }
+        .overlay(alignment: .bottom){
+            if (isUnlock && !showSuccessMessage) {
+                if !isClose {
+                    SwipeButtonView(
+                        currentAction: currentAction,
+                        swipeOffset: $swipeOffset,
+                        onComplete: performAction
+                    )
+                    .padding(.bottom, 12)
+                }
+            }
         }
     }
             

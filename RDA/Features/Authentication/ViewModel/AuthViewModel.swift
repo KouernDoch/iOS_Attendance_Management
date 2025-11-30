@@ -131,10 +131,6 @@ final class AuthViewModel: ObservableObject {
                     Authentication.shared.logout()
                 }
             }
-//            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-//                Authentication.shared.clearCredentials()
-//                UserService.shared.refreshFCMToken()
-//            }
         }
         isLoading = false
     }

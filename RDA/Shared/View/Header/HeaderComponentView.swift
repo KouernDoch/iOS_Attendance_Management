@@ -16,6 +16,10 @@ struct HeaderComponentView: View {
     @State var showProfile: Bool = false
     
     @State var hasLoad = false
+    
+    @StateObject var studentNotification = StudentNotificationViewModel()
+    @StateObject var staffNotification = StaffNotificationViewModel()
+    @StateObject var adminNotification = AdminNotificationViewModel()
     var body: some View {
         HStack {
             HStack {
@@ -81,9 +85,9 @@ struct HeaderComponentView: View {
             .onAppear{
                 Task{
                     if !networkMonitor.isConnected {
-                                showNoInternetSheet = true
-                                return
-                            }
+                        showNoInternetSheet = true
+                        return
+                    }
                     if  !profileViewModel.hasLoad{
                         await profileViewModel.loadAdminProfile()
                         profileViewModel.hasLoad = true
@@ -99,27 +103,31 @@ struct HeaderComponentView: View {
             
             Spacer()
             
-            NavigationLink(destination:{
-                if userRoles == .student {
-                    StudentNotificationView()
-                } else if userRoles == .staff {
-                    StaffNotificationView()
-                } else {
-                    AdminNotificationView()
+            ZStack(alignment: .topTrailing) {
+                NavigationLink(destination: {
+                    if userRoles == .student {
+                        StudentNotificationView()
+                    } else if userRoles == .staff {
+                        StaffNotificationView()
+                    } else {
+                        AdminNotificationView()
+                    }
+                }) {
+                    Image(colorScheme == .dark ? "notification_white" : "notification")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: geometry.size.width * 0.07,
+                               height: geometry.size.width * 0.07)
                 }
-            }){
-                Image(colorScheme == .dark ? "notification_white" : "notification")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: geometry.size.width * 0.07,
-                           height: geometry.size.width * 0.07)
-//                    .overlay(alignment: .topTrailing) {
-//                        if true {
-//                            Circle()
-//                                .fill(Color.red)
-//                                .frame(width: 12, height: 12)
-//                        }
-//                }
+                if userRoles == .student  && studentNotification.initialUnreadAll > 0{
+                    BadgeTopHeaderNotification(value: studentNotification.initialUnreadAll)
+                }else if userRoles == .staff && staffNotification.initialUnreadAll > 0{
+                    BadgeTopHeaderNotification(value: staffNotification.initialUnreadAll)
+                }else{
+                    if adminNotification.initialUnreadAll > 0{
+                        BadgeTopHeaderNotification(value: adminNotification.initialUnreadAll)
+                    }
+                }
             }
         }
         .padding(.horizontal)
@@ -135,4 +143,16 @@ enum UserRoles {
         HeaderComponentView(userRoles: .constant(.student), geometry: geometry)
     }
     .environmentObject(LanguageManager.shared)
+}
+struct BadgeTopHeaderNotification: View {
+    @State var value: Int
+    var body: some View {
+        Text("\(value > 9 ? "9+" : "\(value)")")
+            .font(.system(size: 10, weight: .bold))
+            .foregroundColor(.white)
+            .padding(value > 9 ? 4 : 5)
+            .background(Color.red)
+            .clipShape(Circle())
+            .offset(x: 8, y: -4)
+    }
 }

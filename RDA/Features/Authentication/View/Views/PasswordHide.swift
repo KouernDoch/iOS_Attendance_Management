@@ -10,7 +10,7 @@ struct PasswordHide: View {
         HStack{
             ZStack(alignment: .trailing){
                 if isHide{
-                    TextFieldSecure(value: $password, trailingPadding: 38, label: label ?? "Password")
+                    TextFieldSecure(value: $password, trailingPadding: 38, label: label ?? "password")
                 }else{
                     TextFieldBase(value: $password, trailingPadding: 38, label: label ?? "Password")
                         .textContentType(.password)
