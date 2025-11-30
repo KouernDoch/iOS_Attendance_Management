@@ -63,29 +63,30 @@ struct StaffRequestView : View {
                     VStack(spacing: 35){
                         VStack{
                             HeaderComponentView(userRoles: $userRoles, geometry: geo)
-                            VStack {
-                                DateSelect { selectedMonth in
-                                    selectedFilterMonth = selectedMonth
-                                    print("Filtering by month: \(selectedMonth)")
-                                    leaveViewModel.getAllLeaveRequest(month: String(selectedMonth))
-                                    permissionViewModel.getRequestPermission(month: String(selectedMonth))
-                                    Task{
-                                        await staffOvertimeViewModel.getStaffOvertime(month: String(selectedMonth))
+                        }
+                        ScrollView(.vertical, showsIndicators: false){
+                            VStack(spacing: 20) {
+                                VStack {
+                                    DateSelect { selectedMonth in
+                                        selectedFilterMonth = selectedMonth
+                                        print("Filtering by month: \(selectedMonth)")
+                                        leaveViewModel.getAllLeaveRequest(month: String(selectedMonth))
+                                        permissionViewModel.getRequestPermission(month: String(selectedMonth))
+                                        Task{
+                                            await staffOvertimeViewModel.getStaffOvertime(month: String(selectedMonth))
+                                        }
                                     }
                                 }
-                            }
-                        }
-                        VStack(spacing: 20) {
-                            HStack(spacing: 10){
-                                ForEach(tabNames.indices, id: \.self) { index in
-                                    CustomTab(selectedTab: $tabname, tabName: tabNames[index])
+                                .padding(.top, 8)
+                                HStack(spacing: 10){
+                                    ForEach(tabNames.indices, id: \.self) { index in
+                                        CustomTab(selectedTab: $tabname, tabName: tabNames[index])
+                                    }
                                 }
-                            }
-                            .padding(4)
-                            .background(Color("Background"))
-                            .cornerRadius(12)
-                            .shadow(radius: 3)
-                            ScrollView(.vertical, showsIndicators: false){
+                                .padding(4)
+                                .background(Color("Background"))
+                                .cornerRadius(12)
+                                .shadow(radius: 3)
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
                                     if tabname == "Leave" {
@@ -177,9 +178,9 @@ struct StaffRequestView : View {
                                                 ) {
                                                     CustomRequestCard(
                                                         title: "Overtime",
-                                                        desc: item.objective,
+                                                        desc: item.objective ?? "",
                                                         date: item.dutyDate.formattedDutyDate(),
-                                                        time: item.duration.formattedDuration(),
+                                                        time: item.duration?.formattedDuration() ?? "--:--",
                                                         status: .constant(item.status),
                                                         isLoadingContent: staffOvertimeViewModel.isLoading
                                                     )
@@ -205,25 +206,19 @@ struct StaffRequestView : View {
                                 .padding(.vertical)
                                 .id(tabname)
                                 .id(refreshID)
-                                
-//                                .refreshable {
-//                                    permissionViewModel.refresh()
-//                                }
-                                .onAppear {
-                                    if permissionViewModel.permissionResponseList.isEmpty {
-                                        permissionViewModel.getRequestPermission(month: "")
-                                    }
+                            }
+                            .padding(.horizontal)
+                            .onAppear {
+                                if permissionViewModel.permissionResponseList.isEmpty {
+                                    permissionViewModel.getRequestPermission(month: "")
                                 }
                             }
-                            .refreshable {
-                                await staffOvertimeViewModel.getStaffOvertime(month: "")
-                                permissionViewModel.refresh()
-                                leaveViewModel.refresh()
-                            }
-                            .padding(.top, -8)
-                            
                         }
-                        .padding(.horizontal)
+                        .refreshable {
+                            await staffOvertimeViewModel.getStaffOvertime(month: String(selectedFilterMonth ?? 0))
+                            permissionViewModel.refresh()
+                            leaveViewModel.refresh()
+                        }
                     }
                     .overlay(alignment: .bottomTrailing){
                         ZStack(alignment: .bottomTrailing){

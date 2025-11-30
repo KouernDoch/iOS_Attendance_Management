@@ -160,7 +160,7 @@ struct StaffOvertimeDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-                                    DurationLabel(duration: staffOvertimeViewModel.staffOvertimeDetailPayload?.duration.formattedDuration() ?? "--:--:--", isViewOnly: true)
+                                    DurationLabel(duration: staffOvertimeViewModel.staffOvertimeDetailPayload?.duration?.formattedDuration() ?? "--:--:--", isViewOnly: true)
                                     DateView(label: "Date", selectedDate: staffOvertimeViewModel.staffOvertimeDetailPayload?.dutyDate.formattedDate() ?? "--:--:--", iconUrl: "calendar")
                                 }
                             }
@@ -268,7 +268,7 @@ struct StaffOvertimeDetailRequestView : View {
                                                     selectedDate = reqDate
                                                     showDatePicker = true
                                                 }
-                                                briefReason = payload.objective
+                                                briefReason = payload.objective ?? ""
                                             }
                                         }
                                     }){

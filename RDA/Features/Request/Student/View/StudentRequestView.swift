@@ -59,29 +59,30 @@ struct StudentRequestView : View {
                     VStack(spacing: 35){
                         VStack{
                             HeaderComponentView(userRoles: $userRoles, geometry: geo)
-                            VStack {
-                                DateSelect { selectedMonth in
-                                    selectedFilterMonth = String(selectedMonth)
-                                    print("Filtering by month: \(selectedMonth)")
-                                    leaveViewModel.getAllLeaveRequest(month: String(selectedMonth))
-                                    permissionViewModel.getRequestPermission(month: String(selectedMonth))
-                                    Task{
-                                        await overtimeViewModel.getMyOvertime(month: String(selectedMonth))
+                        }
+                        ScrollView(.vertical, showsIndicators: false){
+                            VStack(spacing: 20) {
+                                VStack {
+                                    DateSelect { selectedMonth in
+                                        selectedFilterMonth = String(selectedMonth)
+                                        print("Filtering by month: \(selectedMonth)")
+                                        leaveViewModel.getAllLeaveRequest(month: String(selectedMonth))
+                                        permissionViewModel.getRequestPermission(month: String(selectedMonth))
+                                        Task{
+                                            await overtimeViewModel.getMyOvertime(month: String(selectedMonth))
+                                        }
                                     }
                                 }
-                            }
-                        }
-                        VStack(spacing: 20) {
-                            HStack(spacing: 10){
-                                ForEach(tabNames.indices, id: \.self) { index in
-                                    CustomTab(selectedTab: $tabname, tabName: tabNames[index])
+                                .padding(.top, 8)
+                                HStack(spacing: 10){
+                                    ForEach(tabNames.indices, id: \.self) { index in
+                                        CustomTab(selectedTab: $tabname, tabName: tabNames[index])
+                                    }
                                 }
-                            }
-                            .padding(4)
-                            .background(Color("Background"))
-                            .cornerRadius(12)
-                            .shadow(radius: 3)
-                            ScrollView(.vertical, showsIndicators: false){
+                                .padding(4)
+                                .background(Color("Background"))
+                                .cornerRadius(12)
+                                .shadow(radius: 3)
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
                                     if tabname == "Leave" {
@@ -200,14 +201,13 @@ struct StudentRequestView : View {
                                 .id(tabname)
                                 .id(refreshID)
                             }
-                            .refreshable {
-                                leaveViewModel.refresh()
-                                permissionViewModel.refresh()
-                                await overtimeViewModel.getMyOvertime(month: "")
-                            }
-                            .padding(.top, -8)
+                            .padding(.horizontal)
                         }
-                        .padding(.horizontal)
+                        .refreshable {
+                            leaveViewModel.refresh()
+                            permissionViewModel.refresh()
+                            await overtimeViewModel.getMyOvertime(month: selectedFilterMonth ?? "")
+                        }
                     }
                     .overlay(alignment: .bottomTrailing){
                         ZStack(alignment: .bottomTrailing){

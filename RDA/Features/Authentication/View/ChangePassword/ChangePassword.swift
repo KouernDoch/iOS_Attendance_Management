@@ -78,28 +78,18 @@ struct ChangePassword: View {
                     .padding(.horizontal)
                 }
             }
-//            .navigationDestination(isPresented: $isNavigateToLogin) {
-//                ProfileAdminView()
-//                    .environmentObject(profileViewModel)
-//            }
             .onChange(of: isNavigateToLogin){ oldValue, newValue in
                 dismiss()
             }
             .onChange(of: viewModel.isChangedPassword){ oldValue, newValue in
                 dismiss()
             }
-            
-//            .navigationBarBackButtonHidden(true)
-//            .navigationDestination(isPresented: $viewModel.isChangedPassword) {
-//                ProfileAdminView()
-//                    .environmentObject(profileViewModel)
+//            .toolbar {
+//                ToolbarItem(placement: .navigationBarLeading) {
+//                    CustomBackButtonView(icon: "arrow.left")
+//                }
 //            }
-//            .navigationBarBackButtonHidden(true)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    CustomBackButtonView(icon: "arrow.left")
-                }
-            }
+            //.navigationBarBackButtonHidden()
             .alert(isPresented: $showErrorSheet) {
                 Alert(
                     title: Text(languageManager.localizedString(forKey: "error")),

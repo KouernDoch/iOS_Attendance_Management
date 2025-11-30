@@ -90,7 +90,6 @@ struct StudentNotificationTab: View{
                                     .cornerRadius(2)
                             }
                             .padding(.horizontal, 6)
-                            // .frame(width: 150,height: 35)
                         }
                         .id(tab)
                     }

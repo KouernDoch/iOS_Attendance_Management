@@ -46,31 +46,31 @@ struct AdminRequestView : View {
                     VStack(spacing: 35){
                         HeaderComponentView(userRoles: $userRoles, geometry: geo)
                         
-                        
-                        VStack(spacing: 20) {
-                            HStack(spacing: 10){
-                                ForEach(tabNames, id: \.self){ item in
-                                    CustomTab(selectedTab: $tabname, tabName: item)
+                        ScrollView(.vertical, showsIndicators: false){
+                            VStack(spacing: 20) {
+                                HStack(spacing: 10){
+                                    ForEach(tabNames, id: \.self){ item in
+                                        CustomTab(selectedTab: $tabname, tabName: item)
+                                    }
                                 }
-                            }
-                            .padding(4)
-                            .background(Color("Background"))
-                            .cornerRadius(12)
-                            .shadow(radius: 3)
-                            HStack{
-                                Text(tabname)
-                                Spacer()
-                                Button(action : {
-                                    isPresented.toggle()
-                                }){
-                                    Image("Filter")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: geo.size.width * 0.05)
-                                        .padding(.trailing)
+                                .padding(4)
+                                .background(Color("Background"))
+                                .cornerRadius(12)
+                                .shadow(radius: 3)
+                                .padding(.top, 8)
+                                HStack{
+                                    Text(tabname)
+                                    Spacer()
+                                    Button(action : {
+                                        isPresented.toggle()
+                                    }){
+                                        Image("Filter")
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(width: geo.size.width * 0.05)
+                                            .padding(.trailing)
+                                    }
                                 }
-                            }
-                            ScrollView(.vertical, showsIndicators: false){
                                 LazyVGrid(columns: columns, spacing: 16){
                                     if(tabname == "Leave"){
                                         if (adminLeaveViewModel.adminLeaveRequestListResponse.isEmpty){
@@ -282,22 +282,19 @@ struct AdminRequestView : View {
                                         }
                                     }
                                 }
-                                
                                 .padding(.vertical)
                             }
-                            .refreshable {
-                                adminOTViewModel.getAllOTRequest()
-                                adminOTViewModel.getAllStaffOTRequest(
-                                    date: Date().toRequestDateStringFormat()
-                                )
-                                adminLeaveViewModel.getAllRequestLeave(roleType: selectedRole ?? "".uppercased(), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
-                                adminPermissionViewModel.getRequestPermission(roleType: "", requestDate: "", statusType: "", categoryType: "")
-                            }
-                            //.id(refreshID)
-                            .id(tabname)
-                            .padding(.top, -10)
+                            .padding(.horizontal)
                         }
-                        .padding(.horizontal)
+                        .refreshable {
+                            adminOTViewModel.getAllOTRequest()
+                            adminOTViewModel.getAllStaffOTRequest(
+                                date: Date().toRequestDateStringFormat()
+                            )
+                            adminLeaveViewModel.getAllRequestLeave(roleType: selectedRole ?? "".uppercased(), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
+                            adminPermissionViewModel.getRequestPermission(roleType: "", requestDate: "", statusType: "", categoryType: "")
+                        }
+                        .id(tabname)
                         .sheet(isPresented: $isPresented){
                             ZStack{
                                 Color.whi.ignoresSafeArea()
