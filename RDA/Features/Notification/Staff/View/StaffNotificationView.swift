@@ -153,6 +153,7 @@ struct StaffNotificationView: View {
                 EmptyView()
             }
         }
+        .edgesIgnoringSafeArea(.bottom)
     }
     
     private func updateAllBadgeCounts() {

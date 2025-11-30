@@ -140,6 +140,7 @@ struct AdminNotificationView: View {
                 EmptyView()
             }
         }
+        .edgesIgnoringSafeArea(.bottom)
     }
     
     private func updateAllBadgeCounts() {
