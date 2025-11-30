@@ -3,8 +3,8 @@ import SwiftUI
 struct AdminNotificationView: View {
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.dismiss) var dismiss
+    @ObservedObject var notifications: AdminNotificationViewModel
     @State private var selectedTab: NotificationTabAdmin = .all
-    @StateObject private var notifications = AdminNotificationViewModel()
     
     @State var allNoticBadge: Int?
     @State var permissionNoticBadge: Int?
@@ -16,6 +16,10 @@ struct AdminNotificationView: View {
     
     // ViewModels for detail views
     @StateObject private var leaveViewModel = LeaveRequestViewModel()
+    
+    init(notifications: AdminNotificationViewModel) {
+        self.notifications = notifications
+    }
     
     var body: some View {
         ZStack{
@@ -92,31 +96,10 @@ struct AdminNotificationView: View {
             }
         }
         .onAppear {
-            // Only fetch if data hasn't been loaded yet
-            if notifications.all.isEmpty && !notifications.isLoading {
-                notifications.isLoading = true
-                Task {
-                    await notifications.fetchAll()
-                    // cal number of notic
-                    await MainActor.run {
-                        updateAllBadgeCounts()
-                    }
-                }
-            } else {
-                // Data already exists, just update badge counts
-                updateAllBadgeCounts()
-            }
-        }
-        .onChange(of: notifications.readCountAll) {
+            // Data should already be loaded from header, just update badge counts
             updateAllBadgeCounts()
         }
-        .onChange(of: notifications.readCountPermission) {
-            updateAllBadgeCounts()
-        }
-        .onChange(of: notifications.readCountLeave) {
-            updateAllBadgeCounts()
-        }
-        .onChange(of: notifications.readCountOvertime) {
+        .onChange(of: badgeCountKey) { _ in
             updateAllBadgeCounts()
         }
         .navigationDestination(item: $selectedNotification) { notification in
@@ -143,6 +126,16 @@ struct AdminNotificationView: View {
         .edgesIgnoringSafeArea(.bottom)
     }
     
+    // Computed property to watch all read counts at once for better performance
+    private var badgeCountKey: BadgeCountKey {
+        BadgeCountKey(
+            all: notifications.readCountAll,
+            permission: notifications.readCountPermission,
+            leave: notifications.readCountLeave,
+            overtime: notifications.readCountOvertime
+        )
+    }
+    
     private func updateAllBadgeCounts() {
         // Use the badge count properties that track initial count minus read count
         allNoticBadge = notifications.badgeCountAll
@@ -150,4 +143,12 @@ struct AdminNotificationView: View {
         leaveNoticBadge = notifications.badgeCountLeave
         overtimeNoticBadge = notifications.badgeCountOvertime
     }
+}
+
+// Helper struct for watching badge count changes
+private struct BadgeCountKey: Equatable {
+    let all: Int
+    let permission: Int
+    let leave: Int
+    let overtime: Int
 }
