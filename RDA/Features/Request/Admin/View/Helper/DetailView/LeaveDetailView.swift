@@ -125,29 +125,23 @@ struct LeaveDetailView : View {
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)
-                .toolbarBackground(.clear, for: .navigationBar)
                 .shadow(radius: 0.2)
-                .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
-                    
                     ToolbarItem(placement: .navigationBarLeading) {
                         Button(action: {
                             dismiss()
                         }) {
                             Image(systemName: "chevron.backward")
                                 .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(.black)
+                                .foregroundStyle(Color.primary)
                                 .padding(8)
                                 .background(Color.clear)
                         }
                     }
-                    
-                    ToolbarItem(placement: .principal) {
-                        Text("Leave Details")
-                            .font(.headline)
-                            .foregroundStyle(.black)
+                    ToolbarItem(placement: .principal){
+                        Text("Leave Detail")
+                            .bold()
                     }
-                    
                 }
             }
             .onAppear{

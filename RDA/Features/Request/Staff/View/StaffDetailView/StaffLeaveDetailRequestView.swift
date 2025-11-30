@@ -163,8 +163,6 @@ struct StaffLeaveDetailRequestView: View {
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)
-                .toolbarBackground(.clear, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .navigationBarLeading) {
                         Button(action: {
@@ -172,7 +170,7 @@ struct StaffLeaveDetailRequestView: View {
                         }) {
                             Image(systemName: "chevron.backward")
                                 .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(.black)
+                                .foregroundStyle(Color.primary)
                                 .padding(8)
                                 .background(Color.clear)
                         }
@@ -181,9 +179,7 @@ struct StaffLeaveDetailRequestView: View {
                     ToolbarItem(placement: .principal) {
                         Text("Leave Detail")
                             .font(.headline)
-                            .foregroundStyle(.black)
                     }
-                    
                     if !isNotification && status == .pending {
                         ToolbarItem(placement: .navigationBarTrailing) {
                             VStack{

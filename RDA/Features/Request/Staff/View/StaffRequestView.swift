@@ -84,13 +84,20 @@ struct StaffRequestView : View {
                                     }
                                 }
                                 .padding(4)
-                                .background(Color("Background"))
+                                .background(colorScheme == .dark ? Color.black : Color.white)
                                 .cornerRadius(12)
-                                .shadow(radius: 3)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                                )
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
                                     if tabname == "Leave" {
-                                        if(leaveViewModel.leaveRequestListResponse.isEmpty){
+                                        if leaveViewModel.isLoading && leaveViewModel.leaveRequestListResponse.isEmpty {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
+                                        } else if(leaveViewModel.leaveRequestListResponse.isEmpty){
                                             EmptyCard()
                                                 .frame(height: geo.size.height)
                                                 .listRowSeparator(.hidden)
@@ -158,9 +165,10 @@ struct StaffRequestView : View {
 
 
                                     if tabname == "Overtime" {
-                                        if staffOvertimeViewModel.isLoading && staffOvertimeViewModel.staffOvertimeList.isEmpty {
-                                            ProgressView()
-                                                .padding()
+                                        if (staffOvertimeViewModel.isLoading || staffOvertimeViewModel.pagination == nil) && staffOvertimeViewModel.staffOvertimeList.isEmpty {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
                                         } else if staffOvertimeViewModel.staffOvertimeList.isEmpty {
                                             EmptyCard()
                                                 .frame(height: geo.size.height)

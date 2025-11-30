@@ -80,13 +80,20 @@ struct StudentRequestView : View {
                                     }
                                 }
                                 .padding(4)
-                                .background(Color("Background"))
+                                .background(colorScheme == .dark ? Color.black : Color.white)
                                 .cornerRadius(12)
-                                .shadow(radius: 3)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                                )
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
                                     if tabname == "Leave" {
-                                        if leaveViewModel.leaveRequestListResponse.isEmpty {
+                                        if leaveViewModel.isLoading && leaveViewModel.leaveRequestListResponse.isEmpty {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
+                                        } else if leaveViewModel.leaveRequestListResponse.isEmpty {
                                             EmptyCard()
                                                 .frame(height: geo.size.height)
                                                 .listRowSeparator(.hidden)
@@ -111,7 +118,7 @@ struct StudentRequestView : View {
                                             }
                                         }
                                         if leaveViewModel.isLoadingMore {
-                                            ForEach(0..<2, id: \.self) { _ in
+                                            ForEach(0..<4, id: \.self) { _ in
                                                 CustomRequestCardSkeleton()
                                             }
 
@@ -119,7 +126,11 @@ struct StudentRequestView : View {
                                     }
                                     
                                     if(tabname == "Permission"){
-                                        if permissionViewModel.permissionResponseList.isEmpty {
+                                        if permissionViewModel.isLoading && permissionViewModel.permissionResponseList.isEmpty {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
+                                        } else if permissionViewModel.permissionResponseList.isEmpty {
                                             EmptyCard()
                                                 .frame(height: geo.size.height)
                                                 .listRowSeparator(.hidden)
@@ -146,16 +157,17 @@ struct StudentRequestView : View {
 
                                         }
                                         if permissionViewModel.isLoadingMore {
-                                            ForEach(0..<2, id: \.self) { _ in
+                                            ForEach(0..<4, id: \.self) { _ in
                                                 CustomRequestCardSkeleton()
                                             }
                                         }
                                     }
 
                                     if tabname == "Overtime" {
-                                        if overtimeViewModel.isLoading && overtimeViewModel.overtimeResponseList.isEmpty {
-                                            ProgressView()
-                                                .padding()
+                                        if (overtimeViewModel.isLoading || overtimeViewModel.pagination == nil) && overtimeViewModel.overtimeResponseList.isEmpty {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
                                         } else if overtimeViewModel.overtimeResponseList.isEmpty {
                                             EmptyCard()
                                                 .frame(height: geo.size.height)

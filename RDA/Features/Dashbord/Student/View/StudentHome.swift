@@ -15,8 +15,6 @@ struct StudentHome: View {
     @State private var isVerified = false
     @State var role: UserRoles = .student
     @State var isUnlock: Bool = false
-    @State private var showSkeleton = false
-        
     @State var isClose: Bool = false
     @Binding var isUnlocked: Bool
     @StateObject var overViewModel : OvertimeRequestViewModel
@@ -78,29 +76,21 @@ struct StudentHome: View {
                                 .fontWeight(.semibold)
                             
                             VStack{
-                                if !standByInstructorViewModel.standbyInstructorItem.isEmpty {
+                                if (standByInstructorViewModel.isLoading || standByInstructorViewModel.standByInstructor == nil) && standByInstructorViewModel.standbyInstructorItem.isEmpty {
+                                    SkeletonCardExtraActivity()
+                                } else if standByInstructorViewModel.standbyInstructorItem.isEmpty {
+                                    if let error = standByInstructorViewModel.errorMessage {
+                                        ErrorMessage(message: error)
+                                    } else {
+                                        EmptyDataView(geo: geo)
+                                    }
+                                } else {
                                     ExtraActivityCardView(
                                         geo: geo,
                                         id: "",
                                         overViewModel: overViewModel,
                                         standByInstructorViewModel: standByInstructorViewModel
                                     )
-                                }else{
-                                    if !showSkeleton {
-                                        SkeletonCardExtraActivity()
-                                    }else if let error = standByInstructorViewModel.errorMessage {
-                                        ErrorMessage(message: error)
-                                    }else{
-                                        EmptyDataView(geo: geo)
-                                       
-                                    }
-                                }
-                            }
-                            .onAppear{
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5){
-                                    withAnimation(.easeInOut(duration: 0.3)){
-                                        showSkeleton = true
-                                    }
                                 }
                             }
                             .task {
