@@ -59,12 +59,12 @@ struct FormDownloadExcell: View {
             }
             .padding(20)
             .frame(maxWidth: .infinity)
-            .background(colorScheme == .dark ? Color.clear : Color.white)
             .overlay {
-                RoundedRectangle(cornerRadius: 20)
-                    .stroke(Color.gray.opacity(0.5), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
             }
-            .cornerRadius(20)
+            .background(colorScheme == .dark ? Color.clear : Color.white)
+            .cornerRadius(16)
             .shadow(radius: 0.4)
         }
         .sheet(isPresented: $viewModel.showShareSheet) {
