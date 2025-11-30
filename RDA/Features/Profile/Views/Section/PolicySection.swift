@@ -86,6 +86,7 @@ struct PolicySection: View {
         .environmentObject(LanguageManager.shared)
 }
 struct SkeletonPolicyView: View {
+    @Environment(\.colorScheme) var colorScheme
     var body: some View {
         HStack{
             SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
@@ -99,10 +100,12 @@ struct SkeletonPolicyView: View {
         .frame(height: 82)
         .background(Color.white)
         .overlay {
-            RoundedRectangle(cornerRadius: 15)
-                .stroke(Color.gray.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 15))
+        .background(colorScheme == .dark ? Color.clear : Color.white)
+        .cornerRadius(16)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 }
 

@@ -37,6 +37,7 @@ struct ProfileContent: View {
         .environmentObject(LanguageManager.shared)
 }
 struct ProfileContentSkeleton: View {
+    @Environment(\.colorScheme) var colorScheme
     var body: some View {
         VStack(spacing: 16){
             HStack{
@@ -59,10 +60,11 @@ struct ProfileContentSkeleton: View {
         .padding()
         .frame(maxHeight: 220)
         .background(.whi)
-        .cornerRadius(12)
         .overlay {
-            RoundedRectangle(cornerRadius: 15)
-                .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
         }
+        .background(colorScheme == .dark ? Color.clear : Color.white)
+        .cornerRadius(16)
     }
 }
