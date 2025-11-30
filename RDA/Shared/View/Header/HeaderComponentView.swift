@@ -86,35 +86,59 @@ struct HeaderComponentView: View {
                         await profileViewModel.loadAdminProfile()
                         profileViewModel.hasLoad = true
                     }
+                    // Always refresh notifications to get latest badge count
+                    if userRoles == .student {
+                        await studentNotification.fetchAll()
+                    } else if userRoles == .staff {
+                        await staffNotification.fetchAll()
+                    } else if userRoles == .admin {
+                        await adminNotification.fetchAll()
+                    }
                 }
             }
             Spacer()
             
-            ZStack(alignment: .topTrailing) {
-                NavigationLink(destination: {
-                    if userRoles == .student {
-                        StudentNotificationView()
-                    } else if userRoles == .staff {
-                        StaffNotificationView()
-                    } else {
-                        AdminNotificationView()
-                    }
-                }) {
-                    Image(colorScheme == .dark ? "notification_white" : "notification")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: geometry.size.width * 0.07,
-                               height: geometry.size.width * 0.07)
+            NavigationLink(destination: {
+                if userRoles == .student {
+                    StudentNotificationView()
+                        .onDisappear {
+                            // Refresh notifications when returning from notification screen
+                            Task {
+                                await studentNotification.fetchAll()
+                            }
+                        }
+                } else if userRoles == .staff {
+                    StaffNotificationView()
+                        .onDisappear {
+                            // Refresh notifications when returning from notification screen
+                            Task {
+                                await staffNotification.fetchAll()
+                            }
+                        }
+                } else {
+                    AdminNotificationView()
+                        .onDisappear {
+                            // Refresh notifications when returning from notification screen
+                            Task {
+                                await adminNotification.fetchAll()
+                            }
+                        }
                 }
-                if userRoles == .student  && studentNotification.initialUnreadAll > 0{
-                    BadgeTopHeaderNotification(value: studentNotification.initialUnreadAll)
-                }else if userRoles == .staff && staffNotification.initialUnreadAll > 0{
-                    BadgeTopHeaderNotification(value: staffNotification.initialUnreadAll)
-                }else{
-                    if adminNotification.initialUnreadAll > 0{
-                        BadgeTopHeaderNotification(value: adminNotification.initialUnreadAll)
+            }) {
+                Image(colorScheme == .dark ? "notification_white" : "notification")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: geometry.size.width * 0.07,
+                           height: geometry.size.width * 0.07)
+                    .overlay(alignment: .topTrailing) {
+                        if (userRoles == .student && studentNotification.totalBadgeCount > 0) ||
+                           (userRoles == .staff && staffNotification.totalBadgeCount > 0) ||
+                           (userRoles == .admin && adminNotification.totalBadgeCount > 0) {
+                            Circle()
+                                .fill(Color.red)
+                                .frame(width: 7, height: 7)
+                        }
                     }
-                }
             }
         }
         .padding(.horizontal)
@@ -130,16 +154,4 @@ enum UserRoles {
         HeaderComponentView(userRoles: .constant(.student), geometry: geometry)
     }
     .environmentObject(LanguageManager.shared)
-}
-struct BadgeTopHeaderNotification: View {
-    @State var value: Int
-    var body: some View {
-        Text("\(value > 9 ? "9+" : "\(value)")")
-            .font(.system(size: 10, weight: .bold))
-            .foregroundColor(.white)
-            .padding(value > 9 ? 4 : 5)
-            .background(Color.red)
-            .clipShape(Circle())
-            .offset(x: 8, y: -4)
-    }
 }
