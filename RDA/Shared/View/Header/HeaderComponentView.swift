@@ -119,13 +119,12 @@ struct HeaderComponentView: View {
                         .frame(width: geometry.size.width * 0.07,
                                height: geometry.size.width * 0.07)
                 }
-                
-                if studentNotification.initialUnreadAll > 0 {
-                    if userRoles == .student {
-                       BadgeTopHeaderNotification(value: studentNotification.initialUnreadAll)
-                    }else if userRoles == .staff{
-                        BadgeTopHeaderNotification(value: staffNotification.initialUnreadAll)
-                    }else{
+                if userRoles == .student  && studentNotification.initialUnreadAll > 0{
+                    BadgeTopHeaderNotification(value: studentNotification.initialUnreadAll)
+                }else if userRoles == .staff && staffNotification.initialUnreadAll > 0{
+                    BadgeTopHeaderNotification(value: staffNotification.initialUnreadAll)
+                }else{
+                    if adminNotification.initialUnreadAll > 0{
                         BadgeTopHeaderNotification(value: adminNotification.initialUnreadAll)
                     }
                 }
