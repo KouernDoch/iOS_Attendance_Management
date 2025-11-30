@@ -7,6 +7,7 @@ struct RDA: App {
     @ObservedObject private var auth = Authentication.shared
     @StateObject private var tracker = RealTimeSchoolTracker.shared
     @StateObject var center = CenterViewModel()
+    @StateObject var profileViewModel = ProfileAdminViewModel()
         var colorScheme: ColorScheme? {
             switch selectedAppearance {
             case .light:
