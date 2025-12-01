@@ -129,6 +129,10 @@ final class UserService: UserServiceProtocol {
         let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.checkPINStatus, method: .GET, type: PINCodeResponse.self, requiresAuth: true)
         return response
     }
+    func submitSpacial(message: String) async throws -> SpacialResponse{
+        let response = try await NetworkManager.shared.postData(to: "\(APIEndpoints.baseURL)/setting/specialAnnouncement?message=\(message)", requiresAuth: true, type: SpacialResponse.self)
+        return response
+    }
     
     func refreshFCMToken(){
         Messaging.messaging().deleteToken() { error in
