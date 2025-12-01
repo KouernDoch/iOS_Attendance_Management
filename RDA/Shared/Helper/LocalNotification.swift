@@ -1,9 +1,13 @@
 import Foundation
+import SwiftUICore
 import UserNotifications
 
 class LocalNotificationManager {
+    
     let weekdays = [2, 3, 4, 5, 6]
     static var shared = LocalNotificationManager()
+    
+    private init() {}
     
     func askPermission(completion: @escaping (Bool) -> Void) {
         UNUserNotificationCenter.current()
@@ -46,16 +50,51 @@ class LocalNotificationManager {
         print("🔕 All notifications cancelled!")
     }
     
+    // function to cancel check-in notifications when user already check in today 
+    func cancelCheckInNotifications() {
+        let identifiers = weekdays.map { "checkin-\($0)" }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identifiers)
+        print("Check-in notifications cancelled!")
+    }
+    
+    func cancelCheckOutNotifications() {
+        let identifiers = weekdays.map { "checkout-\($0)" }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identifiers)
+        print("Check-out notifications cancelled!")
+    }
+    
     func scheduleReminders() {
         cancelNotifications()
         if Authentication.shared.getRole() != "admin"{
-            sentReminderCheckinNotification()
-            sentReminderCheckoutNotification()
+            Task {
+                await sentReminderCheckinNotification()
+                await sentReminderCheckoutNotification()
+            }
         }
         print("📅 Reminders scheduled successfully!")
     }
     
-    private func sentReminderCheckinNotification() {
+    private func sentReminderCheckinNotification() async {
+        // Check attendance status before scheduling
+        let viewModel = await MainActor.run {
+            CheckinCheckoutViewModel()
+        }
+        
+        await viewModel.getAttendanceToday()
+        
+        // If user has already checked in (status is ON_TIME), don't schedule reminder
+        let hasCheckedIn = await MainActor.run {
+            guard let status = viewModel.checkinCheckoutResponse?.payload?.checkInStatus else {
+                return false
+            }
+            return status == "ON_TIME"
+        }
+        
+        if hasCheckedIn {
+            print("User already checked in today - skipping check-in reminder")
+            return
+        }
+        
         let content = UNMutableNotificationContent()
         content.title = "Good Morning ☀️"
         content.subtitle = "Ready for a productive day?"
@@ -78,12 +117,42 @@ class LocalNotificationManager {
             UNUserNotificationCenter.current().add(request) { error in
                 if let error = error {
                     print("Error scheduling check-in notification: \(error)")
+                } else {
+                    print("Check-in reminder scheduled for weekday \(weekday)")
                 }
             }
         }
     }
     
-    private func sentReminderCheckoutNotification() {
+    private func sentReminderCheckoutNotification() async {
+        // Check attendance status before scheduling
+        let viewModel = await MainActor.run {
+            CheckinCheckoutViewModel()
+        }
+        
+        await viewModel.getAttendanceToday()
+        
+        // Only schedule checkout reminder if user has checked in
+        let attendanceInfo = await MainActor.run {
+            (
+                checkInStatus: viewModel.checkinCheckoutResponse?.payload?.checkInStatus,
+                checkOutStatus: viewModel.checkinCheckoutResponse?.payload?.checkOutStatus
+            )
+        }
+        
+        guard let checkInStatus = attendanceInfo.checkInStatus,
+              checkInStatus == "ON_TIME" else {
+            print("⏭️ User hasn't checked in yet - skipping check-out reminder")
+            return
+        }
+        
+        // Check if user has already checked out
+        if let checkOutStatus = attendanceInfo.checkOutStatus,
+           !checkOutStatus.isEmpty {
+            print("User already checked out today - skipping check-out reminder")
+            return
+        }
+        
         let content = UNMutableNotificationContent()
         content.title = "Time to Check Out ⏰"
         content.subtitle = "You've done a great job today!"
@@ -102,10 +171,11 @@ class LocalNotificationManager {
                 content: content,
                 trigger: trigger
             )
-            
             UNUserNotificationCenter.current().add(request) { error in
                 if let error = error {
                     print("Error scheduling check-out notification: \(error)")
+                } else {
+                    print("Check-out reminder scheduled for weekday \(weekday)")
                 }
             }
         }
