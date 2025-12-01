@@ -291,11 +291,11 @@ struct AdminRequestView : View {
                                         }
                                         
                                         // Loading skeleton
-                                        if adminOTViewModel.isLoadingMore || adminOTViewModel.isLoadingMoreST {
-                                            ForEach(0..<2, id: \.self) { _ in
-                                                CustomOvertimeCardSkeleton()
-                                            }
-                                        }
+//                                        if adminOTViewModel.isLoadingMore || adminOTViewModel.isLoadingMoreST {
+//                                            ForEach(0..<2, id: \.self) { _ in
+//                                                CustomOvertimeCardSkeleton()
+//                                            }
+//                                        }
                                     }
                                 }
                                 .padding(.vertical)
