@@ -21,8 +21,7 @@ struct NotificationOvertimeDetail: View {
             ScrollView(showsIndicators: false) {
                     VStack(spacing: 20) {
                     if viewModel.isLoading {
-                        ProgressView()
-                            .padding()
+                        NotificationDetailSkeletonView(geometry: geometry)
                     } else {
                         switch role {
                         case .staff:
@@ -42,7 +41,21 @@ struct NotificationOvertimeDetail: View {
                                 .padding()
                             }
                         case .student:
-                            studentOvertimeView(geometry: geometry)
+                            // Show staff view if staff data exists (student viewing staff overtime), otherwise show student view
+                            if viewModel.staffOvertimeDetail != nil {
+                                staffOvertimeView(geometry: geometry)
+                            } else if viewModel.studentOvertimeDetail != nil {
+                                studentOvertimeView(geometry: geometry)
+                            } else if let error = viewModel.errorMessage {
+                                VStack {
+                                    Text("Error loading overtime")
+                                        .foregroundStyle(.error)
+                                    Text(error)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding()
+                            }
                         case .admin:
                             // Show staff view if staff data exists, otherwise show student view
                             if viewModel.staffOvertimeDetail != nil {
@@ -89,13 +102,10 @@ struct NotificationOvertimeDetail: View {
             }
             .task(id: "\(notificationRelateId)-\(role)") {
                 guard !notificationRelateId.isEmpty else { return }
-                switch role {
-                case .staff:
+                if role == .staff || role == .admin {
                     await viewModel.getStaffOvertimeNotificationDetail(notificationID: notificationRelateId)
-                case .student:
-                    await viewModel.getStudentOvertimeNotificationDetail(notificationID: notificationRelateId)
-                case .admin:
-                    await viewModel.getAdminOvertimeNotificationDetail(notificationID: notificationRelateId)
+                } else if role == .student {
+                    await viewModel.getStaffOvertimeNotificationDetail(notificationID: notificationRelateId)
                 }
             }
         }

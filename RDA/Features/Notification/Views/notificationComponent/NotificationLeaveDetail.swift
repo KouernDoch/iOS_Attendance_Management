@@ -19,8 +19,7 @@ struct NotificationLeaveDetail: View {
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     if viewModel.isLoading {
-                        ProgressView()
-                            .padding()
+                        NotificationDetailSkeletonView(geometry: geometry)
                     } else if let leaveDetail = viewModel.leaveDetail {
                         VStack(spacing: 18) {
                             CustomToolBarProfile(

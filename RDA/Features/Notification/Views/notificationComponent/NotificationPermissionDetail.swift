@@ -38,8 +38,11 @@ struct NotificationPermissionDetail: View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
-                    VStack(spacing: 18) {
-                        CustomToolBarProfile(
+                    if viewModel.isLoading {
+                        NotificationDetailSkeletonView(geometry: geometry)
+                    } else {
+                        VStack(spacing: 18) {
+                            CustomToolBarProfile(
                             geometry: geometry,
                             fullname: viewModel.permissionDetail?.appUser?.fullName ?? "",
                             studentClass: viewModel.permissionDetail?.appUser?.className ?? "PVH",
@@ -71,6 +74,7 @@ struct NotificationPermissionDetail: View {
                         Spacer()
                     }
                     .padding()
+                    }
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)
