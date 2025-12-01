@@ -88,7 +88,7 @@ struct CurrentUser: Codable, Hashable {
 struct CurrentUserUserInfo: Codable, Hashable {
     let role: String
     let imageURL: String
-    let university: String
+    let university: String?
 
     enum CodingKeys: String, CodingKey {
         case role
