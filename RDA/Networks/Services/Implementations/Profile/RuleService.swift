@@ -15,4 +15,12 @@ class RuleService: RuleProtocol{
         )
         return response
     }
+    func deleteRule(ruleId: String) async throws -> DeleteRuleResponse {
+        let response = try await NetworkManager.shared.deleteData(
+            to: APIEndpoints.deleteRule(ruleId: ruleId),
+            requiresAuth: true,
+            type: DeleteRuleResponse.self
+        )
+        return response
+    }
 }
