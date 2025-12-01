@@ -359,8 +359,15 @@ class PermissionViewModel : ObservableObject {
     }
         
     func isFormValid() -> Bool {
+
+        if category == "Leave Early" {
+            return !category.isEmpty &&
+                   isValidDate(selectedDate) &&
+                   isReasonValid(briefReason)
+        }
+
         let isValidShiftTime: Bool
-        
+
         if shiftType == .morning {
             isValidShiftTime = isValidTimeMorning(selectedCheckInTime)
         } else if shiftType == .afternoon {
@@ -368,7 +375,7 @@ class PermissionViewModel : ObservableObject {
         } else {
             isValidShiftTime = false
         }
-        
+
         return !category.isEmpty &&
                isValidDate(selectedDate) &&
                isValidShiftTime &&

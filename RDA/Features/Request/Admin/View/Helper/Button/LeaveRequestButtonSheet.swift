@@ -24,7 +24,7 @@ struct LeaveRequestButtonSheet: View {
     
     
     private func resetRole() {
-        //adminLeaveViewModelselectFilterRole = .student
+        adminLeaveViewModel.selectedRole = nil
         selectMenu = ""
         //adminLeaveViewModel.selectedShiftType = .defaultValue
     }
@@ -45,7 +45,7 @@ struct LeaveRequestButtonSheet: View {
     }
     
     private func resetAll() {
-        //adminLeaveViewModel.selectFilterRole = .student
+        adminLeaveViewModel.selectedRole = nil
         selectMenu = ""
         adminLeaveViewModel.selectedShiftType = .defaultValue
         adminLeaveViewModel.selectedStartDate = nil
