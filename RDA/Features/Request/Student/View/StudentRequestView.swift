@@ -112,7 +112,7 @@ struct StudentRequestView : View {
                                             }
                                             .onAppear {
                                                 if leaveViewModel.shouldLoadMore(currentItem: item) {
-                                                    leaveViewModel.loadMoreLeaveRequests(month: selectedFilterMonth)
+                                                    leaveViewModel.loadMoreLeaveRequests(month: selectedFilterMonth ?? "")
                                                 }
                                             }
                                         }
@@ -215,7 +215,7 @@ struct StudentRequestView : View {
                             .padding(.horizontal)
                         }
                         .refreshable {
-                            leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth)
+                            leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth ?? "")
                             permissionViewModel.getRequestPermission(month: selectedFilterMonth ?? "")
                             await overtimeViewModel.getMyOvertime(month: selectedFilterMonth ?? "")
                         }
@@ -248,7 +248,7 @@ struct StudentRequestView : View {
             .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
             .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
                 if newValue {
-                    leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth)
+                    leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth ?? "")
                     leaveViewModel.isPostSuccess = false
                 }
             }
@@ -279,10 +279,13 @@ struct StudentRequestView : View {
                     selectedFilterMonth = String(currentMonth)
                 }
                 if leaveViewModel.leaveRequestListResponse.isEmpty{
-                    leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth)
+                    leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth ?? "")
                 }
             }
             .onChange(of: tabname){
+                if tabname == "Leave"{
+                    leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth ?? "")
+                }
                 if tabname == "Permission"{
                     permissionViewModel.getRequestPermission(month: selectedFilterMonth ?? "")
                 }
