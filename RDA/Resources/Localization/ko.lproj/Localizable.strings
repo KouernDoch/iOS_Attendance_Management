@@ -1,6 +1,8 @@
 // App
 "version_label" = "버전: %@";
 "Error" = "오류";
+"set_special" = "스페셜 설정";
+"change_schedule" = "일정 변경";
 
 
 "home" = "홈";
@@ -289,7 +291,7 @@
 "switch_to_6_digits" = "6자리로 전환";
 "switch_to_4_digits" = "4자리로 전환";
 "enter_your_pin_to_swipe" = "스와이프하려면 PIN을 입력하세요";
-"confirm" = "작업 확인";
+"confirm_action" = "작업 확인";
 "are_you_sure_to_change_to" = "변경하시겠습니까";
 
 // file upload
@@ -344,4 +346,10 @@
 
 "are_you_sure_to_delete_overtime" = "초과 근무를 삭제하시겠습니까?";
 "this_will_delete_the_overtime_record" = "이 작업은 초과 근무 기록을 삭제합니다";
+
+"are_you_sure_to_delete_permission" = "허가를 삭제하시겠습니까?";
+"this_will_delete_the_permission_record" = "이 작업은 허가 기록을 삭제합니다";
+
+"are_you_sure_to_delete_leave_request" = "휴가 요청을 삭제하시겠습니까?";
+"this_will_delete_the_leave_request_record" = "이 작업은 휴가 요청 기록을 삭제합니다";
 

@@ -26,7 +26,7 @@ struct SettingSection: View {
             }
             if authViewModel.getUserRole() == .admin {
                 locationLink
-//                specialDay()
+                specialDay
             }
         } header: {
             sectionHeader
@@ -172,9 +172,9 @@ struct SettingSection: View {
             specialDayView()
         } label: {
             settingRow(
-                icon: "location.app",
-                name: "set_location",
-                description: "change_location"
+                icon: "scope",
+                name: "set_special",
+                description: "change_scheudle"
             )
         }
         .buttonStyle(CustomButtonStyle())
@@ -465,27 +465,55 @@ class NotificationToggleHandler: ObservableObject {
     }
 }
 struct specialDayView: View {
-    
+    @StateObject var spacialDayViewMode = SpacialDayViewMode()
+    @Environment(\.colorScheme) var colorScheme
     var body: some View {
-        VStack{
-            
+        VStack(spacing: 16){
+            HStack{
+                TextEditor(text: $spacialDayViewMode.message)
+            }
+            .padding()
+            .background(Color.whi)
+            .overlay {
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.gray.opacity(0.2), lineWidth: 2)
+            }
+            .background(colorScheme == .dark ? Color.clear : Color.white)
+            .cornerRadius(16)
+            PrimaryButton(title: "submit special day", action: {
+                Task{
+                    await spacialDayViewMode.sumitSpecial()
+                }
+            })
+            .opacity(spacialDayViewMode.isLoading ||  spacialDayViewMode.message.isEmpty ? 0.7 : 1)
+            .disabled(spacialDayViewMode.isLoading || spacialDayViewMode.message.isEmpty)
+            Spacer()
+        }
+        .padding([.horizontal, .top])
+        .onTapGesture{
+            self.hideKeyboard()
         }
     }
 }
 
-class spacialDayViewMode: ObservableObject{
+@MainActor
+class SpacialDayViewMode: ObservableObject{
     @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published var message = ""
     
-    
-//    do{
-//        errorMessage = nil
-//        isLoading = true
-//        
-//        let response = try await 
-//        
-//    }catch{
-//        isLoading = false
-//    }
-//    isLoading = false
+    func sumitSpecial() async{
+        do{
+            errorMessage = nil
+            isLoading = true
+            _ = try await UserService.shared.submitSpacial(message: message)
+            
+            NativeAlertManager.shared.showSuccess(title: "Success", message: "You have successfully to apply spacial to day for student and staff can checkin and checkout now.")
+        }catch{
+            isLoading = false
+            errorMessage = error.localizedDescription
+            NativeAlertManager.shared.showError(title: "Error", message: "You can't apply special day.")
+        }
+        isLoading = false
+    }
 }

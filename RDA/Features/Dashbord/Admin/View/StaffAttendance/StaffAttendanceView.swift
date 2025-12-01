@@ -42,7 +42,7 @@ struct StaffAttendanceView: View {
         }
         .padding(.horizontal, geo.size.width * 0.06)
         .foregroundColor(progressColor)
-        .offset(y: geo.size.width * 0.02)
+//        .offset(y: geo.size.width * 0.02)
         .frame(maxWidth: .infinity)
         .frame(height: geo.size.width * 0.46)
         .background(

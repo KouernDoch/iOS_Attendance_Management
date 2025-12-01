@@ -7,7 +7,12 @@ struct ListItem: View {
     var size: CGFloat = 22
     var body: some View {
         HStack(spacing: 16) {
-            if icon == "location.app"{
+            if icon == "scope"{
+                Image(systemName: "scope")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: size, height: size)
+            }else if icon == "location.app"{
                 Image(systemName: "location.app")
                     .resizable()
                     .scaledToFit()
