@@ -186,9 +186,9 @@ struct StaffHome: View {
                     await standByInstructorViewModel.fetchStandByInstructor()
                 }
                 
-                if showSuccessMessage {
-                    SuccessView(currentAction: currentAction, onDone: handleDone)
-                }
+//                if showSuccessMessage {
+//                    SuccessView(currentAction: currentAction, onDone: handleDone)
+//                }
             }
             .onChange(of: isUnlocked) { oldValue, newValue in
                 if newValue == true {
@@ -206,6 +206,15 @@ struct StaffHome: View {
                     }
                 }
             }
+            .onChange(of: isUnlocked){
+                if ((checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn) != nil) {
+                    currentAction = .checkOut
+                    isUnlocked = false
+                } else {
+                    currentAction = .checkIn
+                    isUnlocked = false
+                }
+            }
             .refreshable{
                 await standByInstructorViewModel.fetchStandByInstructor()
                 await staffStatisticViewModel.fetchStaffStatistic()
@@ -216,7 +225,7 @@ struct StaffHome: View {
 //            }
         }
         .overlay(alignment: .bottom){
-            if (isUnlock && !showSuccessMessage) {
+            if (isUnlock) {
                 if !isClose {
                     SwipeButtonView(
                         currentAction: currentAction,
@@ -232,10 +241,10 @@ struct StaffHome: View {
     private func performAction() {
             withAnimation(.spring()) {
                 swipeOffset = 250
-                if showSuccessMessage == false {
+//                if showSuccessMessage == false {
                     swipeOffset = 0
                     isClose = true
-                }
+//                }
             }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             withAnimation {

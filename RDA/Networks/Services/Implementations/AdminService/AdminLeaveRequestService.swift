@@ -14,112 +14,112 @@ class AdminLeaveRequestService {
     private let cancellables = Set<AnyCancellable>()
     let token = Authentication.shared.getAccessToken()
     
-    func getAllPermissionRequest(roleType: String?, startDate: String?, endDate: String?, classId: String?, shiftType: String?) -> AnyPublisher<AdminLeaveRequestResponse, Error> {
-       
-        guard var components = URLComponents(string: "\(baseURL)/admin/leave") else {
+//    func getAllPermissionRequest(roleType: String?, startDate: String?, endDate: String?, classId: String?, shiftType: String?) -> AnyPublisher<AdminLeaveRequestResponse, Error> {
+//       
+//        guard var components = URLComponents(string: "\(baseURL)/admin/leave") else {
+//                return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
+//            }
+//            
+//            
+//        components.queryItems = [
+//            roleType.map { URLQueryItem(name: "roleType", value: $0) },
+//            startDate.map { URLQueryItem(name: "startDate", value: $0) },
+//            endDate.map { URLQueryItem(name: "endDate", value: $0) },
+//            classId.map { URLQueryItem(name: "classId", value: $0) },
+//            shiftType.map { URLQueryItem(name: "shiftType", value: $0) }
+//        ].compactMap { $0 }.filter { !($0.value?.isEmpty ?? true) }
+//        
+//        guard let url = components.url else {
+//            return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
+//        }
+//
+//        var request = URLRequest(url: url)
+//        request.httpMethod = "GET"
+//        request.setValue("application/json", forHTTPHeaderField: "accept")
+//        request.setValue(
+//            "Bearer \(token ?? "")",
+//            forHTTPHeaderField: "Authorization"
+//        )
+//
+//        let decoder = JSONDecoder()
+//
+//        return URLSession.shared.dataTaskPublisher(for: request)
+//            .tryMap { result -> Data in
+//                guard let response = result.response as? HTTPURLResponse else {
+//                    throw URLError(.badServerResponse)
+//                }
+//
+//                print("📡 Response status code: \(response.statusCode)")
+//
+//                guard (200...299).contains(response.statusCode) else {
+//                    if let jsonString = String(data: result.data, encoding: .utf8) {
+//                        print("❌ Error response: \(jsonString)")
+//                    }
+//                    throw URLError(.badServerResponse)
+//                }
+//
+//                return result.data
+//            }
+//            .decode(type: AdminLeaveRequestResponse.self, decoder: decoder)
+//            .receive(on: DispatchQueue.main)
+//            .eraseToAnyPublisher()
+//    }
+    
+    
+    func getAllPermissionRequest(page: Int?, size: Int?,roleType: String?, startDate: String?, endDate: String?, classId: String?, shiftType: String?) -> AnyPublisher<AdminLeaveRequestResponse, Error> {
+    
+            guard var components = URLComponents(string: "\(baseURL)/admin/leave") else {
+                    return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
+                }
+    
+    
+            components.queryItems = [
+                    URLQueryItem(name: "page", value: "\(page ?? 0)"),
+                    URLQueryItem(name: "size", value: "\(size ?? 10)"),
+                    roleType.map { URLQueryItem(name: "roleType", value: $0) },
+                    startDate.map { URLQueryItem(name: "startDate", value: $0) },
+                    endDate.map { URLQueryItem(name: "endDate", value: $0) },
+                    classId.map { URLQueryItem(name: "classId", value: $0) },
+                    shiftType.map { URLQueryItem(name: "shiftType", value: $0) }
+                ].compactMap { $0 }.filter { !($0.value?.isEmpty ?? true) }
+    
+            guard let url = components.url else {
                 return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
             }
-            
-            
-        components.queryItems = [
-            roleType.map { URLQueryItem(name: "roleType", value: $0) },
-            startDate.map { URLQueryItem(name: "startDate", value: $0) },
-            endDate.map { URLQueryItem(name: "endDate", value: $0) },
-            classId.map { URLQueryItem(name: "classId", value: $0) },
-            shiftType.map { URLQueryItem(name: "shiftType", value: $0) }
-        ].compactMap { $0 }.filter { !($0.value?.isEmpty ?? true) }
-        
-        guard let url = components.url else {
-            return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
-        }
-
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.setValue("application/json", forHTTPHeaderField: "accept")
-        request.setValue(
-            "Bearer \(token ?? "")",
-            forHTTPHeaderField: "Authorization"
-        )
-
-        let decoder = JSONDecoder()
-
-        return URLSession.shared.dataTaskPublisher(for: request)
-            .tryMap { result -> Data in
-                guard let response = result.response as? HTTPURLResponse else {
-                    throw URLError(.badServerResponse)
-                }
-
-                print("📡 Response status code: \(response.statusCode)")
-
-                guard (200...299).contains(response.statusCode) else {
-                    if let jsonString = String(data: result.data, encoding: .utf8) {
-                        print("❌ Error response: \(jsonString)")
+    
+            var request = URLRequest(url: url)
+            request.httpMethod = "GET"
+            request.setValue("application/json", forHTTPHeaderField: "accept")
+            request.setValue(
+                "Bearer \(token ?? "")",
+                forHTTPHeaderField: "Authorization"
+            )
+    
+            let decoder = JSONDecoder()
+    
+            return URLSession.shared.dataTaskPublisher(for: request)
+                .tryMap { result -> Data in
+                    guard let response = result.response as? HTTPURLResponse else {
+                        throw URLError(.badServerResponse)
                     }
-                    throw URLError(.badServerResponse)
-                }
-
-                return result.data
-            }
-            .decode(type: AdminLeaveRequestResponse.self, decoder: decoder)
-            .receive(on: DispatchQueue.main)
-            .eraseToAnyPublisher()
-    }
     
+                    print("📡 Response status code: \(response.statusCode)")
     
-//    func getAllPermissionRequest(page: Int?, size: Int?,roleType: String?, startDate: String?, endDate: String?, classId: String?, shiftType: String?) -> AnyPublisher<AdminLeaveRequestResponse, Error> {
-    //
-    //        guard var components = URLComponents(string: "\(baseURL)/admin/leave/pagination") else {
-    //                return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
-    //            }
-    //
-    //
-    //        components.queryItems = [
-    //                URLQueryItem(name: "page", value: "\(page ?? 0)"),
-    //                URLQueryItem(name: "size", value: "\(size ?? 10)"),
-    //                roleType.map { URLQueryItem(name: "roleType", value: $0) },
-    //                startDate.map { URLQueryItem(name: "startDate", value: $0) },
-    //                endDate.map { URLQueryItem(name: "endDate", value: $0) },
-    //                classId.map { URLQueryItem(name: "classId", value: $0) },
-    //                shiftType.map { URLQueryItem(name: "shiftType", value: $0) }
-    //            ].compactMap { $0 }.filter { !($0.value?.isEmpty ?? true) }
-    //
-    //        guard let url = components.url else {
-    //            return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
-    //        }
-    //
-    //        var request = URLRequest(url: url)
-    //        request.httpMethod = "GET"
-    //        request.setValue("application/json", forHTTPHeaderField: "accept")
-    //        request.setValue(
-    //            "Bearer \(token ?? "")",
-    //            forHTTPHeaderField: "Authorization"
-    //        )
-    //
-    //        let decoder = JSONDecoder()
-    //
-    //        return URLSession.shared.dataTaskPublisher(for: request)
-    //            .tryMap { result -> Data in
-    //                guard let response = result.response as? HTTPURLResponse else {
-    //                    throw URLError(.badServerResponse)
-    //                }
-    //
-    //                print("📡 Response status code: \(response.statusCode)")
-    //
-    //                guard (200...299).contains(response.statusCode) else {
-    //                    if let jsonString = String(data: result.data, encoding: .utf8) {
-    //                        print("❌ Error response: \(jsonString)")
-    //                    }
-    //                    throw URLError(.badServerResponse)
-    //                }
-    //
+                    guard (200...299).contains(response.statusCode) else {
+                        if let jsonString = String(data: result.data, encoding: .utf8) {
+                            print("❌ Error response: \(jsonString)")
+                        }
+                        throw URLError(.badServerResponse)
+                    }
+    
    
-    //
-    //                return result.data
-    //            }
-    //            .decode(type: AdminLeaveRequestResponse.self, decoder: decoder)
-    //            .receive(on: DispatchQueue.main)
-    //            .eraseToAnyPublisher()
-    //    }
+    
+                    return result.data
+                }
+                .decode(type: AdminLeaveRequestResponse.self, decoder: decoder)
+                .receive(on: DispatchQueue.main)
+                .eraseToAnyPublisher()
+        }
     
     func getLeaveRequestByID(leaveID: String) -> AnyPublisher<AdminLeaveDetailResponse, Error>  {
         let url = URL(string: "\(APIEndpoints.baseURL)/leave/\(leaveID)")!

@@ -13,7 +13,7 @@ enum ShiftType: String, Codable, CaseIterable {
     case morning = "MORNING"
     case afternoon = "AFTERNOON"
     case fullday = "FULL_DAY"
-    case defaultValue
+    case defaultValue = ""
     
 }
 enum CategoryType : String, CaseIterable {
@@ -89,20 +89,23 @@ struct PermissionRequestView: View {
                     }
                     VStack{
                         TimePickerLabel(labelName: timeLabel, selectedCheckInTime: $permissionViewModel.selectedCheckInTime, isSelectedTime: $isSelectedTime, showTimePicker: $showTimePicker)
-                       
-                        if !permissionViewModel.isValidTime(permissionViewModel.selectedCheckInTime) {
-                                Text("Permission Must Be After Current time")
-                                    .foregroundColor(.red)
-                                    .font(.caption)
-                            } else if permissionViewModel.shiftType == .morning && !permissionViewModel.isValidTimeMorning(permissionViewModel.selectedCheckInTime) {
-                                Text("Morning Permission Must Be Before 10 AM")
-                                    .foregroundColor(.red)
-                                    .font(.caption)
-                            } else if permissionViewModel.shiftType == .afternoon && !permissionViewModel.isValidTimeAfterNoon(permissionViewModel.selectedCheckInTime) {
-                                Text("Afternoon Permission Must Be Between 1:30 PM PM and 3 PM")
-                                    .foregroundColor(.red)
-                                    .font(.caption)
-                            }
+                        if permissionViewModel.category == "Leave Early" {
+                            
+                        } else {
+                            if !permissionViewModel.isValidTime(permissionViewModel.selectedCheckInTime) {
+                                    Text("Permission Must Be After Current time")
+                                        .foregroundColor(.red)
+                                        .font(.caption)
+                                } else if permissionViewModel.shiftType == .morning && !permissionViewModel.isValidTimeMorning(permissionViewModel.selectedCheckInTime) {
+                                    Text("Morning Permission Must Be Before 10 AM")
+                                        .foregroundColor(.red)
+                                        .font(.caption)
+                                } else if permissionViewModel.shiftType == .afternoon && !permissionViewModel.isValidTimeAfterNoon(permissionViewModel.selectedCheckInTime) {
+                                    Text("Afternoon Permission Must Be Between 1:30 PM PM and 3 PM")
+                                        .foregroundColor(.red)
+                                        .font(.caption)
+                                }
+                        }
                         
                     }
                     .popover(isPresented: $showTimePicker, attachmentAnchor: .point(.top)) {
