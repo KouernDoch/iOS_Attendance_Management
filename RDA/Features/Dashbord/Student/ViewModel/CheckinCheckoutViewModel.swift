@@ -108,11 +108,12 @@ class CheckinCheckoutViewModel: ObservableObject{
                     isLoading = false
                     return
                 }
-                isLoading = true
+                isLoading = false
                 print(
                     "error getting attendance for today:\(String(describing: errorMessage))"
                 )
             }
+            isLoading = false
         }
         await loadTask?.value
     }
