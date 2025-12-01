@@ -37,6 +37,9 @@ class StudentNotificationViewModel: ObservableObject {
     @Published var readCountLeave: Int = 0
     @Published var readCountOvertime: Int = 0
     
+    
+    @Published var isReadEverything = true
+    
     func fetchAll() async {
         
         if !isLoading {
@@ -338,6 +341,11 @@ class StudentNotificationViewModel: ObservableObject {
     
     var badgeCountOvertime: Int {
         max(0, initialUnreadOvertime - readCountOvertime)
+    }
+    
+    // Total badge count across all tabs
+    var totalBadgeCount: Int {
+        badgeCountAll + badgeCountMyRequest + badgeCountPermission + badgeCountLeave + badgeCountOvertime
     }
     
     // update notification status

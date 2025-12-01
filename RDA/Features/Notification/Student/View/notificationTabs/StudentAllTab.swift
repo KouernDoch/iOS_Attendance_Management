@@ -18,7 +18,7 @@ struct StudentAllTab: View {
             VStack{
                 NotificationSkeletonView()
             }
-        }else {
+        } else {
             if notifications.isEmpty {
                 ScrollView {
                     VStack {
@@ -32,8 +32,8 @@ struct StudentAllTab: View {
                     await viewModel.fetchAll()
                 }
             } else {
-                ScrollView(.vertical, showsIndicators:  false){
-                    VStack{
+                ScrollView(.vertical, showsIndicators: false) {
+                    LazyVStack {
                         ForEach(
                             Array(notifications.enumerated()),
                             id: \.element.notificationID
@@ -55,33 +55,18 @@ struct StudentAllTab: View {
                                     isRead: notification.isRead
                                 )
                             }
-                        }
-                                
-                        // See More button
-                        if viewModel.hasMoreAll {
-                            Button {
-                                Task {
-                                    await viewModel.loadMoreAll()
-                                }
-                            } label: {
-                                HStack {
-                                    if viewModel.isLoadingMore {
-                                        ProgressView()
-                                            .progressViewStyle(
-                                                CircularProgressViewStyle()
-                                            )
-                                            .scaleEffect(0.8)
+                            .onAppear {
+                                if index == notifications.count - 1 &&
+                                   viewModel.hasMoreAll &&
+                                   !viewModel.isLoadingMore {
+                                    Task {
+                                        await viewModel.loadMoreAll()
                                     }
-                                    Text(
-                                        viewModel.isLoadingMore ? "Loading..." : "See More"
-                                    )
-                                    .font(.system(size: 16, weight: .medium))
-                                    .foregroundColor(.blue)
                                 }
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 16)
                             }
-                            .disabled(viewModel.isLoadingMore)
+                        }
+                        if viewModel.isLoadingMore {
+                            NotificationSkeletonLoadMoreView()
                         }
                     }
                 }
@@ -91,5 +76,4 @@ struct StudentAllTab: View {
             }
         }
     }
-            
 }

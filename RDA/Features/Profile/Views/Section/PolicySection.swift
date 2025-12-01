@@ -3,37 +3,38 @@ struct PolicySection: View {
     @EnvironmentObject var languageManager: LanguageManager
     @ObservedObject var policyViewModel: PolicyViewModel
     
+    @Environment(\.colorScheme) private var colorScheme
     @State var expandedPolicyId: String? = nil
-    @State var hint: String = "Select"
     
     var body: some View {
         Section {
             if policyViewModel.isLoading && policyViewModel.ruleItems.isEmpty {
-                // Show skeleton only on initial load
                 ForEach(0...4, id: \.self) { index in
                     SkeletonPolicyView()
                 }
             } else if !policyViewModel.ruleItems.isEmpty {
                 ForEach(policyViewModel.ruleItems, id: \.ruleID) { policy in
-                    if let ruleInfo = policy.ruleInfo,
-                       let icon = policy.ruleInfo?.icon,
-                       let policyTitle = ruleInfo.policyTitle,
-                       let policyDescription = ruleInfo.policyDescription,
-                       let policyItems = ruleInfo.policyItems {
+                    if let ruleInfo = policy.ruleInfo {
+                        let icon = ruleInfo.icon
+                        let policyTitle = ruleInfo.policyTitle ?? ""
+                        let policyDescription = ruleInfo.policyDescription ?? ""
+                        let policyItems = ruleInfo.policyItems ?? []
+                        
+                        let isExpandedBinding = Binding<Bool>(
+                            get: { expandedPolicyId == policy.ruleID },
+                            set: { isExpanded in
+                                if isExpanded {
+                                    expandedPolicyId = policy.ruleID
+                                } else {
+                                    expandedPolicyId = nil
+                                }
+                            }
+                        )
                         
                         DropDownMenu(
-                            isExpanded: Binding(
-                                get: { expandedPolicyId == policy.ruleID },
-                                set: { isExpanded in
-                                    if isExpanded {
-                                        expandedPolicyId = policy.ruleID
-                                    } else {
-                                        expandedPolicyId = nil
-                                    }
-                                }
-                            ),
+                            isExpanded: isExpandedBinding,
                             hint: policyTitle,
-                            icon: icon,
+                            icon: icon ?? "",
                             policyInfo: policyDescription,
                             content: {
                                 DropDownContent(policy: policyItems)
@@ -45,23 +46,19 @@ struct PolicySection: View {
                             }
                         }
                         .padding()
-                        .background(Color.whi)
                         .overlay {
-                            RoundedRectangle(cornerRadius: 15)
-                                .stroke(Color.gray.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
                         }
-                        .clipShape(RoundedRectangle(cornerRadius: 15))
+                        .background(colorScheme == .dark ? Color.clear : Color.white)
+                        .cornerRadius(16)
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
                     }
                 }
                 .animation(.easeInOut(duration: 0.3), value: policyViewModel.ruleItems.count)
-                                
-                
                 if policyViewModel.isLoading {
-                    HStack {
-                        Spacer()
-                        ProgressView()
-                            .padding()
-                        Spacer()
+                    ForEach(0...2, id: \.self) { index in
+                        SkeletonPolicyView()
                     }
                 }
             } else if let error = policyViewModel.errorMessage {
@@ -84,6 +81,7 @@ struct PolicySection: View {
         .environmentObject(LanguageManager.shared)
 }
 struct SkeletonPolicyView: View {
+    @Environment(\.colorScheme) var colorScheme
     var body: some View {
         HStack{
             SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
@@ -94,13 +92,15 @@ struct SkeletonPolicyView: View {
             }
         }
         .padding()
+        .background(Color.whi)
         .frame(height: 82)
-        .background(Color.white)
         .overlay {
-            RoundedRectangle(cornerRadius: 15)
-                .stroke(Color.gray.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 15))
+        .background(colorScheme == .dark ? Color.clear : Color.white)
+        .cornerRadius(16)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 }
 

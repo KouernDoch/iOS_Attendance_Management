@@ -43,20 +43,23 @@ struct AdminRequestView : View {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
-                    VStack(spacing: 35){
+                    VStack{
                         HeaderComponentView(userRoles: $userRoles, geometry: geo)
                         
                         ScrollView(.vertical, showsIndicators: false){
-                            VStack(spacing: 20) {
+                            VStack {
                                 HStack(spacing: 10){
                                     ForEach(tabNames, id: \.self){ item in
                                         CustomTab(selectedTab: $tabname, tabName: item)
                                     }
                                 }
                                 .padding(4)
-                                .background(Color("Background"))
+                                .background(colorScheme == .dark ? Color.black : Color.white)
                                 .cornerRadius(12)
-                                .shadow(radius: 3)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                                )
                                 .padding(.top, 8)
                                 HStack{
                                     Text(tabname)
@@ -73,7 +76,11 @@ struct AdminRequestView : View {
                                 }
                                 LazyVGrid(columns: columns, spacing: 16){
                                     if(tabname == "Leave"){
-                                        if (adminLeaveViewModel.adminLeaveRequestListResponse.isEmpty){
+                                        if adminLeaveViewModel.isLoading && adminLeaveViewModel.adminLeaveRequestListResponse.isEmpty {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                CustomAdminRequestCardSkeleton()
+                                            }
+                                        } else if (adminLeaveViewModel.adminLeaveRequestListResponse.isEmpty){
                                             EmptyCard()
                                                 .frame(height: geo.size.height)
                                                 .listRowSeparator(.hidden)
@@ -108,7 +115,11 @@ struct AdminRequestView : View {
                                     }
                                     
                                     if(tabname == "Permission"){
-                                        if (adminPermissionViewModel.adminPermissionListResponse.isEmpty){
+                                        if adminPermissionViewModel.isLoading && adminPermissionViewModel.adminPermissionListResponse.isEmpty {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                CustomAdminRequestCardSkeleton()
+                                            }
+                                        } else if (adminPermissionViewModel.adminPermissionListResponse.isEmpty){
                                             EmptyCard()
                                                 .frame(height: geo.size.height)
                                                 .listRowSeparator(.hidden)
@@ -208,8 +219,13 @@ struct AdminRequestView : View {
                                             $0.isApproved == false
                                         }
                                         
-                                        // Show empty state only if BOTH filtered lists are empty
-                                        if approvedOvertimes.isEmpty && unapprovedStaffOvertimes.isEmpty {
+                                        // Show skeleton when loading or when data hasn't been loaded yet (both lists empty and response is nil)
+                                        let hasNotLoadedData = adminOTViewModel.overtimeResponse == nil && approvedOvertimes.isEmpty && unapprovedStaffOvertimes.isEmpty
+                                        if (adminOTViewModel.isLoading || hasNotLoadedData) && approvedOvertimes.isEmpty && unapprovedStaffOvertimes.isEmpty {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                CustomOvertimeCardSkeleton()
+                                            }
+                                        } else if approvedOvertimes.isEmpty && unapprovedStaffOvertimes.isEmpty {
                                             EmptyCard()
                                                 .frame(height: geo.size.height)
                                                 .listRowSeparator(.hidden)
@@ -315,6 +331,11 @@ struct AdminRequestView : View {
                                 }
                             }
                         }
+                    }
+                }
+                .onTapGesture {
+                    withAnimation(.bouncy){
+                        isPopup = false
                     }
                 }
             }

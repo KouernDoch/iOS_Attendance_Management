@@ -228,14 +228,12 @@ struct CustomOvertimeCardSkeleton: View {
     
     var body: some View {
         HStack(spacing: 20) {
-            // Status Color Bar Skeleton
             Rectangle()
-                .fill(Color.gray.opacity(0.3))
+                .fill(Color.whi)
                 .frame(width: 3.5, height: 100)
                 .cornerRadius(15)
             
             HStack(spacing: 30) {
-                // First Column - Instructor Info
                 VStack(alignment: .leading, spacing: 10) {
                     // "Stand By Instructor" label
                     Rectangle()

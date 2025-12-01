@@ -72,7 +72,7 @@ struct PermissionDetailRequestView : View {
                             geometry: geometry,
                             fullname: permissionViewModel.permissionDetail?.appUser?.fullName ?? "",
                             studentClass: permissionViewModel.permissionDetail?.appUser?.className ?? "PVH",
-                            status: permissionViewModel.permissionDetail?.status ?? .pending, imageUrl: permissionViewModel.permissionDetail?.appUser?.userInfo.imageURL ?? "")
+                            status: permissionViewModel.permissionDetail?.status ?? .pending, imageUrl: permissionViewModel.permissionDetail?.appUser?.userInfo.imageURL ?? "https://i.pinimg.com/736x/75/29/93/7529939a5645116bfbd9044ed049ff37.jpg")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Request Information"))
@@ -208,17 +208,14 @@ struct PermissionDetailRequestView : View {
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)
-                .toolbarBackground(.clear, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
-                    
                     ToolbarItem(placement: .navigationBarLeading) {
                         Button(action: {
                             dismiss()
                         }) {
                             Image(systemName: "chevron.backward")
                                 .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(.black)
+                                .foregroundStyle(Color.primary)
                                 .padding(8)
                                 .background(Color.clear)
                         }
@@ -227,7 +224,6 @@ struct PermissionDetailRequestView : View {
                     ToolbarItem(placement: .principal) {
                         Text("Permission Detail")
                             .font(.headline)
-                            .foregroundStyle(.black)
                     }
                     if(!isNotification){
                         if(status == .pending){

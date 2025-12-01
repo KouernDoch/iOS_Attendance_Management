@@ -2,8 +2,6 @@ import Foundation
 import SwiftUI
 
 struct HeaderComponentView: View {
-    @StateObject private var networkMonitor = NetworkMonitor.shared
-    @State private var showNoInternetSheet = false
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     
@@ -16,6 +14,15 @@ struct HeaderComponentView: View {
     @State var showProfile: Bool = false
     
     @State var hasLoad = false
+    
+    // ViewModels for notifications - only the current user role's ViewModel will fetch data
+    @StateObject private var studentNotification = StudentNotificationViewModel()
+    @StateObject private var staffNotification = StaffNotificationViewModel()
+    @StateObject private var adminNotification = AdminNotificationViewModel()
+    
+    // State for navigation to notification screen
+    @State private var showNotificationView = false
+    
     var body: some View {
         HStack {
             HStack {
@@ -80,46 +87,73 @@ struct HeaderComponentView: View {
             })
             .onAppear{
                 Task{
-                    if !networkMonitor.isConnected {
-                                showNoInternetSheet = true
-                                return
-                            }
                     if  !profileViewModel.hasLoad{
                         await profileViewModel.loadAdminProfile()
                         profileViewModel.hasLoad = true
                     }
+                    // Always refresh notifications to get latest badge count
+                    if userRoles == .student {
+                        await studentNotification.fetchAll()
+                    } else if userRoles == .staff {
+                        await staffNotification.fetchAll()
+                    } else if userRoles == .admin {
+                        await adminNotification.fetchAll()
+                    }
                 }
             }
-            .sheet(isPresented: $showNoInternetSheet) {
-                NoInternetSheetView(
-                    networkMonitor: networkMonitor,
-                    isPresented: $showNoInternetSheet
-                )
-            }
-            
             Spacer()
             
-            NavigationLink(destination:{
-                if userRoles == .student {
-                    StudentNotificationView()
-                } else if userRoles == .staff {
-                    StaffNotificationView()
-                } else {
-                    AdminNotificationView()
-                }
-            }){
+            Button(action: {
+                showNotificationView = true
+            }) {
                 Image(colorScheme == .dark ? "notification_white" : "notification")
                     .resizable()
                     .scaledToFit()
                     .frame(width: geometry.size.width * 0.07,
                            height: geometry.size.width * 0.07)
-//                    .overlay(alignment: .topTrailing) {
-//                        if true {
-//                            Circle()
-//                                .fill(Color.red)
-//                                .frame(width: 12, height: 12)
-//                        }
-//                }
+                    .overlay(alignment: .topTrailing) {
+                        let badgeCount: Int = {
+                            switch userRoles {
+                            case .student: return studentNotification.totalBadgeCount
+                            case .staff: return staffNotification.totalBadgeCount
+                            case .admin: return adminNotification.totalBadgeCount
+                            }
+                        }()
+                        if badgeCount > 0 {
+                            Circle()
+                                .fill(Color.red)
+                                .frame(width: 7, height: 7)
+                        }
+                    }
+            }
+            .navigationDestination(isPresented: $showNotificationView) {
+                Group {
+                    if userRoles == .student {
+                        StudentNotificationView(notifications: studentNotification)
+                            .onDisappear {
+                                // Refresh notifications when returning from notification screen
+                                Task {
+                                    await studentNotification.fetchAll()
+                                }
+                            }
+                    } else if userRoles == .staff {
+                        StaffNotificationView(notifications: staffNotification)
+                            .onDisappear {
+                                // Refresh notifications when returning from notification screen
+                                Task {
+                                    await staffNotification.fetchAll()
+                                }
+                            }
+                    } else {
+                        AdminNotificationView(notifications: adminNotification)
+                            .onDisappear {
+                                // Refresh notifications when returning from notification screen
+                                Task {
+                                    await adminNotification.fetchAll()
+                                }
+                            }
+                    }
+                }
             }
         }
         .padding(.horizontal)

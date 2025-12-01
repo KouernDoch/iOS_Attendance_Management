@@ -65,7 +65,7 @@ struct LeaveDetailRequestView: View {
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     VStack(spacing: 18) {
-                        CustomToolBarProfile(geometry: geometry, fullname: leaveViewModel.leaveRequestDetailResponse?.appUser?.fullName ?? "", studentClass: leaveViewModel.leaveRequestDetailResponse?.appUser?.className ?? "PVH", status: leaveViewModel.leaveRequestDetailResponse?.statusType ?? .pending, imageUrl: leaveViewModel.leaveRequestDetailResponse?.appUser?.userInfo.imageURL ?? "")
+                        CustomToolBarProfile(geometry: geometry, fullname: leaveViewModel.leaveRequestDetailResponse?.appUser?.fullName ?? "", studentClass: leaveViewModel.leaveRequestDetailResponse?.appUser?.className ?? "PVH", status: leaveViewModel.leaveRequestDetailResponse?.statusType ?? .pending, imageUrl: leaveViewModel.leaveRequestDetailResponse?.appUser?.userInfo.imageURL ?? "https://i.pinimg.com/736x/75/29/93/7529939a5645116bfbd9044ed049ff37.jpg")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Request Information"))
@@ -181,8 +181,6 @@ struct LeaveDetailRequestView: View {
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)
-                .toolbarBackground(.clear, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .navigationBarLeading) {
                         Button(action: {
@@ -190,7 +188,7 @@ struct LeaveDetailRequestView: View {
                         }) {
                             Image(systemName: "chevron.backward")
                                 .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(.black)
+                                .foregroundStyle(Color.primary)
                                 .padding(8)
                                 .background(Color.clear)
                         }
@@ -199,7 +197,6 @@ struct LeaveDetailRequestView: View {
                     ToolbarItem(placement: .principal) {
                         Text("Leave Detail")
                             .font(.headline)
-                            .foregroundStyle(.black)
                     }
                     if(!isNotification){
                         if(status == .pending){

@@ -13,19 +13,13 @@ struct FormDownloadExcell: View {
         ScrollView {
             VStack(spacing: 20) {
                 roleSelectionSection
-                
                 HStack(spacing: 16) {
                     monthPickerSection
-                    
-                    // Only show class dropdown if STUDENT is selected
                     if selectedRole == "STUDENT" {
                         classDropdown
                     }
                 }
-                
                 statusDropdown
-                
-                // Error message
                 if let errorMessage = viewModel.errorMessage {
                     HStack {
                         Image(systemName: "exclamationmark.triangle.fill")
@@ -39,8 +33,6 @@ struct FormDownloadExcell: View {
                     .background(Color.red.opacity(0.1))
                     .cornerRadius(8)
                 }
-                
-                // Success message
                 if let successMessage = viewModel.successMessage {
                     HStack {
                         Image(systemName: "checkmark.circle.fill")
@@ -59,13 +51,12 @@ struct FormDownloadExcell: View {
             }
             .padding(20)
             .frame(maxWidth: .infinity)
-            .background(colorScheme == .dark ? Color.clear : Color.white)
             .overlay {
-                RoundedRectangle(cornerRadius: 20)
-                    .stroke(Color.gray.opacity(0.5), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
             }
-            .cornerRadius(20)
-            .shadow(radius: 0.4)
+            .background(colorScheme == .dark ? Color.clear : Color.white)
+            .cornerRadius(16)
         }
         .sheet(isPresented: $viewModel.showShareSheet) {
             if let fileURL = viewModel.fileURL {
@@ -73,7 +64,6 @@ struct FormDownloadExcell: View {
             }
         }
         .task {
-            // Fetch classes when view appears
             await viewModel.fetchClasses()
         }
         .onChange(of: selectedRole) { oldValue, newValue in
@@ -192,8 +182,6 @@ struct FormDownloadExcell: View {
         VStack {
             Button(action: {
                 viewModel.clearMessages()
-                
-                // Determine status parameter
                 let statusParam = selectedStatus == .all ? nil : selectedStatus.rawValue
                 
                 Task {

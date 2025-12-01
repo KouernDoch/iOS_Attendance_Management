@@ -9,6 +9,7 @@ struct CustomTabBar: View {
     @StateObject var checkinCheckoutViewModel = CheckinCheckoutViewModel()
     let role: UserRoles
     let onFaceIDTap: () -> Void
+    @State var progress: CGFloat = 0.1
     
     private let tabs = [
         TabItem(id: 0, icon: "house", titleKey: "home"),
@@ -101,10 +102,25 @@ struct CustomTabBar: View {
                                     weight: .medium
                                 ))
                                 .foregroundColor(.white)
+                            if center.isLoading {
+                                CircularProgressView(progress: progress)
+                                    .frame(
+                                        width: responsiveIconSize(geometry) + 40,
+                                        height: responsiveIconSize(geometry) + 40
+                                    )
+                                    .onAppear {
+                                        startProgressAnimation()
+                                    }
+                                    .onDisappear {
+                                        progress = 0
+                                    }
+                            }
                         }
                         .offset(y: geometry.size.width * -0.024)
+                        .animation(.linear, value: progress)
                     }
                 }
+                    .disabled(center.isLoading)
                 .buttonStyle(CustomButtonStyle())
                 .frame(maxWidth: .infinity)
                 .scaleEffect(selectedTab == tab.id ? 1.1 : 1.0)
@@ -112,6 +128,7 @@ struct CustomTabBar: View {
                 .accessibilityLabel("Face ID Authentication")
                 .accessibilityHint("Tap to perform Face ID authentication")
             )
+            
         } else {
             return AnyView(
                 Button(action: {
@@ -143,6 +160,13 @@ struct CustomTabBar: View {
             )
         }
     }
+    private func startProgressAnimation() {
+        progress = 0
+
+        withAnimation(.linear(duration: 1.2)) {
+            progress = 1.0
+        }
+    }
 }
 
 struct TabItem {
@@ -162,3 +186,25 @@ struct TabItem {
     ContentView()
         .environmentObject(LanguageManager.shared)
 }
+
+struct CircularProgressView: View {
+  let progress: CGFloat
+
+  var body: some View {
+    ZStack {
+      Circle()
+        .stroke(lineWidth: 15)
+        .opacity(0.1)
+        .foregroundColor(.blue)
+
+      // Foreground or the actual progress bar
+      Circle()
+        .trim(from: 0.0, to: min(progress, 1.0))
+        .stroke(style: StrokeStyle(lineWidth: 15, lineCap: .round, lineJoin: .round))
+        .foregroundColor(.blue)
+        .rotationEffect(Angle(degrees: 270.0))
+        .animation(.linear, value: progress)
+    }
+  }
+}
+

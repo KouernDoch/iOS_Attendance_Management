@@ -60,12 +60,12 @@ struct StaffRequestView : View {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
-                    VStack(spacing: 35){
+                    VStack{
                         VStack{
                             HeaderComponentView(userRoles: $userRoles, geometry: geo)
                         }
                         ScrollView(.vertical, showsIndicators: false){
-                            VStack(spacing: 20) {
+                            VStack {
                                 VStack {
                                     DateSelect { selectedMonth in
                                         selectedFilterMonth = selectedMonth
@@ -77,20 +77,26 @@ struct StaffRequestView : View {
                                         }
                                     }
                                 }
-                                .padding(.top, 8)
                                 HStack(spacing: 10){
                                     ForEach(tabNames.indices, id: \.self) { index in
                                         CustomTab(selectedTab: $tabname, tabName: tabNames[index])
                                     }
                                 }
                                 .padding(4)
-                                .background(Color("Background"))
+                                .background(colorScheme == .dark ? Color.black : Color.white)
                                 .cornerRadius(12)
-                                .shadow(radius: 3)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                                )
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
                                     if tabname == "Leave" {
-                                        if(leaveViewModel.leaveRequestListResponse.isEmpty){
+                                        if leaveViewModel.isLoading && leaveViewModel.leaveRequestListResponse.isEmpty {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
+                                        } else if(leaveViewModel.leaveRequestListResponse.isEmpty){
                                             EmptyCard()
                                                 .frame(height: geo.size.height)
                                                 .listRowSeparator(.hidden)
@@ -158,9 +164,10 @@ struct StaffRequestView : View {
 
 
                                     if tabname == "Overtime" {
-                                        if staffOvertimeViewModel.isLoading && staffOvertimeViewModel.staffOvertimeList.isEmpty {
-                                            ProgressView()
-                                                .padding()
+                                        if (staffOvertimeViewModel.isLoading || staffOvertimeViewModel.pagination == nil) && staffOvertimeViewModel.staffOvertimeList.isEmpty {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
                                         } else if staffOvertimeViewModel.staffOvertimeList.isEmpty {
                                             EmptyCard()
                                                 .frame(height: geo.size.height)
@@ -237,6 +244,11 @@ struct StaffRequestView : View {
                             )
                             .offset(y: 35)
                         }
+                    }
+                }
+                .onTapGesture {
+                    withAnimation(.bouncy){
+                        isPopup = false
                     }
                 }
             }

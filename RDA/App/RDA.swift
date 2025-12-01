@@ -7,16 +7,17 @@ struct RDA: App {
     @ObservedObject private var auth = Authentication.shared
     @StateObject private var tracker = RealTimeSchoolTracker.shared
     @StateObject var center = CenterViewModel()
-        var colorScheme: ColorScheme? {
-            switch selectedAppearance {
-            case .light:
-                return .light
-            case .dark:
-                return .dark
-            case .system:
-                return nil
-            }
+    @StateObject var profileViewModel = ProfileAdminViewModel()
+    var colorScheme: ColorScheme? {
+        switch selectedAppearance {
+        case .light:
+            return .light
+        case .dark:
+            return .dark
+        case .system:
+            return nil
         }
+    }
     @State private var isSplash: Bool = true
     @StateObject var alert = NativeAlertManager.shared
     

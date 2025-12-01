@@ -3,8 +3,8 @@ import SwiftUI
 struct StudentNotificationView: View {
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.dismiss) var dismiss
+    @ObservedObject var notifications: StudentNotificationViewModel
     @State private var selectedTab: NotificationTabStudent = .all
-    @StateObject private var notifications = StudentNotificationViewModel()
     
     @State var allNoticBadge: Int?
     @State var myReqNoticBadge: Int?
@@ -17,6 +17,10 @@ struct StudentNotificationView: View {
     
     // ViewModels for detail views
     @StateObject private var leaveViewModel = LeaveRequestViewModel()
+    
+    init(notifications: StudentNotificationViewModel) {
+        self.notifications = notifications
+    }
     
     var body: some View {
         ZStack{
@@ -102,34 +106,10 @@ struct StudentNotificationView: View {
             }
         }
         .onAppear {
-            // Only fetch if data hasn't been loaded yet
-            if notifications.all.isEmpty && !notifications.isLoading {
-                notifications.isLoading = true
-                Task {
-                    await notifications.fetchAll()
-                    // cal number of notic
-                    await MainActor.run {
-                        updateAllBadgeCounts()
-                    }
-                }
-            } else {
-                // Data already exists, just update badge counts
-                updateAllBadgeCounts()
-            }
-        }
-        .onChange(of: notifications.readCountAll) {
+            // Data should already be loaded from header, just update badge counts
             updateAllBadgeCounts()
         }
-        .onChange(of: notifications.readCountMyRequest) {
-            updateAllBadgeCounts()
-        }
-        .onChange(of: notifications.readCountPermission) {
-            updateAllBadgeCounts()
-        }
-        .onChange(of: notifications.readCountLeave) {
-            updateAllBadgeCounts()
-        }
-        .onChange(of: notifications.readCountOvertime) {
+        .onChange(of: badgeCountKey) { oldValue, newValue in
             updateAllBadgeCounts()
         }
         .navigationDestination(item: $selectedNotification) { notification in
@@ -153,6 +133,18 @@ struct StudentNotificationView: View {
                 EmptyView()
             }
         }
+        .edgesIgnoringSafeArea(.bottom)
+    }
+    
+    // Computed property to watch all read counts at once for better performance
+    private var badgeCountKey: BadgeCountKey {
+        BadgeCountKey(
+            all: notifications.readCountAll,
+            myRequest: notifications.readCountMyRequest,
+            permission: notifications.readCountPermission,
+            leave: notifications.readCountLeave,
+            overtime: notifications.readCountOvertime
+        )
     }
     
     private func updateAllBadgeCounts() {
@@ -163,4 +155,13 @@ struct StudentNotificationView: View {
         leaveNoticBadge = notifications.badgeCountLeave
         overtimeNoticBadge = notifications.badgeCountOvertime
     }
+}
+
+// Helper struct for watching badge count changes
+private struct BadgeCountKey: Equatable {
+    let all: Int
+    let myRequest: Int
+    let permission: Int
+    let leave: Int
+    let overtime: Int
 }

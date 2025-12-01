@@ -48,16 +48,12 @@ struct ChangePassword: View {
                             )
                         }
                         .padding(12)
-                        .background(
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(colorScheme == .dark ? .black : .white)
-                                .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 6)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                        )
-
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
+                        }
+                        .background(colorScheme == .dark ? Color.clear : Color.white)
+                        .cornerRadius(16)
                         PrimaryButton(
                             title: viewModel.isLoading
                             ? languageManager.localizedString(forKey: "loading...")
