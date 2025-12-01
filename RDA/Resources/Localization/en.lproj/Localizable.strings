@@ -68,6 +68,7 @@
 "pending" = "Pending";
 "duration" = "Duration";
 "complet_overtime" = "Complet Overtime";
+"start_time" = "Start Time";
 
 // Attendance screen
 "list_attendance" = "List Attendance";

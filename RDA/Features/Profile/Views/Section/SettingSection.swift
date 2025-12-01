@@ -26,6 +26,7 @@ struct SettingSection: View {
             }
             if authViewModel.getUserRole() == .admin {
                 locationLink
+                specialDay
             }
         } header: {
             sectionHeader
@@ -161,6 +162,19 @@ struct SettingSection: View {
                 icon: colorScheme == .dark ? "keyPinCode" : "keyPinCodeBlack",
                 name: "set_new_pin",
                 description: "you_can_set_new_pin"
+            )
+        }
+        .buttonStyle(CustomButtonStyle())
+    }
+    
+    private var specialDay : some View {
+        NavigationLink {
+            specialDayView()
+        } label: {
+            settingRow(
+                icon: "location.app",
+                name: "set_location",
+                description: "change_location"
             )
         }
         .buttonStyle(CustomButtonStyle())
@@ -448,5 +462,39 @@ class NotificationToggleHandler: ObservableObject {
             self.onCancel()
             completion?(true)
         }
+    }
+}
+struct specialDayView: View {
+    @StateObject var spacialDayViewMode = SpacialDayViewMode()
+    var body: some View {
+        VStack{
+            TextField("message", text: $spacialDayViewMode.message)
+            PrimaryButton(title: "submit special day", action: {
+                Task{
+                    await spacialDayViewMode.sumitSpecial()
+                }
+            })
+        }
+    }
+}
+
+class SpacialDayViewMode: ObservableObject{
+    @Published var isLoading = false
+    @Published var errorMessage: String?
+    @Published var message = ""
+    
+    func sumitSpecial() async{
+        do{
+            errorMessage = nil
+            isLoading = true
+            _ = try await UserService.shared.submitSpacial(message: message)
+            
+            NativeAlertManager.shared.showSuccess(title: "Success", message: "You have successfully to apply spacial to day for student and staff can checkin and checkout now.")
+        }catch{
+            isLoading = false
+            errorMessage = error.localizedDescription
+            NativeAlertManager.shared.showError(title: "Error", message: "You can't apply special day.")
+        }
+        isLoading = false
     }
 }

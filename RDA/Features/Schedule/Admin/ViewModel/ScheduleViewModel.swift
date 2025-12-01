@@ -392,6 +392,7 @@ class ScheduleViewModel: ObservableObject {
                                         isWeekday: weekdayType == .Weekday,
                                         status: status.rawValue,
                                         isApproved: status == .Approved,
+                                        isCompleted: false,
                                         totalStudentOvertimes: 0,
                                         studentsWithOvertime: [],
                                         createdAt: dateString,

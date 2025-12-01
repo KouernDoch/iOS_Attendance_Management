@@ -33,8 +33,11 @@ struct PermissionDetailView : View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
-                    VStack(spacing: 18) {
-                        CustomToolBarProfile(geometry: geometry, fullname: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.fullName ?? "", studentClass: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.className ?? "PVH", status: adminPermissionViewModel.adminPermissionDetailResponse?.status ?? .pending, imageUrl: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.userInfo.imageURL ?? "")
+                    if adminPermissionViewModel.isLoading {
+                        NotificationDetailSkeletonView(geometry: geometry)
+                    } else {
+                        VStack(spacing: 18) {
+                            CustomToolBarProfile(geometry: geometry, fullname: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.fullName ?? "", studentClass: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.className ?? "PVH", status: adminPermissionViewModel.adminPermissionDetailResponse?.status ?? .pending, imageUrl: adminPermissionViewModel.adminPermissionDetailResponse?.appUser.userInfo.imageURL ?? "https://i.pinimg.com/736x/75/29/93/7529939a5645116bfbd9044ed049ff37.jpg")
                         Divider()
                             .background(colorScheme == .light ? Color.gray : Color.white.opacity(0.4))
                             .frame(height: 1)
@@ -97,6 +100,7 @@ struct PermissionDetailView : View {
                         Spacer()
                     }
                     .padding()
+                    }
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)

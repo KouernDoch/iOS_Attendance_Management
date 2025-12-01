@@ -105,13 +105,23 @@ struct AdminRequestView : View {
                                                     isChangeStatus: $isChangeStatus
                                                 )
                                             }
+                                            .onAppear{
+                                                if adminLeaveViewModel.shouldLoadMoreRequestLeave(currentItem: item){
+                                                    adminLeaveViewModel.loadMoreRequestLeave(
+                                                        roleType: (adminLeaveViewModel.selectedRole?.rawValue.uppercased() ?? ""),
+                                                        startDate: adminLeaveViewModel.selectedStartDate?.toRequestDateStringFormat(),
+                                                        endDate: adminLeaveViewModel.selectedEndDate?.toRequestDateStringFormat(),
+                                                        classId: nil ,
+                                                        shiftType: adminLeaveViewModel.selectedShiftType?.rawValue.uppercased()
+                                                    )
+                                                }
+                                            }
                                         }
-                                        //if leaveViewModel.isLoadingMore {
-//                                            ForEach(0..<2, id: \.self) { _ in
-//                                                CustomAdminRequestCardSkeleton()
-//                                            }
-
-                                        //}
+                                        if adminLeaveViewModel.isLoadingMore {
+                                            ForEach(0..<2, id: \.self) { _ in
+                                                CustomAdminRequestCardSkeleton()
+                                            }
+                                        }
                                     }
                                     
                                     if(tabname == "Permission"){
@@ -129,97 +139,36 @@ struct AdminRequestView : View {
                                             NavigationLink(
                                                 destination: PermissionDetailView(role: UserRoles.admin, permissionId: item.permissionID, adminPermissionViewModel: adminPermissionViewModel)
                                             ){
-                                                CustomAdminRequestCard( name: item.appUser.fullName, title: item.categoryType.toReadableTitle(), decs: item.reason, imageProfile: item.appUser.userInfo.imageURL ?? "", time: item.requestTime.toAMPM(), date: item.requestDate, role: item.appUser.userInfo.role, status: .constant(item.status), permissionID: item.permissionID , adminPermissionViewModel: adminPermissionViewModel,
+                                                CustomAdminRequestCard( name: item.appUser.fullName, title: item.categoryType?.toReadableTitle() ?? "", decs: item.reason ?? "", imageProfile: item.appUser.userInfo.imageURL ?? "", time: item.requestTime.toAMPM(), date: item.requestDate, role: item.appUser.userInfo.role, status: .constant(item.status), permissionID: item.permissionID , adminPermissionViewModel: adminPermissionViewModel,
                                                 isChangeStatus: $isChangeStatus)
                                             }
+                                            
+                                            .onAppear{
+                                                if adminPermissionViewModel.shouldLoadMorePermission(currentItem: item){
+                                                    adminPermissionViewModel.loadMorePermissionRequest(roleType: (adminPermissionViewModel.selectedRole?.rawValue.uppercased() ?? ""), requestDate: adminPermissionViewModel.selectedStartDate?.toYMD() ?? "", statusType: adminPermissionViewModel.selectedStatusType?.rawValue ?? "" , categoryType: adminPermissionViewModel.selectedCategoryType)
+                                                }
+                                            }
                                         }
-                                        
-//                                        ForEach(0..<2, id: \.self) { _ in
-//                                            CustomAdminRequestCardSkeleton()
-//                                        }
+                                        if adminPermissionViewModel.isLoadingMore{
+                                            ForEach(0..<2, id: \.self) { _ in
+                                                CustomAdminRequestCardSkeleton()
+                                            }
+                                            
+                                        }
                                         
                                     }
-                                        
+           
                                     
-//                                    if(tabname == "Overtime"){
-//                                        if (adminOTViewModel.overtimeResponseList.isEmpty && adminOTViewModel.overtimeStaffResponseList.isEmpty){
-//                                            EmptyCard()
-//                                                .frame(height: geo.size.height)
-//                                                .listRowSeparator(.hidden)
-//                                                .listRowBackground(Color.clear)
-//                                        }
-//                                        
-//                                        ForEach(adminOTViewModel.overtimeResponseList, id:\.standbyInstructorID){ item in
-//                                            if (item.totalStudentOvertimes >=  4 && item.isApproved == true){
-//                                                NavigationLink(
-//                                                    destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.standbyInstructorID, adminOvertimeViewModel: adminOTViewModel)
-//                                                ){
-//                                                    CustomOvertimeCard(
-//                                                        name: item.instructor.map { $0.fullName }.joined(separator: ", "),
-//                                                        startTime: item.startTime.formattedTime(),
-//                                                        endTime: item.endTime.formattedTime(),
-//                                                        date: item.dutyDate.formattedDate(),
-//                                                        member: String(item.totalStudentOvertimes),
-//                                                        status: .constant(item.status),
-//                                                        overtimeID: item.standbyInstructorID,
-//                                                        adminOvertimeViewModel: adminOTViewModel,
-//                                                        isApproved: item.isApproved
-//                                                    )
-//                                                }
-//                                                .onAppear{
-//                                                    if adminOTViewModel.shouldLoadMoreOT(currentItem: item){
-//                                                        adminOTViewModel.loadMoreOTRequests()
-//                                                    }
-//                                                }
-//                                            } else {
-//                                                EmptyCard()
-//                                                    .frame(height: geo.size.height)
-//                                                    .listRowSeparator(.hidden)
-//                                                    .listRowBackground(Color.clear)
-//                                            }
-//                                            
-//                                        }
-//                                        
-//                                        ForEach(adminOTViewModel.overtimeStaffResponseList, id:\.standbyInstructorID){ item in
-//                                            if(item.isApproved == false){
-//                                                NavigationLink(
-//                                                    destination: OvertimeDetailView(role: userRoles,status: item.status, overtimeId: item.standbyInstructorID, adminOvertimeViewModel: adminOTViewModel)
-//                                                ){
-//                                                    CustomOvertimeCard(
-//                                                        name: item.instructor.map { $0.fullName }.joined(separator: ", "),
-//                                                        startTime: item.startTime.formattedTime(),
-//                                                        endTime: item.endTime.formattedTime(),
-//                                                        date: item.dutyDate.formattedDate(),
-//                                                        member: String(item.totalStudentOvertimes),
-//                                                        status: .constant(item.status),
-//                                                        overtimeID: item.standbyInstructorID,
-//                                                        adminOvertimeViewModel: adminOTViewModel,
-//                                                        isApproved: item.isApproved,
-//                                                    )
-//                                                }
-//                                                .onAppear{
-//                                                    if adminOTViewModel.shouldLoadMoreStaffOT(currentItem: item){
-//                                                        adminOTViewModel.loadMoreStaffOTRequests(date: Date().toRequestDateStringFormat())
-//                                                    }
-//                                                }
-//                                            } 
-//                                        }
-//                                        if adminOTViewModel.isLoadingMore || adminOTViewModel.isLoadingMoreST{
-//                                            ForEach(0..<2, id: \.self) { _ in
-//                                                CustomOvertimeCardSkeleton()
-//                                            }
-//                                        }
-//                                        
-//                                    }
                                     if(tabname == "Overtime"){
-                                        let approvedOvertimes = adminOTViewModel.overtimeResponseList.filter {
-                                            $0.totalStudentOvertimes >= 4 && $0.isApproved == true
-                                        }
+                                        let approvedOvertimes = adminOTViewModel.overtimeResponseList
+//                                            .filter {
+//                                            $0.totalStudentOvertimes >= 4 && $0.isApproved == true
+//                                        }
                                         let unapprovedStaffOvertimes = adminOTViewModel.overtimeStaffResponseList.filter {
                                             $0.isApproved == false
                                         }
                                         
-                                        // Show skeleton when loading or when data hasn't been loaded yet (both lists empty and response is nil)
+                                        
                                         let hasNotLoadedData = adminOTViewModel.overtimeResponse == nil && approvedOvertimes.isEmpty && unapprovedStaffOvertimes.isEmpty
                                         if (adminOTViewModel.isLoading || hasNotLoadedData) && approvedOvertimes.isEmpty && unapprovedStaffOvertimes.isEmpty {
                                             ForEach(0..<4, id: \.self) { _ in
@@ -232,7 +181,7 @@ struct AdminRequestView : View {
                                                 .listRowBackground(Color.clear)
                                         }
                                         
-                                        // Show approved overtimes (>= 4 students)
+                                        
                                         ForEach(approvedOvertimes, id: \.standbyInstructorID) { item in
                                             NavigationLink(
                                                 destination: OvertimeDetailView(
@@ -303,11 +252,22 @@ struct AdminRequestView : View {
                             .padding(.horizontal)
                         }
                         .refreshable {
+                            adminPermissionViewModel.selectedRole = nil
+                            adminPermissionViewModel.selectedStartDate = nil
+                            adminPermissionViewModel.selectedStatusType = nil
+                            adminPermissionViewModel.selectedCategoryType = ""
+                            
+                            adminLeaveViewModel.selectedRole = nil
+                            adminLeaveViewModel.selectedStartDate = nil
+                            adminLeaveViewModel.selectedEndDate = nil
+                            adminLeaveViewModel.selectedClassId = ""
+                            adminLeaveViewModel.selectedShiftType = nil
+                            
                             adminOTViewModel.getAllOTRequest()
                             adminOTViewModel.getAllStaffOTRequest(
                                 date: Date().toRequestDateStringFormat()
                             )
-                            adminLeaveViewModel.getAllRequestLeave(roleType: selectedRole ?? "".uppercased(), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
+                            adminLeaveViewModel.getAllRequestLeave(roleType: "", startDate: "", endDate: "",classId: nil , shiftType: "")
                             adminPermissionViewModel.getRequestPermission(roleType: "", requestDate: "", statusType: "", categoryType: "")
                         }
                         .id(tabname)
@@ -316,7 +276,7 @@ struct AdminRequestView : View {
                                 Color.whi.ignoresSafeArea()
                                 if(tabname == "Permission"){
                                     PermissionButtonSheet(permissionViewModel: adminPermissionViewModel, geometry: geo)
-                                        .presentationDetents([.height(600)])
+                                        .presentationDetents([.height(500)])
                                         .presentationDragIndicator(.visible)
                                 }
                                 if(tabname == "Leave"){

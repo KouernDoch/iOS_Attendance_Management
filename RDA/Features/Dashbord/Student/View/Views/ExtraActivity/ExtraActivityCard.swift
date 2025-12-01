@@ -7,6 +7,7 @@ struct ExtraActivityCardView: View {
     
     @Environment(\.colorScheme) var colorScheme
     
+    var currentUser = AuthViewModel().getUserRole()
     @State private var isSelectedActivity: StandbyInstructorItem?
     @State private var navigateToOvertimeRequest = false
     @State private var showButton = false
@@ -15,6 +16,8 @@ struct ExtraActivityCardView: View {
 //    @StateObject var standByInstructorViewModel: StandByInstructorViewModel = StandByInstructorViewModel()
     var overViewModel : OvertimeRequestViewModel
     var standByInstructorViewModel: StandByInstructorViewModel
+//    var standByInstructorByIdResponse: StandbyInstructorResponsePayload?
+    var standByInstructorByIdResponse: StandByInstructorByIdResponse?
     @State private var selectedDutyDate: Date = Date()
     var body: some View {
         NavigationStack {
@@ -25,7 +28,7 @@ struct ExtraActivityCardView: View {
                     }
                 }else if !standByInstructorViewModel.standbyInstructorItem.isEmpty{
                     let approvedItems = standByInstructorViewModel.standbyInstructorItem
-                            .filter { $0.isApproved == true }
+                        .filter { $0.isApproved == true && $0.isCompleted == false}
                     
 //                    ForEach(standByInstructorViewModel.standbyInstructorItem, id: \.standbyInstructorId) { activity in
                     ForEach(approvedItems, id: \.standbyInstructorId) { activity in
@@ -43,6 +46,7 @@ struct ExtraActivityCardView: View {
                             selectedDutyDate = activity.dutyDate.toRequestDutyDate() ?? Date()
                             isSelectedActivity = activity
                             showButton = true
+                            print("Cardd IDDDDDDDD : \(activity.standbyInstructorId)")
                         }
                     }
                     .sheet(item: $isSelectedActivity, onDismiss: {
@@ -53,18 +57,28 @@ struct ExtraActivityCardView: View {
                         }
                     }) { activity in
                         NavigationStack{
-                            OvertimeSheet(
-                                //                                standbyInstructorViewModel: standByInstructorViewModel,
-                                instructorID: $id,
-                                geo: geo,
-                                activity: activity,
-                                onJoinTap: { _ in
-                                    navigateToOvertimeRequest = true
-                                    isSelectedActivity = nil
-                                }
-                            )
-                            .presentationDetents([.fraction(0.85)])
-                            .presentationDragIndicator(.visible)
+                            VStack{
+                                OvertimeSheet(
+//                                standbyInstructorViewModel: standByInstructorViewModel,
+                                    instructorID: $id,
+                                    geo: geo,
+                                    activity: activity,
+                                    currentUser: currentUser,
+                                    onJoinTap: { _ in
+                                        if currentUser == .student{
+                                            navigateToOvertimeRequest = true
+                                        }else if currentUser == .staff{
+                                            showButton = false
+                                        }
+                                        isSelectedActivity = nil
+                                    }
+                                )
+                                .presentationDetents([.fraction(0.85)])
+                                .presentationDragIndicator(.visible)
+                            }
+//                            .task {
+//                                await standByInstructorViewModel.fetchUpdateCompleteOvertime(standByInstructorId: activity.id)
+//                            }
                         }
                     }
                 }else if let error = standByInstructorViewModel.errorMessage{

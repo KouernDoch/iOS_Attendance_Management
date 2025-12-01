@@ -33,6 +33,7 @@ struct StandbyInstructorItem: Codable, Identifiable {
     let isWeekday: Bool
     let status: String
     let isApproved: Bool
+    let isCompleted: Bool
     let totalStudentOvertimes: Int
     let studentsWithOvertime: [StandbyInstructorResponseStudentOvertime]
     let createdAt: String
@@ -130,4 +131,8 @@ struct Instructor: Codable {
         case userID = "userId"
         case fullName, email, userInfo
     }
+}
+
+struct updateCompleteOvertime: Codable {
+    let isCompleted: Bool
 }

@@ -25,6 +25,8 @@ struct StudentHome: View {
         GeometryReader { geo in
             ZStack{
                 VStack(alignment: .center){
+//                    Text("IsClose: \(isClose)")
+//                    Text("isUnlock: \(isUnlock)")
                     HeaderComponentView(userRoles: $role, geometry: geo)
                     ScrollView{
                         OneLineWeekView(geo: geo)
@@ -153,6 +155,15 @@ struct StudentHome: View {
                     }
                 }
             }
+            .onChange(of: isUnlocked){
+                if ((checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn) != nil) {
+                    currentAction = .checkOut
+                    isUnlocked = false
+                } else {
+                    currentAction = .checkIn
+                    isUnlocked = false
+                }
+            }
             .refreshable{
                 await standByInstructorViewModel.fetchStandByInstructor()
                 await studentStatisticViewModel.fetchStudentStatistic()
@@ -160,7 +171,7 @@ struct StudentHome: View {
             }
         }
         .overlay(alignment: .bottom){
-            if (isUnlock && !showSuccessMessage) {
+            if (isUnlock) {
                 if !isClose {
                     SwipeButtonView(
                         currentAction: currentAction,
@@ -179,16 +190,17 @@ struct StudentHome: View {
     private func performAction() {
         withAnimation(.spring()) {
             swipeOffset = 250
-            if showSuccessMessage == false {
+//            if showSuccessMessage == false {
                 swipeOffset = 0
                 isClose = true
-            }
+//            }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             withAnimation {
                 if currentAction == .checkIn {
                     Task{
                         await checkinCheckoutViewModel.checkin()
+                        print("Checkin: ....")
                     }
                     if checkinCheckoutViewModel.isSuccess{
                         showSuccessMessage = true
@@ -197,6 +209,7 @@ struct StudentHome: View {
                 } else {
                     Task{
                         await checkinCheckoutViewModel.checkout()
+                        print("Checkout: ....")
                     }
                     if checkinCheckoutViewModel.isSuccess{
                         showSuccessMessage = true

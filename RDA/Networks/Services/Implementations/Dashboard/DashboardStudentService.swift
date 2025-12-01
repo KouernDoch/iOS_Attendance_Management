@@ -8,40 +8,6 @@ class DashboardService: DashboardProtocol {
         return response
     }
     
-//    func getStandByInstructor(month: Int, year: Int, page: Int = 1, size: Int = 10) async throws -> StandbyInstructorResponse{
-////    func getStandByInstructor(month: Int, year: Int, page: Int = 1, size: Int = 10) async throws -> [StandbyInstructorItem]{
-//        
-//        var allItems: [StandbyInstructorItem] = []
-//        var moreData = true
-//        var currentPage = page
-//        
-//        while moreData {
-//            let url = APIEndpoints.StandbyInstructor(
-//                month: month,
-//                year: year,
-//                page: currentPage,
-//                size: size
-//            )
-//            
-//            let response = try await NetworkManager.shared.fetchData(
-//                from: url,
-//                method: .GET,
-//                type: StandbyInstructorResponse.self,
-//                requiresAuth: true
-//            )
-//            
-//            let items = response.payload.items
-//            allItems.append(contentsOf: items)
-//            
-//            if items.count < size {
-//                moreData = false
-//            }else {
-//                currentPage += 1
-//            }
-//        }
-//        return allItems
-//    }
-    
     func getStandByInstructor(month: Int, year: Int, page: Int, size: Int) async throws -> StandbyInstructorResponse{
         
         let url = APIEndpoints.StandbyInstructor(month: month, year: year, page: page, size: size)

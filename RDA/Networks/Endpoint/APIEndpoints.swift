@@ -156,8 +156,8 @@ enum APIEndpoints {
         month: Int,
         year: Int,
         page: Int = 1,
-        size: Int = 40,
-        direction: String = "DESC"
+        size: Int = 10,
+        direction: String = "ASC"
     ) -> String{
         return "\(baseURL)/standby-instructor/overtime/month?month=\(month)&year=\(year)&page=\(page)&size=\(size)&direction=\(direction)"
     }
@@ -166,6 +166,12 @@ enum APIEndpoints {
     }
     static var statistic: String{
         return "\(baseURL)/attendance/statistics"
+    }
+    
+    static func updateCompleteOverTime(
+        standByInstructorId: String
+    ) -> String{
+        return "\(baseURL)/standby-instructor/instructor-overtime-standby/\(standByInstructorId)/completion"
     }
     
     // check in and checkout end point

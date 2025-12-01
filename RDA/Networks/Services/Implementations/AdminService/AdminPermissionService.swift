@@ -14,7 +14,7 @@ class AdminPermissionService {
     
     func getAllPermissionRequest(page: Int?,size: Int?,roleType: String?, requestDate: String?, statusType: String?, categoryType: String? ) -> AnyPublisher<AdminPermissionResponse, Error> {
        
-        guard var components = URLComponents(string: "\(baseURL)/admin/filter/permission/pagination?page=\(page ?? 1)&size=\(size ?? 10)") else {
+        guard var components = URLComponents(string: "\(baseURL)/admin/filter/permission?page=\(page ?? 1)&size=\(size ?? 10)") else {
                 return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
             }
             

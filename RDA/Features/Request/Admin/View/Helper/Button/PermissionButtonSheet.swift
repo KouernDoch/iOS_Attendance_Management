@@ -18,23 +18,19 @@ struct PermissionButtonSheet : View {
     @State var selectFilterRole: SelectFilterRole? = .student
     @Environment(\.dismiss) var dismiss
     
-    @State private var selectedRole: SelectFilterRoleUser?
-    @State private var selectedStartDate: Date?
-    @State private var selectedStatusType: Status?
-    @State private var selectedCategoryType: String = ""
     
     @ObservedObject var permissionViewModel: AdminPermissionViewModel
     var geometry: GeometryProxy
     
     
     private func resetRole() {
-        selectFilterRole = .student
+        permissionViewModel.selectedRole = .student
         selectMenu = ""
         
     }
     
     private func resetDateRange() {
-        selectedStartDate = nil
+        permissionViewModel.selectedStartDate = nil
         
         showPickerLeft = false
         showPickerRight = false
@@ -49,9 +45,9 @@ struct PermissionButtonSheet : View {
     }
     
     private func resetAll() {
-        selectFilterRole = .student
+        permissionViewModel.selectedRole = .student
         selectMenu = ""
-        selectedStartDate = nil
+        permissionViewModel.selectedStartDate = nil
         showPickerLeft = false
         showPickerRight = false
     }
@@ -62,62 +58,62 @@ struct PermissionButtonSheet : View {
                 .foregroundColor(colorScheme == .light ? Color.black.opacity(0.8) : Color.white)
                 .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
                 .padding(.bottom, 10)
-                        
-            HStack{
-                Text(languageManager.localizedString(forKey: "role_of_user"))
-                    .font(.custom(languageManager.getFont(), size: geometry.size.width*0.04))
-                    .fontWeight(.medium)
-                    .padding(.bottom,4)
-                Spacer()
-                //ResetButtonView(geometry: geometry, resetType: .role, onReset: resetRole)
-            }
+//                        
+//            HStack{
+//                Text(languageManager.localizedString(forKey: "role_of_user"))
+//                    .font(.custom(languageManager.getFont(), size: geometry.size.width*0.04))
+//                    .fontWeight(.medium)
+//                    .padding(.bottom,4)
+//                Spacer()
+//                //ResetButtonView(geometry: geometry, resetType: .role, onReset: resetRole)
+//            }
             
-            HStack{
-    
-                Button(action : {
-                    selectedRole = .student
-                    
-                }){
-                    if selectedRole == .student{
-                        Image(systemName: "checkmark")
-                    }
-                    Text(languageManager.localizedString(forKey: "student"))
-                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.04))
-                        .foregroundColor( selectFilterRole == .student ? Color.prime : Color.black)
-                        .frame(maxWidth: .infinity)
-                        .background(Color.white)
-                }
-                .padding(14)
-                .frame(maxWidth: .infinity)
-                .background(Color.white)
-                .cornerRadius(10)
-                .overlay(
-                    RoundedRectangle(cornerRadius: geometry.size.width*0.03)
-                        .stroke(selectedRole == .student ? Color.blue : Color.gray.opacity(0.4), lineWidth: selectFilterRole == .student ? 1 : 0.5)
-                )
-                
-                Spacer()
-                
-                Button(action : {
-                    selectedRole = .staff
-                }){
-                    if selectedRole == .staff {
-                        Image(systemName: "checkmark")
-                    }
-                    Text(languageManager.localizedString(forKey: "staff"))
-                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.04))
-                        .foregroundColor(selectFilterRole == .staff ? Color.prime : Color.black)
-                        .frame(maxWidth: .infinity)
-                        .background(Color.white)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(14)
-                .cornerRadius(10)
-                .overlay(
-                    RoundedRectangle(cornerRadius: geometry.size.width*0.03)
-                        .stroke(selectedRole == .staff ? Color.blue : Color.gray.opacity(0.4), lineWidth: selectFilterRole == .staff ? 1 : 0.5)
-                )
-            }
+//            HStack{
+//    
+//                Button(action : {
+//                    permissionViewModel.selectedRole = .student
+//                    
+//                }){
+//                    if permissionViewModel.selectedRole == .student{
+//                        Image(systemName: "checkmark")
+//                    }
+//                    Text(languageManager.localizedString(forKey: "student"))
+//                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.04))
+//                        .foregroundColor( permissionViewModel.selectedRole == .student ? Color.prime : Color.black)
+//                        .frame(maxWidth: .infinity)
+//                        .background(Color.white)
+//                }
+//                .padding(14)
+//                .frame(maxWidth: .infinity)
+//                .background(Color.white)
+//                .cornerRadius(10)
+//                .overlay(
+//                    RoundedRectangle(cornerRadius: geometry.size.width*0.03)
+//                        .stroke(permissionViewModel.selectedRole == .student ? Color.blue : Color.gray.opacity(0.4), lineWidth: permissionViewModel.selectedRole == .student ? 1 : 0.5)
+//                )
+//                
+//                Spacer()
+//                
+//                Button(action : {
+//                    permissionViewModel.selectedRole = .staff
+//                }){
+//                    if permissionViewModel.selectedRole == .staff {
+//                        Image(systemName: "checkmark")
+//                    }
+//                    Text(languageManager.localizedString(forKey: "staff"))
+//                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.04))
+//                        .foregroundColor(permissionViewModel.selectedRole == .staff ? Color.prime : Color.black)
+//                        .frame(maxWidth: .infinity)
+//                        .background(Color.white)
+//                }
+//                .frame(maxWidth: .infinity)
+//                .padding(14)
+//                .cornerRadius(10)
+//                .overlay(
+//                    RoundedRectangle(cornerRadius: geometry.size.width*0.03)
+//                        .stroke(permissionViewModel.selectedRole == .staff ? Color.blue : Color.gray.opacity(0.4), lineWidth: permissionViewModel.selectedRole == .staff ? 1 : 0.5)
+//                )
+//            }
             
             HStack {
                 Text(languageManager.localizedString(forKey: "date_range"))
@@ -136,7 +132,7 @@ struct PermissionButtonSheet : View {
                     showPickerRight = false
                 }) {
                     HStack {
-                        Text(selectedStartDate?.toDateString() ?? languageManager.localizedString(forKey: "please_select_date"))
+                        Text(permissionViewModel.selectedStartDate?.toDateString() ?? languageManager.localizedString(forKey: "please_select_date"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.042))
                             .fontWeight(.medium)
                             .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
@@ -172,8 +168,8 @@ struct PermissionButtonSheet : View {
                         DatePicker(
                             "",
                             selection: Binding(
-                                get: { selectedStartDate ?? Date() },
-                                set: { selectedStartDate = $0 }
+                                get: { permissionViewModel.selectedStartDate ?? Date() },
+                                set: { permissionViewModel.selectedStartDate = $0 }
                             ),
                             displayedComponents: .date
                         )
@@ -198,17 +194,17 @@ struct PermissionButtonSheet : View {
                 Menu {
                    
                     Button("Approved") {
-                        selectedStatusType = .approved
+                        permissionViewModel.selectedStatusType = .approved
                     }
-                    Button("Rejected") {  // Fixed typo: "Atfernoon" -> "Afternoon"
-                        selectedStatusType = .rejected
+                    Button("Rejected") {
+                        permissionViewModel.selectedStatusType = .rejected
                     }
                     Button("Pending") {
-                        selectedStatusType = .pending
+                        permissionViewModel.selectedStatusType = .pending
                     }
                 } label: {
                     HStack {
-                        Text((selectedStatusType?.rawValue.isEmpty ?? true) ? languageManager.localizedString(forKey: "select_status") : (selectedStatusType?.rawValue ?? ""))
+                        Text((permissionViewModel.selectedStatusType?.rawValue.isEmpty ?? true) ? languageManager.localizedString(forKey: "select_status") : (permissionViewModel.selectedStatusType?.rawValue ?? ""))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.042))
                             .fontWeight(.medium)
                             .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
@@ -247,17 +243,17 @@ struct PermissionButtonSheet : View {
                 
                 Menu {
                     Button("Leave Early") {
-                        selectedCategoryType = "LEAVE_EARLY"
+                        permissionViewModel.selectedCategoryType = "LEAVE_EARLY"
                     }
                     Button("Late") {  // Fixed typo: "Atfernoon" -> "Afternoon"
-                        selectedCategoryType = "LATE"
+                        permissionViewModel.selectedCategoryType = "LATE"
                     }
                     Button("Go Outside") {
-                        selectedCategoryType = "GO_OUTSIDE"
+                        permissionViewModel.selectedCategoryType = "GO_OUTSIDE"
                     }
                 } label: {
                     HStack {
-                        Text((selectedCategoryType.isEmpty) ? languageManager.localizedString(forKey: "select_category") : (selectedCategoryType))
+                        Text((permissionViewModel.selectedCategoryType.isEmpty) ? languageManager.localizedString(forKey: "select_category") : (permissionViewModel.selectedCategoryType))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.042))
                             .fontWeight(.medium)
                             .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
@@ -309,7 +305,7 @@ struct PermissionButtonSheet : View {
                 
                 Button(action: {
 //                    adminLeaveViewModel.getAllRequestLeave(roleType: (selectedRole?.rawValue.uppercased() ?? ""), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
-                    permissionViewModel.getRequestPermission(roleType: (selectedRole?.rawValue.uppercased() ?? ""), requestDate: selectedStartDate?.toYMD(), statusType: selectedStatusType?.rawValue, categoryType: selectedCategoryType)
+                    permissionViewModel.getRequestPermission(roleType: (permissionViewModel.selectedRole?.rawValue.uppercased() ?? ""), requestDate: permissionViewModel.selectedStartDate?.toYMD(), statusType: permissionViewModel.selectedStatusType?.rawValue, categoryType: permissionViewModel.selectedCategoryType)
                     dismiss()
                 }) {
                     Text(languageManager.localizedString(forKey: "apply_filters"))

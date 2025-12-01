@@ -139,7 +139,7 @@ struct ScheduleView: View {
             .padding(.bottom,10)
         } else if filteredSchedules.isEmpty {
             EmptyCard()
-                .frame(height: 300)
+                .frame(height: 700)
         } else {
             VStack(spacing: 10) {
                 ForEach(filteredSchedules, id: \.standbyInstructorID) { schedule in
