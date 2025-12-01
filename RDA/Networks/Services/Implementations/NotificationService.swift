@@ -153,4 +153,51 @@ final class NotificationService: NotificationServiceProtocol{
         )
     }
     
+    // notification detail
+    func getPermissionNotificationDetail(notificationID: String) async throws -> PermissionDetailNotificationModel {
+        return try await NetworkManager.shared.fetchData(
+            from: APIEndpoints.permissionNotificationDetail(notificationID: notificationID),
+            method: HTTPMethod.GET,
+            type: PermissionDetailNotificationModel.self,
+            requiresAuth: true
+        )
+    }
+    
+    func getLeaveNotificationDetail(notificationID: String) async throws -> LeaveDetailNotificationModel {
+        return try await NetworkManager.shared.fetchData(
+            from: APIEndpoints.leaveNotificationDetail(notificationID: notificationID),
+            method: HTTPMethod.GET,
+            type: LeaveDetailNotificationModel.self,
+            requiresAuth: true
+        )
+    }
+    
+    // overtime notification details by role
+    func getStaffOvertimeNotificationDetail(notificationID: String) async throws -> StaffOvertimeDetailResponse {
+        return try await NetworkManager.shared.fetchData(
+            from: APIEndpoints.staffOvertimeNotificationDetail(notificationID: notificationID),
+            method: HTTPMethod.GET,
+            type: StaffOvertimeDetailResponse.self,
+            requiresAuth: true
+        )
+    }
+    
+    func getStudentOvertimeNotificationDetail(notificationID: String) async throws -> OvertimeDetailResponse {
+        return try await NetworkManager.shared.fetchData(
+            from: APIEndpoints.studentOvertimeNotificationDetail(notificationID: notificationID),
+            method: HTTPMethod.GET,
+            type: OvertimeDetailResponse.self,
+            requiresAuth: true
+        )
+    }
+    
+    func getAdminOvertimeNotificationDetail(notificationID: String) async throws -> AdminNotificationDetailResponse {
+        return try await NetworkManager.shared.fetchData(
+            from: APIEndpoints.adminOvertimeNotificationDetail(notificationID: notificationID),
+            method: HTTPMethod.GET,
+            type: AdminNotificationDetailResponse.self,
+            requiresAuth: true
+        )
+    }
+    
 }

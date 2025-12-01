@@ -72,7 +72,7 @@ class AdminOvertimeService {
                 URLQueryItem(name: "size", value: "\(size ?? 10)")
             ]
             
-        guard let url = components.url else {
+        guard components.url != nil else {
             return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
         }
 

@@ -1,10 +1,3 @@
-//
-//  AttendanceEndPoints.swift
-//  RDA
-//
-//  Created by sovanara  on 10/11/25.
-//
-
 import Foundation
 
 enum AttendanceEndPoints {
@@ -42,7 +35,9 @@ enum AttendanceEndPoints {
         classId: String? = nil,
         attendanceStatus: String? = nil,
         fromDate: String? = nil,
-        toDate: String? = nil
+        toDate: String? = nil,
+        date: String? = nil,
+        name: String? = nil
     ) -> String {
         var components = URLComponents(string: "\(baseURL)/attendanceV2/admin/all")!
         var queryItems: [URLQueryItem] = [
@@ -70,6 +65,14 @@ enum AttendanceEndPoints {
             queryItems.append(URLQueryItem(name: "toDate", value: toDate))
         }
         
+        if let date = date {
+            queryItems.append(URLQueryItem(name: "date", value: date))
+        }
+        
+        if let name = name {
+            queryItems.append(URLQueryItem(name: "name", value: name))
+        }
+        
         components.queryItems = queryItems
         return components.url?.absoluteString ?? "\(baseURL)/attendanceV2/admin/all"
     }
@@ -79,7 +82,7 @@ enum AttendanceEndPoints {
     }
         
     static func adminSwipeCheckOut (userId : String, attendanceId : String) -> String {
-            return "\(baseURL)/admin/checkout-for-user?user-id=\(userId) &attendance-id=\(attendanceId)"
+        return "\(baseURL)/admin/checkout-for-user?user-id=\(userId)&attendance-id=\(attendanceId)"
     }
     static func allClasses ()-> String {
         return "\(baseURL)/class"

@@ -16,16 +16,6 @@ struct PINCodeView: View {
             VStack(spacing: 30) {
                 PINCodeHeader()
                 PINIndecatorView(pinCodeViewModel: pinCodeViewModel)
-                if let errorMessage = pinCodeViewModel.errorMessage {
-                    Text(errorMessage)
-                        .foregroundColor(.red)
-                        .font(.footnote)
-                }
-                if pinCodeViewModel.isLoading {
-                    ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle())
-                        .tint(.blue)
-                }
                 Spacer()
                 NumberPaid(pinCodeViewModel: pinCodeViewModel)
             }

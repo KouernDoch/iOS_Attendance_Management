@@ -48,16 +48,12 @@ struct ChangePassword: View {
                             )
                         }
                         .padding(12)
-                        .background(
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(colorScheme == .dark ? .black : .white)
-                                .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 6)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                        )
-
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
+                        }
+                        .background(colorScheme == .dark ? Color.clear : Color.white)
+                        .cornerRadius(16)
                         PrimaryButton(
                             title: viewModel.isLoading
                             ? languageManager.localizedString(forKey: "loading...")
@@ -78,28 +74,18 @@ struct ChangePassword: View {
                     .padding(.horizontal)
                 }
             }
-//            .navigationDestination(isPresented: $isNavigateToLogin) {
-//                ProfileAdminView()
-//                    .environmentObject(profileViewModel)
-//            }
             .onChange(of: isNavigateToLogin){ oldValue, newValue in
                 dismiss()
             }
             .onChange(of: viewModel.isChangedPassword){ oldValue, newValue in
                 dismiss()
             }
-            
-//            .navigationBarBackButtonHidden(true)
-//            .navigationDestination(isPresented: $viewModel.isChangedPassword) {
-//                ProfileAdminView()
-//                    .environmentObject(profileViewModel)
+//            .toolbar {
+//                ToolbarItem(placement: .navigationBarLeading) {
+//                    CustomBackButtonView(icon: "arrow.left")
+//                }
 //            }
-//            .navigationBarBackButtonHidden(true)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    CustomBackButtonView(icon: "arrow.left")
-                }
-            }
+            //.navigationBarBackButtonHidden()
             .alert(isPresented: $showErrorSheet) {
                 Alert(
                     title: Text(languageManager.localizedString(forKey: "error")),

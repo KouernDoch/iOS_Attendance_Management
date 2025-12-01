@@ -170,7 +170,7 @@ class StaffLeaveRequestViewModel: ObservableObject {
                             message: networkError.localizedDescription
                         )
                         
-                    case .decodingError(let decodingError):
+                    case .decodingError(_):
                         self?.errorMessage = "Failed to decode response"
                        
                     case .unknown:

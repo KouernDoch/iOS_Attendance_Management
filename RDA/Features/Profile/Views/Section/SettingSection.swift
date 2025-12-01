@@ -26,6 +26,7 @@ struct SettingSection: View {
             }
             if authViewModel.getUserRole() == .admin {
                 locationLink
+//                specialDay()
             }
         } header: {
             sectionHeader
@@ -73,12 +74,12 @@ struct SettingSection: View {
         }
         .tint(.prime)
         .padding()
-        .background(Color.whi)
-        .cornerRadius(12)
         .overlay {
-            RoundedRectangle(cornerRadius: 15)
-                .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
         }
+        .background(colorScheme == .dark ? Color.clear : Color.white)
+        .cornerRadius(16)
         .onChange(of: userDefaultsManager.isPushNotificationEnabled) { oldValue, newValue in
             
         }
@@ -100,12 +101,12 @@ struct SettingSection: View {
         }
         .buttonStyle(PlainButtonStyle())
         .padding()
-        .background(Color.whi)
-        .cornerRadius(12)
         .overlay {
-            RoundedRectangle(cornerRadius: 15)
-                .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
         }
+        .background(colorScheme == .dark ? Color.clear : Color.white)
+        .cornerRadius(16)
         .sheet(isPresented: $isShowChangeLanguage) {
             ChanngeLanguageItem()
         }
@@ -166,6 +167,19 @@ struct SettingSection: View {
         .buttonStyle(CustomButtonStyle())
     }
     
+    private var specialDay : some View {
+        NavigationLink {
+            specialDayView()
+        } label: {
+            settingRow(
+                icon: "location.app",
+                name: "set_location",
+                description: "change_location"
+            )
+        }
+        .buttonStyle(CustomButtonStyle())
+    }
+    
     private var locationLink: some View {
         NavigationLink {
             RealTimeSchoolView()
@@ -188,12 +202,12 @@ struct SettingSection: View {
                 .opacity(0.5)
         }
         .padding()
-        .background(Color.whi)
-        .cornerRadius(12)
         .overlay {
-            RoundedRectangle(cornerRadius: 15)
-                .stroke(Color.gra.opacity(0.3), style: StrokeStyle(lineWidth: 1))
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
         }
+        .background(colorScheme == .dark ? Color.clear : Color.white)
+        .cornerRadius(16)
     }
     
     private var sectionHeader: some View {
@@ -449,4 +463,29 @@ class NotificationToggleHandler: ObservableObject {
             completion?(true)
         }
     }
+}
+struct specialDayView: View {
+    
+    var body: some View {
+        VStack{
+            
+        }
+    }
+}
+
+class spacialDayViewMode: ObservableObject{
+    @Published var isLoading = false
+    @Published var errorMessage: String?
+    
+    
+//    do{
+//        errorMessage = nil
+//        isLoading = true
+//        
+//        let response = try await 
+//        
+//    }catch{
+//        isLoading = false
+//    }
+//    isLoading = false
 }

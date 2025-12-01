@@ -27,10 +27,8 @@ class CheckinCheckoutViewModel: ObservableObject{
                     return
                 }
                 
-                if response.status == "CREATED"{
                     isSuccess = true
                     NativeAlertManager.shared.showSuccess(title: "Success", message: "You have checkin successfully.")
-                }
             }catch{
                 guard !Task.isCancelled else{
                     isLoading = false
@@ -55,12 +53,12 @@ class CheckinCheckoutViewModel: ObservableObject{
         loadTask = Task{
             isLoading = true
             errorMessage = nil
-//            checkinCheckoutResponse = nil
+            //            checkinCheckoutResponse = nil
             do{
                 isLoading = true
                 let response = try await DashboardService.shared.checkout()
                 checkinCheckoutResponse = response
-                NativeAlertManager.shared.showSuccess(title: "Success", message: "You have checkin successfully.")
+                NativeAlertManager.shared.showSuccess(title: "Success", message: "You have checkout successfully.")
                 
                 guard !Task.isCancelled else{
                     isLoading = false
@@ -108,11 +106,12 @@ class CheckinCheckoutViewModel: ObservableObject{
                     isLoading = false
                     return
                 }
-                isLoading = true
+                isLoading = false
                 print(
                     "error getting attendance for today:\(String(describing: errorMessage))"
                 )
             }
+            isLoading = false
         }
         await loadTask?.value
     }

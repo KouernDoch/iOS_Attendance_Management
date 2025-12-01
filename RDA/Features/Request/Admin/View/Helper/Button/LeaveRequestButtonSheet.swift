@@ -17,25 +17,21 @@ struct LeaveRequestButtonSheet: View {
     @State var selectFilterRole: SelectFilterRole? = .student
     @Environment(\.dismiss) var dismiss
     
-    @State private var selectedRole: SelectFilterRoleUser?
-    @State private var selectedStartDate: Date?
-    @State private var selectedEndDate: Date?
-    @State private var selectedClassId: String?
-    @State private var selectedShiftType: ShiftType?
+   
     
     @ObservedObject var adminLeaveViewModel: AdminLeaveRequestViewModel
     var geometry: GeometryProxy
     
     
     private func resetRole() {
-        selectFilterRole = .student
+        adminLeaveViewModel.selectedRole = nil
         selectMenu = ""
-        selectedShiftType = .defaultValue
+        //adminLeaveViewModel.selectedShiftType = .defaultValue
     }
     
     private func resetDateRange() {
-        selectedStartDate = nil
-        selectedEndDate = nil
+        adminLeaveViewModel.selectedStartDate = nil
+        adminLeaveViewModel.selectedEndDate = nil
         showPickerLeft = false
         showPickerRight = false
     }
@@ -45,15 +41,15 @@ struct LeaveRequestButtonSheet: View {
     }
     
     private func resetStatus() {
-        selectedShiftType = .defaultValue
+        adminLeaveViewModel.selectedShiftType = .defaultValue
     }
     
     private func resetAll() {
-        selectFilterRole = .student
+        adminLeaveViewModel.selectedRole = nil
         selectMenu = ""
-        selectedShiftType = .defaultValue
-        selectedStartDate = nil
-        selectedEndDate = nil
+        adminLeaveViewModel.selectedShiftType = .defaultValue
+        adminLeaveViewModel.selectedStartDate = nil
+        adminLeaveViewModel.selectedEndDate = nil
         showPickerLeft = false
         showPickerRight = false
     }
@@ -76,15 +72,15 @@ struct LeaveRequestButtonSheet: View {
             HStack{
     
                 Button(action : {
-                    selectedRole = .student
+                    adminLeaveViewModel.selectedRole = .student
                     
                 }){
-                    if selectedRole == .student{
+                    if adminLeaveViewModel.selectedRole == .student{
                         Image(systemName: "checkmark")
                     }
                     Text(languageManager.localizedString(forKey: "student"))
                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.04))
-                        .foregroundColor( selectFilterRole == .student ? Color.prime : Color.black)
+                        .foregroundColor( adminLeaveViewModel.selectedRole == .student ? Color.prime : Color.black)
                         .frame(maxWidth: .infinity)
                         .background(Color.white)
                 }
@@ -94,20 +90,20 @@ struct LeaveRequestButtonSheet: View {
                 .cornerRadius(10)
                 .overlay(
                     RoundedRectangle(cornerRadius: geometry.size.width*0.03)
-                        .stroke(selectedRole == .student ? Color.blue : Color.gray.opacity(0.4), lineWidth: selectFilterRole == .student ? 1 : 0.5)
+                        .stroke(adminLeaveViewModel.selectedRole == .student ? Color.blue : Color.gray.opacity(0.4), lineWidth: adminLeaveViewModel.selectedRole == .student ? 1 : 0.5)
                 )
                 
                 Spacer()
                 
                 Button(action : {
-                    selectedRole = .staff
+                    adminLeaveViewModel.selectedRole = .staff
                 }){
-                    if selectedRole == .staff {
+                    if adminLeaveViewModel.selectedRole == .staff {
                         Image(systemName: "checkmark")
                     }
                     Text(languageManager.localizedString(forKey: "staff"))
                         .font(.custom(languageManager.getFont(), size: geometry.size.width*0.04))
-                        .foregroundColor(selectFilterRole == .staff ? Color.prime : Color.black)
+                        .foregroundColor(adminLeaveViewModel.selectedRole == .staff ? Color.prime : Color.black)
                         .frame(maxWidth: .infinity)
                         .background(Color.white)
                 }
@@ -116,7 +112,7 @@ struct LeaveRequestButtonSheet: View {
                 .cornerRadius(10)
                 .overlay(
                     RoundedRectangle(cornerRadius: geometry.size.width*0.03)
-                        .stroke(selectedRole == .staff ? Color.blue : Color.gray.opacity(0.4), lineWidth: selectFilterRole == .staff ? 1 : 0.5)
+                        .stroke(adminLeaveViewModel.selectedRole == .staff ? Color.blue : Color.gray.opacity(0.4), lineWidth: adminLeaveViewModel.selectedRole == .staff ? 1 : 0.5)
                 )
             }
             
@@ -137,7 +133,7 @@ struct LeaveRequestButtonSheet: View {
                     showPickerRight = false
                 }) {
                     HStack {
-                        Text(selectedStartDate?.toDateString() ?? languageManager.localizedString(forKey: "please_select_date"))
+                        Text(adminLeaveViewModel.selectedStartDate?.toDateString() ?? languageManager.localizedString(forKey: "please_select_date"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.042))
                             .fontWeight(.medium)
                             .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
@@ -173,8 +169,8 @@ struct LeaveRequestButtonSheet: View {
                         DatePicker(
                             "",
                             selection: Binding(
-                                get: { selectedStartDate ?? Date() },
-                                set: { selectedStartDate = $0 }
+                                get: { adminLeaveViewModel.selectedStartDate ?? Date() },
+                                set: { adminLeaveViewModel.selectedStartDate = $0 }
                             ),
                             displayedComponents: .date
                         )
@@ -192,7 +188,7 @@ struct LeaveRequestButtonSheet: View {
                     showPickerLeft = false
                 }) {
                     HStack {
-                        Text(selectedEndDate?.toDateString() ?? languageManager.localizedString(forKey: "please_select_date"))
+                        Text(adminLeaveViewModel.selectedEndDate?.toDateString() ?? languageManager.localizedString(forKey: "please_select_date"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.042))
                             .fontWeight(.medium)
                             .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
@@ -228,8 +224,8 @@ struct LeaveRequestButtonSheet: View {
                         DatePicker(
                             "",
                             selection: Binding(
-                                get: { selectedEndDate ?? Date() },
-                                set: { selectedEndDate = $0 }
+                                get: { adminLeaveViewModel.selectedEndDate ?? Date() },
+                                set: { adminLeaveViewModel.selectedEndDate = $0 }
                             ),
                             displayedComponents: .date
                         )
@@ -252,20 +248,20 @@ struct LeaveRequestButtonSheet: View {
                 
                 Menu {
                     Button("----") {
-                        selectedShiftType = .defaultValue
+                        adminLeaveViewModel.selectedShiftType = .defaultValue
                     }
                     Button("Morning") {
-                        selectedShiftType = .morning
+                        adminLeaveViewModel.selectedShiftType = .morning
                     }
                     Button("Afternoon") {
-                        selectedShiftType = .afternoon
+                        adminLeaveViewModel.selectedShiftType = .afternoon
                     }
                     Button("Full Day") {
-                        selectedShiftType = .fullday
+                        adminLeaveViewModel.selectedShiftType = .fullday
                     }
                 } label: {
                     HStack {
-                        Text((selectedShiftType?.rawValue.isEmpty ?? true) ? languageManager.localizedString(forKey: "select_status") : (selectedShiftType?.rawValue ?? ""))
+                        Text((adminLeaveViewModel.selectedShiftType?.rawValue.isEmpty ?? true) ? languageManager.localizedString(forKey: "select_status") : (adminLeaveViewModel.selectedShiftType?.rawValue ?? ""))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.042))
                             .fontWeight(.medium)
                             .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
@@ -315,7 +311,7 @@ struct LeaveRequestButtonSheet: View {
                 )
                 
                 Button(action: {
-                    adminLeaveViewModel.getAllRequestLeave(roleType: (selectedRole?.rawValue.uppercased() ?? ""), startDate: selectedStartDate?.toRequestDateStringFormat(), endDate: selectedEndDate?.toRequestDateStringFormat(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
+                    adminLeaveViewModel.getAllRequestLeave(roleType: (adminLeaveViewModel.selectedRole?.rawValue.uppercased() ?? ""), startDate: adminLeaveViewModel.selectedStartDate?.toRequestDateStringFormat(), endDate: adminLeaveViewModel.selectedEndDate?.toRequestDateStringFormat(),classId: nil , shiftType: adminLeaveViewModel.selectedShiftType?.rawValue.uppercased())
                     dismiss()
                 }) {
                     Text(languageManager.localizedString(forKey: "apply_filters"))

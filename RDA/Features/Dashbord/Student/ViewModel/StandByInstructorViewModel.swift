@@ -12,7 +12,13 @@ class StandByInstructorViewModel: ObservableObject {
     @Published var standbyInstructorResponseStudentOvertime: [InstructorResponse] = []
     @Published var instructorResponse: [StandbyInstructorResponseStudentOvertime] = []
     
-    @Published var standByInstructorByIdResponse: StandByInstructorByIdModelPayload?
+    @Published var standByInstructorByIdResponse: StandByInstructorByIdResponse?
+    @Published var standByInstructorByIdModelPayload: StandByInstructorByIdModelPayload?
+    
+    @Published var isUpdate: Bool = false
+    
+//    @Published var standByInstructorByIdResponse: StandByInstructorByIdModelPayload?
+//    @Published var StandByInstructorByIdResponse: StandByInstructorByIdResponse?
     
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
@@ -71,6 +77,58 @@ class StandByInstructorViewModel: ObservableObject {
         }catch{
             errorMessage = error.localizedDescription
             isLoading = false
+        }
+        isLoading = false
+    }
+    
+//    func fetchUpdateCompleteOvertime(standByInstructorId: String) async{
+//        do{
+//            isLoading = true
+//            let body = updateCompleteOvertime(isCompleted: true)
+//
+//            let response = try await DashboardStaffService.shared.updateCompleteOvertime(
+//                requestBody: body,
+//                standByInstructorId: standByInstructorId
+//            )
+//            standByInstructor = response
+//            isUpdate = true
+//            print("Res \(response.status)")
+//            if response.status == "OK"{
+//                isUpdate = true
+//                print("Helloo OKKKKK")
+////                await fetchStandByInstructor()
+//                standbyInstructorResponsePayload = response.payload
+//                standbyInstructorItem = response.payload.items
+//            }
+//        }catch{
+//            errorMessage = error.localizedDescription
+//            isUpdate = false
+//        }
+//        isLoading = false
+//    }
+    
+    func fetchUpdateCompleteOvertime(standByInstructorId: String) async{
+        do{
+            isLoading = true
+            let body = updateCompleteOvertime(isCompleted: true)
+
+            let response = try await DashboardStaffService.shared.updateCompleteOvertime(
+                requestBody: body,
+                standByInstructorId: standByInstructorId
+            )
+            standByInstructorByIdResponse = response
+            standByInstructorByIdModelPayload = response.payload
+
+            isUpdate = true
+            print("Res \(response.status)")
+            if response.status == "OK"{
+                isUpdate = true
+                print("Helloo OKKKKK")
+                await fetchStandByInstructor()
+            }
+        }catch{
+            errorMessage = error.localizedDescription
+            isUpdate = false
         }
         isLoading = false
     }

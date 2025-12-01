@@ -15,8 +15,6 @@ struct StudentHome: View {
     @State private var isVerified = false
     @State var role: UserRoles = .student
     @State var isUnlock: Bool = false
-    @State private var showSkeleton = false
-        
     @State var isClose: Bool = false
     @Binding var isUnlocked: Bool
     @StateObject var overViewModel : OvertimeRequestViewModel
@@ -27,6 +25,8 @@ struct StudentHome: View {
         GeometryReader { geo in
             ZStack{
                 VStack(alignment: .center){
+//                    Text("IsClose: \(isClose)")
+//                    Text("isUnlock: \(isUnlock)")
                     HeaderComponentView(userRoles: $role, geometry: geo)
                     ScrollView{
                         OneLineWeekView(geo: geo)
@@ -78,29 +78,21 @@ struct StudentHome: View {
                                 .fontWeight(.semibold)
                             
                             VStack{
-                                if !standByInstructorViewModel.standbyInstructorItem.isEmpty {
+                                if (standByInstructorViewModel.isLoading || standByInstructorViewModel.standByInstructor == nil) && standByInstructorViewModel.standbyInstructorItem.isEmpty {
+                                    SkeletonCardExtraActivity()
+                                } else if standByInstructorViewModel.standbyInstructorItem.isEmpty {
+                                    if let error = standByInstructorViewModel.errorMessage {
+                                        ErrorMessage(message: error)
+                                    } else {
+                                        EmptyDataView(geo: geo)
+                                    }
+                                } else {
                                     ExtraActivityCardView(
                                         geo: geo,
                                         id: "",
                                         overViewModel: overViewModel,
                                         standByInstructorViewModel: standByInstructorViewModel
                                     )
-                                }else{
-                                    if !showSkeleton {
-                                        SkeletonCardExtraActivity()
-                                    }else if let error = standByInstructorViewModel.errorMessage {
-                                        ErrorMessage(message: error)
-                                    }else{
-                                        EmptyDataView(geo: geo)
-                                       
-                                    }
-                                }
-                            }
-                            .onAppear{
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5){
-                                    withAnimation(.easeInOut(duration: 0.3)){
-                                        showSkeleton = true
-                                    }
                                 }
                             }
                             .task {
@@ -115,15 +107,15 @@ struct StudentHome: View {
                     }
                     
                     VStack {
-                        if (isUnlock && !showSuccessMessage) {
-                            if !isClose {
-                                SwipeButtonView(
-                                    currentAction: currentAction,
-                                    swipeOffset: $swipeOffset,
-                                    onComplete: performAction
-                                )
-                            }
-                        }
+//                        if (isUnlock && !showSuccessMessage) {
+//                            if !isClose {
+//                                SwipeButtonView(
+//                                    currentAction: currentAction,
+//                                    swipeOffset: $swipeOffset,
+//                                    onComplete: performAction
+//                                )
+//                            }
+//                        }
                     }
                     .animation(.bouncy, value: isUnlock)
                     .onChange(of: isUnlock){ oldValue, newValue in
@@ -163,10 +155,31 @@ struct StudentHome: View {
                     }
                 }
             }
+            .onChange(of: isUnlocked){
+                if ((checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn) != nil) {
+                    currentAction = .checkOut
+                    isUnlocked = false
+                } else {
+                    currentAction = .checkIn
+                    isUnlocked = false
+                }
+            }
             .refreshable{
                 await standByInstructorViewModel.fetchStandByInstructor()
                 await studentStatisticViewModel.fetchStudentStatistic()
                 await checkinCheckoutViewModel.getAttendanceToday()
+            }
+        }
+        .overlay(alignment: .bottom){
+            if (isUnlock) {
+                if !isClose {
+                    SwipeButtonView(
+                        currentAction: currentAction,
+                        swipeOffset: $swipeOffset,
+                        onComplete: performAction
+                    )
+                    .padding(.bottom, 12)
+                }
             }
         }
 //        .onChange(of: currentAction){
@@ -177,16 +190,17 @@ struct StudentHome: View {
     private func performAction() {
         withAnimation(.spring()) {
             swipeOffset = 250
-            if showSuccessMessage == false {
+//            if showSuccessMessage == false {
                 swipeOffset = 0
                 isClose = true
-            }
+//            }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             withAnimation {
                 if currentAction == .checkIn {
                     Task{
                         await checkinCheckoutViewModel.checkin()
+                        print("Checkin: ....")
                     }
                     if checkinCheckoutViewModel.isSuccess{
                         showSuccessMessage = true
@@ -195,6 +209,7 @@ struct StudentHome: View {
                 } else {
                     Task{
                         await checkinCheckoutViewModel.checkout()
+                        print("Checkout: ....")
                     }
                     if checkinCheckoutViewModel.isSuccess{
                         showSuccessMessage = true

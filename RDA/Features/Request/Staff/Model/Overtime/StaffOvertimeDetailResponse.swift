@@ -12,7 +12,8 @@ struct StaffOvertimeDetailPayload: Codable {
     let isWeekday: Bool
     let status: Status
     let isApproved: Bool
-    let duration, objective: String
+    let duration: String?
+    let objective: String?
     let totalStudentOvertimes: Int
     let studentsWithOvertime: [StudentOvertime]
     let createdAt, updatedAt: String
@@ -24,7 +25,7 @@ struct StaffOvertimeDetailPayload: Codable {
     }
 }
 
-struct StaffOvertimeDetailCurrentUser: Codable{
+struct StaffOvertimeDetailCurrentUser: Codable, Hashable {
     let userID, fullName, email: String
     let className: String?
     let userInfo: StaffOvertimeDetailUserInfo
@@ -37,7 +38,7 @@ struct StaffOvertimeDetailCurrentUser: Codable{
     
 }
 
-struct StaffOvertimeDetailUserInfo: Codable {
+struct StaffOvertimeDetailUserInfo: Codable, Hashable {
     let role: String?
     let imageURL: String?
     let university: String?

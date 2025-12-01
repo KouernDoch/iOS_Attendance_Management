@@ -20,8 +20,9 @@ struct OTPayload: Codable {
 struct ItemAdmin: Codable {
     let permissionID: String
     let appUser: AppUser
-    let categoryType, requestDate, requestTime, shift: String
-    let reason: String
+    let categoryType: String?
+    let requestDate, requestTime, shift: String
+    let reason: String?
     let status: Status
     let createdAt, updatedAt: String?
     let adminResponseDTO: AdminResponseDTO?

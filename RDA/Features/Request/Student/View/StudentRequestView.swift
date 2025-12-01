@@ -56,38 +56,47 @@ struct StudentRequestView : View {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
-                    VStack(spacing: 35){
+                    VStack{
                         VStack{
                             HeaderComponentView(userRoles: $userRoles, geometry: geo)
-                            VStack {
-                                DateSelect { selectedMonth in
-                                    selectedFilterMonth = String(selectedMonth)
-                                    print("Filtering by month: \(selectedMonth)")
-                                    leaveViewModel.getAllLeaveRequest(month: String(selectedMonth))
-                                    permissionViewModel.getRequestPermission(month: String(selectedMonth))
-                                    Task{
-                                        await overtimeViewModel.getMyOvertime(month: String(selectedMonth))
+                        }
+                        ScrollView(.vertical, showsIndicators: false){
+                            VStack{
+                                VStack {
+                                    DateSelect { selectedMonth in
+                                        selectedFilterMonth = String(selectedMonth)
+                                        print("Filtering by month: \(selectedMonth)")
+                                        leaveViewModel.getAllLeaveRequest(month: String(selectedMonth))
+                                        permissionViewModel.getRequestPermission(month: String(selectedMonth))
+                                        Task{
+                                            await overtimeViewModel.getMyOvertime(month: String(selectedMonth))
+                                        }
                                     }
                                 }
-                            }
-                        }
-                        VStack(spacing: 20) {
-                            HStack(spacing: 10){
-                                ForEach(tabNames.indices, id: \.self) { index in
-                                    CustomTab(selectedTab: $tabname, tabName: tabNames[index])
+                                HStack(spacing: 10){
+                                    ForEach(tabNames.indices, id: \.self) { index in
+                                        CustomTab(selectedTab: $tabname, tabName: tabNames[index])
+                                    }
                                 }
-                            }
-                            .padding(4)
-                            .background(Color("Background"))
-                            .cornerRadius(12)
-                            .shadow(radius: 3)
-                            ScrollView(.vertical, showsIndicators: false){
+                                .padding(4)
+                                .background(colorScheme == .dark ? Color.black : Color.white)
+                                .cornerRadius(12)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                                )
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
                                     if tabname == "Leave" {
-                                        if leaveViewModel.leaveRequestListResponse.isEmpty {
-                                            Text("You don't have any Leave request")
-                                                .foregroundStyle(.primary)
+                                        if leaveViewModel.isLoading && leaveViewModel.leaveRequestListResponse.isEmpty {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
+                                        } else if leaveViewModel.leaveRequestListResponse.isEmpty {
+                                            EmptyCard()
+                                                .frame(height: geo.size.height)
+                                                .listRowSeparator(.hidden)
+                                                .listRowBackground(Color.clear)
                                         }
                                         ForEach(leaveViewModel.leaveRequestListResponse, id: \.leaveID){ item in
                                             NavigationLink(
@@ -108,7 +117,7 @@ struct StudentRequestView : View {
                                             }
                                         }
                                         if leaveViewModel.isLoadingMore {
-                                            ForEach(0..<2, id: \.self) { _ in
+                                            ForEach(0..<4, id: \.self) { _ in
                                                 CustomRequestCardSkeleton()
                                             }
 
@@ -116,9 +125,15 @@ struct StudentRequestView : View {
                                     }
                                     
                                     if(tabname == "Permission"){
-                                        if permissionViewModel.permissionResponseList.isEmpty {
-                                            Text("You don't have any permission request")
-                                                .foregroundStyle(.primary)
+                                        if permissionViewModel.isLoading && permissionViewModel.permissionResponseList.isEmpty {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
+                                        } else if permissionViewModel.permissionResponseList.isEmpty {
+                                            EmptyCard()
+                                                .frame(height: geo.size.height)
+                                                .listRowSeparator(.hidden)
+                                                .listRowBackground(Color.clear)
                                         }
                                         
                                         ForEach(permissionViewModel.permissionResponseList, id: \.permissionID){ item in
@@ -141,19 +156,22 @@ struct StudentRequestView : View {
 
                                         }
                                         if permissionViewModel.isLoadingMore {
-                                            ForEach(0..<2, id: \.self) { _ in
+                                            ForEach(0..<4, id: \.self) { _ in
                                                 CustomRequestCardSkeleton()
                                             }
                                         }
                                     }
 
                                     if tabname == "Overtime" {
-                                        if overtimeViewModel.isLoading && overtimeViewModel.overtimeResponseList.isEmpty {
-                                            ProgressView()
-                                                .padding()
+                                        if (overtimeViewModel.isLoading || overtimeViewModel.pagination == nil) && overtimeViewModel.overtimeResponseList.isEmpty {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
                                         } else if overtimeViewModel.overtimeResponseList.isEmpty {
-                                            Text("You don't have any overtime request")
-                                                .foregroundStyle(.primary)
+                                            EmptyCard()
+                                                .frame(height: geo.size.height)
+                                                .listRowSeparator(.hidden)
+                                                .listRowBackground(Color.clear)
                                         } else {
                                             ForEach(overtimeViewModel.overtimeResponseList, id: \.overtimeID) { item in
                                                 NavigationLink(
@@ -194,14 +212,13 @@ struct StudentRequestView : View {
                                 .id(tabname)
                                 .id(refreshID)
                             }
-                            .refreshable {
-                                leaveViewModel.refresh()
-                                permissionViewModel.refresh()
-                                await overtimeViewModel.getMyOvertime(month: "")
-                            }
-                            .padding(.top, -8)
+                            .padding(.horizontal)
                         }
-                        .padding(.horizontal)
+                        .refreshable {
+                            leaveViewModel.refresh()
+                            permissionViewModel.refresh()
+                            await overtimeViewModel.getMyOvertime(month: selectedFilterMonth ?? "")
+                        }
                     }
                     .overlay(alignment: .bottomTrailing){
                         ZStack(alignment: .bottomTrailing){
@@ -220,6 +237,11 @@ struct StudentRequestView : View {
                             )
                             .offset(y: 35)
                         }
+                    }
+                }
+                .onTapGesture {
+                    withAnimation(.bouncy){
+                        isPopup = false
                     }
                 }
             }

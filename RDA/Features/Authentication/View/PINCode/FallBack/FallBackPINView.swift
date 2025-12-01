@@ -45,9 +45,6 @@ struct FallBackPINView: View {
                         .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     PINIndecatorView(pinCodeViewModel: pinCodeViewModel)
                         .padding(.top)
-                    if let errorMessage = pinCodeViewModel.errorMessage {
-                        ErrorMessage(message: errorMessage)
-                    }
                     NumberPaid(pinCodeViewModel: pinCodeViewModel)
                 }
             }

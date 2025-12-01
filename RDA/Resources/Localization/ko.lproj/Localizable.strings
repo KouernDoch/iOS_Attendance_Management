@@ -65,6 +65,8 @@
 "student_name" = "학생 이름";
 "pending" = "보류 중";
 "duration" = "기간";
+"complet_overtime" = "초과근무 완료";
+"start_time" = "시작 시간";
 
 // Attendance Screen student
 "list_attendance" = "출석 목록";

@@ -60,38 +60,47 @@ struct StaffRequestView : View {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
-                    VStack(spacing: 35){
+                    VStack{
                         VStack{
                             HeaderComponentView(userRoles: $userRoles, geometry: geo)
+                        }
+                        ScrollView(.vertical, showsIndicators: false){
                             VStack {
-                                DateSelect { selectedMonth in
-                                    selectedFilterMonth = selectedMonth
-                                    print("Filtering by month: \(selectedMonth)")
-                                    leaveViewModel.getAllLeaveRequest(month: String(selectedMonth))
-                                    permissionViewModel.getRequestPermission(month: String(selectedMonth))
-                                    Task{
-                                        await staffOvertimeViewModel.getStaffOvertime(month: String(selectedMonth))
+                                VStack {
+                                    DateSelect { selectedMonth in
+                                        selectedFilterMonth = selectedMonth
+                                        print("Filtering by month: \(selectedMonth)")
+                                        leaveViewModel.getAllLeaveRequest(month: String(selectedMonth))
+                                        permissionViewModel.getRequestPermission(month: String(selectedMonth))
+                                        Task{
+                                            await staffOvertimeViewModel.getStaffOvertime(month: String(selectedMonth))
+                                        }
                                     }
                                 }
-                            }
-                        }
-                        VStack(spacing: 20) {
-                            HStack(spacing: 10){
-                                ForEach(tabNames.indices, id: \.self) { index in
-                                    CustomTab(selectedTab: $tabname, tabName: tabNames[index])
+                                HStack(spacing: 10){
+                                    ForEach(tabNames.indices, id: \.self) { index in
+                                        CustomTab(selectedTab: $tabname, tabName: tabNames[index])
+                                    }
                                 }
-                            }
-                            .padding(4)
-                            .background(Color("Background"))
-                            .cornerRadius(12)
-                            .shadow(radius: 3)
-                            ScrollView(.vertical, showsIndicators: false){
+                                .padding(4)
+                                .background(colorScheme == .dark ? Color.black : Color.white)
+                                .cornerRadius(12)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                                )
                                 LazyVGrid(columns: columns, spacing: 16) {
                                     
                                     if tabname == "Leave" {
-                                        if(leaveViewModel.leaveRequestListResponse.isEmpty){
-                                            Text("You don't have any leave request")
-                                                .foregroundStyle(.primary)
+                                        if leaveViewModel.isLoading && leaveViewModel.leaveRequestListResponse.isEmpty {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
+                                        } else if(leaveViewModel.leaveRequestListResponse.isEmpty){
+                                            EmptyCard()
+                                                .frame(height: geo.size.height)
+                                                .listRowSeparator(.hidden)
+                                                .listRowBackground(Color.clear)
                                         }
                                         ForEach(leaveViewModel.leaveRequestListResponse, id: \.leaveID){ item in
                                             NavigationLink(
@@ -155,12 +164,15 @@ struct StaffRequestView : View {
 
 
                                     if tabname == "Overtime" {
-                                        if staffOvertimeViewModel.isLoading && staffOvertimeViewModel.staffOvertimeList.isEmpty {
-                                            ProgressView()
-                                                .padding()
+                                        if (staffOvertimeViewModel.isLoading || staffOvertimeViewModel.pagination == nil) && staffOvertimeViewModel.staffOvertimeList.isEmpty {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                CustomRequestCardSkeleton()
+                                            }
                                         } else if staffOvertimeViewModel.staffOvertimeList.isEmpty {
-                                            Text("You don't have any overtime request")
-                                                .foregroundStyle(.primary)
+                                            EmptyCard()
+                                                .frame(height: geo.size.height)
+                                                .listRowSeparator(.hidden)
+                                                .listRowBackground(Color.clear)
                                         } else {
                                             ForEach(staffOvertimeViewModel.staffOvertimeList, id: \.standbyInstructorId) { item in
                                                 NavigationLink(
@@ -173,9 +185,9 @@ struct StaffRequestView : View {
                                                 ) {
                                                     CustomRequestCard(
                                                         title: "Overtime",
-                                                        desc: item.objective,
+                                                        desc: item.objective ?? "",
                                                         date: item.dutyDate.formattedDutyDate(),
-                                                        time: item.duration.formattedDuration(),
+                                                        time: item.duration?.formattedDuration() ?? "--:--",
                                                         status: .constant(item.status),
                                                         isLoadingContent: staffOvertimeViewModel.isLoading
                                                     )
@@ -201,25 +213,19 @@ struct StaffRequestView : View {
                                 .padding(.vertical)
                                 .id(tabname)
                                 .id(refreshID)
-                                
-//                                .refreshable {
-//                                    permissionViewModel.refresh()
-//                                }
-                                .onAppear {
-                                    if permissionViewModel.permissionResponseList.isEmpty {
-                                        permissionViewModel.getRequestPermission(month: "")
-                                    }
+                            }
+                            .padding(.horizontal)
+                            .onAppear {
+                                if permissionViewModel.permissionResponseList.isEmpty {
+                                    permissionViewModel.getRequestPermission(month: "")
                                 }
                             }
-                            .refreshable {
-                                await staffOvertimeViewModel.getStaffOvertime(month: "")
-                                permissionViewModel.refresh()
-                                leaveViewModel.refresh()
-                            }
-                            .padding(.top, -8)
-                            
                         }
-                        .padding(.horizontal)
+                        .refreshable {
+                            await staffOvertimeViewModel.getStaffOvertime(month: String(selectedFilterMonth ?? 0))
+                            permissionViewModel.refresh()
+                            leaveViewModel.refresh()
+                        }
                     }
                     .overlay(alignment: .bottomTrailing){
                         ZStack(alignment: .bottomTrailing){
@@ -238,6 +244,11 @@ struct StaffRequestView : View {
                             )
                             .offset(y: 35)
                         }
+                    }
+                }
+                .onTapGesture {
+                    withAnimation(.bouncy){
+                        isPopup = false
                     }
                 }
             }

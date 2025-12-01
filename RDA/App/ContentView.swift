@@ -24,6 +24,9 @@ struct ContentView: View {
     
     @State var showPin: Bool = false
     
+    @StateObject private var networkMonitor = NetworkMonitor.shared
+    @State private var showNoInternetSheet = false
+    
     var body: some View {
         NavigationStack {
             ZStack {
@@ -96,7 +99,25 @@ struct ContentView: View {
             }
         }
         .onChange(of: pinCodeViewModel.isUnlocked){
-            isUnlockBio = true
+            if pinCodeViewModel.isUnlocked{
+                isUnlockBio = true
+            }else {
+                isUnlockBio = false
+            }
+        }
+        .onAppear{
+            Task{
+                if !networkMonitor.isConnected {
+                    showNoInternetSheet = true
+                    return
+                }
+            }
+        }
+        .sheet(isPresented: $showNoInternetSheet) {
+            NoInternetSheetView(
+                networkMonitor: networkMonitor,
+                isPresented: $showNoInternetSheet
+            )
         }
     }
     private func performBiometricAuth() {
