@@ -200,6 +200,7 @@ struct StudentHome: View {
                 if currentAction == .checkIn {
                     Task{
                         await checkinCheckoutViewModel.checkin()
+                        print("Checkin: ....")
                     }
                     if checkinCheckoutViewModel.isSuccess{
                         showSuccessMessage = true
@@ -208,6 +209,7 @@ struct StudentHome: View {
                 } else {
                     Task{
                         await checkinCheckoutViewModel.checkout()
+                        print("Checkout: ....")
                     }
                     if checkinCheckoutViewModel.isSuccess{
                         showSuccessMessage = true
