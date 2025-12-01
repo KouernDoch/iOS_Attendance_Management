@@ -16,6 +16,7 @@ struct HomeView: View {
     
 //    let filterOptions: [String] = ["PVH", "KPS", "BTB", "PP", "SR"]
     @State private var selectedFilters: Set<String> = []
+    @State private var showSkeleton = false
     
     var body: some View {
         GeometryReader{ geo in
@@ -128,14 +129,13 @@ struct HomeView: View {
                             VStack (alignment: .leading){
                                 Text(languageManager.localizedString(forKey: "today_request_permission"))
                                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                                                
                                 VStack (spacing: 15){
-                                    if (todayRequestPerViewModel.isLoading){
+                                    if todayRequestPerViewModel.isLoading {
                                         SkeletonCardRequestView()
-                                    } else if todayRequestPerViewModel.todayRequestPerModelItem.isEmpty {
+                                    }else if todayRequestPerViewModel.todayRequestPerModelItem.isEmpty {
                                         EmptyDataView(geo: geo)
-                                    } else if let error = todayRequestPerViewModel.errorMessage {
-                                        ErrorMessage(message: error)
-                                    } else {
+                                    }else {
                                         ForEach(todayRequestPerViewModel.todayRequestPerModelItem, id: \.permissionId){ permission in
                                             VStack{
                                                 NavigationLink(
@@ -157,7 +157,7 @@ struct HomeView: View {
                                 }
                                 .padding(.bottom)
                                 .task {
-                                    await todayRequestPerViewModel.fetchTodayRequestPermission(page: 1, size: 10)
+                                    await todayRequestPerViewModel.fetchTodayRequestPermission(page: 1, size: 20)
                                 }
                             }
                             .padding(.bottom)
