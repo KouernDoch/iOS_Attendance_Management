@@ -172,9 +172,9 @@ struct SettingSection: View {
             specialDayView()
         } label: {
             settingRow(
-                icon: "location.app",
-                name: "set_location",
-                description: "change_location"
+                icon: "scope",
+                name: "set_special",
+                description: "change_scheudle"
             )
         }
         .buttonStyle(CustomButtonStyle())
@@ -466,18 +466,37 @@ class NotificationToggleHandler: ObservableObject {
 }
 struct specialDayView: View {
     @StateObject var spacialDayViewMode = SpacialDayViewMode()
+    @Environment(\.colorScheme) var colorScheme
     var body: some View {
-        VStack{
-            TextField("message", text: $spacialDayViewMode.message)
+        VStack(spacing: 16){
+            HStack{
+                TextEditor(text: $spacialDayViewMode.message)
+            }
+            .padding()
+            .background(Color.whi)
+            .overlay {
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.gray.opacity(0.2), lineWidth: 2)
+            }
+            .background(colorScheme == .dark ? Color.clear : Color.white)
+            .cornerRadius(16)
             PrimaryButton(title: "submit special day", action: {
                 Task{
                     await spacialDayViewMode.sumitSpecial()
                 }
             })
+            .opacity(spacialDayViewMode.isLoading ||  spacialDayViewMode.message.isEmpty ? 0.7 : 1)
+            .disabled(spacialDayViewMode.isLoading || spacialDayViewMode.message.isEmpty)
+            Spacer()
+        }
+        .padding([.horizontal, .top])
+        .onTapGesture{
+            self.hideKeyboard()
         }
     }
 }
 
+@MainActor
 class SpacialDayViewMode: ObservableObject{
     @Published var isLoading = false
     @Published var errorMessage: String?

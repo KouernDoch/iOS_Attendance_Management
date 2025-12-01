@@ -1,6 +1,8 @@
 // App
 "version_label" = "កំណែ: %@";
 "error" = "កំហុស";
+"set_special" = "កំណត់ពិសេស";
+"change_schedule" = "ប្តូរកាលវិភាគ";
 
 "home" = "ទំព័រដើម";
 "attendance" = "វត្តមាន";
