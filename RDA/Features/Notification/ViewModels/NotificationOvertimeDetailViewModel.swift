@@ -17,24 +17,22 @@ class NotificationOvertimeDetailViewModel: ObservableObject {
         await MainActor.run {
             isLoading = true
             errorMessage = nil
-            staffOvertimeDetail = nil
-            studentOvertimeDetail = nil
         }
         
         // Try staff endpoint first
         do {
-            let response = try await NotificationService.shared.getStaffOvertimeNotificationDetail(notificationID: notificationID)
+            let response = try await NotificationService.shared.getStudentOvertimeNotificationDetail(notificationID: notificationID)
             await MainActor.run {
-                self.staffOvertimeDetail = response.payload
+                self.studentOvertimeDetail = response.payload
                 self.isLoading = false
             }
         } catch {
             //try student endpoint
             print("Staff endpoint failed, trying student endpoint: \(error.localizedDescription)")
             do {
-                let response = try await NotificationService.shared.getStudentOvertimeNotificationDetail(notificationID: notificationID)
+                let response = try await NotificationService.shared.getStaffOvertimeNotificationDetail(notificationID: notificationID)
                 await MainActor.run {
-                    self.studentOvertimeDetail = response.payload
+                    self.staffOvertimeDetail = response.payload
                     self.isLoading = false
                 }
             } catch {
@@ -48,10 +46,18 @@ class NotificationOvertimeDetailViewModel: ObservableObject {
     }
     
     func getStudentOvertimeNotificationDetail(notificationID: String) async {
+        // Validate ID is not empty
+        guard !notificationID.isEmpty else {
+            await MainActor.run {
+                errorMessage = "Invalid notification ID"
+                isLoading = false
+            }
+            return
+        }
+        
         await MainActor.run {
             isLoading = true
             errorMessage = nil
-            // Don't clear existing data until we have new data successfully loaded
         }
         
         do {
@@ -76,8 +82,6 @@ class NotificationOvertimeDetailViewModel: ObservableObject {
         await MainActor.run {
             isLoading = true
             errorMessage = nil
-            staffOvertimeDetail = nil
-            studentOvertimeDetail = nil
         }
         
         do {

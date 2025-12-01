@@ -14,6 +14,7 @@ struct NotificationOvertimeDetail: View {
     var notificationRelateId: String = ""
     @StateObject var viewModel = NotificationOvertimeDetailViewModel()
     @StateObject var alertManager = NativeAlertManager.shared
+    var senderId: String
     
     var body: some View {
         GeometryReader { geometry in
@@ -87,7 +88,6 @@ struct NotificationOvertimeDetail: View {
                 }
             }
             .task(id: "\(notificationRelateId)-\(role)") {
-                // Reload data when notificationRelateId or role changes
                 guard !notificationRelateId.isEmpty else { return }
                 switch role {
                 case .staff:
@@ -96,22 +96,6 @@ struct NotificationOvertimeDetail: View {
                     await viewModel.getStudentOvertimeNotificationDetail(notificationID: notificationRelateId)
                 case .admin:
                     await viewModel.getAdminOvertimeNotificationDetail(notificationID: notificationRelateId)
-                }
-            }
-            .onAppear {
-                // Ensure data is loaded when view appears, even if task doesn't run
-                guard !notificationRelateId.isEmpty else { return }
-                if viewModel.staffOvertimeDetail == nil && viewModel.studentOvertimeDetail == nil && !viewModel.isLoading {
-                    Task {
-                        switch role {
-                        case .staff:
-                            await viewModel.getStaffOvertimeNotificationDetail(notificationID: notificationRelateId)
-                        case .student:
-                            await viewModel.getStudentOvertimeNotificationDetail(notificationID: notificationRelateId)
-                        case .admin:
-                            await viewModel.getAdminOvertimeNotificationDetail(notificationID: notificationRelateId)
-                        }
-                    }
                 }
             }
         }
@@ -125,17 +109,29 @@ struct NotificationOvertimeDetail: View {
             if let instructors = viewModel.staffOvertimeDetail?.instructor, !instructors.isEmpty {
                 VStack(spacing: 12) {
                     ForEach(Array(instructors.enumerated()), id: \.offset) { index, instructor in
-                        CustomToolBarProfile(
-                            geometry: geometry,
-                            fullname: instructor.fullName,
-                            studentClass: instructor.className ?? "PVH",
-                            status: viewModel.staffOvertimeDetail?.status ?? .pending,
-                            imageUrl: instructor.userInfo.imageURL ?? ""
-                        )
-                        if index < instructors.count - 1 {
-                            Divider()
+                        if senderId == instructor.userID {
+                            CustomToolBarProfile(
+                                geometry: geometry,
+                                fullname: instructor.fullName,
+                                studentClass: instructor.className ?? "Unknown",
+                                status: viewModel.staffOvertimeDetail?.status ?? .pending,
+                                imageUrl: instructor.userInfo.imageURL ?? ""
+                            )
                         }
                     }
+                    
+//                    ForEach(Array(instructors.enumerated()), id: \.offset) { index, instructor in
+//                        CustomToolBarProfile(
+//                            geometry: geometry,
+//                            fullname: instructor.fullName,
+//                            studentClass: instructor.className ?? "PVH",
+//                            status: viewModel.staffOvertimeDetail?.status ?? .pending,
+//                            imageUrl: instructor.userInfo.imageURL ?? ""
+//                        )
+//                        if index < instructors.count - 1 {
+//                            Divider()
+//                        }
+//                    }
                 }
             }
             Divider()
@@ -145,18 +141,18 @@ struct NotificationOvertimeDetail: View {
                     .foregroundStyle(.prime)
                     .fontWeight(.semibold)
                 
-                HStack {
-                    if let instructors = viewModel.staffOvertimeDetail?.instructor, !instructors.isEmpty {
-                        MarqeeLabel(
-                            label: "Stand By Instructor",
-                            text: instructors.map { $0.fullName }.joined(separator: ", ")
-                        )
-                    }
-                    DateView(
-                        label: "Date",
-                        selectedDate: viewModel.staffOvertimeDetail?.dutyDate.formattedDate() ?? ""
-                    )
-                }
+//                HStack {
+//                    if let instructors = viewModel.staffOvertimeDetail?.instructor, !instructors.isEmpty {
+//                        MarqeeLabel(
+//                            label: "Stand By Instructor",
+//                            text: instructors.map { $0.fullName }.joined(separator: ", ")
+//                        )
+//                    }
+//                    DateView(
+//                        label: "Date",
+//                        selectedDate: viewModel.staffOvertimeDetail?.dutyDate.formattedDate() ?? ""
+//                    )
+//                }
                 
                 HStack {
                     DateView(
@@ -176,12 +172,17 @@ struct NotificationOvertimeDetail: View {
                         duration: viewModel.staffOvertimeDetail?.duration ?? "--:--",
                         isViewOnly: true
                     )
-                    DurationLabel(
-                        duration: (viewModel.staffOvertimeDetail?.isWeekday ?? false) ? "Week Day" : "Weekend",
-                        isViewOnly: true,
-                        labelName: "Type",
-                        iconUrl: "circle.grid.2x2"
+                    DateView(
+                        label: "Date",
+                        selectedDate: viewModel.staffOvertimeDetail?.dutyDate
+                            .formattedDate() ?? ""
                     )
+//                    DurationLabel(
+//                        duration: (viewModel.staffOvertimeDetail?.isWeekday ?? false) ? "Week Day" : "Weekend",
+//                        isViewOnly: true,
+//                        labelName: "Type",
+//                        iconUrl: "circle.grid.2x2"
+//                    )
                 }
                 
                 TextEditField(
@@ -361,7 +362,11 @@ struct NotificationOvertimeDetail: View {
     NavigationStack {
         ZStack {
             Color.background.ignoresSafeArea()
-            NotificationOvertimeDetail(role: .student, notificationRelateId: "")
+            NotificationOvertimeDetail(
+                role: .student,
+                notificationRelateId: "",
+                senderId: ""
+            )
                 .environmentObject(LanguageManager.shared)
         }
     }

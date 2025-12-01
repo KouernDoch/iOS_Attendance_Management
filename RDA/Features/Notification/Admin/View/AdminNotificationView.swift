@@ -117,7 +117,8 @@ struct AdminNotificationView: View {
             case "OVERTIME":
                 NotificationOvertimeDetail(
                     role: UserRoles.admin,
-                    notificationRelateId: notification.notificationID
+                    notificationRelateId: notification.notificationID,
+                    senderId: notification.sender.userID
                 )
             default:
                 EmptyView()

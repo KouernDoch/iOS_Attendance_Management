@@ -127,7 +127,8 @@ struct StudentNotificationView: View {
             case "OVERTIME":
                 NotificationOvertimeDetail(
                     role: UserRoles.student,
-                    notificationRelateId: notification.relatedEntityId
+                    notificationRelateId: notification.relatedEntityId,
+                    senderId: notification.sender.userID
                 )
             default:
                 EmptyView()
