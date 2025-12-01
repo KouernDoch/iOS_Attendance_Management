@@ -99,7 +99,7 @@ struct AdminNotificationView: View {
             // Data should already be loaded from header, just update badge counts
             updateAllBadgeCounts()
         }
-        .onChange(of: badgeCountKey) { _ in
+        .onChange(of: badgeCountKey) { oldValue, newValue in
             updateAllBadgeCounts()
         }
         .navigationDestination(item: $selectedNotification) { notification in

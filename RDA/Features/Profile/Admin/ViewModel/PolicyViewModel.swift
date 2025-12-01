@@ -28,25 +28,21 @@ final class PolicyViewModel: ObservableObject {
             await loadRules(role: role, page: currentPage)
         }
         
-        // Load more (for pagination)
         func loadMoreIfNeeded(role: String, currentItem item: RuleModelItem?) async {
             guard let item = item else { return }
             
-            // Trigger load more when reaching near the end (last 2 items)
             let thresholdIndex = ruleItems.index(ruleItems.endIndex, offsetBy: -2)
             if ruleItems.firstIndex(where: { $0.ruleID == item.ruleID }) == thresholdIndex {
                 await loadMore(role: role)
             }
         }
         
-        // Load next page
         func loadMore(role: String) async {
             guard canLoadMore else { return }
             currentPage += 1
             await loadRules(role: role, page: currentPage)
         }
         
-        // Core loading function
         private func loadRules(role: String, page: Int) async {
             loadTask?.cancel()
             loadTask = Task {
@@ -54,19 +50,16 @@ final class PolicyViewModel: ObservableObject {
                 errorMessage = nil
                 
                 do {
-                    // Add 1 second delay for smooth transition (only for pagination, not initial load)
                     if page > 1 {
-                        try await Task.sleep(nanoseconds: 1_000_000_000) // 1 second
+                        try await Task.sleep(nanoseconds: 1_000_000_000)
                         guard !Task.isCancelled else { return }
                     }
                     
                     let response = try await RuleService.shared.getAllRule(role: role, page: page)
                     guard !Task.isCancelled else { return }
                     
-                    // Update pagination info
                     totalPages = response.payload?.pagination?.totalPages ?? 1
                     
-                    // Append new items to existing array
                     if let newItems = response.payload?.items {
                         ruleItems.append(contentsOf: newItems)
                     }
@@ -85,7 +78,6 @@ final class PolicyViewModel: ObservableObject {
             }
         }
         
-        // Optional: Reset pagination
         func reset() {
             currentPage = 1
             totalPages = 1
