@@ -31,11 +31,20 @@ struct OvertimeSheet: View {
                 }
                 HStack{
                     VStack (alignment: .leading){
-                        Text(languageManager.localizedString(forKey: "date"))
+                        Text(languageManager.localizedString(forKey: "start_time"))
                             .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                         
-                        Text(activity.dutyDate)
+                        Text(activity.startTime)
                             .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                    }
+                    .padding(.trailing)
+                    
+                    VStack (alignment: .leading){
+                        Text(languageManager.localizedString(forKey: "end_time"))
+                            .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                        Text(activity.endTime)
+                            .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+
                     }
                     
                     Spacer()
@@ -195,36 +204,43 @@ struct OvertimeSheet: View {
 struct OvertimeCardSkeleton: View {
     var body: some View {
         ForEach(0..<4, id: \.self) { _ in
-            VStack(spacing: 16) {
+            VStack(spacing: 10) {
                 HStack{
-                    SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                    SkeletonView(shape: RoundedRectangle(cornerRadius: 10))
                         .frame(width: 5 ,height: 120)
                     HStack{
-                        VStack (spacing: 16){
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
-                                .frame(width: 120, height: 50)
+                        VStack (spacing: 10){
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 10))
+                                .frame(width: 120, height: 30)
 
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
-                                .frame(width: 120, height: 50)
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 10))
+                                .frame(width: 120, height: 30)
                         }
-                        VStack (spacing: 16){
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
-                                .frame(width: 120, height: 50)
+                        VStack (spacing: 10){
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 10))
+                                .frame(width: 120, height: 30)
 
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
-                                .frame(width: 120, height: 50)
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 10))
+                                .frame(width: 120, height: 30)
                         }
-                        VStack (spacing: 16){
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
-                                .frame(width: 120, height: 50)
-
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
-                                .frame(width: 120, height: 50)
+                        VStack (spacing: 10){
+                            Spacer()
+                            SkeletonView(shape: RoundedRectangle(cornerRadius: 10))
+                                .frame(width: 120, height: 30)
+                                .padding(.bottom)
                         }
                     }
                 }
             }
-            .frame(height: 120)
+            .frame(height: 100)
+            .padding(.trailing)
+            .background(.whi)
+            .cornerRadius(12)
+            .shadow(color: Color.black.opacity(0.08), radius: 4, x: 0, y: 2)
         }
     }
+}
+
+#Preview{
+    OvertimeCardSkeleton()
 }
