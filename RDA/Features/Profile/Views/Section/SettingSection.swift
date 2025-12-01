@@ -26,7 +26,7 @@ struct SettingSection: View {
             }
             if authViewModel.getUserRole() == .admin {
                 locationLink
-//                specialDay()
+                specialDay
             }
         } header: {
             sectionHeader
@@ -465,27 +465,36 @@ class NotificationToggleHandler: ObservableObject {
     }
 }
 struct specialDayView: View {
-    
+    @StateObject var spacialDayViewMode = SpacialDayViewMode()
     var body: some View {
         VStack{
-            
+            TextField("message", text: $spacialDayViewMode.message)
+            PrimaryButton(title: "submit special day", action: {
+                Task{
+                    await spacialDayViewMode.sumitSpecial()
+                }
+            })
         }
     }
 }
 
-class spacialDayViewMode: ObservableObject{
+class SpacialDayViewMode: ObservableObject{
     @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published var message = ""
     
-    
-//    do{
-//        errorMessage = nil
-//        isLoading = true
-//        
-//        let response = try await 
-//        
-//    }catch{
-//        isLoading = false
-//    }
-//    isLoading = false
+    func sumitSpecial() async{
+        do{
+            errorMessage = nil
+            isLoading = true
+            _ = try await UserService.shared.submitSpacial(message: message)
+            
+            NativeAlertManager.shared.showSuccess(title: "Success", message: "You have successfully to apply spacial to day for student and staff can checkin and checkout now.")
+        }catch{
+            isLoading = false
+            errorMessage = error.localizedDescription
+            NativeAlertManager.shared.showError(title: "Error", message: "You can't apply special day.")
+        }
+        isLoading = false
+    }
 }

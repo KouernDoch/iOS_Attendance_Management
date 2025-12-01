@@ -36,7 +36,14 @@ struct StudentOvertimeCard: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             HStack(spacing: 15) {
-                KFImageView(imageUrl: student.currentUser.userInfo.imageURL, size: 60)
+                if let imageURL = student.currentUser.userInfo.imageURL, !imageURL.isEmpty {
+                    KFImageView(imageUrl: imageURL, size: 60)
+                } else {
+                    Image(systemName: "person.circle.fill")
+                        .resizable()
+                        .frame(width: 60, height: 60)
+                        .foregroundStyle(.gray)
+                }
                 
                 VStack(alignment: .leading, spacing: 8) {
                     Text(student.currentUser.fullName)

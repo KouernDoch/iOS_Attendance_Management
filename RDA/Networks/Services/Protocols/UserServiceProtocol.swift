@@ -9,9 +9,5 @@ protocol UserServiceProtocol {
     func loadAdminProfile() async throws -> AdminProfileModel
     func varifyPIN(pin: String) async throws -> PINCodeResponse
     func createPIN(pin: String, confirmPIN: String) async throws -> PINCodeResponse
-//    func submitSpacial(message: String) -> async throws -> SpacialResponse
-}
-
-struct SpacialResponse: Codable {
-    let message, status, requestedTime, payload: String
+    func submitSpacial(message: String) async throws -> SpacialResponse
 }

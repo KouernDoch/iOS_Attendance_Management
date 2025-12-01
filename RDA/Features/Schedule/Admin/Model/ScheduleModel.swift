@@ -17,6 +17,7 @@ struct ScheduleItem: Codable, Hashable {
     let isWeekday: Bool
     let status: String
     let isApproved: Bool
+    let isCompleted: Bool
     let totalStudentOvertimes: Int
     let studentsWithOvertime: [StudentsWithOT]
     let createdAt, updatedAt: String
@@ -24,7 +25,7 @@ struct ScheduleItem: Codable, Hashable {
 
     enum CodingKeys: String, CodingKey {
         case standbyInstructorID = "standbyInstructorId"
-        case dutyDate, instructor, startTime, endTime, isWeekday, status, isApproved, totalStudentOvertimes, studentsWithOvertime, createdAt, updatedAt, duration, objective
+        case dutyDate, instructor, startTime, endTime, isWeekday, status, isApproved, isCompleted, totalStudentOvertimes, studentsWithOvertime, createdAt, updatedAt, duration, objective
     }
     
     func hash(into hasher: inout Hasher) {
@@ -87,8 +88,8 @@ struct CurrentUser: Codable, Hashable {
 
 struct CurrentUserUserInfo: Codable, Hashable {
     let role: String
-    let imageURL: String
-    let university: String
+    let imageURL: String?
+    let university: String?
 
     enum CodingKeys: String, CodingKey {
         case role
@@ -116,4 +117,3 @@ enum DayType: String, CaseIterable, Codable{
     case Weekday
     case Weekend
 }
-
