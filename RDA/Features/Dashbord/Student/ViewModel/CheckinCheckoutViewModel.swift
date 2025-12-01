@@ -16,7 +16,8 @@ class CheckinCheckoutViewModel: ObservableObject{
         loadTask = Task{
             isLoading = true
             errorMessage = nil
-//            checkinCheckoutResponse = nil
+            isSuccess = false
+            //            checkinCheckoutResponse = nil
             do{
                 isLoading = true
                 let response = try await DashboardService.shared.checkin()
@@ -55,7 +56,8 @@ class CheckinCheckoutViewModel: ObservableObject{
         loadTask = Task{
             isLoading = true
             errorMessage = nil
-//            checkinCheckoutResponse = nil
+            isSuccess = false
+            //            checkinCheckoutResponse = nil
             do{
                 isLoading = true
                 let response = try await DashboardService.shared.checkout()
@@ -92,6 +94,7 @@ class CheckinCheckoutViewModel: ObservableObject{
             isLoading = true
             errorMessage = nil
             checkinCheckoutResponse = nil
+            isSuccess = false
             
             do{
                 isLoading = true
@@ -102,7 +105,7 @@ class CheckinCheckoutViewModel: ObservableObject{
                     isLoading = false
                     return
                 }
-                
+                isSuccess = true
             }catch {
                 guard !Task.isCancelled else{
                     isLoading = false
@@ -113,7 +116,11 @@ class CheckinCheckoutViewModel: ObservableObject{
                     "error getting attendance for today:\(String(describing: errorMessage))"
                 )
             }
+            isLoading = false
         }
         await loadTask?.value
+    }
+    func clearError() {
+        errorMessage = nil
     }
 }
