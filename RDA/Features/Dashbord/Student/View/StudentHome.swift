@@ -153,16 +153,13 @@ struct StudentHome: View {
                     }
                 }
             }
-            .onChange(of: isUnlocked) { oldValue, newValue in
-                if newValue == true {
-                    if ((checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn) != nil) {
-                        currentAction = .checkOut
-                    } else {
-                        currentAction = .checkIn
-                    }
-                    DispatchQueue.main.async {
-                        isUnlocked = false
-                    }
+            .onChange(of: isUnlocked){
+                if ((checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn) != nil) {
+                    currentAction = .checkOut
+                    isUnlocked = false
+                } else {
+                    currentAction = .checkIn
+                    isUnlocked = false
                 }
             }
             .refreshable{
@@ -170,9 +167,6 @@ struct StudentHome: View {
                 await studentStatisticViewModel.fetchStudentStatistic()
                 await checkinCheckoutViewModel.getAttendanceToday()
             }
-//            if let checkinOutError = checkinCheckoutViewModel.errorMessage{
-//                
-//            }
         }
         .overlay(alignment: .bottom){
             if (isUnlock && !showSuccessMessage) {
