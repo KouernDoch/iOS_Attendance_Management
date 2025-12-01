@@ -217,14 +217,15 @@ struct StaffRequestView : View {
                             .padding(.horizontal)
                             .onAppear {
                                 if permissionViewModel.permissionResponseList.isEmpty {
-                                    permissionViewModel.getRequestPermission(month: "")
+                                    permissionViewModel.getRequestPermission(month: selectedFilterMonth != nil ? String(selectedFilterMonth!) : "")
                                 }
                             }
                         }
                         .refreshable {
-                            await staffOvertimeViewModel.getStaffOvertime(month: String(selectedFilterMonth ?? 0))
-                            permissionViewModel.refresh()
-                            leaveViewModel.refresh()
+                            let monthString = selectedFilterMonth != nil ? String(selectedFilterMonth!) : ""
+                            await staffOvertimeViewModel.getStaffOvertime(month: monthString)
+                            permissionViewModel.getRequestPermission(month: monthString)
+                            leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth != nil ? String(selectedFilterMonth!) : nil)
                         }
                     }
                     .overlay(alignment: .bottomTrailing){
@@ -256,29 +257,34 @@ struct StaffRequestView : View {
 
             .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
                 if newValue {
-                    leaveViewModel.getAllLeaveRequest(month: "")
+                    leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth != nil ? String(selectedFilterMonth!) : nil)
                     leaveViewModel.resetPostSuccess()
                 }
             }
             .onChange(of: permissionViewModel.isPostSuccess){ oldValue, newValue in
                 if newValue {
-                    permissionViewModel.getRequestPermission(month: "")
+                    permissionViewModel.getRequestPermission(month: selectedFilterMonth != nil ? String(selectedFilterMonth!) : "")
                     permissionViewModel.isPostSuccess = false
                 }
             }
             .onAppear {
-                leaveViewModel.getAllLeaveRequest(month: "")
+                // Initialize with current month if not set
+                if selectedFilterMonth == nil {
+                    selectedFilterMonth = Calendar.current.component(.month, from: Date())
+                }
+                leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth != nil ? String(selectedFilterMonth!) : nil)
             }
             .onChange(of: tabname){ 
                 if tabname == "Leave"{
-                    leaveViewModel.getAllLeaveRequest(month: "")
+                    leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth != nil ? String(selectedFilterMonth!) : nil)
                 }
                 if tabname == "Permission"{
-                    permissionViewModel.getRequestPermission(month: "")
+                    permissionViewModel.getRequestPermission(month: selectedFilterMonth != nil ? String(selectedFilterMonth!) : "")
                 }
             }
             .task {
-                await staffOvertimeViewModel.getStaffOvertime(month: "")
+                let monthString = selectedFilterMonth != nil ? String(selectedFilterMonth!) : ""
+                await staffOvertimeViewModel.getStaffOvertime(month: monthString)
             }
         }
     }
