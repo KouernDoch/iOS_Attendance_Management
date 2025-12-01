@@ -29,19 +29,13 @@ struct CustomTab: View {
             Text(languageManager.localizedString(forKey: tabName))
                 .font(.custom(languageManager.getFont(), size: 13))
                 .fontWeight(isSelected ? .semibold : .medium)
-                .foregroundColor(isSelected ? .black : .gray)
+                .foregroundStyle(colorScheme == .dark ? .white : .black)
                 .padding(.vertical, 15)
                 .frame(maxWidth: .infinity)
                 .background(
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(isSelected ? Color.white : Color.clear)
-                        .shadow(
-                            color: isSelected ? .black.opacity(0.1) : .clear,
-                            radius: isSelected ? 4 : 0,
-                            x: 0,
-                            y: isSelected ? 2 : 0
-                        )
+                    isSelected ? (colorScheme == .dark ? Color.gra.opacity(0.3) : Color.gray.opacity(0.2)) : Color.clear
                 )
+                .cornerRadius(8)
                 .scaleEffect(isPressed ? 0.95 : (isHovered ? 1.02 : 1.0))
                 .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isSelected)
                 .animation(.spring(response: 0.2, dampingFraction: 0.8), value: isPressed)

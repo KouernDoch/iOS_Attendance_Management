@@ -57,17 +57,20 @@ final class AuthViewModel: ObservableObject {
             .receive(on: RunLoop.main)
             .removeDuplicates()
             .map { password -> Bool in
-                guard !password.isEmpty else{
-                    return true
-                }
-                let regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d).{8,}$"
-                return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: password)
+// remove validation string password when login
+//                guard !password.isEmpty else{
+//                    return true
+//                }
+//                let regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d).{8,}$"
+//                return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: password)
+                return !password.isEmpty
             }
             .sink{ [weak self] isValidPassword in
                 guard let self = self else { return }
                 if !self.password.isEmpty{
                     self.isValidPassword = isValidPassword
-                    self.passwordError = "Please enter a strong password!"
+//                    self.passwordError = "Please enter a strong password!"
+                    self.passwordError = nil // remove strong password validation
                 }else{
                     self.passwordError = nil
                 }
@@ -128,10 +131,6 @@ final class AuthViewModel: ObservableObject {
                     Authentication.shared.logout()
                 }
             }
-//            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-//                Authentication.shared.clearCredentials()
-//                UserService.shared.refreshFCMToken()
-//            }
         }
         isLoading = false
     }

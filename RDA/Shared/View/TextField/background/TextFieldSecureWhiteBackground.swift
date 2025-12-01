@@ -9,6 +9,9 @@ struct TextFieldSecureWhiteBackground: View {
     var body: some View{
         SecureField(languageManager.localizedString(forKey: label ?? "password"), text: $value)
             .font(.custom(languageManager.getFont(), size: UIFont.labelFontSize))
+            .textContentType(.password)
+            .autocorrectionDisabled()
+            .textInputAutocapitalization(.never)
             .padding(.leading)
             .padding(.vertical, 12)
             .padding(.trailing, trailingPadding)

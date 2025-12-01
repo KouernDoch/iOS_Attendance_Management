@@ -2,10 +2,15 @@ import SwiftUI
 
 struct Splash: View {
     @StateObject var languageManager = LanguageManager()
+    @Environment(\.colorScheme) var colorScheme
     var body: some View {
         NavigationStack{
             ZStack{
-                Color.background.ignoresSafeArea(.all)
+                if colorScheme == .light{
+                    Color.background.ignoresSafeArea(.all)
+                }else{
+                    Color.black.ignoresSafeArea(.all)
+                }
                 VStack(alignment: .center, spacing: 16){
                     Spacer()
                     HStack{

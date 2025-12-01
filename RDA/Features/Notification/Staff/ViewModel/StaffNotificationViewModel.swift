@@ -361,6 +361,11 @@ class StaffNotificationViewModel: ObservableObject {
         max(0, initialUnreadOvertime - readCountOvertime)
     }
     
+    // Total badge count across all tabs
+    var totalBadgeCount: Int {
+        badgeCountAll + badgeCountMyRequest + badgeCountPermission + badgeCountLeave + badgeCountOvertime
+    }
+    
     // update notification status
     func updateNotificationStatus(notificationID: String ) async {
         do {

@@ -160,7 +160,7 @@ struct StaffOvertimeDetailRequestView : View {
                                         .presentationCompactAdaptation(.popover)
                                     }
                                 } else {
-                                    DurationLabel(duration: staffOvertimeViewModel.staffOvertimeDetailPayload?.duration.formattedDuration() ?? "--:--:--", isViewOnly: true)
+                                    DurationLabel(duration: staffOvertimeViewModel.staffOvertimeDetailPayload?.duration?.formattedDuration() ?? "--:--:--", isViewOnly: true)
                                     DateView(label: "Date", selectedDate: staffOvertimeViewModel.staffOvertimeDetailPayload?.dutyDate.formattedDate() ?? "--:--:--", iconUrl: "calendar")
                                 }
                             }
@@ -211,17 +211,14 @@ struct StaffOvertimeDetailRequestView : View {
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)
-                .toolbarBackground(.clear, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
-                    
                     ToolbarItem(placement: .navigationBarLeading) {
                         Button(action: {
                             dismiss()
                         }) {
                             Image(systemName: "chevron.backward")
                                 .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(.black)
+                                .foregroundStyle(Color.primary)
                                 .padding(8)
                                 .background(Color.clear)
                         }
@@ -230,7 +227,6 @@ struct StaffOvertimeDetailRequestView : View {
                     ToolbarItem(placement: .principal) {
                         Text("Overtime Detail")
                             .font(.headline)
-                            .foregroundStyle(.black)
                     }
                     if(status == .pending){
                         ToolbarItem(placement: .navigationBarTrailing) {
@@ -268,7 +264,7 @@ struct StaffOvertimeDetailRequestView : View {
                                                     selectedDate = reqDate
                                                     showDatePicker = true
                                                 }
-                                                briefReason = payload.objective
+                                                briefReason = payload.objective ?? ""
                                             }
                                         }
                                     }){

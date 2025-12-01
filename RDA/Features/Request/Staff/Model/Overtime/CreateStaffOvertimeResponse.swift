@@ -19,7 +19,8 @@ struct CreateStaffOvertimePayload: Codable {
     let isWeekday: Bool
     let status: Status
     let isApproved: Bool
-    let duration, objective: String
+    let duration: String?
+    let objective: String?
     let totalStudentOvertimes: Int
     let studentsWithOvertime: [StudentOvertime]
     let createdAt, updatedAt: String

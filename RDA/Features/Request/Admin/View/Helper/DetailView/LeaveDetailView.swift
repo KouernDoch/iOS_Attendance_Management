@@ -92,47 +92,56 @@ struct LeaveDetailView : View {
                         .background(.whi)
                         .cornerRadius(15)
                         
-                        HStack{
-                            CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-                                let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
-                                adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .rejected, responseDialog: responseDialog)
-                                dismiss()
-                            }
-                            CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
-                                let responseDialog = AdminPermissionRequest(responseDialog: "")
-                                adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .approved, responseDialog: responseDialog)
-                                dismiss()
+                        // Hide approve/reject buttons when status is approved or rejected
+                        if adminLeaveViewModel.adminLeaveDetailResponse?.statusType != .approved && adminLeaveViewModel.adminLeaveDetailResponse?.statusType != .rejected {
+                            HStack{
+                                CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
+                                    let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
+                                    adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .rejected, responseDialog: responseDialog)
+                                    dismiss()
+                                }
+                                CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
+                                    let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                    adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .approved, responseDialog: responseDialog)
+                                    dismiss()
+                                }
                             }
                         }
+//                        HStack{
+//                            CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
+//                                let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
+//                                adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .rejected, responseDialog: responseDialog)
+//                                dismiss()
+//                            }
+//                            CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
+//                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+//                                adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .approved, responseDialog: responseDialog)
+//                                dismiss()
+//                            }
+//                        }
                         Spacer()
                     }
                     .padding()
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)
-                .toolbarBackground(.clear, for: .navigationBar)
                 .shadow(radius: 0.2)
-                .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
-                    
                     ToolbarItem(placement: .navigationBarLeading) {
                         Button(action: {
                             dismiss()
                         }) {
                             Image(systemName: "chevron.backward")
                                 .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(.black)
+                                .foregroundStyle(Color.primary)
                                 .padding(8)
                                 .background(Color.clear)
                         }
                     }
-                    
-                    ToolbarItem(placement: .principal) {
-                        Text("Leave Details")
-                            .font(.headline)
-                            .foregroundStyle(.black)
+                    ToolbarItem(placement: .principal){
+                        Text("Leave Detail")
+                            .bold()
                     }
-                    
                 }
             }
             .onAppear{

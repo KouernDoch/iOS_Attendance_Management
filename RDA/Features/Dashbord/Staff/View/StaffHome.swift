@@ -33,8 +33,6 @@ struct StaffHome: View {
 
     @Binding var isUnlocked: Bool
     @State var isUnlock: Bool = false
-    
-    @State private var showSkeleton = false
     @State var showingAlertCustom: Bool = false
     
     @StateObject var staffStatisticViewModel = StaffStatisticViewModel()
@@ -132,28 +130,21 @@ struct StaffHome: View {
                                 .fontWeight(.semibold)
                             
                             VStack{
-                                if standByInstructorViewModel.standbyInstructorItem.isEmpty {
-                                    EmptyDataView(geo: geo)
-                                }else{
-                                    if !showSkeleton {
-                                        SkeletonCardExtraActivity()
-                                    }else if let error = standByInstructorViewModel.errorMessage {
+                                if (standByInstructorViewModel.isLoading || standByInstructorViewModel.standByInstructor == nil) && standByInstructorViewModel.standbyInstructorItem.isEmpty {
+                                    SkeletonCardExtraActivity()
+                                } else if standByInstructorViewModel.standbyInstructorItem.isEmpty {
+                                    if let error = standByInstructorViewModel.errorMessage {
                                         ErrorMessage(message: error)
-                                    }else{
-                                        ExtraActivityCardView(
-                                            geo: geo,
-                                            id: "",
-                                            overViewModel: overViewModel,
-                                            standByInstructorViewModel: standByInstructorViewModel
-                                        )
+                                    } else {
+                                        EmptyDataView(geo: geo)
                                     }
-                                }
-                            }
-                            .onAppear{
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5){
-                                    withAnimation(.easeInOut(duration: 0.3)){
-                                        showSkeleton = true
-                                    }
+                                } else {
+                                    ExtraActivityCardView(
+                                        geo: geo,
+                                        id: "",
+                                        overViewModel: overViewModel,
+                                        standByInstructorViewModel: standByInstructorViewModel
+                                    )
                                 }
                             }
                         }
@@ -161,15 +152,15 @@ struct StaffHome: View {
                         .padding(.bottom)
                     }
                     VStack {
-                        if (isUnlock && !showSuccessMessage) {
-                            if !isClose {
-                                SwipeButtonView(
-                                    currentAction: currentAction,
-                                    swipeOffset: $swipeOffset,
-                                    onComplete: performAction
-                                )
-                            }
-                        }
+//                        if (isUnlock && !showSuccessMessage) {
+//                            if !isClose {
+//                                SwipeButtonView(
+//                                    currentAction: currentAction,
+//                                    swipeOffset: $swipeOffset,
+//                                    onComplete: performAction
+//                                )
+//                            }
+//                        }
                     }
                     .animation(.bouncy, value: isUnlock)
                     .onChange(of: isUnlock){ oldValue, newValue in
@@ -223,6 +214,18 @@ struct StaffHome: View {
 //            .onChange(of: currentAction){
 //                currentAction = currentAction == .checkIn ? .checkOut : .checkOut
 //            }
+        }
+        .overlay(alignment: .bottom){
+            if (isUnlock && !showSuccessMessage) {
+                if !isClose {
+                    SwipeButtonView(
+                        currentAction: currentAction,
+                        swipeOffset: $swipeOffset,
+                        onComplete: performAction
+                    )
+                    .padding(.bottom, 12)
+                }
+            }
         }
     }
             

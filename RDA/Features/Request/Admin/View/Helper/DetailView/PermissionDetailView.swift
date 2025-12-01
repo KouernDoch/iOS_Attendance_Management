@@ -67,47 +67,56 @@ struct PermissionDetailView : View {
                         .background(.whi)
                         .cornerRadius(15)
                         
-                        HStack{
-                            CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-                                let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
-                                adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .rejected, responseDialog: responseDialog)
-                                dismiss()
-                            }
-                            CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
-                                let responseDialog = AdminPermissionRequest(responseDialog: "")
-                                adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .approved, responseDialog: responseDialog)
-                                dismiss()
+                        // Hide approve/reject buttons when status is approved or rejected
+                        if adminPermissionViewModel.adminPermissionDetailResponse?.status != .approved && adminPermissionViewModel.adminPermissionDetailResponse?.status != .rejected {
+                            HStack{
+                                CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
+                                    let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
+                                    adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .rejected, responseDialog: responseDialog)
+                                    dismiss()
+                                }
+                                CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
+                                    let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                    adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .approved, responseDialog: responseDialog)
+                                    dismiss()
+                                }
                             }
                         }
+//                        HStack{
+//                            CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
+//                                let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
+//                                adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .rejected, responseDialog: responseDialog)
+//                                dismiss()
+//                            }
+//                            CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
+//                                let responseDialog = AdminPermissionRequest(responseDialog: "")
+//                                adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .approved, responseDialog: responseDialog)
+//                                dismiss()
+//                            }
+//                        }
                         Spacer()
                     }
                     .padding()
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)
-                .toolbarBackground(.clear, for: .navigationBar)
                 .shadow(radius: 0.2)
-                .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
-                    
                     ToolbarItem(placement: .navigationBarLeading) {
                         Button(action: {
                             dismiss()
                         }) {
                             Image(systemName: "chevron.backward")
                                 .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(colorScheme == .light ? .black : .white)
+                                .foregroundStyle(Color.primary)
                                 .padding(8)
                                 .background(Color.clear)
                         }
                     }
-                    
-                    ToolbarItem(placement: .principal) {
-                        Text("Permission Details")
-                            .font(.headline)
-                            .foregroundStyle(colorScheme == .light ? .black : .white)
+                    ToolbarItem(placement: .principal){
+                        Text("Permission Detail")
+                            .bold()
                     }
-                    
                 }
             }
             .onAppear{
