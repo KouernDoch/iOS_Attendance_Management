@@ -56,14 +56,9 @@ struct PolicySection: View {
                     }
                 }
                 .animation(.easeInOut(duration: 0.3), value: policyViewModel.ruleItems.count)
-                                
-                
                 if policyViewModel.isLoading {
-                    HStack {
-                        Spacer()
-                        ProgressView()
-                            .padding()
-                        Spacer()
+                    ForEach(0...2, id: \.self) { index in
+                        SkeletonPolicyView()
                     }
                 }
             } else if let error = policyViewModel.errorMessage {
