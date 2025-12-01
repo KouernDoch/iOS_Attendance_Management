@@ -9,12 +9,12 @@ struct OvertimeSheet: View {
     
     @State var count: Int = 0
         
-//    let currentUser: UserRoles = .student
-    let currentUser = AuthViewModel().getUserRole()
+//    let currentUser = AuthViewModel().getUserRole()
     
     var geo: GeometryProxy
 //    var standbyInstructorItem: StandbyInstructorItem
     var activity: StandbyInstructorItem
+    var currentUser: UserRoles
     var onJoinTap: (String) -> Void
     
     let grayColor: Color = Color(red: 0x9D/255, green: 0xB2/255, blue: 0xCE/255)
@@ -51,6 +51,7 @@ struct OvertimeSheet: View {
                 .padding(.top, 20)
                 .task {
                     await standbyInstructorViewModel.fetchInstuctorByID(instructorID: instructorID)
+                    print("Overtime recieve IDDDDDD 01: \(instructorID)")
                 }
                 
                 // Attendee card
@@ -58,7 +59,16 @@ struct OvertimeSheet: View {
                     LazyVStack(spacing: 16) {
                         if standbyInstructorViewModel.isLoading{
                             OvertimeCardSkeleton()
-                        }else{
+                        }
+//                        else if standbyInstructorViewModel.standbyInstructorItem.isEmpty {
+//                            VStack(spacing: 8) {
+//                                Text("No data here!!")
+//                                    .font(.headline)
+//                                    .foregroundColor(.gray)
+//                            }
+//                            .frame(maxWidth: .infinity, minHeight: 200)
+//                        }
+                        else {
                             ForEach(standbyInstructorViewModel.instructorResponse, id: \.overtimeId) { standbyInstructorItem in
 //                                Text("Test2222 : \(standbyInstructorItem.currentUser?.fullName ?? "")")
                                 OvertimeCard(
@@ -75,8 +85,7 @@ struct OvertimeSheet: View {
                                     durationTitle: languageManager.localizedString(forKey: "duration")
                                 )
                             }
-                            .frame(height: 110)
-                        }
+                            .frame(height: 110)                        }
                     }
                     .task {
                         await standbyInstructorViewModel.fetchInstuctorByID(instructorID: instructorID)
@@ -102,17 +111,24 @@ struct OvertimeSheet: View {
                         }
                         .disabled(true)
                         .opacity(0.5)
-                    } else {
-                        Button(action: {
-                            onJoinTap(instructorID)
-                            print("Testtttt id: \(instructorID)")
-                        }) {
-                            Text(languageManager.localizedString(forKey: "complet_overtime"))
-                                .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
-                                .background(.secon)
-                                .cornerRadius(geo.size.width * 0.03)
+                    } else{
+                        if !instructorID.isEmpty {
+                            Button(action: {
+                                print("Buttotnn send IDDDDDD : \(instructorID)")
+
+                                onJoinTap(instructorID)
+
+                                Task{
+                                    await standbyInstructorViewModel.fetchUpdateCompleteOvertime(standByInstructorId: instructorID)
+                                }
+                            }) {
+                                Text(languageManager.localizedString(forKey: "complet_overtime"))
+                                    .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                    .foregroundColor(.white)
+                                    .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+                                    .background(.secon)
+                                    .cornerRadius(geo.size.width * 0.03)
+                            }
                         }
                     }
                 }else if currentUser == .student{
@@ -130,16 +146,23 @@ struct OvertimeSheet: View {
                         .disabled(true)
                         .opacity(0.5)
                     } else {
-                        Button(action: {
-                            onJoinTap(instructorID)
-                            print("Testtttt id: \(instructorID)")
-                        }) {
-                            Text(languageManager.localizedString(forKey: "join_overtime"))
-                                .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
-                                .background(.secon)
-                                .cornerRadius(geo.size.width * 0.03)
+                        if activity.id != instructorID.self {
+                            Text("You cannot complete extra activity that's not yours.!!")
+                        }else{
+                            Button(action: {
+                                
+                                // close sheet
+                                onJoinTap(instructorID)
+                                
+                                print("Testtttt id: \(instructorID)")
+                            }) {
+                                Text(languageManager.localizedString(forKey: "join_overtime"))
+                                    .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                    .foregroundColor(.white)
+                                    .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+                                    .background(.secon)
+                                    .cornerRadius(geo.size.width * 0.03)
+                            }
                         }
                     }
                 }
@@ -149,6 +172,15 @@ struct OvertimeSheet: View {
         .task {
             await standbyInstructorViewModel.fetchStandByInstructor()
 //            await standbyInstructorViewModel.fetchInstuctorByID(instructorID: instructorID)
+        }
+        .onChange(of: standbyInstructorViewModel.isUpdate){
+            print("Hell..........")
+            Task {
+                print("Hell")
+                if standbyInstructorViewModel.isUpdate{
+                    await standbyInstructorViewModel.fetchStandByInstructor()
+                }
+            }
         }
     }
 }
