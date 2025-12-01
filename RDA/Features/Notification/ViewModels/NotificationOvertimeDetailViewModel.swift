@@ -51,6 +51,7 @@ class NotificationOvertimeDetailViewModel: ObservableObject {
         await MainActor.run {
             isLoading = true
             errorMessage = nil
+            // Don't clear existing data until we have new data successfully loaded
         }
         
         do {
@@ -61,7 +62,10 @@ class NotificationOvertimeDetailViewModel: ObservableObject {
             }
         } catch {
             await MainActor.run {
-                self.errorMessage = error.localizedDescription
+                // Only clear data if we get an error and don't have existing data
+                if self.studentOvertimeDetail == nil {
+                    self.errorMessage = error.localizedDescription
+                }
                 self.isLoading = false
                 print("Error fetching student overtime notification detail: \(error)")
             }

@@ -86,7 +86,9 @@ struct NotificationOvertimeDetail: View {
                             .foregroundStyle(.black)
                 }
             }
-            .task {
+            .task(id: "\(notificationRelateId)-\(role)") {
+                // Reload data when notificationRelateId or role changes
+                guard !notificationRelateId.isEmpty else { return }
                 switch role {
                 case .staff:
                     await viewModel.getStaffOvertimeNotificationDetail(notificationID: notificationRelateId)
@@ -94,6 +96,22 @@ struct NotificationOvertimeDetail: View {
                     await viewModel.getStudentOvertimeNotificationDetail(notificationID: notificationRelateId)
                 case .admin:
                     await viewModel.getAdminOvertimeNotificationDetail(notificationID: notificationRelateId)
+                }
+            }
+            .onAppear {
+                // Ensure data is loaded when view appears, even if task doesn't run
+                guard !notificationRelateId.isEmpty else { return }
+                if viewModel.staffOvertimeDetail == nil && viewModel.studentOvertimeDetail == nil && !viewModel.isLoading {
+                    Task {
+                        switch role {
+                        case .staff:
+                            await viewModel.getStaffOvertimeNotificationDetail(notificationID: notificationRelateId)
+                        case .student:
+                            await viewModel.getStudentOvertimeNotificationDetail(notificationID: notificationRelateId)
+                        case .admin:
+                            await viewModel.getAdminOvertimeNotificationDetail(notificationID: notificationRelateId)
+                        }
+                    }
                 }
             }
         }
