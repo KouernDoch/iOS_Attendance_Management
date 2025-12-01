@@ -153,6 +153,15 @@ struct StudentHome: View {
                     }
                 }
             }
+            .onChange(of: isUnlocked){
+                if ((checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn) != nil) {
+                    currentAction = .checkOut
+                    isUnlocked = false
+                } else {
+                    currentAction = .checkIn
+                    isUnlocked = false
+                }
+            }
             .refreshable{
                 await standByInstructorViewModel.fetchStandByInstructor()
                 await studentStatisticViewModel.fetchStudentStatistic()

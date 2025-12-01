@@ -92,8 +92,8 @@ struct SkeletonPolicyView: View {
             }
         }
         .padding()
+        .background(Color.whi)
         .frame(height: 82)
-        .background(Color.white)
         .overlay {
             RoundedRectangle(cornerRadius: 16)
                 .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
