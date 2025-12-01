@@ -65,7 +65,9 @@ class AttendanceService: AttendanceServiceProtocol {
         classId: String? = nil,
         attendanceStatus: String? = nil,
         fromDate: String? = nil,
-        toDate: String? = nil
+        toDate: String? = nil,
+        date: String? = nil,
+        name: String? = nil
     ) async throws -> AdminAttendanceResponse {
         let endpoint = AttendanceEndPoints.getAllAttendance(
             page: page,
@@ -74,7 +76,9 @@ class AttendanceService: AttendanceServiceProtocol {
             classId: classId,
             attendanceStatus: attendanceStatus,
             fromDate: fromDate,
-            toDate: toDate
+            toDate: toDate,
+            date: date,
+            name: name
         )
         
         return try await networkManager.fetchData(
@@ -86,7 +90,7 @@ class AttendanceService: AttendanceServiceProtocol {
     }
     
     func getRoleFilterAttendance(role: String) async throws -> AdminAttendanceResponse {
-        return try await getAllAttendance(role: role)
+        return try await getAllAttendance(role: role, date: nil, name: nil)
     }
     
     func swipeToUpdateCheckIn(userId : String, attendanceID: String) async throws -> AdminAttendanceResponse {

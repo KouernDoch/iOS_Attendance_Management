@@ -30,12 +30,16 @@ class AdminAttendanceViewModel: ObservableObject {
     private var appliedFilterAttendanceStatus: String?
     private var appliedFilterFromDate: String?
     private var appliedFilterToDate: String?
+    private var appliedFilterDate: String?
+    private var appliedFilterName: String?
     private var hasAppliedFilters: Bool {
         return appliedFilterRole != nil ||
                appliedFilterClassId != nil ||
                appliedFilterAttendanceStatus != nil ||
                appliedFilterFromDate != nil ||
-               appliedFilterToDate != nil
+               appliedFilterToDate != nil ||
+               appliedFilterDate != nil ||
+               appliedFilterName != nil
     }
     
     private var hasInitialLoad = false
@@ -63,7 +67,14 @@ class AdminAttendanceViewModel: ObservableObject {
         do {
             let response = try await AttendanceService.shared.getAllAttendance(
                 page: currentPage,
-                size: pageSize
+                size: pageSize,
+                role: nil,
+                classId: nil,
+                attendanceStatus: nil,
+                fromDate: nil,
+                toDate: nil,
+                date: appliedFilterDate,
+                name: appliedFilterName
             )
             data = response
             adminPayload = response.payload
@@ -110,7 +121,9 @@ class AdminAttendanceViewModel: ObservableObject {
                     classId: appliedFilterClassId,
                     attendanceStatus: appliedFilterAttendanceStatus,
                     fromDate: finalFromDate,
-                    toDate: finalToDate
+                    toDate: finalToDate,
+                    date: appliedFilterDate,
+                    name: appliedFilterName
                 )
             } else if hasAppliedFilters {
                 response = try await AttendanceService.shared.getAllAttendance(
@@ -120,7 +133,9 @@ class AdminAttendanceViewModel: ObservableObject {
                     classId: appliedFilterClassId,
                     attendanceStatus: appliedFilterAttendanceStatus,
                     fromDate: appliedFilterFromDate,
-                    toDate: appliedFilterToDate
+                    toDate: appliedFilterToDate,
+                    date: appliedFilterDate,
+                    name: appliedFilterName
                 )
             } else if let monthNumber = selectedMonthNumber {
                 let calendar = Calendar.current
@@ -139,13 +154,25 @@ class AdminAttendanceViewModel: ObservableObject {
                 response = try await AttendanceService.shared.getAllAttendance(
                     page: currentPage,
                     size: pageSize,
+                    role: nil,
+                    classId: nil,
+                    attendanceStatus: nil,
                     fromDate: firstDay.toDateString(),
-                    toDate: lastDay.toDateString()
+                    toDate: lastDay.toDateString(),
+                    date: appliedFilterDate,
+                    name: appliedFilterName
                 )
             } else {
                 response = try await AttendanceService.shared.getAllAttendance(
                     page: currentPage,
-                    size: pageSize
+                    size: pageSize,
+                    role: nil,
+                    classId: nil,
+                    attendanceStatus: nil,
+                    fromDate: nil,
+                    toDate: nil,
+                    date: appliedFilterDate,
+                    name: appliedFilterName
                 )
             }
             
@@ -213,7 +240,9 @@ class AdminAttendanceViewModel: ObservableObject {
             classId: appliedFilterClassId,
             attendanceStatus: appliedFilterAttendanceStatus,
             fromDate: appliedFilterFromDate,
-            toDate: appliedFilterToDate
+            toDate: appliedFilterToDate,
+            date: appliedFilterDate,
+            name: appliedFilterName
         )
     }
     
@@ -251,8 +280,13 @@ class AdminAttendanceViewModel: ObservableObject {
             let response = try await AttendanceService.shared.getAllAttendance(
                 page: currentPage,
                 size: pageSize,
+                role: nil,
+                classId: nil,
+                attendanceStatus: nil,
                 fromDate: firstDay.toDateString(),
-                toDate: lastDay.toDateString()
+                toDate: lastDay.toDateString(),
+                date: appliedFilterDate,
+                name: appliedFilterName
             )
             data = response
             
@@ -302,7 +336,9 @@ class AdminAttendanceViewModel: ObservableObject {
                 classId: appliedFilterClassId,
                 attendanceStatus: appliedFilterAttendanceStatus,
                 fromDate: finalFromDate,
-                toDate: finalToDate
+                toDate: finalToDate,
+                date: appliedFilterDate,
+                name: appliedFilterName
             )
             data = response
             
@@ -461,9 +497,11 @@ class AdminAttendanceViewModel: ObservableObject {
         classId: String?,
         attendanceStatus: String?,
         fromDate: String?,
-        toDate: String?
+        toDate: String?,
+        date: String? = nil,
+        name: String? = nil
     ) async {
-        let allFiltersNil = role == nil && classId == nil && attendanceStatus == nil && fromDate == nil && toDate == nil
+        let allFiltersNil = role == nil && classId == nil && attendanceStatus == nil && fromDate == nil && toDate == nil && date == nil && name == nil
         
         if allFiltersNil {
             clearAllFilters()
@@ -478,6 +516,8 @@ class AdminAttendanceViewModel: ObservableObject {
         appliedFilterAttendanceStatus = attendanceStatus
         appliedFilterFromDate = fromDate
         appliedFilterToDate = toDate
+        appliedFilterDate = date
+        appliedFilterName = name
         
         if let monthNumber = selectedMonthNumber {
             let calendar = Calendar.current
@@ -492,11 +532,11 @@ class AdminAttendanceViewModel: ObservableObject {
             
             await applyCombinedFilters(monthStartDate: firstDay.toDateString(), monthEndDate: lastDay.toDateString())
         } else {
-            await fetchWithSheetFilters(role: role, classId: classId, attendanceStatus: attendanceStatus, fromDate: fromDate, toDate: toDate)
+            await fetchWithSheetFilters(role: role, classId: classId, attendanceStatus: attendanceStatus, fromDate: fromDate, toDate: toDate, date: date, name: name)
         }
     }
     
-    private func fetchWithSheetFilters(role: String?, classId: String?, attendanceStatus: String?, fromDate: String?, toDate: String?) async {
+    private func fetchWithSheetFilters(role: String?, classId: String?, attendanceStatus: String?, fromDate: String?, toDate: String?, date: String?, name: String?) async {
         // Reset pagination when filtering
         currentPage = 1
         hasMorePages = true
@@ -512,7 +552,9 @@ class AdminAttendanceViewModel: ObservableObject {
                 classId: classId,
                 attendanceStatus: attendanceStatus,
                 fromDate: fromDate,
-                toDate: toDate
+                toDate: toDate,
+                date: date,
+                name: name
             )
             data = response
             adminPayload = response.payload
@@ -530,12 +572,20 @@ class AdminAttendanceViewModel: ObservableObject {
         appliedFilterAttendanceStatus = nil
         appliedFilterFromDate = nil
         appliedFilterToDate = nil
+        appliedFilterDate = nil
+        appliedFilterName = nil
+        searchText = ""
         clearMonthFilter()
     }
     
     func updateSearchText(_ text: String) {
         searchText = text
-        applyLocalFilters()
+        let trimmedName = text.isEmpty ? nil : text.trimmingCharacters(in: .whitespacesAndNewlines)
+        appliedFilterName = (trimmedName?.isEmpty ?? true) ? nil : trimmedName
+        
+        Task {
+            await refreshAttendance()
+        }
     }
     
     private func applyLocalFilters() {
@@ -544,15 +594,8 @@ class AdminAttendanceViewModel: ObservableObject {
             return
         }
         
-        var filtered = items
-        
-        if !searchText.isEmpty {
-            let query = searchText.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-            filtered = filtered.filter { item in
-                (item.attendanceUserDTO?.userName?.lowercased().contains(query) ?? false)
-            }
-        }
-        filteredAttendanceData = filtered
+        // Since we're using API search now, just display all items from the API response
+        filteredAttendanceData = items
     }
 }
 

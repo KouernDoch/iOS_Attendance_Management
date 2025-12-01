@@ -32,7 +32,9 @@ protocol AttendanceServiceProtocol {
         classId: String?,
         attendanceStatus: String?,
         fromDate: String?,
-        toDate: String?
+        toDate: String?,
+        date: String?,
+        name: String?
     ) async throws -> AdminAttendanceResponse
     
     func getRoleFilterAttendance(role: String) async throws -> AdminAttendanceResponse

@@ -104,7 +104,9 @@ class AdminSheetViewModel: ObservableObject {
                 classId: classId,
                 attendanceStatus: attendanceStatus,
                 fromDate: fromDate,
-                toDate: toDate
+                toDate: toDate,
+                date: nil,
+                name: nil
             )
             data = response
             adminPayload = response.payload
@@ -130,8 +132,13 @@ class AdminSheetViewModel: ObservableObject {
         
         do {
             let response = try await AttendanceService.shared.getAllAttendance(
+                role: nil,
+                classId: nil,
+                attendanceStatus: nil,
                 fromDate: firstDay.toDateString(),
-                toDate: lastDay.toDateString()
+                toDate: lastDay.toDateString(),
+                date: nil,
+                name: nil
             )
             data = response
             adminPayload = response.payload

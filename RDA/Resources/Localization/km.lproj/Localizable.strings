@@ -64,6 +64,7 @@
 "pending" = "កំពុងរង់ចាំ";
 "duration" = "រយៈពេល";
 "complet_overtime" = "បញ្ចប់ម៉ោងបន្ថែម";
+"start_time" = "ពេលចាប់ផ្តើម";
 
 // Attendance screen
 "list_attendance" = "បញ្ជីវត្តមាន";

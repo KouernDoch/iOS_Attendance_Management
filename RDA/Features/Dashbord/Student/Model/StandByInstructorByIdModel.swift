@@ -5,7 +5,8 @@ struct StandByInstructorByIdResponse: Codable {
     let message: String
     let status: String
     let requestedTime: String
-    let payload: StandbyInstructorResponsePayload
+//    let payload: StandbyInstructorResponsePayload
+    let payload: StandByInstructorByIdModelPayload
 }
 
 struct StandByInstructorByIdModelPayload: Codable {
@@ -17,6 +18,9 @@ struct StandByInstructorByIdModelPayload: Codable {
     let isWeekday: Bool
     let status: String
     let isApproved: Bool
+    let isCompleted: Bool
+    let duration: String
+    let objective: String
     let totalStudentOvertimes: Int
     let studentsWithOvertime: [StandbyInstructorResponseStudentOvertime]
     let createdAt: String
