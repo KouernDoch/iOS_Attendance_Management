@@ -26,6 +26,7 @@ struct SettingSection: View {
             }
             if authViewModel.getUserRole() == .admin {
                 locationLink
+//                specialDay()
             }
         } header: {
             sectionHeader
@@ -161,6 +162,19 @@ struct SettingSection: View {
                 icon: colorScheme == .dark ? "keyPinCode" : "keyPinCodeBlack",
                 name: "set_new_pin",
                 description: "you_can_set_new_pin"
+            )
+        }
+        .buttonStyle(CustomButtonStyle())
+    }
+    
+    private var specialDay : some View {
+        NavigationLink {
+            specialDayView()
+        } label: {
+            settingRow(
+                icon: "location.app",
+                name: "set_location",
+                description: "change_location"
             )
         }
         .buttonStyle(CustomButtonStyle())
@@ -449,4 +463,29 @@ class NotificationToggleHandler: ObservableObject {
             completion?(true)
         }
     }
+}
+struct specialDayView: View {
+    
+    var body: some View {
+        VStack{
+            
+        }
+    }
+}
+
+class spacialDayViewMode: ObservableObject{
+    @Published var isLoading = false
+    @Published var errorMessage: String?
+    
+    
+//    do{
+//        errorMessage = nil
+//        isLoading = true
+//        
+//        let response = try await 
+//        
+//    }catch{
+//        isLoading = false
+//    }
+//    isLoading = false
 }

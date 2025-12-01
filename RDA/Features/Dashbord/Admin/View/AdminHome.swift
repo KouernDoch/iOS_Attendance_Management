@@ -129,7 +129,7 @@ struct HomeView: View {
                                 Text(languageManager.localizedString(forKey: "today_request_permission"))
                                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 VStack (spacing: 15){
-                                    if (todayRequestPerViewModel.isLoading || todayRequestPerViewModel.pagination == nil) && todayRequestPerViewModel.todayRequestPerModelItem.isEmpty {
+                                    if (todayRequestPerViewModel.isLoading){
                                         SkeletonCardRequestView()
                                     } else if todayRequestPerViewModel.todayRequestPerModelItem.isEmpty {
                                         EmptyDataView(geo: geo)
