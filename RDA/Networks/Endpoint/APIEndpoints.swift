@@ -45,6 +45,9 @@ enum APIEndpoints {
     static func createRule(ruleFor: String)-> String{
         return "\(baseURL)/admin/rule?ruleFor=\(ruleFor)"
     }
+    static func deleteRule(ruleId: String)-> String{
+        return "\(baseURL)/admin/rule/\(ruleId)"
+    }
     static func createCenter() -> String{
         return "\(baseURL)/center"
     }

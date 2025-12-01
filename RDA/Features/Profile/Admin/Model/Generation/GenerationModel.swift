@@ -44,3 +44,10 @@ struct CreateRulePayload: Codable {
         case updatedAt
     }
 }
+
+// MARK: - DeleteRuleResponse
+struct DeleteRuleResponse: Codable {
+    let message: String?
+    let status: String?
+    let requestedTime: String?
+}

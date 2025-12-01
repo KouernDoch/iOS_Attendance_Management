@@ -104,7 +104,6 @@ struct HomeView: View {
                                                     count: adminStatisticViewModel.adminStatisticModelAdminStats?.staffLate ?? 0,
                                                     geo: geo
                                                 )
-
                                             }
                                             
                                             GridRow{
@@ -115,9 +114,9 @@ struct HomeView: View {
                                                     count: adminStatisticViewModel.adminStatisticModelAdminStats?.staffAbsent ?? 0,
                                                     geo: geo
                                                 )
-                                                    
                                             }
                                         }
+                                        .frame(height: geo.size.width * 0.46)
                                         .task {
                                             await adminStatisticViewModel.fetchAdminStatistic()
                                         }

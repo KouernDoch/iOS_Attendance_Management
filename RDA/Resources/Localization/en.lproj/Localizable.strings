@@ -2,6 +2,9 @@
 "version_label" = "Version: %@";
 "Error" = "Error";
 
+"set_special" = "Set Special";
+"change_schedule" = "Change Schedule";
+
 "home" = "Home";
 "attendance" = "Attendance";
 "request" = "Request";
