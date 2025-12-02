@@ -451,16 +451,21 @@ struct RuleEditorScreen: View {
                 // Update Button
                 PrimaryButton(title: "Update rule", action: {
                     Task {
-                        await vm.createRule(
-                            ruleFor: ruleFor ?? "",
-                            genId: genId ?? "",
-                            ruleType: title,
-                            icon: icon,
-                            onSuccess: {
-                                // Dismiss after successful update
-                                dismiss()
-                            }
-                        )
+                        if let ruleId = existingRule?.ruleID {
+                            await vm.updateRule(
+                                ruleId: ruleId,
+                                ruleFor: ruleFor ?? "",
+                                genId: genId ?? "",
+                                ruleType: title,
+                                icon: icon,
+                                onSuccess: {
+                                    // Dismiss after successful update
+                                    dismiss()
+                                    // Refresh the rules list in parent view
+                                    onRuleDeleted?()
+                                }
+                            )
+                        }
                     }
                 })
                 .disabled(isSaveDisabled)

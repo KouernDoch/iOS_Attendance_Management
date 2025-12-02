@@ -23,4 +23,13 @@ class RuleService: RuleProtocol{
         )
         return response
     }
+    func updateRule(ruleId: String, updateRuleRequest: UpdateRuleRequest, ruleFor: String) async throws -> UpdateRuleResponse {
+        let response = try await NetworkManager.shared.putData(
+            to: APIEndpoints.updateRule(ruleId: ruleId, ruleFor: ruleFor),
+            body: updateRuleRequest,
+            requiresAuth: true,
+            type: UpdateRuleResponse.self
+        )
+        return response
+    }
 }
