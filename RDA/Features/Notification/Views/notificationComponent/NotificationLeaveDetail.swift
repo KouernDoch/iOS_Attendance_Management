@@ -19,8 +19,7 @@ struct NotificationLeaveDetail: View {
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
                     if viewModel.isLoading {
-                        ProgressView()
-                            .padding()
+                        NotificationDetailSkeletonView(geometry: geometry)
                     } else if let leaveDetail = viewModel.leaveDetail {
                         VStack(spacing: 18) {
                             CustomToolBarProfile(
@@ -65,7 +64,7 @@ struct NotificationLeaveDetail: View {
                                         selectedDate: leaveDetail.endedDate
                                     )
                                 }
-                
+                                
                                 TextEditField(
                                     label: "Reason For Leave",
                                     briefReasonPlaceholder: leaveDetail.reason,
@@ -93,8 +92,6 @@ struct NotificationLeaveDetail: View {
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)
-                .toolbarBackground(.clear, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .navigationBarLeading) {
                         Button(action: {
@@ -102,7 +99,7 @@ struct NotificationLeaveDetail: View {
                         }) {
                             Image(systemName: "chevron.backward")
                                 .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(.black)
+                                .foregroundStyle(Color.primary)
                                 .padding(8)
                                 .background(Color.clear)
                         }
@@ -110,17 +107,16 @@ struct NotificationLeaveDetail: View {
                     
                     ToolbarItem(placement: .principal) {
                         Text("Leave Detail")
-                            .font(.headline)
-                            .foregroundStyle(.black)
+                            .bold()
                     }
                 }
-            }
-            .task {
-                switch role {
-                case .admin:
-                    await viewModel.getAdminLeaveNotificationDetail(notificationID: notificationRelateId)
-                default:
-                    await viewModel.getLeaveNotificationDetail(notificationID: notificationRelateId)
+                .task {
+                    switch role {
+                    case .admin:
+                        await viewModel.getAdminLeaveNotificationDetail(notificationID: notificationRelateId)
+                    default:
+                        await viewModel.getLeaveNotificationDetail(notificationID: notificationRelateId)
+                    }
                 }
             }
         }

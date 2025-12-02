@@ -129,7 +129,7 @@ struct ScheduleView: View {
     private func scheduleListSection() -> some View {
         let filteredSchedules = scheduleViewModel.filteredSchedules
         
-        if scheduleViewModel.isLoading {
+        if scheduleViewModel.isLoading && filteredSchedules.isEmpty {
             VStack(spacing : 10) {
                 ForEach(1...5, id: \.self) { schedule in
                     ScheduleSkeletonCard()
@@ -139,7 +139,7 @@ struct ScheduleView: View {
             .padding(.bottom,10)
         } else if filteredSchedules.isEmpty {
             EmptyCard()
-                .frame(height: 300)
+                .frame(height: 700)
         } else {
             VStack(spacing: 10) {
                 ForEach(filteredSchedules, id: \.standbyInstructorID) { schedule in

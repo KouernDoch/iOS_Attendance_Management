@@ -39,12 +39,21 @@ enum APIEndpoints {
     static var checkPINStatus: String{
         return "\(baseURL)/auths/get-pin"
     }
+    
+    // Rule
     static func getAllRule(role: String, page: Int)-> String{
         return "\(baseURL)/rule?page=\(page)&size=5&direction=DESC&ruleOf=\(role)"
     }
     static func createRule(ruleFor: String)-> String{
         return "\(baseURL)/admin/rule?ruleFor=\(ruleFor)"
     }
+    static func deleteRule(ruleId: String)-> String{
+        return "\(baseURL)/admin/rule/\(ruleId)"
+    }
+    static func updateRule(ruleId: String,ruleFor: String )-> String{
+        return "\(baseURL)/admin/rule/\(ruleId)?ruleFor=\(ruleFor)"
+    }
+    
     static func createCenter() -> String{
         return "\(baseURL)/center"
     }
@@ -156,8 +165,8 @@ enum APIEndpoints {
         month: Int,
         year: Int,
         page: Int = 1,
-        size: Int = 70,
-        direction: String = "DESC"
+        size: Int = 10,
+        direction: String = "ASC"
     ) -> String{
         return "\(baseURL)/standby-instructor/overtime/month?month=\(month)&year=\(year)&page=\(page)&size=\(size)&direction=\(direction)"
     }
@@ -201,17 +210,6 @@ enum APIEndpoints {
     // permission notification detail
     static func permissionNotificationDetail(notificationID: String) -> String {
         return "\(baseURL)/permission/\(notificationID)"
-    }
-    
-    // overtime notification details
-    static func staffOvertimeNotificationDetail(notificationID: String) -> String {
-        return "\(baseURL)/standby-instructor/detail/\(notificationID)"
-    }
-    static func studentOvertimeNotificationDetail(notificationID: String) -> String {
-        return "\(baseURL)/overtime/overtime-request/\(notificationID)"
-    }
-    static func adminOvertimeNotificationDetail(notificationID: String) -> String {
-        return "\(baseURL)/admin/notification/\(notificationID)"
     }
     
 }

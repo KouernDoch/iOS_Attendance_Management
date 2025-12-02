@@ -104,8 +104,11 @@ struct OvertimeDetailRequestView : View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack() {
-                    VStack(spacing: 20) {
-                        CustomToolBarProfile(geometry: geometry, fullname: overtimeViewModel.overtimeDetailPayload?.currentUser?.fullName ?? "Unknown User", studentClass: overtimeViewModel.overtimeDetailPayload?.className ?? "Unknown Class", status: overtimeViewModel.overtimeDetailPayload?.status ?? .pending,imageUrl: overtimeViewModel.overtimeDetailPayload?.currentUser?.userInfo.imageURL ?? "https://i.pinimg.com/736x/75/0e/ca/750ecacc96fb4eeef7aaa03e7d7d3c2f.jpg")
+                    if overtimeViewModel.isLoading || overtimeViewModel.overtimeDetailPayload == nil {
+                        NotificationDetailSkeletonView(geometry: geometry)
+                    } else {
+                        VStack(spacing: 20) {
+                            CustomToolBarProfile(geometry: geometry, fullname: overtimeViewModel.overtimeDetailPayload?.currentUser?.fullName ?? "Unknown User", studentClass: overtimeViewModel.overtimeDetailPayload?.className ?? "Unknown Class", status: overtimeViewModel.overtimeDetailPayload?.status ?? .pending,imageUrl: overtimeViewModel.overtimeDetailPayload?.currentUser?.userInfo.imageURL ?? "")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Overtime Information"))
@@ -211,6 +214,7 @@ struct OvertimeDetailRequestView : View {
                         Spacer()
                     }
                     .padding()
+                    }
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)

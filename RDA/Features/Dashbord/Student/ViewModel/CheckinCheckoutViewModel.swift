@@ -28,6 +28,8 @@ class CheckinCheckoutViewModel: ObservableObject{
                 }
                 
                     isSuccess = true
+                    // Cancel check-in reminder since user has already checked in
+                    LocalNotificationManager.shared.cancelCheckInNotifications()
                     NativeAlertManager.shared.showSuccess(title: "Success", message: "You have checkin successfully.")
             }catch{
                 guard !Task.isCancelled else{

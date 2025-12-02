@@ -112,7 +112,7 @@ struct StudentRequestView : View {
                                             }
                                             .onAppear {
                                                 if leaveViewModel.shouldLoadMore(currentItem: item) {
-                                                    leaveViewModel.loadMoreLeaveRequests(month: "")
+                                                    leaveViewModel.loadMoreLeaveRequests(month: selectedFilterMonth ?? "")
                                                 }
                                             }
                                         }
@@ -215,8 +215,8 @@ struct StudentRequestView : View {
                             .padding(.horizontal)
                         }
                         .refreshable {
-                            leaveViewModel.refresh()
-                            permissionViewModel.refresh()
+                            leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth ?? "")
+                            permissionViewModel.getRequestPermission(month: selectedFilterMonth ?? "")
                             await overtimeViewModel.getMyOvertime(month: selectedFilterMonth ?? "")
                         }
                     }
@@ -248,44 +248,49 @@ struct StudentRequestView : View {
             .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
             .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
                 if newValue {
-                    leaveViewModel.getAllLeaveRequest(month: "")
+                    leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth ?? "")
                     leaveViewModel.isPostSuccess = false
                 }
             }
             .onChange(of: permissionViewModel.isPostSuccess){ oldValue, newValue in
                 if newValue {
-                    permissionViewModel.getRequestPermission(month: "")
+                    permissionViewModel.getRequestPermission(month: selectedFilterMonth ?? "")
                     permissionViewModel.isPostSuccess = false
                 }
             }
             .onChange(of: permissionViewModel.isPostSuccess){ oldValue, newValue in
                 if newValue {
-                    permissionViewModel.getRequestPermission(month: "")
+                    permissionViewModel.getRequestPermission(month: selectedFilterMonth ?? "")
                     permissionViewModel.isPostSuccess = false
                 }
             }
             
             .onReceive(permissionViewModel.$deletePermissionResponse){ response in
                 if response?.status == "OK"{
-                    permissionViewModel.getRequestPermission(month: "")
+                    permissionViewModel.getRequestPermission(month: selectedFilterMonth ?? "")
                     permissionViewModel.isPostSuccess = false
                 }
                 
             }
             .onAppear {
+                // Initialize with current month if not set
+                if selectedFilterMonth == nil {
+                    let currentMonth = Calendar.current.component(.month, from: Date())
+                    selectedFilterMonth = String(currentMonth)
+                }
                 if leaveViewModel.leaveRequestListResponse.isEmpty{
-                    leaveViewModel.getAllLeaveRequest(month: "")
+                    leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth ?? "")
                 }
             }
             .onChange(of: tabname){
-//                if tabname == "Leave"{
-//                    leaveViewModel.getAllLeaveRequest(month: "")
-//                }
+                if tabname == "Leave"{
+                    leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth ?? "")
+                }
                 if tabname == "Permission"{
-                    permissionViewModel.getRequestPermission(month: "")
+                    permissionViewModel.getRequestPermission(month: selectedFilterMonth ?? "")
                 }
                 if tabname == "Overtime"{
-                    Task { await overtimeViewModel.getMyOvertime(month: "") }
+                    Task { await overtimeViewModel.getMyOvertime(month: selectedFilterMonth ?? "") }
                 }
             }
         }

@@ -13,6 +13,7 @@ class NotificationLeaveDetailViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     
     private let service = NotificationService.shared
+    private let adminNotificationDetailService: AdminNotificationDetailProtocol = OvertimeNotificationDetailService.shared
     
     func getLeaveNotificationDetail(notificationID: String) async {
         await MainActor.run {
@@ -49,7 +50,7 @@ class NotificationLeaveDetailViewModel: ObservableObject {
                     self.isLoading = false
                 }
             } catch {
-                let notificationResponse = try await service.getAdminOvertimeNotificationDetail(notificationID: notificationID)
+                let notificationResponse = try await adminNotificationDetailService.getAdminOvertimeNotificationDetail(notificationID: notificationID)
                 let relatedEntityId = notificationResponse.payload.relatedEntityId
                 
                 let response = try await service.getLeaveNotificationDetail(notificationID: relatedEntityId)

@@ -1,6 +1,8 @@
 // App
 "version_label" = "កំណែ: %@";
 "error" = "កំហុស";
+"set_special" = "កំណត់ពិសេស";
+"change_special_schedule" = "ប្តូរកាលវិភាគ";
 
 "home" = "ទំព័រដើម";
 "attendance" = "វត្តមាន";
@@ -356,3 +358,9 @@
 
 "are_you_sure_to_delete_overtime" = "តើអ្នកប្រាកដថាចង់លុបម៉ោងបន្ថែមឬ?";
 "this_will_delete_the_overtime_record" = "នេះនឹងលុបកំណត់ត្រាម៉ោងបន្ថែម";
+
+"are_you_sure_to_delete_permission" = "តើអ្នកប្រាកដថាចង់លុបការអនុញ្ញាតឬ?";
+"this_will_delete_the_permission_record" = "នេះនឹងលុបកំណត់ត្រាការអនុញ្ញាត";
+
+"are_you_sure_to_delete_leave_request" = "តើអ្នកប្រាកដថាចង់លុបសំណើឈប់សម្រាកឬ?";
+"this_will_delete_the_leave_request_record" = "នេះនឹងលុបកំណត់ត្រាសំណើឈប់សម្រាក";

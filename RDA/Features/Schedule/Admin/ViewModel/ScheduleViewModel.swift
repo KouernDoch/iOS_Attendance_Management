@@ -66,6 +66,7 @@ class ScheduleViewModel: ObservableObject {
         isWeekday: Bool? = nil,
         direction: String = "ASC"
     ) {
+        isLoading = true
         loadTask?.cancel()
         
         loadTask = Task { [weak self] in
@@ -391,6 +392,7 @@ class ScheduleViewModel: ObservableObject {
                                         isWeekday: weekdayType == .Weekday,
                                         status: status.rawValue,
                                         isApproved: status == .Approved,
+                                        isCompleted: false,
                                         totalStudentOvertimes: 0,
                                         studentsWithOvertime: [],
                                         createdAt: dateString,

@@ -63,8 +63,11 @@ struct LeaveDetailView : View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
-                    VStack(spacing: 18) {
-                        CustomToolBarProfile(geometry: geometry, fullname: adminLeaveViewModel.adminLeaveDetailResponse?.appUser.fullName ?? "NANI", studentClass: adminLeaveViewModel.adminLeaveDetailResponse?.appUser.className ?? "PVH", status: adminLeaveViewModel.adminLeaveDetailResponse?.statusType ?? .pending, imageUrl : adminLeaveViewModel.adminLeaveDetailResponse?.appUser.userInfo.imageURL ?? "https://i.pinimg.com/736x/75/29/93/7529939a5645116bfbd9044ed049ff37.jpg")
+                    if adminLeaveViewModel.isLoading {
+                        NotificationDetailSkeletonView(geometry: geometry)
+                    } else {
+                        VStack(spacing: 18) {
+                            CustomToolBarProfile(geometry: geometry, fullname: adminLeaveViewModel.adminLeaveDetailResponse?.appUser.fullName ?? "NANI", studentClass: adminLeaveViewModel.adminLeaveDetailResponse?.appUser.className ?? "PVH", status: adminLeaveViewModel.adminLeaveDetailResponse?.statusType ?? .pending, imageUrl : adminLeaveViewModel.adminLeaveDetailResponse?.appUser.userInfo.imageURL ?? "https://i.pinimg.com/736x/75/29/93/7529939a5645116bfbd9044ed049ff37.jpg")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             HStack{
@@ -153,6 +156,7 @@ struct LeaveDetailView : View {
                         Spacer()
                     }
                     .padding()
+                    }
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)

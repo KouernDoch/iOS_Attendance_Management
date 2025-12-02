@@ -217,14 +217,14 @@ struct StaffRequestView : View {
                             .padding(.horizontal)
                             .onAppear {
                                 if permissionViewModel.permissionResponseList.isEmpty {
-                                    permissionViewModel.getRequestPermission(month: "")
+                                    permissionViewModel.getRequestPermission(month: String(selectedFilterMonth ?? 0))
                                 }
                             }
                         }
                         .refreshable {
                             await staffOvertimeViewModel.getStaffOvertime(month: String(selectedFilterMonth ?? 0))
-                            permissionViewModel.refresh()
-                            leaveViewModel.refresh()
+                            permissionViewModel.getRequestPermission(month: String(selectedFilterMonth ?? 0))
+                            leaveViewModel.getAllLeaveRequest(month: String(selectedFilterMonth ?? 0))
                         }
                     }
                     .overlay(alignment: .bottomTrailing){
@@ -256,29 +256,33 @@ struct StaffRequestView : View {
 
             .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
                 if newValue {
-                    leaveViewModel.getAllLeaveRequest(month: "")
+                    leaveViewModel.getAllLeaveRequest(month: String(selectedFilterMonth ?? 0))
                     leaveViewModel.resetPostSuccess()
                 }
             }
             .onChange(of: permissionViewModel.isPostSuccess){ oldValue, newValue in
                 if newValue {
-                    permissionViewModel.getRequestPermission(month: "")
+                    permissionViewModel.getRequestPermission(month: String(selectedFilterMonth ?? 0))
                     permissionViewModel.isPostSuccess = false
                 }
             }
             .onAppear {
-                leaveViewModel.getAllLeaveRequest(month: "")
+                // Initialize with current month if not set
+                if selectedFilterMonth == nil {
+                    selectedFilterMonth = Calendar.current.component(.month, from: Date())
+                }
+                leaveViewModel.getAllLeaveRequest(month: String(selectedFilterMonth ?? 0))
             }
             .onChange(of: tabname){ 
                 if tabname == "Leave"{
-                    leaveViewModel.getAllLeaveRequest(month: "")
+                    leaveViewModel.getAllLeaveRequest(month: String(selectedFilterMonth ?? 0))
                 }
                 if tabname == "Permission"{
-                    permissionViewModel.getRequestPermission(month: "")
+                    permissionViewModel.getRequestPermission(month: String(selectedFilterMonth ?? 0))
                 }
             }
             .task {
-                await staffOvertimeViewModel.getStaffOvertime(month: "")
+                await staffOvertimeViewModel.getStaffOvertime(month: String(selectedFilterMonth ?? 0))
             }
         }
     }

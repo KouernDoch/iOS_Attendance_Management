@@ -43,8 +43,11 @@ struct OvertimeDetailView : View {
                     .ignoresSafeArea(.all)
                 ScrollView(.vertical, showsIndicators: false){
                     VStack(spacing: 20) {
-                        VStack(spacing: 18) {
-                            VStack(alignment:.leading, spacing: 20){
+                        if adminOvertimeViewModel.isLoading || adminOvertimeViewModel.overtimeDetailResponse == nil {
+                            NotificationDetailSkeletonView(geometry: geometry)
+                        } else {
+                            VStack(spacing: 18) {
+                                VStack(alignment:.leading, spacing: 20){
                                 HStack{
                                     Text(requestDetailType)
                                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
@@ -210,6 +213,7 @@ struct OvertimeDetailView : View {
                             Spacer()
                         }
                         .padding()
+                        }
                     }
                 }
             }
