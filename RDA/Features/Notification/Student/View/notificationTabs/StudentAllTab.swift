@@ -38,29 +38,60 @@ struct StudentAllTab: View {
                             Array(notifications.enumerated()),
                             id: \.element.notificationID
                         ) { index, notification in
-                            Button {
-                                Task {
-                                    await viewModel
-                                        .updateNotificationStatus(
-                                            notificationID: notification.notificationID
-                                        )
-                                }
-                                selectedNotification = notification
-                            } label: {
-                                NotificationCard(
-                                    description: notification.message,
-                                    userName: notification.sender.userName,
-                                    userProfile: notification.sender.imageURL ?? "",
-                                    timeStemp: notification.createdAt,
-                                    isRead: notification.isRead
-                                )
-                            }
-                            .onAppear {
-                                if index == notifications.count - 1 &&
-                                   viewModel.hasMoreAll &&
-                                   !viewModel.isLoadingMore {
+                            //for special notification cell
+                            if notification.notificationType == "ANNOUNCEMENT" {
+                                // view for special notification
+                                Button {
                                     Task {
-                                        await viewModel.loadMoreAll()
+                                        await viewModel
+                                            .updateNotificationStatus(
+                                                notificationID: notification.notificationID
+                                            )
+                                    }
+                                } label: {
+                                    NotificationCard(
+                                        description: notification.message,
+                                        userName: notification.sender.userName,
+                                        userProfile: notification.sender.imageURL ?? "",
+                                        timeStemp: notification.createdAt,
+                                        isRead: notification.isRead
+                                    )
+                                }
+                                .onAppear {
+                                    if index == notifications.count - 1 &&
+                                        viewModel.hasMoreAll &&
+                                        !viewModel.isLoadingMore {
+                                        Task {
+                                            await viewModel.loadMoreAll()
+                                        }
+                                    }
+                                }
+                            } else{
+                                // for normal notification cell
+                                Button {
+                                    Task {
+                                        await viewModel
+                                            .updateNotificationStatus(
+                                                notificationID: notification.notificationID
+                                            )
+                                    }
+                                    selectedNotification = notification
+                                } label: {
+                                    NotificationCard(
+                                        description: notification.message,
+                                        userName: notification.sender.userName,
+                                        userProfile: notification.sender.imageURL ?? "",
+                                        timeStemp: notification.createdAt,
+                                        isRead: notification.isRead
+                                    )
+                                }
+                                .onAppear {
+                                    if index == notifications.count - 1 &&
+                                        viewModel.hasMoreAll &&
+                                        !viewModel.isLoadingMore {
+                                        Task {
+                                            await viewModel.loadMoreAll()
+                                        }
                                     }
                                 }
                             }

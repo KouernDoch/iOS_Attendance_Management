@@ -94,6 +94,9 @@ class StaffNotificationViewModel: ObservableObject {
                 self.readCountLeave = 0
                 self.readCountOvertime = 0
                 
+                // Sync badge with actual notification count
+                NotificationBadgeCounter.shared.setBadge(self.totalBadgeCount)
+                
                 // Update pagination state
                 if let pagination = allResult.payload.pagination {
                     self.hasMoreAll = pagination.hasMore
@@ -391,6 +394,8 @@ class StaffNotificationViewModel: ObservableObject {
                 if self.overtime.contains(where: { $0.notificationID == notificationID }) {
                     markAsRead(in: &self.overtime, notificationID: notificationID, category: .overtime)
                 }
+                // Sync badge with actual notification count
+                NotificationBadgeCounter.shared.setBadge(self.totalBadgeCount)
             }
         } catch {
             self.errorMessage = error.localizedDescription
@@ -479,6 +484,9 @@ class StaffNotificationViewModel: ObservableObject {
                 self.readCountPermission += unreadPermissionCount
                 self.readCountLeave += unreadLeaveCount
                 self.readCountOvertime += unreadOvertimeCount
+                
+                // Sync badge with actual notification count
+                NotificationBadgeCounter.shared.setBadge(self.totalBadgeCount)
             }
         } catch {
             self.errorMessage = error.localizedDescription

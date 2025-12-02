@@ -19,16 +19,14 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     }
     
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        NotificationBadgeCounter.shared.incrementBadge()
+        // Don't increment badge here - it will be synced with actual notification count
         completionHandler([.sound, .banner, .badge, .list])
     }
     
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                               didReceive response: UNNotificationResponse,
                               withCompletionHandler completionHandler: @escaping () -> Void) {
-        // NOW clear the badge when user interacts with notification
-        NotificationBadgeCounter.shared.clearBadge()
-        
+        // Badge will be synced with actual notification count when app becomes active
         // Handle notification action if needed
         let userInfo = response.notification.request.content.userInfo
         print("User tapped notification with info: \(userInfo)")

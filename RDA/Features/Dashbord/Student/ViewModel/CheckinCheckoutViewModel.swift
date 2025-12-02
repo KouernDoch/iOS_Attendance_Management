@@ -60,12 +60,16 @@ class CheckinCheckoutViewModel: ObservableObject{
                 isLoading = true
                 let response = try await DashboardService.shared.checkout()
                 checkinCheckoutResponse = response
-                NativeAlertManager.shared.showSuccess(title: "Success", message: "You have checkout successfully.")
                 
                 guard !Task.isCancelled else{
                     isLoading = false
                     return
                 }
+                
+                isSuccess = true
+                // Cancel check-out reminder since user has already checked out
+                LocalNotificationManager.shared.cancelCheckOutNotifications()
+                NativeAlertManager.shared.showSuccess(title: "Success", message: "You have checkout successfully.")
                 
             }catch{
                 guard !Task.isCancelled else{
