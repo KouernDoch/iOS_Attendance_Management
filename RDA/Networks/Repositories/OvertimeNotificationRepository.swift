@@ -30,7 +30,7 @@ class OvertimeNotificationRepository {
             do {
                 let response = try await overtimeNotificationDetailService.getStudentOvertimeNotificationDetail(notificationID: notificationID)
                 return (nil, response.payload)
-            } catch let studentError {
+            } catch _ {
                 // Throw the original staff error since that was the primary attempt
                 throw staffError
             }
@@ -58,13 +58,17 @@ class OvertimeNotificationRepository {
         
         // Try staff endpoint first
         do {
-            let overtimeResponse = try await overtimeNotificationDetailService.getStaffOvertimeNotificationDetail(notificationID: relatedEntityId)
+            let overtimeResponse = try await overtimeNotificationDetailService.getStaffOvertimeNotificationDetail(
+                notificationID: relatedEntityId ?? ""
+            )
             return (overtimeResponse.payload, nil)
         } catch {
             // If staff endpoint fails, try student endpoint
             print("Staff endpoint failed, trying student endpoint: \(error.localizedDescription)")
             do {
-                let response = try await overtimeNotificationDetailService.getStudentOvertimeNotificationDetail(notificationID: relatedEntityId)
+                let response = try await overtimeNotificationDetailService.getStudentOvertimeNotificationDetail(
+                    notificationID: relatedEntityId ?? ""
+                )
                 guard let payload = response.payload else {
                     throw NSError(domain: "OvertimeNotificationRepository", code: -1, userInfo: [NSLocalizedDescriptionKey: "Overtime detail payload is nil"])
                 }

@@ -117,17 +117,17 @@ struct StaffNotificationView: View {
             case "LEAVE":
                 NotificationLeaveDetail(
                     role: UserRoles.staff,
-                    notificationRelateId: notification.relatedEntityId
+                    notificationRelateId: notification.relatedEntityId ?? ""
                 )
             case "PERMISSION":
                 NotificationPermissionDetail(
                     role: UserRoles.staff,
-                    notificationRelateId: notification.relatedEntityId
+                    notificationRelateId: notification.relatedEntityId ?? ""
                 )
             case "OVERTIME":
                 NotificationOvertimeDetail(
                     role: UserRoles.staff,
-                    notificationRelateId: notification.relatedEntityId,
+                    notificationRelateId: notification.relatedEntityId ?? "",
                     senderId: notification.sender.userID
                 )
             default:

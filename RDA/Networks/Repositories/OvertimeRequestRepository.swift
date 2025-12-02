@@ -25,7 +25,11 @@ class OvertimeRequestRepository {
         let response = try await overtimeService.getOvertimeById(overtimeId: overtimeId)
         
         guard response.status == "OK" else {
-            throw NSError(domain: "OvertimeRequestRepository", code: -1, userInfo: [NSLocalizedDescriptionKey: response.message ?? "Failed to fetch overtime detail"])
+            throw NSError(
+                domain: "OvertimeRequestRepository",
+                code: -1,
+                userInfo: [NSLocalizedDescriptionKey: response.message]
+            )
         }
         
         guard let payload = response.payload else {

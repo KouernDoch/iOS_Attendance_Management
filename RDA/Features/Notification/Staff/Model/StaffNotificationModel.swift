@@ -4,8 +4,8 @@ struct StaffNotificationModel: Codable, Hashable {
     let notificationID: String
     let sender: StaffSender
     let message: String
-    let notificationType: String
-    let relatedEntityId: String
+    let notificationType: String?
+    let relatedEntityId: String?
     let isRead: Bool
     let createdAt: String
     let updatedAt: String
