@@ -49,31 +49,30 @@ struct TimeSettingsSection: View {
     var body: some View {
         DropDownMenu(
             isExpanded: Binding(get: { expandedSection == "time" }, set: { expandedSection = $0 ? "time" : nil }),
-            hint: "Set Time Settings",
+            hint: languageManager.localizedString(forKey: "set_time_settings"),
             icon: "clock",
-            policyInfo: "You can set time settings",
+            policyInfo: languageManager.localizedString(forKey: "you_can_set_time_settings"),
             size: 27,
             content: {
                 VStack(alignment: .leading, spacing: 16){
-                    HStack(spacing: 16){
-                        VStack(alignment: .leading, spacing: 8){
-                            Text(languageManager.localizedString(forKey: "Start time"))
+                    HStack {
+                        VStack(alignment: .leading){
+                            Text(languageManager.localizedString(forKey: "start_time"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
                             TimePickerLabel(labelName: "", selectedCheckInTime: $startTime, isSelectedTime: $hasStart, showTimePicker: $showStartPicker)
                         }
-                        
-                        VStack(alignment: .leading, spacing: 8){
-                            Text(languageManager.localizedString(forKey: "End Time"))
+                        VStack(alignment: .leading){
+                            Text(languageManager.localizedString(forKey: "end_time"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                             TimePickerLabel(labelName: "", selectedCheckInTime: $endTime, isSelectedTime: $hasEnd, showTimePicker: $showEndPicker)
                         }
                     }
                     HStack{
                         VStack(alignment: .leading, spacing: 4){
-                            Text(languageManager.localizedString(forKey: "Break time"))
+                            Text(languageManager.localizedString(forKey: "break_time"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                            Text(languageManager.localizedString(forKey: "Enable lunch break tracking"))
+                            Text(languageManager.localizedString(forKey: "enable_lunch_break_tracking"))
                                 .foregroundStyle(.secondary)
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                         }
@@ -84,15 +83,15 @@ struct TimeSettingsSection: View {
 //                            .tint(Color.prime)
                     }
                     HStack(spacing: 16){
-                        VStack(alignment: .leading, spacing: 8){
-                            Text(languageManager.localizedString(forKey: "Break Start"))
+                        VStack(alignment: .leading){
+                            Text(languageManager.localizedString(forKey: "break_start"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                             TimePickerLabel(labelName: "", selectedCheckInTime: $breakStartTime, isSelectedTime: $hasBreakStart, showTimePicker: $showBreakStartPicker)
                                 .opacity(isBreakEnabled ? 1 : 0.4)
                                 .allowsHitTesting(isBreakEnabled)
                         }
-                        VStack(alignment: .leading, spacing: 8){
-                            Text(languageManager.localizedString(forKey: "Break End"))
+                        VStack(alignment: .leading){
+                            Text(languageManager.localizedString(forKey: "break_end"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                             TimePickerLabel(labelName: "", selectedCheckInTime: $breakEndTime, isSelectedTime: $hasBreakEnd, showTimePicker: $showBreakEndPicker)
                                 .opacity(isBreakEnabled ? 1 : 0.4)
@@ -101,11 +100,11 @@ struct TimeSettingsSection: View {
                     }
                     HStack{
                         Spacer()
-                        PrimaryButton(title: "Save",isInfinity: false, action: {
+                        PrimaryButton(title: languageManager.localizedString(forKey: "save"),isInfinity: false, action: {
                             saveTimeSettings()
                         })
                         .alert(alertTitle, isPresented: $showAlert) {
-                            Button("OK") {
+                            Button(languageManager.localizedString(forKey: "ok")) {
                            
                             }
                         } message: {

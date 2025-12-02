@@ -15,12 +15,11 @@ struct SetRulesView: View {
             Color.background.ignoresSafeArea(.all)
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    // Combined Rules Section
                     if let ruleFor = ruleFor {
                         combinedRulesSection(role: ruleFor)
                     }
                 }
-                .padding(.bottom, 100) // Add bottom padding for fixed button
+                .padding(.bottom, 100)
             }
             .refreshable {
                 if let ruleFor = ruleFor {
@@ -28,7 +27,6 @@ struct SetRulesView: View {
                 }
             }
             
-            // Fixed Add New Rule Button at Bottom
             VStack {
                 Spacer()
                 addNewRuleButton
@@ -36,7 +34,7 @@ struct SetRulesView: View {
                     .padding(.bottom, 20)
             }
         }
-        .navigationTitle(Text(languageManager.localizedString(forKey: "Set Rules")))
+        .navigationTitle(Text(languageManager.localizedString(forKey: "set_rules")))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $showRuleEditor) {
             RuleEditorScreen(
@@ -58,7 +56,6 @@ struct SetRulesView: View {
     
     private var addNewRuleButton: some View {
         Button(action: {
-            // Navigate directly to rule editor (default to Overtime Rule)
             selectedRuleType = ("Set Overtime Rule", "Overtime rule", "overtime", "Add your overtime rule")
             showRuleEditor = true
         }) {
@@ -68,7 +65,7 @@ struct SetRulesView: View {
                 HStack{
                     Image(systemName: "plus.circle.fill")
                         .font(.title3)
-                    Text(languageManager.localizedString(forKey: "Add New Rule"))
+                    Text(languageManager.localizedString(forKey: "add_new_rule"))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                 }
                 Spacer()
@@ -84,7 +81,7 @@ struct SetRulesView: View {
     
     private func combinedRulesSection(role: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(languageManager.localizedString(forKey: "Create New Rule"))
+            Text(languageManager.localizedString(forKey: "create_new_rule"))
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                 .padding(.horizontal)
             
@@ -110,7 +107,6 @@ struct SetRulesView: View {
                 .padding(.horizontal)
             } else {
                 VStack(spacing: 0) {
-                    // Existing Rules from API
                     if !policyViewModel.ruleItems.isEmpty {
                         ForEach(Array(policyViewModel.ruleItems.enumerated()), id: \.element.ruleID) { index, rule in
                             if let ruleInfo = rule.ruleInfo {
@@ -127,7 +123,6 @@ struct SetRulesView: View {
                                     ruleFor: ruleFor,
                                     existingRule: rule,
                                     onRuleDeleted: {
-                                        // Refresh rules list after deletion
                                         Task {
                                             await policyViewModel.getAllRule(role: role)
                                         }
@@ -144,7 +139,6 @@ struct SetRulesView: View {
                                     }
                                 }
                                 
-                                // Add divider after each existing rule
                                 Divider()
                                     .frame(height: 0.6)
                                     .background(colorScheme == .light ? Color.gray : Color.white.opacity(0.3))
@@ -153,7 +147,6 @@ struct SetRulesView: View {
                         .animation(.easeInOut(duration: 0.3), value: policyViewModel.ruleItems.count)
                     }
                     
-                    // Create New Rule Options
                     NavigationLink(destination: RuleEditorScreen(
                         title: "Set Overtime Rule",
                         fieldTitle: "Overtime rule",
@@ -207,7 +200,6 @@ struct SetRulesView: View {
                         RulesRow(title: "Set checkin/checkout Rule", subtitle: "Set and edit checkin/checkout rule")
                     }
                     
-                    // Loading indicator for pagination
                     if policyViewModel.isLoading {
                         Divider()
                             .frame(height: 0.6)
@@ -299,22 +291,17 @@ struct RuleEditorScreen: View {
             AddPolicyItemSheet(viewModel: vm)
         }
         .onAppear {
-            // Load existing rule data if provided
             if let existingRule = existingRule {
                 vm.loadExistingRuleData(rule: existingRule)
             } else {
-                // Reset form for new rule creation
                 vm.resetForm()
             }
         }
         .onDisappear {
-            // Reset form when leaving the screen
             vm.resetForm()
         }
     }
-    
-    // MARK: - Subviews
-    
+        
     private var backgroundColor: some View {
         Color.background.ignoresSafeArea(.all)
     }
@@ -416,9 +403,7 @@ struct RuleEditorScreen: View {
     @ViewBuilder
     private var saveButton: some View {
         if existingRule != nil {
-            // Show delete button on left and update button on right when editing
             HStack(spacing: 12) {
-                // Delete Button - Deletes the entire rule
                 Button(action: {
                     if let ruleId = existingRule?.ruleID {
                         NativeAlertManager.shared.showDestructive(
@@ -429,9 +414,7 @@ struct RuleEditorScreen: View {
                             destructiveAction: {
                                 Task {
                                     await vm.deleteRule(ruleId: ruleId, onSuccess: {
-                                        // Navigate back after successful deletion
                                         dismiss()
-                                        // Refresh the rules list in parent view
                                         onRuleDeleted?()
                                     })
                                 }
@@ -459,9 +442,7 @@ struct RuleEditorScreen: View {
                                 ruleType: title,
                                 icon: icon,
                                 onSuccess: {
-                                    // Dismiss after successful update
                                     dismiss()
-                                    // Refresh the rules list in parent view
                                     onRuleDeleted?()
                                 }
                             )
@@ -472,7 +453,6 @@ struct RuleEditorScreen: View {
                 .opacity(isSaveDisabled ? 0.5 : 1.0)
             }
         } else {
-            // Show only save button when creating new rule
             PrimaryButton(title: "Save rule", action: {
                 Task {
                     await vm.createRule(
@@ -481,7 +461,6 @@ struct RuleEditorScreen: View {
                         ruleType: title,
                         icon: icon,
                         onSuccess: {
-                            // Dismiss after successful save
                             dismiss()
                         }
                     )
@@ -506,7 +485,6 @@ struct RuleEditorScreen: View {
     }
 }
 
-// MARK: - Policy Item Card
 struct PolicyItemCard: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme: ColorScheme
@@ -553,7 +531,6 @@ struct PolicyItemCard: View {
     }
 }
 
-// MARK: - Add Policy Item Sheet
 struct AddPolicyItemSheet: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme: ColorScheme
@@ -602,7 +579,6 @@ struct AddPolicyItemSheet: View {
         .presentationDetents([.large, .medium])
     }
     
-    // MARK: - Subviews
     
     private var sheetBackground: some View {
         Color.background.ignoresSafeArea(.all)
@@ -692,7 +668,6 @@ struct AddPolicyItemSheet: View {
     }
 }
 
-// MARK: - Icon Option Button
 struct IconOptionButton: View {
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     
@@ -738,7 +713,6 @@ struct IconOptionButton: View {
     }
 }
 
-// MARK: - Rule Card View
 struct RuleCardView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme: ColorScheme
@@ -828,7 +802,6 @@ struct RuleCardView: View {
     }
 }
 
-// MARK: - Add New Rule Sheet
 struct AddNewRuleSheet: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme: ColorScheme
@@ -906,11 +879,11 @@ struct AddNewRuleSheet: View {
                     .padding()
                 }
             }
-            .navigationTitle(Text(languageManager.localizedString(forKey: "Add New Rule")))
+            .navigationTitle(Text(languageManager.localizedString(forKey: "add_new_rule")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button(languageManager.localizedString(forKey: "Cancel")) {
+                    Button(languageManager.localizedString(forKey: "cancel")) {
                         dismiss()
                     }
                 }

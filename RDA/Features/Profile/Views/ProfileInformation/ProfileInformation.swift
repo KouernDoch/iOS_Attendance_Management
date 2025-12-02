@@ -49,9 +49,9 @@ struct AdminProfileListView: View {
     var user: UserInfo?
     var body: some View {
         VStack{
-            AdminProfileListRow(icon: "phone" ,name: "Phone", description: user?.phoneNumber)
-            AdminProfileListRow(icon: "location" ,name: "Location", description: user?.location)
-            AdminProfileListRow(icon: "calen" ,name: "Jointed", description: user?.joined)
+            AdminProfileListRow(icon: "phone" ,name: languageManager.localizedString(forKey: "phone"), description: user?.phoneNumber)
+            AdminProfileListRow(icon: "location" ,name: languageManager.localizedString(forKey: "location"), description: user?.location)
+            AdminProfileListRow(icon: "calen" ,name: languageManager.localizedString(forKey: "jointed"), description: user?.joined)
         }
         
     }
@@ -77,9 +77,9 @@ struct AdminProfileListRow: View {
                     .frame(width: 24, height: 24)
             }
             VStack(alignment: .leading){
-                Text(name ?? "Unknown")
+                Text(name ?? languageManager.localizedString(forKey: "unknown"))
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                Text(description ?? "Unknown")
+                Text(description ?? languageManager.localizedString(forKey: "unknown"))
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     .opacity(0.5)
             }
