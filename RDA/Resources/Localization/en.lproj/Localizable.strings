@@ -3,7 +3,7 @@
 "Error" = "Error";
 
 "set_special" = "Set Special";
-"change_schedule" = "Change Schedule";
+"change_special_schedule" = "Change Schedule";
 
 "home" = "Home";
 "attendance" = "Attendance";
