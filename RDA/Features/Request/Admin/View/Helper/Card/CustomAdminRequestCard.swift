@@ -71,13 +71,10 @@ struct CustomAdminRequestCard<T: AllowedAdminViewModel>: View {
     var permissionID : String = ""
     @ObservedObject var adminPermissionViewModel: T
     @Binding var isChangeStatus: Bool
+    @StateObject private var alert = NativeAlertManager.shared
     var body: some View {
         HStack(spacing: 15){
             VStack(spacing: 10){
-//                Image(imageProfile)
-//                    .resizable()
-//                    .frame(width: 60, height: 60)
-//                    .clipShape(.capsule)
                 KFImageView(imageUrl: imageProfile, size: 60)
                     .clipShape(Capsule())
                 Text(languageManager.localizedString(forKey: name))
@@ -98,7 +95,9 @@ struct CustomAdminRequestCard<T: AllowedAdminViewModel>: View {
                             .bold()
                         Spacer()
                         Button(action:{
-                            showStatusPopup = true
+                            if status == .pending {
+                                showStatusPopup = true
+                            }
                         }){
                             Text(languageManager.localizedString(forKey: status.rawValue))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
@@ -211,32 +210,78 @@ struct CustomAdminRequestCard<T: AllowedAdminViewModel>: View {
                     
                     // Reject Button
                     Button(action: {
-                        if leaveID == "" {
-                            if status == .rejected {
-                                let responseDialog = AdminPermissionRequest(responseDialog: "")
-                                adminPermissionViewModel.updateStatus(permissionId: permissionID, statusType: .pending, responseDialog: responseDialog)
-                                status = .pending
-                            } else {
-                                let responseDialog = AdminPermissionRequest(responseDialog: "Yes Yes")
-                                adminPermissionViewModel.updateStatus(permissionId: permissionID, statusType: .rejected, responseDialog: responseDialog)
-                                status = .rejected
-                            }
-                        }
-                        if permissionID == "" {
-                            if status == .rejected {
-                                let responseDialog = AdminPermissionRequest(responseDialog: "")
-                                adminPermissionViewModel.updateStatus(permissionId: leaveID, statusType: .pending, responseDialog: responseDialog)
-                                status = .pending
-                            } else {
-                                let responseDialog = AdminPermissionRequest(responseDialog: "Yes Yes")
-                                adminPermissionViewModel.updateStatus(permissionId: leaveID, statusType: .rejected, responseDialog: responseDialog)
-                                status = .rejected
-                            }
-                        }
                         showStatusPopup = false
+                        
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                                  let rootViewController = windowScene.windows.first?.rootViewController else {
+                                return
+                            }
+                            
+                            let alertController = UIAlertController(
+                                title: languageManager.localizedString(forKey: "reject_request"),
+                                message: languageManager.localizedString(forKey: "please_provide_reason_for_rejection"),
+                                preferredStyle: .alert
+                            )
+                            
+                            
+                            alertController.addTextField { textField in
+                                textField.placeholder = languageManager.localizedString(forKey: "enter_reason")
+                                textField.autocapitalizationType = .sentences
+                                textField.autocorrectionType = .yes
+                            }
+                            
+                            
+                            let confirmAction = UIAlertAction(
+                                title: languageManager.localizedString(forKey: "Reject"),
+                                style: .destructive
+                            ) { _ in
+                                guard let reasonText = alertController.textFields?.first?.text, !reasonText.isEmpty else {
+                                    // Show error if reason is empty
+                                    print("Reason cannot be empty")
+                                    return
+                                }
+                                
+                                
+                                if leaveID == "" {
+                                    if status == .rejected {
+                                        let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                        adminPermissionViewModel.updateStatus(permissionId: permissionID, statusType: .pending, responseDialog: responseDialog)
+                                        status = .pending
+                                    } else {
+                                        let responseDialog = AdminPermissionRequest(responseDialog: reasonText)
+                                        adminPermissionViewModel.updateStatus(permissionId: permissionID, statusType: .rejected, responseDialog: responseDialog)
+                                        status = .rejected
+                                    }
+                                }
+                                if permissionID == "" {
+                                    if status == .rejected {
+                                        let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                        adminPermissionViewModel.updateStatus(permissionId: leaveID, statusType: .pending, responseDialog: responseDialog)
+                                        status = .pending
+                                    } else {
+                                        let responseDialog = AdminPermissionRequest(responseDialog: reasonText)
+                                        adminPermissionViewModel.updateStatus(permissionId: leaveID, statusType: .rejected, responseDialog: responseDialog)
+                                        status = .rejected
+                                    }
+                                }
+                                
+                                isChangeStatus = true
+                            }
+                            
+                            // Cancel action
+                            let cancelAction = UIAlertAction(
+                                title: languageManager.localizedString(forKey: "Cancel"),
+                                style: .cancel
+                            )
+                            
+                            alertController.addAction(cancelAction)
+                            alertController.addAction(confirmAction)
+                            
+                            rootViewController.present(alertController, animated: true)
+                        }
                     }) {
                         HStack {
-//                            Text("❌")
                             Text(languageManager.localizedString(forKey: popupTitle[1].rawValue))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
                             Spacer()
