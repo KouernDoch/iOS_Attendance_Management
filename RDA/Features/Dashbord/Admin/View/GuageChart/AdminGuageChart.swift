@@ -140,7 +140,7 @@ struct AdminMultiGaugeView: View {
                 .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 6)
                 .overlay(
                     RoundedRectangle(cornerRadius: 20)
-                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                        .stroke(Color.gray.opacity(0.2), lineWidth: 1)
                 )
             }
             .task {
