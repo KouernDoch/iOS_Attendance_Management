@@ -159,7 +159,6 @@ struct HomeView: View {
                                     await todayRequestPerViewModel.fetchTodayRequestPermission(page: 1, size: 20)
                                 }
                             }
-                            .padding(.bottom)
                         }
                     }
                     .padding(.horizontal)

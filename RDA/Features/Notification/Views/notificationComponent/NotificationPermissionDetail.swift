@@ -38,68 +38,69 @@ struct NotificationPermissionDetail: View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack(spacing: 20) {
-                    VStack(spacing: 18) {
-                        CustomToolBarProfile(
-                            geometry: geometry,
-                            fullname: viewModel.permissionDetail?.appUser?.fullName ?? "",
-                            studentClass: viewModel.permissionDetail?.appUser?.className ?? "PVH",
-                            status: viewModel.permissionDetail?.status ?? .pending, imageUrl: viewModel.permissionDetail?.appUser?.userInfo.imageURL ?? "")
-                        Divider()
-                        VStack(alignment:.leading, spacing: 20){
-                            Text(languageManager.localizedString(forKey: "Request Information"))
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                .foregroundStyle(.prime)
-                                .bold()
-                            HStack{
-                                DateView(label: "Date", selectedDate: viewModel.permissionDetail?.requestDate ?? " ", iconUrl: "calendar")
-                                DateView(label: "Time", selectedDate: viewModel.permissionDetail?.requestTime.toAMPM() ?? "", iconUrl: "clock.arrow.circlepath")
+                    if viewModel.isLoading {
+                        NotificationDetailSkeletonView(geometry: geometry)
+                    } else {
+                        VStack(spacing: 18) {
+                            CustomToolBarProfile(
+                                geometry: geometry,
+                                fullname: viewModel.permissionDetail?.appUser?.fullName ?? "",
+                                studentClass: viewModel.permissionDetail?.appUser?.className ?? "PVH",
+                                status: viewModel.permissionDetail?.status ?? .pending, imageUrl: viewModel.permissionDetail?.appUser?.userInfo.imageURL ?? "")
+                            Divider()
+                            VStack(alignment:.leading, spacing: 20){
+                                Text(languageManager.localizedString(forKey: "Request Information"))
+                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                    .foregroundStyle(.prime)
+                                    .bold()
+                                HStack{
+                                    DateView(label: "Date", selectedDate: viewModel.permissionDetail?.requestDate ?? " ", iconUrl: "calendar")
+                                    DateView(label: "Time", selectedDate: viewModel.permissionDetail?.requestTime.toAMPM() ?? "", iconUrl: "clock.arrow.circlepath")
+                                }
+                                HStack{
+                                    DurationLabel(duration: viewModel.permissionDetail?.categoryType.toReadableTitle() ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
+                                }
+                                HStack{
+                                    FieldView(labelName: "Shift", text: (viewModel.permissionDetail?.shift ?? .defaultValue).rawValue)
+                                }
+                                
+                                TextEditField(label: reasonType, briefReasonPlaceholder: viewModel.permissionDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true)
                             }
-                            HStack{
-                                DurationLabel(duration: viewModel.permissionDetail?.categoryType.toReadableTitle() ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
-                            }
-                            HStack{
-                                FieldView(labelName: "Shift", text: (viewModel.permissionDetail?.shift ?? .defaultValue).rawValue)
-                            }
+                            .padding()
+                            .padding(.top, 20)
+                            .background(.whi)
+                            .cornerRadius(15)
                             
-                            TextEditField(label: reasonType, briefReasonPlaceholder: viewModel.permissionDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true)
+                            Spacer()
                         }
                         .padding()
-                        .padding(.top, 20)
-                        .background(.whi)
-                        .cornerRadius(15)
-                        
-                        Spacer()
                     }
-                    .padding()
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)
-                .toolbarBackground(.clear, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
-                    
                     ToolbarItem(placement: .navigationBarLeading) {
                         Button(action: {
                             dismiss()
                         }) {
                             Image(systemName: "chevron.backward")
                                 .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(.black)
+                                .foregroundStyle(Color.primary)
                                 .padding(8)
                                 .background(Color.clear)
+                                .foregroundStyle(Color.primary)
                         }
                     }
                     
                     ToolbarItem(placement: .principal) {
-                        Text("Permission Detail")
-                            .font(.headline)
-                            .foregroundStyle(.black)
+                        Text("Leave Detail")
+                            .bold()
                     }
                 }
-            }
-            .task {
-                await viewModel
-                    .getPermissionNotificationDetail(notificationID: notificationRelateId)
+                .task {
+                    await viewModel
+                        .getPermissionNotificationDetail(notificationID: notificationRelateId)
+                }
             }
         }
     }

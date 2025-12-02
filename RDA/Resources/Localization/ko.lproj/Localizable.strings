@@ -2,7 +2,7 @@
 "version_label" = "버전: %@";
 "Error" = "오류";
 "set_special" = "스페셜 설정";
-"change_schedule" = "일정 변경";
+"change_special_schedule" = "일정 변경";
 
 
 "home" = "홈";

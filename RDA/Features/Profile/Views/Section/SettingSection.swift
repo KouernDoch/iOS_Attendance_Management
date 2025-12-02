@@ -174,7 +174,7 @@ struct SettingSection: View {
             settingRow(
                 icon: "scope",
                 name: "set_special",
-                description: "change_scheudle"
+                description: "change_special_schedule"
             )
         }
         .buttonStyle(CustomButtonStyle())

@@ -66,6 +66,7 @@ class ScheduleViewModel: ObservableObject {
         isWeekday: Bool? = nil,
         direction: String = "ASC"
     ) {
+        isLoading = true
         loadTask?.cancel()
         
         loadTask = Task { [weak self] in

@@ -93,14 +93,17 @@ struct StaffOvertimeDetailRequestView : View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
                 VStack() {
-                    VStack(spacing: 20) {
-                        CustomToolBarProfile(
-                            geometry: geometry,
-                            fullname: currentUserViewModel.user?.fullName ?? "Unknown Username",
-                            studentClass: currentUserViewModel.user?.userInfo?.university ?? "Unknown Class",
-                            status: staffOvertimeViewModel.staffOvertimeDetailPayload?.status ?? .pending,
-                            imageUrl: currentUserViewModel.user?.userInfo?.imageURL ?? "https://i.pinimg.com/736x/75/0e/ca/750ecacc96fb4eeef7aaa03e7d7d3c2f.jpg"
-                        )
+                    if staffOvertimeViewModel.isLoading || staffOvertimeViewModel.staffOvertimeDetailPayload == nil {
+                        NotificationDetailSkeletonView(geometry: geometry)
+                    } else {
+                        VStack(spacing: 20) {
+                            CustomToolBarProfile(
+                                geometry: geometry,
+                                fullname: currentUserViewModel.user?.fullName ?? "Unknown Username",
+                                studentClass: currentUserViewModel.user?.userInfo?.university ?? "Unknown Class",
+                                status: staffOvertimeViewModel.staffOvertimeDetailPayload?.status ?? .pending,
+                                imageUrl: currentUserViewModel.user?.userInfo?.imageURL ?? ""
+                            )
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Overtime Information"))
@@ -208,6 +211,7 @@ struct StaffOvertimeDetailRequestView : View {
                         Spacer()
                     }
                     .padding()
+                    }
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)

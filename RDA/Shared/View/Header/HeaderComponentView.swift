@@ -152,8 +152,8 @@ struct HeaderComponentView: View {
                                     await adminNotification.fetchAll()
                                 }
                             }
+                        }
                     }
-                }
             }
         }
         .padding(.horizontal)

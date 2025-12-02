@@ -36,6 +36,12 @@ class OvertimeRequestViewModel: ObservableObject{
     // filter month
     @Published var selectedMonth: String?
     
+    private let repository: OvertimeRequestRepository
+    
+    init(repository: OvertimeRequestRepository = OvertimeRequestRepository.shared) {
+        self.repository = repository
+    }
+    
     func getMyOvertime(month: String?) async {
         loadTask?.cancel()
         
@@ -51,7 +57,7 @@ class OvertimeRequestViewModel: ObservableObject{
             
             do {
                 // API call with page=1, size=10
-                let response = try await OvertimeService.shared.getMyOvertime(page: currentPage,month: selectedMonth)
+                let response = try await repository.getMyOvertime(page: currentPage, month: selectedMonth)
                 
                 guard !Task.isCancelled else { return }
                 
@@ -70,7 +76,7 @@ class OvertimeRequestViewModel: ObservableObject{
             } catch {
                 guard !Task.isCancelled else { return }
                 self.errorMessage = error.localizedDescription
-                print("❌ Error loading overtime: \(error.localizedDescription)")
+
             }
         }
         await loadTask?.value
@@ -111,7 +117,7 @@ class OvertimeRequestViewModel: ObservableObject{
         defer { isLoadingMore = false }
         
         do {
-            let response = try await OvertimeService.shared.getMyOvertime(page: currentPage,month: selectedMonth)
+            let response = try await repository.getMyOvertime(page: currentPage, month: selectedMonth)
             
             try await Task.sleep(nanoseconds: 1_000_000_000)
             
@@ -157,13 +163,9 @@ class OvertimeRequestViewModel: ObservableObject{
         defer {isLoading = false}
         
         do {
-            let response = try await OvertimeService.shared.getOvertimeById(overtimeId: overtimeId)
-            if response.status == "OK" {
-                self.overtimeDetailPayload = response.payload
-            }else {
-                self.errorMessage = response.message
-            }
-        }catch{
+            let payload = try await repository.getOvertimeById(overtimeId: overtimeId)
+            self.overtimeDetailPayload = payload
+        } catch {
             self.errorMessage = error.localizedDescription
         }
     }
@@ -175,7 +177,7 @@ class OvertimeRequestViewModel: ObservableObject{
         self.isCreateSuccess = nil
         
         do {
-            let response = try await OvertimeService.shared.createOvertime(requestBody: requestBody)
+            let response = try await repository.createOvertime(requestBody: requestBody)
             self.isCreateSuccess = response
             if response.status == "CREATED" {
                 print("Create overtime success")
@@ -198,7 +200,7 @@ class OvertimeRequestViewModel: ObservableObject{
         self.isUpdateSuccess = nil
         
         do {
-            let response = try await OvertimeService.shared.updateOvertime(requestBody: requestBody, overtimeId: overtimeId)
+            let response = try await repository.updateOvertime(requestBody: requestBody, overtimeId: overtimeId)
             self.isUpdateSuccess = response
             if response.status == "OK" {
                 print("Update overtime success")
@@ -219,7 +221,7 @@ class OvertimeRequestViewModel: ObservableObject{
         defer { isLoading = false }
         
         do{
-            let response = try await OvertimeService.shared.deleteOvertime(overtimeId: overtimeId)
+            let response = try await repository.deleteOvertime(overtimeId: overtimeId)
             if response.status == "OK" {
                 print("Delete overtime success")
                 self.deleteOvertimePayload = response

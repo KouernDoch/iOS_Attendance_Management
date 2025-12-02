@@ -17,8 +17,9 @@ struct KFImageView: View {
     }
 
     var body: some View {
-        KFImage(URL(string: imageUrl))
-            .placeholder {
+        Group {
+            if imageUrl.isEmpty || URL(string: imageUrl) == nil {
+                // Show skeleton if URL is empty or invalid
                 SkeletonView(
                     shape: RoundedRectangle(cornerRadius: validCornerRadius)
                 )
@@ -26,17 +27,29 @@ struct KFImageView: View {
                        height: fillContainer ? nil : clampedSize)
                 .frame(maxWidth: fillContainer ? .infinity : nil,
                        maxHeight: fillContainer ? .infinity : nil)
+            } else {
+                KFImage(URL(string: imageUrl))
+                    .placeholder {
+                        SkeletonView(
+                            shape: RoundedRectangle(cornerRadius: validCornerRadius)
+                        )
+                        .frame(width: fillContainer ? nil : clampedSize,
+                               height: fillContainer ? nil : clampedSize)
+                        .frame(maxWidth: fillContainer ? .infinity : nil,
+                               maxHeight: fillContainer ? .infinity : nil)
+                    }
+                    .onFailure { error in
+                        print("Error loading image: \(error)")
+                    }
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: fillContainer ? nil : clampedSize,
+                           height: fillContainer ? nil : clampedSize)
+                    .frame(maxWidth: fillContainer ? .infinity : nil,
+                           maxHeight: fillContainer ? .infinity : nil)
+                    .clipShape(RoundedRectangle(cornerRadius: validCornerRadius))
+                    .shadow(radius: showShadow ? 4 : 0)
             }
-            .onFailure { error in
-                print("Error loading image: \(error)")
-            }
-            .resizable()
-            .scaledToFill()
-            .frame(width: fillContainer ? nil : clampedSize,
-                   height: fillContainer ? nil : clampedSize)
-            .frame(maxWidth: fillContainer ? .infinity : nil,
-                   maxHeight: fillContainer ? .infinity : nil)
-            .clipShape(RoundedRectangle(cornerRadius: validCornerRadius))
-            .shadow(radius: showShadow ? 4 : 0)
+        }
     }
 }
