@@ -79,8 +79,6 @@ struct NotificationOvertimeDetail: View {
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)
-                .toolbarBackground(.clear, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .navigationBarLeading) {
                         Button(action: {
@@ -88,7 +86,7 @@ struct NotificationOvertimeDetail: View {
                         }) {
                             Image(systemName: "chevron.backward")
                                 .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(.black)
+                                .foregroundStyle(Color.primary)
                                 .padding(8)
                                 .background(Color.clear)
                         }
@@ -96,8 +94,7 @@ struct NotificationOvertimeDetail: View {
                     
                     ToolbarItem(placement: .principal) {
                         Text("Overtime Detail")
-                            .font(.headline)
-                            .foregroundStyle(.black)
+                            .bold()
                 }
             }
             .task(id: "\(notificationRelateId)-\(role)") {
