@@ -65,11 +65,11 @@ struct AdminSheetView: View {
                         }
                         Text(languageManager.localizedString(forKey: "student"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
-                            .foregroundColor(viewModel.selectedRole == .student ? Color.prime : Color.black)
+                            .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
                     }
                     .frame(maxWidth: .infinity)
                     .padding(14)
-                    .background(Color.white)
+                    .background( colorScheme == .dark  ? Color.gra.opacity(0.2) : .white)
                     .cornerRadius(10)
                     .overlay(
                         RoundedRectangle(cornerRadius: geometry.size.width * 0.03)
@@ -92,11 +92,11 @@ struct AdminSheetView: View {
                         }
                         Text(languageManager.localizedString(forKey: "staff"))
                             .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
-                            .foregroundColor(viewModel.selectedRole == .staff ? Color.prime : Color.black)
+                            .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
                     }
                     .frame(maxWidth: .infinity)
                     .padding(14)
-                    .background(Color.white)
+                    .background( colorScheme == .dark  ? Color.gra.opacity(0.2) : .white)
                     .cornerRadius(10)
                     .overlay(
                         RoundedRectangle(cornerRadius: geometry.size.width * 0.03)
