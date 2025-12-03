@@ -101,9 +101,9 @@ struct StudentHome: View {
                         }
                         .padding(.horizontal)
                         .padding(.bottom)
-                        if let error = checkinCheckoutViewModel.errorMessage{
-                            ErrorMessage(message: error)
-                        }
+//                        if let error = checkinCheckoutViewModel.errorMessage{
+//                            ErrorMessage(message: error)
+//                        }
                     }
                     
                     VStack {
