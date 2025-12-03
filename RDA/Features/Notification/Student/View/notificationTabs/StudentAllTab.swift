@@ -6,6 +6,8 @@ struct StudentAllTab: View {
     var isLoading: Bool
     @ObservedObject var viewModel: StudentNotificationViewModel
     @Binding var selectedNotification: StudentNotificationModel?
+    @Binding var selectedAnnouncement: StudentNotificationModel?
+    @Binding var showAnnouncementSheet: Bool
     @State private var userRoles: UserRoles = .student
     
     var body: some View {
@@ -48,7 +50,8 @@ struct StudentAllTab: View {
                                                 notificationID: notification.notificationID
                                             )
                                     }
-                                    selectedNotification = notification
+                                    selectedAnnouncement = notification
+                                    showAnnouncementSheet = true
                                 } label: {
                                     NotificationCard(
                                         description: notification.message,
