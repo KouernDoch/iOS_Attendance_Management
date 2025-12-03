@@ -104,7 +104,7 @@ struct NotificationOvertimeDetail: View {
                 } else if role == .staff {
                     await viewModel.getStaffOvertimeNotificationDetail(notificationID: notificationRelateId)
                 } else if role == .student {
-                    await viewModel.getStaffOvertimeNotificationDetail(notificationID: notificationRelateId)
+                    await viewModel.getStudentOvertimeNotificationDetail(notificationID: notificationRelateId)
                 }
             }
         }
@@ -200,6 +200,19 @@ struct NotificationOvertimeDetail: View {
                     briefReason: .constant(""),
                     isViewOnly: true
                 )
+                
+                // Admin reject reason for staff overtime (when rejected and response exists)
+                if viewModel.staffOvertimeDetail?.status == .rejected,
+                   let adminReason = viewModel.staffOvertimeDetail?.adminResponseDTO?.responseDialog,
+                   !adminReason.isEmpty {
+                    TextEditField(
+                        label: "Admin Response",
+                        briefReasonPlaceholder: adminReason,
+                        briefReason: .constant(""),
+                        isViewOnly: true,
+                        height: 140
+                    )
+                }
             }
             .padding()
             .padding(.top, 20)
@@ -257,6 +270,19 @@ struct NotificationOvertimeDetail: View {
                     briefReason: .constant(""),
                     isViewOnly: true
                 )
+                
+                // Admin reject reason for student overtime (when rejected and response exists)
+                if viewModel.studentOvertimeDetail?.status == .rejected,
+                   let adminReason = viewModel.studentOvertimeDetail?.adminResponseDTO?.responseDialog,
+                   !adminReason.isEmpty {
+                    TextEditField(
+                        label: "Admin Response",
+                        briefReasonPlaceholder: adminReason,
+                        briefReason: .constant(""),
+                        isViewOnly: true,
+                        height: 140
+                    )
+                }
             }
             .padding()
             .padding(.vertical, 10)
@@ -339,6 +365,19 @@ struct NotificationOvertimeDetail: View {
                     briefReason: .constant(""),
                     isViewOnly: true
                 )
+                
+                // Admin reject reason for admin overtime view (when rejected and response exists)
+                if viewModel.staffOvertimeDetail?.status == .rejected,
+                   let adminReason = viewModel.staffOvertimeDetail?.adminResponseDTO?.responseDialog,
+                   !adminReason.isEmpty {
+                    TextEditField(
+                        label: "Admin Response",
+                        briefReasonPlaceholder: adminReason,
+                        briefReason: .constant(""),
+                        isViewOnly: true,
+                        height: 140
+                    )
+                }
             }
             .padding()
             .padding(.top, 20)
