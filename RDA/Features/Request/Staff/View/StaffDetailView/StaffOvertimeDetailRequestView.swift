@@ -174,6 +174,10 @@ struct StaffOvertimeDetailRequestView : View {
                                 TextEditField(label: reasonType, briefReasonPlaceholder: staffOvertimeViewModel.staffOvertimeDetailPayload?.objective ?? briefReasonPlaceholder, briefReason: .constant(""), isViewOnly: true)
                             }
                             
+                            if staffOvertimeViewModel.staffOvertimeDetailPayload?.status == .rejected {
+                                TextEditField(label: "Reject Reason", briefReasonPlaceholder: staffOvertimeViewModel.staffOvertimeDetailPayload?.adminResponseDTO?.responseDialog ?? "You can't request overtime", briefReason: .constant(""), isViewOnly: true, height: 80)
+                            }
+                            
                             if isEdit{
                                 HStack{
                                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: isUpdateFormatValid()) {

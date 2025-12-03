@@ -17,10 +17,11 @@ struct StaffOvertimeDetailPayload: Codable {
     let totalStudentOvertimes: Int
     let studentsWithOvertime: [StudentOvertime]
     let createdAt, updatedAt: String
+    let adminResponseDTO: AdminResponseDTO?
 
     enum CodingKeys: String, CodingKey {
         case standbyInstructorID = "standbyInstructorId"
-        case dutyDate, instructor, startTime, endTime, status, isApproved, duration, objective, totalStudentOvertimes, studentsWithOvertime, createdAt, updatedAt
+        case dutyDate, instructor, startTime, endTime, status, isApproved, duration, objective, totalStudentOvertimes, studentsWithOvertime, createdAt, updatedAt, adminResponseDTO
         case isWeekday = "isWeekday"
     }
 }
