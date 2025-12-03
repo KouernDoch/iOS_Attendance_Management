@@ -3,6 +3,13 @@
 "error" = "កំហុស";
 "set_special" = "កំណត់ពិសេស";
 "change_special_schedule" = "ប្តូរកាលវិភាគ";
+"set_special_day" = "កំណត់ថ្ងៃពិសេស";
+"submit_special_day" = "ដាក់ពាក្យថ្ងៃពិសេស";
+"special_day_success_message" = "អ្នកបានអនុវត្តថ្ងៃពិសេសដោយជោគជ័យ។ សិស្ស និងបុគ្គលិកអាចចូល និងចេញឥឡូវនេះ។";
+"special_day_disabled_message" = "អ្នកបានបិទថ្ងៃពិសេសដោយជោគជ័យ។";
+"special_day_error_message" = "អ្នកមិនអាចអនុវត្តថ្ងៃពិសេសបានទេ។";
+"enter_message" = "បញ្ចូលសាររបស់អ្នកនៅទីនេះ...";
+"enter_disable_message" = "បញ្ចូលសារដើម្បីបិទថ្ងៃពិសេស (ជម្រើស)...";
 
 "home" = "ទំព័រដើម";
 "attendance" = "វត្តមាន";

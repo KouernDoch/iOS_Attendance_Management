@@ -11,6 +11,11 @@ struct SettingSection: View {
     @State private var showPermissionAlert: Bool = false
     @State private var tempToggleValue: Bool = true
     @State private var showSheetScheme: Bool = false
+    @State private var isSpecialDayEnabled: Bool = false
+    @State private var showSpecialDaySheet: Bool = false
+    @State private var isLoadingSpecialDay: Bool = false
+    @State private var specialDaySubmissionSuccess: Bool = false
+    @State private var pendingSpecialDayStatus: Bool = true // Track the status to submit
     
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.scenePhase) var scenePhase
@@ -52,11 +57,26 @@ struct SettingSection: View {
         }
         .onAppear {
             userDefaultsManager.syncNotificationPermissionToToggle()
+            loadSpecialDayStatus()
         }
         .onChange(of: scenePhase) { oldPhase, newPhase in
             if newPhase == .active {
                 checkNotificationPermissionAndUpdateUI()
             }
+        }
+        .sheet(isPresented: $showSpecialDaySheet, onDismiss: {
+            if !specialDaySubmissionSuccess {
+                isSpecialDayEnabled = !pendingSpecialDayStatus
+            }
+            specialDaySubmissionSuccess = false
+        }) {
+            specialDayView(
+                isSpecial: pendingSpecialDayStatus,
+                onSuccess: {
+                    specialDaySubmissionSuccess = true
+                }
+            )
+            .environmentObject(languageManager)
         }
     }
     
@@ -168,16 +188,27 @@ struct SettingSection: View {
     }
     
     private var specialDay : some View {
-        NavigationLink {
-            specialDayView()
-        } label: {
-            settingRow(
+        Toggle(isOn: Binding(
+            get: { isSpecialDayEnabled },
+            set: { handleSpecialDayToggle($0) }
+        )) {
+            ListItem(
                 icon: "scope",
                 name: "set_special",
                 description: "change_special_schedule"
             )
+            .environmentObject(LanguageManager.shared)
         }
-        .buttonStyle(CustomButtonStyle())
+        .tint(.prime)
+        .padding()
+        .overlay {
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(colorScheme == .dark ? Color.gray.opacity(0.2) : Color.clear, lineWidth: 2)
+        }
+        .background(colorScheme == .dark ? Color.clear : Color.white)
+        .cornerRadius(16)
+        .disabled(isLoadingSpecialDay)
+        .opacity(isLoadingSpecialDay ? 0.6 : 1)
     }
     
     private var locationLink: some View {
@@ -351,6 +382,34 @@ struct SettingSection: View {
             }
         }
     }
+    
+    // Load special day status from API
+    private func loadSpecialDayStatus() {
+        guard authViewModel.getUserRole() == .admin else { return }
+        
+        isLoadingSpecialDay = true
+        Task {
+            do {
+                let response = try await UserService.shared.getSpacial()
+                await MainActor.run {
+                    isSpecialDayEnabled = !response.payload.isEmpty && response.payload.lowercased() != "false"
+                    isLoadingSpecialDay = false
+                }
+            } catch {
+                await MainActor.run {
+                    print("Error loading special day status: \(error.localizedDescription)")
+                    isSpecialDayEnabled = false
+                    isLoadingSpecialDay = false
+                }
+            }
+        }
+    }
+    
+    private func handleSpecialDayToggle(_ newValue: Bool) {
+        pendingSpecialDayStatus = newValue
+        isSpecialDayEnabled = newValue
+        showSpecialDaySheet = true
+    }
 }
 
 #Preview {
@@ -467,31 +526,104 @@ class NotificationToggleHandler: ObservableObject {
 struct specialDayView: View {
     @StateObject var spacialDayViewMode = SpacialDayViewMode()
     @Environment(\.colorScheme) var colorScheme
+    @Environment(\.dismiss) var dismiss
+    @EnvironmentObject var languageManager: LanguageManager
+    @State private var textEditorHeight: CGFloat = 100
+    @FocusState private var isTextEditorFocused: Bool
+    let isSpecial: Bool // Whether to enable (true) or disable (false) special day
+    var onSuccess: (() -> Void)?
+    
+    private let initialHeight: CGFloat = 100
+    private let lineHeight: CGFloat = 24
+    private let maxHeight: CGFloat = 670
+    
     var body: some View {
-        VStack(spacing: 16){
-            HStack{
-                TextEditor(text: $spacialDayViewMode.message)
-            }
-            .padding()
-            .background(Color.whi)
-            .overlay {
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.gray.opacity(0.2), lineWidth: 2)
-            }
-            .background(colorScheme == .dark ? Color.clear : Color.white)
-            .cornerRadius(16)
-            PrimaryButton(title: "submit special day", action: {
-                Task{
-                    await spacialDayViewMode.sumitSpecial()
+        NavigationView {
+            VStack(spacing: 16){
+                ZStack(alignment: .topLeading) {
+                    TextEditor(text: $spacialDayViewMode.message)
+                        .focused($isTextEditorFocused)
+                        .scrollContentBackground(.hidden)
+                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                        .foregroundColor(colorScheme == .dark ? .white : .black)
+                        .frame(height: min(textEditorHeight, maxHeight))
+                        .padding(12)
+                        .background(Color.clear)
+                        .onChange(of: spacialDayViewMode.message) { oldValue, newValue in
+                            updateTextEditorHeight(for: newValue)
+                        }
+                    
+                    if spacialDayViewMode.message.isEmpty {
+                        Text(isSpecial 
+                            ? languageManager.localizedString(forKey: "enter_message")
+                            : languageManager.localizedString(forKey: "enter_disable_message"))
+                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
+                            .foregroundColor(.gray.opacity(0.6))
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 20)
+                            .allowsHitTesting(false)
+                    }
                 }
-            })
-            .opacity(spacialDayViewMode.isLoading ||  spacialDayViewMode.message.isEmpty ? 0.7 : 1)
-            .disabled(spacialDayViewMode.isLoading || spacialDayViewMode.message.isEmpty)
-            Spacer()
+                .background(Color.whi)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(
+                            isTextEditorFocused 
+                                ? Color.prime.opacity(0.8) 
+                                : (colorScheme == .dark ? Color.gray.opacity(0.5) : Color.gray.opacity(0.2)),
+                            lineWidth: isTextEditorFocused ? 2 : 1.5
+                        )
+                }
+                .background(colorScheme == .dark ? Color.clear : Color.white)
+                .cornerRadius(16)
+                .animation(.spring(response: 0.3, dampingFraction: 0.7), value: textEditorHeight)
+                .animation(.easeInOut(duration: 0.2), value: isTextEditorFocused)
+                
+                PrimaryButton(title: languageManager.localizedString(forKey: "submit_special_day"), action: {
+                    Task{
+                        await spacialDayViewMode.sumitSpecial(
+                            message: spacialDayViewMode.message,
+                            isSpecial: isSpecial,
+                            languageManager: languageManager,
+                            onSuccess: {
+                                dismiss()
+                                onSuccess?()
+                            }
+                        )
+                    }
+                })
+                .opacity(spacialDayViewMode.isLoading || (isSpecial && spacialDayViewMode.message.isEmpty) ? 0.7 : 1)
+                .disabled(spacialDayViewMode.isLoading || (isSpecial && spacialDayViewMode.message.isEmpty))
+                Spacer()
+            }
+            .padding([.horizontal, .top])
+            .navigationTitle(languageManager.localizedString(forKey: "set_special_day"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(languageManager.localizedString(forKey: "cancel")) {
+                        dismiss()
+                    }
+                }
+            }
+            .onTapGesture{
+                isTextEditorFocused = false
+                self.hideKeyboard()
+            }
         }
-        .padding([.horizontal, .top])
-        .onTapGesture{
-            self.hideKeyboard()
+    }
+    
+    private func updateTextEditorHeight(for text: String) {
+        let lines = text.isEmpty ? 1 : max(1, text.components(separatedBy: .newlines).count)
+        
+        let textWithoutNewlines = text.replacingOccurrences(of: "\n", with: " ")
+        let estimatedWrappedLines = max(1, Int(ceil(Double(textWithoutNewlines.count) / 40.0)))
+        let totalLines = max(lines, estimatedWrappedLines)
+        
+        let estimatedHeight = max(initialHeight, CGFloat(totalLines) * lineHeight + 32)
+        
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            textEditorHeight = min(estimatedHeight, maxHeight)
         }
     }
 }
@@ -502,32 +634,53 @@ class SpacialDayViewMode: ObservableObject{
     @Published var errorMessage: String?
     @Published var message = ""
     
-    func sumitSpecial() async{
+    func sumitSpecial(message: String, isSpecial: Bool, languageManager: LanguageManager, onSuccess: (() -> Void)? = nil) async{
         do{
             errorMessage = nil
             isLoading = true
-            _ = try await UserService.shared.submitSpacial(message: message)
+            _ = try await UserService.shared.submitSpacial(message: message, isSpecial: isSpecial)
             
-            NativeAlertManager.shared.showSuccess(title: "Success", message: "You have successfully to apply spacial to day for student and staff can checkin and checkout now.")
+            let successMessage = isSpecial 
+                ? languageManager.localizedString(forKey: "special_day_success_message")
+                : languageManager.localizedString(forKey: "special_day_disabled_message")
+            
+            NativeAlertManager.shared.showSuccess(
+                title: languageManager.localizedString(forKey: "success"),
+                message: successMessage
+            )
+            isLoading = false
+            onSuccess?()
         }catch{
             isLoading = false
             errorMessage = error.localizedDescription
-            NativeAlertManager.shared.showError(title: "Error", message: "You can't apply special day.")
+            let errorMsg = error.localizedDescription.isEmpty
+                ? languageManager.localizedString(forKey: "special_day_error_message")
+                : error.localizedDescription
+            NativeAlertManager.shared.showError(
+                title: languageManager.localizedString(forKey: "Error"),
+                message: errorMsg
+            )
+            print("Error submitting special day: \(error)")
         }
-        isLoading = false
     }
     
-    func getSpecialDay() async{
+    func getSpecialDay(languageManager: LanguageManager) async{
         do{
             errorMessage = nil
             isLoading = true
             _ = try await UserService.shared.getSpacial()
             
-            NativeAlertManager.shared.showSuccess(title: "Success", message: "You have successfully to apply spacial to day for student and staff can checkin and checkout now.")
+            NativeAlertManager.shared.showSuccess(
+                title: languageManager.localizedString(forKey: "success"),
+                message: languageManager.localizedString(forKey: "special_day_success_message")
+            )
         }catch{
             isLoading = false
             errorMessage = error.localizedDescription
-            NativeAlertManager.shared.showError(title: "Error", message: "You can't apply special day.")
+            NativeAlertManager.shared.showError(
+                title: languageManager.localizedString(forKey: "Error"),
+                message: languageManager.localizedString(forKey: "special_day_error_message")
+            )
         }
         isLoading = false
     }

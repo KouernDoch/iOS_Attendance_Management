@@ -3,6 +3,13 @@
 "Error" = "오류";
 "set_special" = "스페셜 설정";
 "change_special_schedule" = "일정 변경";
+"set_special_day" = "특별일 설정";
+"submit_special_day" = "특별일 제출";
+"special_day_success_message" = "특별일을 성공적으로 적용했습니다. 학생과 직원이 이제 출입할 수 있습니다.";
+"special_day_disabled_message" = "특별일을 성공적으로 비활성화했습니다.";
+"special_day_error_message" = "특별일을 적용할 수 없습니다.";
+"enter_message" = "메시지를 입력하세요...";
+"enter_disable_message" = "특별일을 비활성화할 메시지를 입력하세요 (선택사항)...";
 
 
 "home" = "홈";

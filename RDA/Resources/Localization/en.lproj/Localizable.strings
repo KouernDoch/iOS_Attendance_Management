@@ -4,6 +4,13 @@
 
 "set_special" = "Set Special";
 "change_special_schedule" = "Change Schedule";
+"set_special_day" = "Set Special Day";
+"submit_special_day" = "Submit Special Day";
+"special_day_success_message" = "You have successfully applied special day. Students and staff can now check in and check out.";
+"special_day_disabled_message" = "You have successfully disabled special day.";
+"special_day_error_message" = "You can't apply special day.";
+"enter_message" = "Enter your message here...";
+"enter_disable_message" = "Enter a message to disable special day (optional)...";
 
 "home" = "Home";
 "attendance" = "Attendance";
