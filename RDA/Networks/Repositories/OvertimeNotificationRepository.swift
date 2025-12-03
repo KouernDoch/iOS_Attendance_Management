@@ -52,30 +52,52 @@ class OvertimeNotificationRepository {
     }
     
     func getAdminOvertimeNotificationDetail(notificationID: String) async throws -> (staffDetail: NotificationStaffOvertimeDetailPayload?, studentDetail: NotificationOvertimeDetailPayload?) {
-        // First, get the admin notification to get the related entity ID
+        // Step 1: Get the admin notification metadata to extract relatedEntityId
         let notificationResponse = try await adminNotificationDetailService.getAdminOvertimeNotificationDetail(notificationID: notificationID)
-        let relatedEntityId = notificationResponse.payload.relatedEntityId
+        guard let relatedEntityId = notificationResponse.payload.relatedEntityId, !relatedEntityId.isEmpty else {
+            throw NSError(domain: "OvertimeNotificationRepository", code: -1, userInfo: [NSLocalizedDescriptionKey: "Admin notification does not have a relatedEntityId"])
+        }
         
-        // Try staff endpoint first
+        // Step 2: Use the relatedEntityId to fetch the actual overtime detail
+        // Try staff endpoint first (standby instructor)
         do {
-            let overtimeResponse = try await overtimeNotificationDetailService.getStaffOvertimeNotificationDetail(
-                notificationID: relatedEntityId ?? ""
-            )
-            return (overtimeResponse.payload, nil)
-        } catch {
-            // If staff endpoint fails, try student endpoint
-            print("Staff endpoint failed, trying student endpoint: \(error.localizedDescription)")
-            do {
-                let response = try await overtimeNotificationDetailService.getStudentOvertimeNotificationDetail(
-                    notificationID: relatedEntityId ?? ""
-                )
-                guard let payload = response.payload else {
-                    throw NSError(domain: "OvertimeNotificationRepository", code: -1, userInfo: [NSLocalizedDescriptionKey: "Overtime detail payload is nil"])
-                }
-                return (nil, payload)
-            } catch {
-                throw error
+            let staffResponse = try await overtimeNotificationDetailService.getStaffOvertimeNotificationDetail(notificationID: relatedEntityId)
+            if let payload = staffResponse.payload {
+                return (payload, nil)
             }
+            // If payload is nil, try student format
+            print("Admin overtime detail staff payload is nil, trying student format")
+        } catch let staffError as NetworkError {
+            // If it's a decoding error or 404, try student format
+            if case .decodingError = staffError {
+                print("Admin overtime detail is not staff format (decoding error), trying student format")
+            } else if case .custom(let message) = staffError, message.lowercased().contains("not found") {
+                print("Admin overtime detail not found in staff endpoint, trying student format")
+            } else {
+                // For other network errors, try student format anyway
+                print("Admin overtime detail staff endpoint failed, trying student format: \(staffError.localizedDescription)")
+            }
+        } catch {
+            // Check if it's a decoding-related error or not found
+            let errorDescription = error.localizedDescription.lowercased()
+            if errorDescription.contains("decod") || errorDescription.contains("decode") || errorDescription.contains("not found") {
+                print("Admin overtime detail staff format failed, trying student format: \(error.localizedDescription)")
+            } else {
+                // For other errors, still try student format as fallback
+                print("Admin overtime detail staff endpoint error, trying student format: \(error.localizedDescription)")
+            }
+        }
+        
+        // Step 3: Try parsing as student overtime detail
+        do {
+            let studentResponse = try await overtimeNotificationDetailService.getStudentOvertimeNotificationDetail(notificationID: relatedEntityId)
+            guard let payload = studentResponse.payload else {
+                throw NSError(domain: "OvertimeNotificationRepository", code: -1, userInfo: [NSLocalizedDescriptionKey: "Overtime detail payload is nil for both staff and student formats"])
+            }
+            return (nil, payload)
+        } catch {
+            // If student format also fails, throw with a helpful message
+            throw NSError(domain: "OvertimeNotificationRepository", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to fetch overtime detail using relatedEntityId '\(relatedEntityId)'. Both staff and student endpoints failed: \(error.localizedDescription)"])
         }
     }
 }

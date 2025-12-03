@@ -99,7 +99,9 @@ struct NotificationOvertimeDetail: View {
             }
             .task(id: "\(notificationRelateId)-\(role)") {
                 guard !notificationRelateId.isEmpty else { return }
-                if role == .staff || role == .admin {
+                if role == .admin {
+                    await viewModel.getAdminOvertimeNotificationDetail(notificationID: notificationRelateId)
+                } else if role == .staff {
                     await viewModel.getStaffOvertimeNotificationDetail(notificationID: notificationRelateId)
                 } else if role == .student {
                     await viewModel.getStaffOvertimeNotificationDetail(notificationID: notificationRelateId)

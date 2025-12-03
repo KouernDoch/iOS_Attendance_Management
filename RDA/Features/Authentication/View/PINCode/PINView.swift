@@ -11,13 +11,13 @@ struct PinView: View {
             if pinCodeViewModel.isLoading && !hasCheckedStatus {
                 ProgressView()
             } else {
-                let saved = pinCodeViewModel.hasPIN
-                if !saved{
-                    PINCodeView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
-                } else {
-                    FallBackPINView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
-                }
+            let saved = pinCodeViewModel.hasPIN
+            if !saved{
+                PINCodeView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
+            } else {
+                FallBackPINView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
             }
+        }
         }
         .task {
             // Check PIN status when view appears
