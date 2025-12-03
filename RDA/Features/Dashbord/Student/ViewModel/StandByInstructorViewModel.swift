@@ -150,6 +150,7 @@ class StandByInstructorViewModel: ObservableObject {
             }
         }catch{
             errorMessage = error.localizedDescription
+            NativeAlertManager.shared.showError(title: "Error", message: error.localizedDescription)
             isUpdate = false
         }
         isLoading = false

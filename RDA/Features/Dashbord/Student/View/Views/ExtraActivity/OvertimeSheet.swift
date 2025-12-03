@@ -2,9 +2,10 @@ import SwiftUI
 
 struct OvertimeSheet: View {
     @EnvironmentObject var languageManager : LanguageManager
-    
+    @StateObject var user = ProfileAdminViewModel()
     @StateObject var viewModel = OvertimeViewModel()
     @ObservedObject var standbyInstructorViewModel: StandByInstructorViewModel
+    @State var instructor: [StandbyInstructorResponseInstructor]
     @Binding var instructorID : String
     
     @State var count: Int = 0
@@ -18,7 +19,7 @@ struct OvertimeSheet: View {
     var onJoinTap: (String) -> Void
     
     let grayColor: Color = Color(red: 0x9D/255, green: 0xB2/255, blue: 0xCE/255)
-    
+        
     var body: some View {
         VStack{
 //            Text("Test: \(standbyInstructorViewModel.standbyInstructorItem?.items.first?.dutyDate ?? "")")
@@ -108,22 +109,27 @@ struct OvertimeSheet: View {
                         .disabled(true)
                         .opacity(0.5)
                     } else{
-                        if !instructorID.isEmpty {
-                            Button(action: {
-                                print("Buttotnn send IDDDDDD : \(instructorID)")
-
-                                Task{
-                                    await standbyInstructorViewModel.fetchUpdateCompleteOvertime(standByInstructorId: instructorID)
-                                    // Dismiss sheet after completion
-                                    onJoinTap(instructorID)
+                        Group{
+                            let isOwn = instructor.contains(where: { $0.userId == user.user?.userID })
+                            if !instructorID.isEmpty {
+                                Button(action: {
+                                    print("Buttotnn send IDDDDDD : \(instructorID)")
+                                    
+                                    Task{
+                                        await standbyInstructorViewModel.fetchUpdateCompleteOvertime(standByInstructorId: instructorID)
+                                        // Dismiss sheet after completion
+                                        onJoinTap(instructorID)
+                                    }
+                                }) {
+                                    Text(languageManager.localizedString(forKey: "complet_overtime"))
+                                        .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                        .foregroundColor(.white)
+                                        .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
+                                        .background(.secon)
+                                        .cornerRadius(geo.size.width * 0.03)
                                 }
-                            }) {
-                                Text(languageManager.localizedString(forKey: "complet_overtime"))
-                                    .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                    .foregroundColor(.white)
-                                    .frame(maxWidth: .infinity, minHeight: geo.size.width * 0.13)
-                                    .background(.secon)
-                                    .cornerRadius(geo.size.width * 0.03)
+                                .disabled(!isOwn ? true : false)
+                                .opacity(!isOwn ? 0.5 : 1)
                             }
                         }
                     }
@@ -146,7 +152,6 @@ struct OvertimeSheet: View {
                             Text("You cannot complete extra activity that's not yours.!!")
                         }else{
                             Button(action: {
-                                
                                 // close sheet
                                 onJoinTap(instructorID)
                                 
@@ -164,6 +169,9 @@ struct OvertimeSheet: View {
                 }
             }
             .padding(.horizontal)
+        }
+        .task {
+            await user.loadAdminProfile()
         }
         .task(id: instructorID) {
             guard !instructorID.isEmpty else { return }
