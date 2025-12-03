@@ -395,3 +395,49 @@
 "set_attendance_rule" = "출석 규칙 설정";
 "delete_rule" = "규칙 삭제";
 "delete_rule_confirmation" = "이 규칙 전체를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.";
+"update_rule" = "규칙 업데이트";
+"save_rule" = "규칙 저장";
+"add_policy_item" = "정책 항목 추가";
+"select_icon" = "아이콘 선택";
+"policy_content" = "정책 내용";
+"enter_policy_content_here" = "여기에 정책 내용을 입력하세요...";
+"add_rule" = "규칙 추가";
+"no_policy_rules_added_yet" = "아직 추가된 정책 규칙이 없습니다";
+"policy_rules" = "정책 규칙(%d)";
+"policy_rule" = "정책 규칙";
+"policy_title" = "정책 제목";
+"example_overtime_rule_for_student" = "예: 학생 초과근무 규칙";
+
+// Additional rule keys
+"overtime_rule" = "초과근무 규칙";
+"attendance_rule" = "출석 규칙";
+"permission_rule" = "허가 규칙";
+"checkin_checkout_rule" = "출입 규칙";
+"set_and_edit_overtime_rule" = "초과근무 규칙 설정 및 편집";
+"set_and_edit_attendance_rule" = "출석 규칙 설정 및 편집";
+"set_and_edit_permission_rule" = "허가 규칙 설정 및 편집";
+"set_and_edit_checkin_checkout_rule" = "출입 규칙 설정 및 편집";
+"add_your_attendance_rule" = "출석 규칙을 추가하세요";
+"add_your_permission_rule" = "허가 규칙을 추가하세요";
+"add_your_checkin_checkout_rule" = "출입 규칙을 추가하세요";
+"set_checkin_checkout_rule" = "출입 규칙 설정";
+"set_permission_rule" = "허가 규칙 설정";
+"delete" = "삭제";
+
+// Icon labels
+"icon_time" = "시간";
+"icon_check_in_wrong" = "체크인 오류";
+"icon_early_leave" = "조기 퇴근";
+"icon_late" = "지각";
+"icon_leave" = "휴가";
+"icon_overtime" = "초과근무";
+"icon_warning" = "경고";
+"icon_check_in_out" = "출입";
+
+// Rule operation messages
+"rule_created_successfully" = "규칙이 성공적으로 생성되었습니다";
+"failed_to_create_rule" = "규칙 생성에 실패했습니다";
+"rule_updated_successfully" = "규칙이 성공적으로 업데이트되었습니다";
+"failed_to_update_rule" = "규칙 업데이트에 실패했습니다";
+"rule_deleted_successfully" = "규칙이 성공적으로 삭제되었습니다";
+"failed_to_delete_rule" = "규칙 삭제에 실패했습니다";

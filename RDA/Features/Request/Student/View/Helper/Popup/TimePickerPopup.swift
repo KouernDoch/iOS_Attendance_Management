@@ -24,11 +24,11 @@ struct TimePickerPopup: View {
                 displayedComponents: [.hourAndMinute]
             )
             .datePickerStyle(.wheel)
+            .foregroundColor(colorScheme == .light ? Color.black : Color.white)
             .labelsHidden()
             .padding(.horizontal, 8)
-            .background(.whi)
-            .cornerRadius(16, corners: [.topLeft, .topRight])
-            //.padding(.top, 10)
+            .background(colorScheme == .light ? Color(.white) : Color(.systemGray4))
+            
             HStack {
                 Spacer()
                 Button(action: {
@@ -43,15 +43,17 @@ struct TimePickerPopup: View {
                         .padding()
                 }
             }
-            .background(.whi)
-            .cornerRadius(16, corners: [.bottomLeft,.bottomRight])
+            .background(colorScheme == .light ? Color(.white) : Color(.systemGray4))
         }
+        .cornerRadius(16)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(colorScheme == .light ? Color.acc.opacity(0.5) : Color.white.opacity(0.5), lineWidth: 1)
+                )
     }
 }
 
 #Preview {
-//    TimePickerPopup(isPresented: .constant(true), selectedTime: .constant(Date()), isSelectedTime: .constant(false))
-//        .environmentObject(LanguageManager.shared)
     SetRule()
         .environmentObject(LanguageManager.shared)
 }

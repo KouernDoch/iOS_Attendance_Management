@@ -415,3 +415,48 @@
 "set_attendance_rule" = "Set Attendance Rule";
 "delete_rule" = "Delete Rule";
 "delete_rule_confirmation" = "Are you sure you want to delete this entire rule? This action cannot be undone.";
+"update_rule" = "Update rule";
+"save_rule" = "Save rule";
+"add_policy_item" = "Add Policy Item";
+"select_icon" = "Select Icon";
+"policy_content" = "Policy Content";
+"enter_policy_content_here" = "Enter policy content here...";
+"add_rule" = "Add Rule";
+"no_policy_rules_added_yet" = "No policy rules added yet";
+"policy_rules" = "Policy Rules(%d)";
+"policy_title" = "Policy Title";
+"example_overtime_rule_for_student" = "e.g., Overtime rule for student";
+
+// Additional rule keys
+"overtime_rule" = "Overtime rule";
+"attendance_rule" = "Attendance rule";
+"permission_rule" = "Permission rule";
+"checkin_checkout_rule" = "Checkin/Checkout rule";
+"set_and_edit_overtime_rule" = "Set and edit overtime rule";
+"set_and_edit_attendance_rule" = "Set and edit attendance rule";
+"set_and_edit_permission_rule" = "Set and edit permission rule";
+"set_and_edit_checkin_checkout_rule" = "Set and edit checkin/checkout rule";
+"add_your_attendance_rule" = "Add your attendance rule";
+"add_your_permission_rule" = "Add your permission rule";
+"add_your_checkin_checkout_rule" = "Add your checkin/checkout rule";
+"set_checkin_checkout_rule" = "Set Checkin/Checkout Rule";
+"set_permission_rule" = "Set Permission Rule";
+"delete" = "Delete";
+
+// Icon labels
+"icon_time" = "Time";
+"icon_check_in_wrong" = "Check-In Wrong";
+"icon_early_leave" = "Early Leave";
+"icon_late" = "Late";
+"icon_leave" = "Leave";
+"icon_overtime" = "Overtime";
+"icon_warning" = "Warning";
+"icon_check_in_out" = "Check In/Out";
+
+// Rule operation messages
+"rule_created_successfully" = "Rule created successfully";
+"failed_to_create_rule" = "Failed to create rule";
+"rule_updated_successfully" = "Rule updated successfully";
+"failed_to_update_rule" = "Failed to update rule";
+"rule_deleted_successfully" = "Rule deleted successfully";
+"failed_to_delete_rule" = "Failed to delete rule";

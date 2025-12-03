@@ -1,4 +1,57 @@
 import SwiftUI
+import Foundation
+
+// Helper function to map API ruleType to localization key
+private func mapRuleTypeToLocalizationKey(_ ruleType: String?) -> String {
+    guard let ruleType = ruleType else { return "set_overtime_rule" }
+    
+    let lowercased = ruleType.lowercased()
+    if lowercased.contains("overtime") {
+        return "set_overtime_rule"
+    } else if lowercased.contains("attendance") {
+        return "set_attendance_rule"
+    } else if lowercased.contains("permission") {
+        return "set_permission_rule"
+    } else if lowercased.contains("checkin") || lowercased.contains("checkout") || lowercased.contains("check-in") || lowercased.contains("check-out") {
+        return "set_checkin_checkout_rule"
+    }
+    return "set_overtime_rule" // default
+}
+
+// Helper function to map ruleType to field title localization key
+private func mapRuleTypeToFieldTitleKey(_ ruleType: String?) -> String {
+    guard let ruleType = ruleType else { return "overtime_rule" }
+    
+    let lowercased = ruleType.lowercased()
+    if lowercased.contains("overtime") {
+        return "overtime_rule"
+    } else if lowercased.contains("attendance") {
+        return "attendance_rule"
+    } else if lowercased.contains("permission") {
+        return "permission_rule"
+    } else if lowercased.contains("checkin") || lowercased.contains("checkout") || lowercased.contains("check-in") || lowercased.contains("check-out") {
+        return "checkin_checkout_rule"
+    }
+    return "overtime_rule" // default
+}
+
+// Helper function to map ruleType to placeholder localization key
+private func mapRuleTypeToPlaceholderKey(_ ruleType: String?) -> String {
+    guard let ruleType = ruleType else { return "add_your_overtime_rule" }
+    
+    let lowercased = ruleType.lowercased()
+    if lowercased.contains("overtime") {
+        return "add_your_overtime_rule"
+    } else if lowercased.contains("attendance") {
+        return "add_your_attendance_rule"
+    } else if lowercased.contains("permission") {
+        return "add_your_permission_rule"
+    } else if lowercased.contains("checkin") || lowercased.contains("checkout") || lowercased.contains("check-in") || lowercased.contains("check-out") {
+        return "add_your_checkin_checkout_rule"
+    }
+    return "add_your_overtime_rule" // default
+}
+
 struct SetRulesView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme : ColorScheme
@@ -8,7 +61,7 @@ struct SetRulesView: View {
     var ruleFor: String?
     var genId: String?
     @State private var showRuleEditor: Bool = false
-    @State private var selectedRuleType: (title: String, fieldTitle: String, icon: String, placeholder: String) = ("Set Overtime Rule", "Overtime rule", "overtime", "Add your overtime rule")
+    @State private var selectedRuleType: (title: String, fieldTitle: String, icon: String, placeholder: String) = ("set_overtime_rule", "overtime_rule", "overtime", "add_your_overtime_rule")
     
     var body: some View {
         ZStack {
@@ -56,7 +109,7 @@ struct SetRulesView: View {
     
     private var addNewRuleButton: some View {
         Button(action: {
-            selectedRuleType = ("Set Overtime Rule", "Overtime rule", "overtime", "Add your overtime rule")
+            selectedRuleType = ("set_overtime_rule", "overtime_rule", "overtime", "add_your_overtime_rule")
             showRuleEditor = true
         }) {
             
@@ -115,10 +168,10 @@ struct SetRulesView: View {
                                 let generationInfo = rule.generationName ?? ""
                                 
                                 NavigationLink(destination: RuleEditorScreen(
-                                    title: rule.ruleType ?? "",
-                                    fieldTitle: ruleInfo.policyTitle ?? "",
+                                    title: mapRuleTypeToLocalizationKey(rule.ruleType),
+                                    fieldTitle: mapRuleTypeToFieldTitleKey(rule.ruleType),
                                     icon: ruleInfo.icon,
-                                    placeholder: ruleInfo.policyDescription ?? "",
+                                    placeholder: mapRuleTypeToPlaceholderKey(rule.ruleType),
                                     genId: genId,
                                     ruleFor: ruleFor,
                                     existingRule: rule,
@@ -149,55 +202,55 @@ struct SetRulesView: View {
                     
                     NavigationLink(destination: RuleEditorScreen(
                         title: "set_overtime_rule",
-                        fieldTitle: "Overtime rule",
+                        fieldTitle: "overtime_rule",
                         icon: "overtime",
-                        placeholder: "Add your overtime rule",
+                        placeholder: "add_your_overtime_rule",
                         genId: genId,
                         ruleFor: ruleFor
                     )) {
-                        RulesRow(title: "Set Overtime Rule", subtitle: "Set and edit overtime rule")
+                        RulesRow(title: "set_overtime_rule", subtitle: "set_and_edit_overtime_rule")
                     }
                     Divider()
                         .frame(height: 0.6)
                         .background(colorScheme == .light ? Color.gray : Color.white.opacity(0.3))
 
                     NavigationLink(destination: RuleEditorScreen(
-                        title: "Set Attendance Rule",
-                        fieldTitle: "Attendance rule",
+                        title: "set_attendance_rule",
+                        fieldTitle: "attendance_rule",
                         icon: "attendance_warning",
-                        placeholder: "Add your attendance rule",
+                        placeholder: "add_your_attendance_rule",
                         genId: genId,
                         ruleFor: ruleFor
                     )) {
-                        RulesRow(title: "Set Attendance Rule", subtitle: "Set and edit attendance rule")
+                        RulesRow(title: "set_attendance_rule", subtitle: "set_and_edit_attendance_rule")
                     }
                     Divider()
                         .frame(height: 0.6)
                         .background(colorScheme == .light ? Color.gray : Color.white.opacity(0.3))
 
                     NavigationLink(destination: RuleEditorScreen(
-                        title: "Set Permission Rule",
-                        fieldTitle: "Permission rule",
+                        title: "set_permission_rule",
+                        fieldTitle: "permission_rule",
                         icon: "leave",
-                        placeholder: "Add your permission rule",
+                        placeholder: "add_your_permission_rule",
                         genId: genId,
                         ruleFor: ruleFor
                     )) {
-                        RulesRow(title: "Set Permission Rule", subtitle: "Set and edit permission rule")
+                        RulesRow(title: "set_permission_rule", subtitle: "set_and_edit_permission_rule")
                     }
                     Divider()
                         .frame(height: 0.6)
                         .background(colorScheme == .light ? Color.gray : Color.white.opacity(0.3))
                     
                     NavigationLink(destination: RuleEditorScreen(
-                        title: "Set Checkin/Checkout Rule",
-                        fieldTitle: "Set Checkin/Checkout Rule",
+                        title: "set_checkin_checkout_rule",
+                        fieldTitle: "checkin_checkout_rule",
                         icon: "check_in_out",
-                        placeholder: "Add your checkin/checkout rule",
+                        placeholder: "add_your_checkin_checkout_rule",
                         genId: genId,
                         ruleFor: ruleFor
                     )) {
-                        RulesRow(title: "Set checkin/checkout Rule", subtitle: "Set and edit checkin/checkout rule")
+                        RulesRow(title: "set_checkin_checkout_rule", subtitle: "set_and_edit_checkin_checkout_rule")
                     }
                     
                     if policyViewModel.isLoading {
@@ -306,11 +359,23 @@ struct RuleEditorScreen: View {
         Color.background.ignoresSafeArea(.all)
     }
     
+    private var policyRulesCountText: String {
+        let formatString = languageManager.localizedString(forKey: "policy_rules")
+        // Try String(format:) first, fallback to manual replacement if needed
+        if formatString.contains("%d") {
+            return formatString.replacingOccurrences(of: "%d", with: "\(vm.policyRule.count)")
+        } else if formatString.contains("%@") {
+            return formatString.replacingOccurrences(of: "%@", with: "\(vm.policyRule.count)")
+        }
+        // Fallback: append count if format doesn't match
+        return "\(formatString) \(vm.policyRule.count)"
+    }
+    
     private var policyTitleSection: some View {
         VStack(alignment: .leading) {
             Text(languageManager.localizedString(forKey: "policy_title"))
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-            TextFieldBase(value: $vm.policyTitle, label: "eg., Overtime rule for student")
+            TextFieldBase(value: $vm.policyTitle, label: languageManager.localizedString(forKey: "example_overtime_rule_for_student"))
         }
         .padding()
         .background(sectionBackground)
@@ -365,11 +430,11 @@ struct RuleEditorScreen: View {
     
     private var policyRulesHeader: some View {
         HStack {
-            Text(languageManager.localizedString(forKey: "Policy Rules(\(vm.policyRule.count))"))
+            Text(policyRulesCountText)
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
             Spacer()
             PrimaryButton(
-                title: "Add Rule",
+                title: languageManager.localizedString(forKey: "add_rule"),
                 isInfinity: false,
                 action: { isShowPopup = true }
             )
@@ -393,7 +458,7 @@ struct RuleEditorScreen: View {
     }
     
     private var emptyState: some View {
-        Text(languageManager.localizedString(forKey: "No policy rules added yet"))
+        Text(languageManager.localizedString(forKey: "no_policy_rules_added_yet"))
             .foregroundStyle(.gray)
             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
             .frame(maxWidth: .infinity)
@@ -409,7 +474,7 @@ struct RuleEditorScreen: View {
                         NativeAlertManager.shared.showDestructive(
                             title: languageManager.localizedString(forKey: "delete_rule"),
                             message: languageManager.localizedString(forKey: "delete_rule_confirmation"),
-                            destructiveTitle: languageManager.localizedString(forKey: "Delete"),
+                            destructiveTitle: languageManager.localizedString(forKey: "delete"),
                             cancelTitle: languageManager.localizedString(forKey: "cancel"),
                             destructiveAction: {
                                 Task {
@@ -431,7 +496,7 @@ struct RuleEditorScreen: View {
                         .cornerRadius(12)
                 }
                 
-                PrimaryButton(title: "Update rule", action: {
+                PrimaryButton(title: languageManager.localizedString(forKey:  "update_rule"), action: {
                     Task {
                         if let ruleId = existingRule?.ruleID {
                             await vm.updateRule(
@@ -452,7 +517,7 @@ struct RuleEditorScreen: View {
                 .opacity(isSaveDisabled ? 0.5 : 1.0)
             }
         } else {
-            PrimaryButton(title: "save_rule", action: {
+            PrimaryButton(title: languageManager.localizedString(forKey: "save_rule"), action: {
                 Task {
                     await vm.createRule(
                         ruleFor: ruleFor ?? "",
@@ -471,7 +536,13 @@ struct RuleEditorScreen: View {
     }
     
     private var isSaveDisabled: Bool {
-        vm.policyTitle.isEmpty || vm.policyRule.isEmpty
+        // For new rules: check if title and rules are empty
+        if existingRule == nil {
+            return vm.policyTitle.isEmpty || vm.policyRule.isEmpty
+        }
+        
+        // For existing rules: check if title/rules are empty OR if nothing has changed
+        return vm.policyTitle.isEmpty || vm.policyRule.isEmpty || !vm.hasChanges()
     }
     
     private var sectionBackground: some View {
@@ -540,14 +611,14 @@ struct AddPolicyItemSheet: View {
     @State private var content: String = ""
     
     let iconOptions = [
-        ("time", "Time"),
-        ("check-in_wrong", "Check-In Wrong"),
-        ("check-incheck-out_before", "Early Leave"),
-        ("late", "Late"),
-        ("leave", "Leave"),
-        ("overtime", "Overtime"),
-        ("attendance_warning", "Warning"),
-        ("check_in_out", "Check In/Out")
+        ("time", "icon_time"),
+        ("check-in_wrong", "icon_check_in_wrong"),
+        ("check-incheck-out_before", "icon_early_leave"),
+        ("late", "icon_late"),
+        ("leave", "icon_leave"),
+        ("overtime", "icon_overtime"),
+        ("attendance_warning", "icon_warning"),
+        ("check_in_out", "icon_check_in_out")
     ]
     
     var body: some View {
@@ -564,7 +635,7 @@ struct AddPolicyItemSheet: View {
                     .padding()
                 }
             }
-            .navigationTitle(languageManager.localizedString(forKey: "Add Policy Item"))
+            .navigationTitle(languageManager.localizedString(forKey: "add_policy_item"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -585,7 +656,7 @@ struct AddPolicyItemSheet: View {
     
     private var iconSelectionSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(languageManager.localizedString(forKey: "Select Icon"))
+            Text(languageManager.localizedString(forKey: "select_icon"))
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
             
             iconGrid
@@ -601,7 +672,7 @@ struct AddPolicyItemSheet: View {
             ForEach(iconOptions, id: \.0) { icon in
                 IconOptionButton(
                     icon: icon.0,
-                    label: icon.1,
+                    label: languageManager.localizedString(forKey: icon.1),
                     isSelected: selectedIcon == icon.0,
                     action: { selectedIcon = icon.0 }
                 )
@@ -611,7 +682,7 @@ struct AddPolicyItemSheet: View {
     
     private var contentInputSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(languageManager.localizedString(forKey: "Policy Content"))
+            Text(languageManager.localizedString(forKey: "policy_content"))
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
             
             contentEditor
@@ -641,7 +712,7 @@ struct AddPolicyItemSheet: View {
     }
     
     private var contentPlaceholder: some View {
-        Text(languageManager.localizedString(forKey: "Enter policy content here..."))
+        Text(languageManager.localizedString(forKey: "enter_policy_content_here"))
             .foregroundStyle(.gray)
             .padding(16)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -649,7 +720,7 @@ struct AddPolicyItemSheet: View {
     }
     
     private var addButton: some View {
-        PrimaryButton(title: "Add Policy Item", action: {
+        PrimaryButton(title: languageManager.localizedString(forKey: "add_policy_item"), action: {
             viewModel.addPolicyItem(icon: selectedIcon, content: content)
             dismiss()
         })
@@ -816,56 +887,56 @@ struct AddNewRuleSheet: View {
                 ScrollView {
                     VStack(spacing: 0) {
                         NavigationLink(destination: RuleEditorScreen(
-                            title: "Set Overtime Rule",
-                            fieldTitle: "Overtime rule",
+                            title: "set_overtime_rule",
+                            fieldTitle: "overtime_rule",
                             icon: "overtime",
-                            placeholder: "Add your overtime rule",
+                            placeholder: "add_your_overtime_rule",
                             genId: genId,
                             ruleFor: ruleFor
                         )) {
-                            RulesRow(title: "Set Overtime Rule", subtitle: "Set and edit overtime rule")
+                            RulesRow(title: "set_overtime_rule", subtitle: "set_and_edit_overtime_rule")
                         }
                         Divider()
                             .frame(height: 0.6)
                             .background(colorScheme == .light ? Color.gray : Color.white.opacity(0.3))
 
                         NavigationLink(destination: RuleEditorScreen(
-                            title: "Set Attendance Rule",
-                            fieldTitle: "Attendance rule",
+                            title: "set_attendance_rule",
+                            fieldTitle: "attendance_rule",
                             icon: "attendance_warning",
-                            placeholder: "Add your attendance rule",
+                            placeholder: "add_your_attendance_rule",
                             genId: genId,
                             ruleFor: ruleFor
                         )) {
-                            RulesRow(title: "Set Attendance Rule", subtitle: "Set and edit attendance rule")
+                            RulesRow(title: "set_attendance_rule", subtitle: "set_and_edit_attendance_rule")
                         }
                         Divider()
                             .frame(height: 0.6)
                             .background(colorScheme == .light ? Color.gray : Color.white.opacity(0.3))
 
                         NavigationLink(destination: RuleEditorScreen(
-                            title: "Set Permission Rule",
-                            fieldTitle: "Permission rule",
+                            title: "set_permission_rule",
+                            fieldTitle: "permission_rule",
                             icon: "leave",
-                            placeholder: "Add your permission rule",
+                            placeholder: "add_your_permission_rule",
                             genId: genId,
                             ruleFor: ruleFor
                         )) {
-                            RulesRow(title: "Set Permission Rule", subtitle: "Set and edit permission rule")
+                            RulesRow(title: "set_permission_rule", subtitle: "set_and_edit_permission_rule")
                         }
                         Divider()
                             .frame(height: 0.6)
                             .background(colorScheme == .light ? Color.gray : Color.white.opacity(0.3))
                         
                         NavigationLink(destination: RuleEditorScreen(
-                            title: "Set Checkin/Checkout Rule",
-                            fieldTitle: "Set Checkin/Checkout Rule",
+                            title: "set_checkin_checkout_rule",
+                            fieldTitle: "checkin_checkout_rule",
                             icon: "check_in_out",
-                            placeholder: "Add your checkin/checkout rule",
+                            placeholder: "add_your_checkin_checkout_rule",
                             genId: genId,
                             ruleFor: ruleFor
                         )) {
-                            RulesRow(title: "Set checkin/checkout Rule", subtitle: "Set and edit checkin/checkout rule")
+                            RulesRow(title: "set_checkin_checkout_rule", subtitle: "set_and_edit_checkin_checkout_rule")
                         }
                     }
                     .padding()
@@ -895,9 +966,9 @@ struct AddNewRuleSheet: View {
 
 #Preview {
     RuleEditorScreen(
-        title: "Set Overtime Rule",
-        fieldTitle: "Overtime rule",
-        icon: "", placeholder: "Add your overtime rule"
+        title: "set_overtime_rule",
+        fieldTitle: "overtime_rule",
+        icon: "", placeholder: "add_your_overtime_rule"
     )
     .environmentObject(LanguageManager.shared)
 }

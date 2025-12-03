@@ -376,7 +376,7 @@
 "you_can_set_time_settings" = "អ្នកអាចកំណត់ការកំណត់ពេលវេលា";
 
 "end_time" = "ម៉ោងបញ្ចប់";
-"break_start" = "ចាប់ផ្តើមពេលសម្រាក";
+"break_start" = "ចាប់ផ្តើមសម្រាក";
 "break_end" = "បញ្ចប់ពេលសម្រាក";
 "break_time" = "ពេលវេលាផឹក";
 "enable_lunch_break_tracking" = "បើកការតាមដានពេលវេលាអាហារថ្ងៃត្រង់";
@@ -403,3 +403,49 @@
 "set_attendance_rule" = "កំណត់ច្បាប់វត្តមាន";
 "delete_rule" = "លុបច្បាប់";
 "delete_rule_confirmation" = "តើអ្នកប្រាកដថាចង់លុបច្បាប់ទាំងមូលនេះឬ? សកម្មភាពនេះមិនអាចដកហូតវិញបានទេ។";
+"update_rule" = "ធ្វើបច្ចុប្បន្នភាពច្បាប់";
+"save_rule" = "រក្សាទុកច្បាប់";
+"add_policy_item" = "បន្ថែមគោលការណ៍";
+"select_icon" = "ជ្រើសរើសរូបតំណាង";
+"policy_content" = "មាតិកាគោលការណ៍";
+"enter_policy_content_here" = "បញ្ចូលមាតិកាគោលការណ៍នៅទីនេះ...";
+"add_rule" = "បន្ថែមច្បាប់";
+"no_policy_rules_added_yet" = "មិនទាន់មានច្បាប់គោលការណ៍ណា";
+"policy_rules" = "ច្បាប់គោលការណ៍(%d)";
+"policy_rules" = "ច្បាប់គោលការណ៍";
+"policy_title" = "ចំណងជើងគោលការណ៍";
+"example_overtime_rule_for_student" = "ឧ. ច្បាប់លើសម៉ោងសម្រាប់សិស្ស";
+
+// Additional rule keys
+"overtime_rule" = "ច្បាប់ថែមម៉ោង";
+"attendance_rule" = "ច្បាប់វត្តមាន";
+"permission_rule" = "ច្បាប់ការអនុញ្ញាត";
+"checkin_checkout_rule" = "ច្បាប់ស្កេនចូល/ចេញ";
+"set_and_edit_overtime_rule" = "កំណត់និងកែប្រែច្បាប់ថែមម៉ោង";
+"set_and_edit_attendance_rule" = "កំណត់និងកែប្រែច្បាប់វត្តមាន";
+"set_and_edit_permission_rule" = "កំណត់និងកែប្រែច្បាប់ការអនុញ្ញាត";
+"set_and_edit_checkin_checkout_rule" = "កំណត់និងកែប្រែច្បាប់ស្កេនចូល/ចេញ";
+"add_your_attendance_rule" = "បន្ថែមច្បាប់វត្តមានរបស់អ្នក";
+"add_your_permission_rule" = "បន្ថែមច្បាប់ការអនុញ្ញាតរបស់អ្នក";
+"add_your_checkin_checkout_rule" = "បន្ថែមច្បាប់ស្កេនចូល/ចេញរបស់អ្នក";
+"set_checkin_checkout_rule" = "កំណត់ច្បាប់ស្កេនចូល/ចេញ";
+"set_permission_rule" = "កំណត់ច្បាប់ការអនុញ្ញាត";
+"delete" = "លុប";
+
+// Icon labels
+"icon_time" = "ពេលវេលា";
+"icon_check_in_wrong" = "ស្កេនចូលខុស";
+"icon_early_leave" = "ចេញមុនពេល";
+"icon_late" = "យឺត";
+"icon_leave" = "ឈប់សម្រាក";
+"icon_overtime" = "ម៉ោងបន្ថែម";
+"icon_warning" = "ការព្រមាន";
+"icon_check_in_out" = "ស្កេនចូល/ចេញ";
+
+// Rule operation messages
+"rule_created_successfully" = "បានបង្កើតច្បាប់ដោយជោគជ័យ";
+"failed_to_create_rule" = "មិនអាចបង្កើតច្បាប់បាន";
+"rule_updated_successfully" = "បានធ្វើបច្ចុប្បន្នភាពច្បាប់ដោយជោគជ័យ";
+"failed_to_update_rule" = "មិនអាចធ្វើបច្ចុប្បន្នភាពច្បាប់បាន";
+"rule_deleted_successfully" = "បានលុបច្បាប់ដោយជោគជ័យ";
+"failed_to_delete_rule" = "មិនអាចលុបច្បាប់បាន";
