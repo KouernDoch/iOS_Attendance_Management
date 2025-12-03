@@ -1,4 +1,5 @@
 import SwiftUI
+import Foundation
 
 @MainActor
 class StandByInstructorViewModel: ObservableObject {
@@ -24,10 +25,30 @@ class StandByInstructorViewModel: ObservableObject {
     @Published var errorMessage: String?
 //    @Published var userRoles: UserRoles = .student
     
-    let month = Calendar.current.component(.month, from: Date())
-    let year = Calendar.current.component(.year, from: Date())
+    let formatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "dd-MM-yyyy"
+        return formatter
+    }()
+    
+    var month = Calendar.current.component(.month, from: Date())
+    var year = Calendar.current.component(.year, from: Date())
+    var startDate: String { 
+        return formatter.string(from: Date()) 
+    }
+    var endDate: String {
+        let calendar = Calendar.current
+        let today = Date()
+        
+        guard let range = calendar.range(of: .day, in: .month, for: today),
+              let lastDayDate = calendar.date(bySetting: .day, value: range.count, of: today) else {
+            return formatter.string(from: Date())
+        }
+        
+        return formatter.string(from: lastDayDate)
+    }
     let page = 1
-    var size = 40
+    var size = 10
     
     private var loadTask: Task<Void, Never>?
     
@@ -38,9 +59,10 @@ class StandByInstructorViewModel: ObservableObject {
             isLoading = true
             do{
                 isLoading = true
-                let response = try await DashboardService.shared.getStandByInstructor(month: month, year: year, page: page, size: size)
+                let response = try await DashboardService.shared.getStandByInstructor(month: month, year: year, startDate: startDate, endDate: endDate, page: page, size: size)
                 standByInstructor = response
                 
+                print("Endddddd Date: \(endDate)")
                 guard !Task.isCancelled else {
                     isLoading = false
                     return

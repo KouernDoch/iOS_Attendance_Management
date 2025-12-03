@@ -40,5 +40,23 @@ final class OvertimeNotificationDetailService: OvertimeNotificationDetailProtoco
             requiresAuth: true
         )
     }
+    
+    func getAdminOvertimeNotificationDetailAsStaff(notificationID: String) async throws -> NotificationStaffOvertimeDetailResponse {
+        return try await NetworkManager.shared.fetchData(
+            from: OvertimeNotificationDetailEndpoints.adminOvertimeNotificationDetail(notificationID: notificationID),
+            method: HTTPMethod.GET,
+            type: NotificationStaffOvertimeDetailResponse.self,
+            requiresAuth: true
+        )
+    }
+    
+    func getAdminOvertimeNotificationDetailAsStudent(notificationID: String) async throws -> NotificationOvertimeDetailResponse {
+        return try await NetworkManager.shared.fetchData(
+            from: OvertimeNotificationDetailEndpoints.adminOvertimeNotificationDetail(notificationID: notificationID),
+            method: HTTPMethod.GET,
+            type: NotificationOvertimeDetailResponse.self,
+            requiresAuth: true
+        )
+    }
 }
 

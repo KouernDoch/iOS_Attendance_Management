@@ -32,7 +32,7 @@ struct AdminAllTab: View {
                         await viewModel.fetchAll()
                     }
             } else {
-                    ScrollView(.vertical){
+                    ScrollView(.vertical, showsIndicators: false){
                         VStack{
                             ForEach(
                                 Array(notifications.enumerated()),

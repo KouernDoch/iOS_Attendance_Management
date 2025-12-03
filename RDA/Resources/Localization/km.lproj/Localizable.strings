@@ -466,3 +466,7 @@
 "status_type" = "ប្រភេទស្ថានភាព";
 "category_type" = "ប្រភេទជំពូក";
 "shift_type" = "ប្រភេទវេន";
+
+"reject_request" = "បដិសេធសំណើ";
+"please_provide_reason_for_rejection" = "សូមផ្តល់មូលហេតុសម្រាប់ការបដិសេធ";
+"enter_reason" = "បញ្ចូលមូលហេតុ";

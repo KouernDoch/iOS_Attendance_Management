@@ -55,8 +55,11 @@ struct FallBackPINView: View {
                     }
                 }
             }
-            .onChange(of: pinCodeViewModel.isUnlocked){
+            .onChange(of: pinCodeViewModel.isUnlocked) { oldValue, newValue in
+                // Only dismiss if isUnlocked changed from false to true (successful verification)
+                if oldValue == false && newValue == true {
                 showPin = false
+                }
             }
         }
     }

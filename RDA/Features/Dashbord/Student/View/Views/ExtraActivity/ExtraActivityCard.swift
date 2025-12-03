@@ -49,40 +49,38 @@ struct ExtraActivityCardView: View {
                             print("Cardd IDDDDDDDD : \(activity.standbyInstructorId)")
                         }
                     }
-                    .sheet(item: $isSelectedActivity, onDismiss: {
-                        if navigateToOvertimeRequest {
-                            navigateToOvertimeRequest = true
-                        }else{
-                            showButton = false
-                        }
-                    }) { activity in
-                        NavigationStack{
-                            VStack{
-                                OvertimeSheet(
-//                                standbyInstructorViewModel: standByInstructorViewModel,
-                                    instructorID: $id,
-                                    geo: geo,
-                                    activity: activity,
-                                    currentUser: currentUser,
-                                    onJoinTap: { _ in
-                                        if currentUser == .student{
-                                            navigateToOvertimeRequest = true
-                                        }else if currentUser == .staff{
-                                            showButton = false
-                                        }
-                                        isSelectedActivity = nil
-                                    }
-                                )
-                                .presentationDetents([.fraction(0.85)])
-                                .presentationDragIndicator(.visible)
+                }
+//                else if let error = standByInstructorViewModel.errorMessage{
+//                    Text(error)
+//                }
+            }
+            .sheet(item: $isSelectedActivity, onDismiss: {
+                if navigateToOvertimeRequest {
+                    navigateToOvertimeRequest = true
+                }else{
+                    showButton = false
+                }
+            }) { activity in
+                NavigationStack{
+                    VStack{
+                        OvertimeSheet(
+                            standbyInstructorViewModel: standByInstructorViewModel,
+                            instructorID: $id,
+                            geo: geo,
+                            activity: activity,
+                            currentUser: currentUser,
+                            onJoinTap: { _ in
+                                if currentUser == .student{
+                                    navigateToOvertimeRequest = true
+                                }else if currentUser == .staff{
+                                    showButton = false
+                                }
+                                isSelectedActivity = nil
                             }
-//                            .task {
-//                                await standByInstructorViewModel.fetchUpdateCompleteOvertime(standByInstructorId: activity.id)
-//                            }
-                        }
+                        )
+                        .presentationDetents([.fraction(0.85)])
+                        .presentationDragIndicator(.visible)
                     }
-                }else if let error = standByInstructorViewModel.errorMessage{
-                    Text("Error \(error)")
                 }
             }
             .navigationDestination(isPresented: $navigateToOvertimeRequest) {

@@ -51,7 +51,7 @@ class NotificationLeaveDetailViewModel: ObservableObject {
                 }
             } catch {
                 let notificationResponse = try await adminNotificationDetailService.getAdminOvertimeNotificationDetail(notificationID: notificationID)
-                let relatedEntityId = notificationResponse.payload.relatedEntityId
+                let relatedEntityId = notificationResponse.payload.relatedEntityId ?? ""
                 
                 let response = try await service.getLeaveNotificationDetail(notificationID: relatedEntityId)
                 await MainActor.run {

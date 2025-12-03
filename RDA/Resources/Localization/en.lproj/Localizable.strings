@@ -467,13 +467,18 @@
 
 "schedule_information" = "Schedule Information";
 
+"reject_request" = "Reject Request";
+"please_provide_reason_for_rejection" = "Please provide a reason for rejection";
+"enter_reason" = "Enter Reason";
+
+
 "permission_detail" = "Permission Detail";
 "permission_request" = "Permission Request";
 "time" = "Time";
 "leave_detail" = "Leave Detail";
 "leave_request1" = "Leave Request";
 "start_date" = "Start Date";
-​"end_date" = "End Date";
+"end_date" = "End Date";
 "start_at" = "Start At";
 "overtime_detail" = "Overtime Detail";
 "status_type" = "Status Type";

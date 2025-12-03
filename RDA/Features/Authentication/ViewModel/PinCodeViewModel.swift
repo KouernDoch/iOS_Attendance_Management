@@ -335,6 +335,9 @@ class PinCodeViewModel : ObservableObject {
                 print("Update PIN success")
                 isVerified = true
                 isSetPinCode = true
+                // Reset unlock state so UI can properly update when new PIN is verified
+                isUnlocked = false
+                isMatchPin = false
                 // Clear everything on success
                 pinCode = ""
                 oldPinCode = ""

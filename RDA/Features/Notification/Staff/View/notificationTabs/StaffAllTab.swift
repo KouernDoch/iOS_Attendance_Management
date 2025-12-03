@@ -6,6 +6,8 @@ struct StaffAllTab: View {
     var isLoading: Bool
     @ObservedObject var viewModel: StaffNotificationViewModel
     @Binding var selectedNotification: StaffNotificationModel?
+    @Binding var selectedAnnouncement: StaffNotificationModel?
+    @Binding var showAnnouncementSheet: Bool
     @State private var userRoles: UserRoles = .staff
 
     var body: some View {
@@ -42,7 +44,12 @@ struct StaffAllTab: View {
                                 Task {
                                     await viewModel.updateNotificationStatus(notificationID: notification.notificationID)
                                 }
-                                selectedNotification = notification
+                                if notification.notificationType == "ANNOUNCEMENT" {
+                                    selectedAnnouncement = notification
+                                    showAnnouncementSheet = true
+                                } else {
+                                    selectedNotification = notification
+                                }
                             } label: {
                                 NotificationCard(
                                     description: notification.message,

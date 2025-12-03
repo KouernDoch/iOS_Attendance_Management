@@ -6,6 +6,7 @@ enum NotificationTabStaff: String, CaseIterable{
     case permission = "permission"
     case leave = "leave"
     case overtime = "overtime"
+    case announcement = "announcement"
 }
 
 struct StaffNotificationTab: View{
@@ -19,6 +20,7 @@ struct StaffNotificationTab: View{
     @Binding var permissionNoticBadge: Int?
     @Binding var leaveNoticBadge: Int?
     @Binding var overtimeNoticBadge: Int?
+    @Binding var announcementNoticBadge: Int?
     
     @ObservedObject var viewModel: StaffNotificationViewModel
     
@@ -35,6 +37,8 @@ struct StaffNotificationTab: View{
                 return leaveNoticBadge ?? 0
             case .overtime:
                 return overtimeNoticBadge ?? 0
+            case .announcement:
+                return announcementNoticBadge ?? 0
             }
         
     }

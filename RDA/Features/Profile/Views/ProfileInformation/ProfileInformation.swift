@@ -80,7 +80,7 @@ struct AdminProfileListRow: View {
                 Text(name ?? languageManager.localizedString(forKey: "unknown"))
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                 Text(description ?? languageManager.localizedString(forKey: "unknown"))
-                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                    .font(.custom(languageManager.getEngilshFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     .opacity(0.5)
             }
             Spacer()

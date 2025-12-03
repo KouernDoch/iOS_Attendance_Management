@@ -4,7 +4,7 @@ struct AdminNotificationModel: Codable, Hashable {
     let notificationID: String
     let sender: AdminSender
     let message: String
-    let notificationType: String
+    let notificationType: String?
     let relatedEntityId: String?
     let isRead: Bool
     let createdAt: String

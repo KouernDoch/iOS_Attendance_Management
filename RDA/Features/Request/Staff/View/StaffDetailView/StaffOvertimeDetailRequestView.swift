@@ -103,7 +103,7 @@ struct StaffOvertimeDetailRequestView : View {
                                 studentClass: currentUserViewModel.user?.className ?? "IT Intructor",
                                 status: staffOvertimeViewModel.staffOvertimeDetailPayload?.status ?? .pending,
                                 imageUrl: currentUserViewModel.user?.userInfo?.imageURL ?? ""
-                            )
+                        )
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Overtime Information"))

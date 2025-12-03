@@ -4,7 +4,7 @@ struct OvertimeSheet: View {
     @EnvironmentObject var languageManager : LanguageManager
     
     @StateObject var viewModel = OvertimeViewModel()
-    @StateObject var standbyInstructorViewModel = StandByInstructorViewModel()
+    @ObservedObject var standbyInstructorViewModel: StandByInstructorViewModel
     @Binding var instructorID : String
     
     @State var count: Int = 0
@@ -24,11 +24,6 @@ struct OvertimeSheet: View {
 //            Text("Test: \(standbyInstructorViewModel.standbyInstructorItem?.items.first?.dutyDate ?? "")")
 
             NavigationStack{
-//                        TextFieldBase(value: $instructorID, label: "ddd")
-                
-                if let error = standbyInstructorViewModel.errorMessage{
-                    ErrorMessage(message: error)
-                }
                 HStack{
                     VStack (alignment: .leading){
                         Text(languageManager.localizedString(forKey: "start_time"))
@@ -58,10 +53,6 @@ struct OvertimeSheet: View {
                         .cornerRadius(geo.size.width * 0.025)
                 }
                 .padding(.top, 20)
-                .task {
-                    await standbyInstructorViewModel.fetchInstuctorByID(instructorID: instructorID)
-                    print("Overtime recieve IDDDDDD 01: \(instructorID)")
-                }
                 
                 // Attendee card
                 ScrollView{
@@ -69,17 +60,16 @@ struct OvertimeSheet: View {
                         if standbyInstructorViewModel.isLoading{
                             OvertimeCardSkeleton()
                         }
-//                        else if standbyInstructorViewModel.standbyInstructorItem.isEmpty {
-//                            VStack(spacing: 8) {
-//                                Text("No data here!!")
-//                                    .font(.headline)
-//                                    .foregroundColor(.gray)
-//                            }
-//                            .frame(maxWidth: .infinity, minHeight: 200)
-//                        }
+                        else if standbyInstructorViewModel.standbyInstructorItem.isEmpty {
+                            VStack(spacing: 8) {
+                                Text("No data here!!")
+                                    .font(.headline)
+                                    .foregroundColor(.gray)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 200)
+                        }
                         else {
                             ForEach(standbyInstructorViewModel.instructorResponse, id: \.overtimeId) { standbyInstructorItem in
-//                                Text("Test2222 : \(standbyInstructorItem.currentUser?.fullName ?? "")")
                                 OvertimeCard(
                                     instructorName:  standbyInstructorItem.currentUser?.fullName ?? "Unknown",
                                     shift: standbyInstructorItem.currentUser?.className ?? "",
@@ -94,11 +84,8 @@ struct OvertimeSheet: View {
                                     durationTitle: languageManager.localizedString(forKey: "duration")
                                 )
                             }
-                            .frame(height: 110)                        }
-                    }
-                    .task {
-                        await standbyInstructorViewModel.fetchInstuctorByID(instructorID: instructorID)
-//                        count = standbyInstructorViewModel.instructorResponse.count
+                            .frame(height: 110)
+                        }
                     }
                     .padding(.bottom, geo.size.width * 0.08)
                 }
@@ -125,10 +112,10 @@ struct OvertimeSheet: View {
                             Button(action: {
                                 print("Buttotnn send IDDDDDD : \(instructorID)")
 
-                                onJoinTap(instructorID)
-
                                 Task{
                                     await standbyInstructorViewModel.fetchUpdateCompleteOvertime(standByInstructorId: instructorID)
+                                    // Dismiss sheet after completion
+                                    onJoinTap(instructorID)
                                 }
                             }) {
                                 Text(languageManager.localizedString(forKey: "complet_overtime"))
@@ -178,18 +165,9 @@ struct OvertimeSheet: View {
             }
             .padding(.horizontal)
         }
-        .task {
-            await standbyInstructorViewModel.fetchStandByInstructor()
-//            await standbyInstructorViewModel.fetchInstuctorByID(instructorID: instructorID)
-        }
-        .onChange(of: standbyInstructorViewModel.isUpdate){
-            print("Hell..........")
-            Task {
-                print("Hell")
-                if standbyInstructorViewModel.isUpdate{
-                    await standbyInstructorViewModel.fetchStandByInstructor()
-                }
-            }
+        .task(id: instructorID) {
+            guard !instructorID.isEmpty else { return }
+            await standbyInstructorViewModel.fetchInstuctorByID(instructorID: instructorID)
         }
     }
 }

@@ -457,3 +457,7 @@
 "status_type" = "상태 유형";
 "category_type" = "카테고리 유형";
 "shift_type" = "근무 유형";
+
+"reject_request" = "요청 거절";
+"please_provide_reason_for_rejection" = "거절 사유를 입력해주세요";
+"enter_reason" = "사유를 입력하세요";

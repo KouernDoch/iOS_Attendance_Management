@@ -11,9 +11,14 @@ struct StaffNotificationView: View {
     @State var permissionNoticBadge: Int?
     @State var leaveNoticBadge: Int?
     @State var overtimeNoticBadge: Int?
+    @State var announcementNoticBadge: Int?
     
-    // Shared state for navigation
+    // State for navigation (non-announcement notifications)
     @State private var selectedNotification: StaffNotificationModel?
+    
+    // State for announcement sheet (separate from navigation)
+    @State private var showAnnouncementSheet = false
+    @State private var selectedAnnouncement: StaffNotificationModel?
     
     // ViewModels for detail views
     @StateObject private var leaveViewModel = LeaveRequestViewModel()
@@ -35,6 +40,7 @@ struct StaffNotificationView: View {
                     permissionNoticBadge: $permissionNoticBadge,
                     leaveNoticBadge: $leaveNoticBadge,
                     overtimeNoticBadge: $overtimeNoticBadge,
+                    announcementNoticBadge: $announcementNoticBadge,
                     viewModel: notifications
                 )
 
@@ -45,7 +51,9 @@ struct StaffNotificationView: View {
                         allNoticBadge: $allNoticBadge,
                         isLoading: notifications.isLoading,
                         viewModel: notifications,
-                        selectedNotification: $selectedNotification
+                        selectedNotification: $selectedNotification,
+                        selectedAnnouncement: $selectedAnnouncement,
+                        showAnnouncementSheet: $showAnnouncementSheet
                     )
                     .tag(NotificationTabStaff.all)
 
@@ -80,6 +88,15 @@ struct StaffNotificationView: View {
                         selectedNotification: $selectedNotification
                     )
                     .tag(NotificationTabStaff.overtime)
+                    
+                    StaffAnnouncementTab(
+                        notifications: $notifications.announcement,
+                        announcementNoticBadge: $announcementNoticBadge,
+                        viewModel: notifications,
+                        selectedAnnouncement: $selectedAnnouncement,
+                        showAnnouncementSheet: $showAnnouncementSheet
+                    )
+                    .tag(NotificationTabStaff.announcement)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 
@@ -112,22 +129,29 @@ struct StaffNotificationView: View {
         .onChange(of: badgeCountKey) { oldValue, newValue in
             updateAllBadgeCounts()
         }
+        .sheet(isPresented: $showAnnouncementSheet) {
+            if let announcement = selectedAnnouncement {
+                NotificationAnnouncementDetailStaff(notification: announcement)
+                    .environmentObject(LanguageManager.shared)
+                    .presentationDetents([.medium, .large])
+            }
+        }
         .navigationDestination(item: $selectedNotification) { notification in
             switch notification.notificationType {
             case "LEAVE":
                 NotificationLeaveDetail(
                     role: UserRoles.staff,
-                    notificationRelateId: notification.relatedEntityId
+                    notificationRelateId: notification.relatedEntityId ?? ""
                 )
             case "PERMISSION":
                 NotificationPermissionDetail(
                     role: UserRoles.staff,
-                    notificationRelateId: notification.relatedEntityId
+                    notificationRelateId: notification.relatedEntityId ?? ""
                 )
             case "OVERTIME":
                 NotificationOvertimeDetail(
                     role: UserRoles.staff,
-                    notificationRelateId: notification.relatedEntityId,
+                    notificationRelateId: notification.relatedEntityId ?? "",
                     senderId: notification.sender.userID
                 )
             default:
@@ -144,7 +168,8 @@ struct StaffNotificationView: View {
             myRequest: notifications.readCountMyRequest,
             permission: notifications.readCountPermission,
             leave: notifications.readCountLeave,
-            overtime: notifications.readCountOvertime
+            overtime: notifications.readCountOvertime,
+            announcement: notifications.readCountAnnouncement
         )
     }
     
@@ -154,6 +179,7 @@ struct StaffNotificationView: View {
         permissionNoticBadge = notifications.badgeCountPermission
         leaveNoticBadge = notifications.badgeCountLeave
         overtimeNoticBadge = notifications.badgeCountOvertime
+        announcementNoticBadge = notifications.badgeCountAnnouncement
     }
 }
 
@@ -164,4 +190,5 @@ private struct BadgeCountKey: Equatable {
     let permission: Int
     let leave: Int
     let overtime: Int
+    let announcement: Int
 }

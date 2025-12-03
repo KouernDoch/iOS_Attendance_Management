@@ -11,9 +11,14 @@ struct StudentNotificationView: View {
     @State var permissionNoticBadge: Int?
     @State var leaveNoticBadge: Int?
     @State var overtimeNoticBadge: Int?
+    @State var announcementNoticBadge: Int?
     
-    // Shared state for navigation
+    // State for navigation (non-announcement notifications)
     @State private var selectedNotification: StudentNotificationModel?
+    
+    // State for announcement sheet (separate from navigation)
+    @State private var showAnnouncementSheet = false
+    @State private var selectedAnnouncement: StudentNotificationModel?
     
     // ViewModels for detail views
     @StateObject private var leaveViewModel = LeaveRequestViewModel()
@@ -35,6 +40,7 @@ struct StudentNotificationView: View {
                     permissionNoticBadge: $permissionNoticBadge,
                     leaveNoticBadge: $leaveNoticBadge,
                     overtimeNoticBadge: $overtimeNoticBadge,
+                    announcementNoticBadge: $announcementNoticBadge,
                     viewModel: notifications
                 )
 
@@ -45,7 +51,9 @@ struct StudentNotificationView: View {
                         allNoticBadge: $allNoticBadge,
                         isLoading: notifications.isLoading,
                         viewModel: notifications,
-                        selectedNotification: $selectedNotification
+                        selectedNotification: $selectedNotification,
+                        selectedAnnouncement: $selectedAnnouncement,
+                        showAnnouncementSheet: $showAnnouncementSheet
                     )
                     .tag(NotificationTabStudent.all)
 
@@ -80,6 +88,15 @@ struct StudentNotificationView: View {
                         selectedNotification: $selectedNotification
                     )
                     .tag(NotificationTabStudent.overtime)
+                    
+                    StudentAnnouncementTab(
+                        notifications: $notifications.announcement,
+                        announcementNoticBadge: $announcementNoticBadge,
+                        viewModel: notifications,
+                        selectedAnnouncement: $selectedAnnouncement,
+                        showAnnouncementSheet: $showAnnouncementSheet
+                    )
+                    .tag(NotificationTabStudent.announcement)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 
@@ -112,22 +129,29 @@ struct StudentNotificationView: View {
         .onChange(of: badgeCountKey) { oldValue, newValue in
             updateAllBadgeCounts()
         }
+        .sheet(isPresented: $showAnnouncementSheet) {
+            if let announcement = selectedAnnouncement {
+                NotificationAnnouncementDetail(notification: announcement)
+                    .environmentObject(LanguageManager.shared)
+                    .presentationDetents([.medium, .large])
+            }
+        }
         .navigationDestination(item: $selectedNotification) { notification in
             switch notification.notificationType {
             case "LEAVE":
                 NotificationLeaveDetail(
                     role: UserRoles.student,
-                    notificationRelateId: notification.relatedEntityId
+                    notificationRelateId: notification.relatedEntityId ?? ""
                 )
             case "PERMISSION":
                 NotificationPermissionDetail(
                     role: UserRoles.student,
-                    notificationRelateId: notification.relatedEntityId,
+                    notificationRelateId: notification.relatedEntityId ?? "",
                 )
             case "OVERTIME":
                 NotificationOvertimeDetail(
                     role: UserRoles.student,
-                    notificationRelateId: notification.relatedEntityId,
+                    notificationRelateId: notification.relatedEntityId ?? "",
                     senderId: notification.sender.userID
                 )
             default:
@@ -144,7 +168,8 @@ struct StudentNotificationView: View {
             myRequest: notifications.readCountMyRequest,
             permission: notifications.readCountPermission,
             leave: notifications.readCountLeave,
-            overtime: notifications.readCountOvertime
+            overtime: notifications.readCountOvertime,
+            announcement: notifications.readCountAnnouncement
         )
     }
     
@@ -155,6 +180,7 @@ struct StudentNotificationView: View {
         permissionNoticBadge = notifications.badgeCountPermission
         leaveNoticBadge = notifications.badgeCountLeave
         overtimeNoticBadge = notifications.badgeCountOvertime
+        announcementNoticBadge = notifications.badgeCountAnnouncement
     }
 }
 
@@ -165,4 +191,5 @@ private struct BadgeCountKey: Equatable {
     let permission: Int
     let leave: Int
     let overtime: Int
+    let announcement: Int
 }

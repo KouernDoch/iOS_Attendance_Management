@@ -194,6 +194,18 @@ struct StaffHome: View {
                 if newValue == true {
                     isUnlock = true
                     isClose = false
+                    // Update action based on attendance status
+                    Task {
+                        await checkinCheckoutViewModel.getAttendanceToday()
+                        if ((checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn) != nil) {
+                            currentAction = .checkOut
+                        } else {
+                            currentAction = .checkIn
+                        }
+                        // Reset isUnlocked after a small delay to allow UI to update
+                        try? await Task.sleep(nanoseconds: 100_000_000) // 0.1 seconds
+                        isUnlocked = false
+                    }
                 }
             }
             .onAppear {
@@ -204,15 +216,6 @@ struct StaffHome: View {
                     } else {
                         currentAction = .checkIn
                     }
-                }
-            }
-            .onChange(of: isUnlocked){
-                if ((checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn) != nil) {
-                    currentAction = .checkOut
-                    isUnlocked = false
-                } else {
-                    currentAction = .checkIn
-                    isUnlocked = false
                 }
             }
             .refreshable{

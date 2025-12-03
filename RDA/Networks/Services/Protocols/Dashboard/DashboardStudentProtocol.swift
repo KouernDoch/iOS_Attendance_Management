@@ -5,6 +5,8 @@ protocol DashboardProtocol {
     func getStandByInstructor(
         month: Int,
         year: Int,
+        startDate: String,
+        endDate: String,
         page: Int,
         size: Int
     ) async throws -> StandbyInstructorResponse

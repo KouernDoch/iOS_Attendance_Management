@@ -137,6 +137,9 @@ enum APIEndpoints {
     static func overtimeNotification(page: Int)-> String{
         return "\(baseURL)/notification?filter=OVERTIME&page=\(page)&size=10"
     }
+    static func announcementNotification(page: Int)-> String{
+        return "\(baseURL)/notification?filter=ANNOUNCEMENT&page=\(page)&size=10"
+    }
     static func updateNotificationStatus(notificationID: String) -> String {
         return "\(baseURL)/notification/\(notificationID)/read"
     }
@@ -164,11 +167,13 @@ enum APIEndpoints {
     static func StandbyInstructor(
         month: Int,
         year: Int,
+        startDate: String,
+        endDate: String,
         page: Int = 1,
         size: Int = 10,
         direction: String = "ASC"
     ) -> String{
-        return "\(baseURL)/standby-instructor/overtime/month?month=\(month)&year=\(year)&page=\(page)&size=\(size)&direction=\(direction)"
+        return "\(baseURL)/standby-instructor/overtime/month?month=\(month)&year=\(year)&startDate=\(startDate)&endDate=\(endDate)&page=\(page)&size=\(size)&direction=\(direction)"
     }
     static var StandbyInstructorByID: String{
         return "\(baseURL)/standby-instructor"

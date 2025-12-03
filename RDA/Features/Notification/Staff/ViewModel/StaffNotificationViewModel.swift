@@ -7,6 +7,7 @@ class StaffNotificationViewModel: ObservableObject {
     @Published var permission: [StaffNotificationModel] = []
     @Published var leave: [StaffNotificationModel] = []
     @Published var overtime: [StaffNotificationModel] = []
+    @Published var announcement: [StaffNotificationModel] = []
     @Published var errorMessage: String?
     @Published var isLoading: Bool = false
     @Published var isLoadingMore: Bool = false
@@ -17,11 +18,13 @@ class StaffNotificationViewModel: ObservableObject {
     @Published var currentPermissionPage = 1
     @Published var currentLeavePage = 1
     @Published var currentOvertimePage = 1
+    @Published var currentAnnouncementPage = 1
     @Published var hasMoreAll: Bool = true
     @Published var hasMoreMyRequest: Bool = true
     @Published var hasMorePermission: Bool = true
     @Published var hasMoreLeave: Bool = true
     @Published var hasMoreOvertime: Bool = true
+    @Published var hasMoreAnnouncement: Bool = true
     
     // Track initial unread counts from first page for badge calculation
     @Published var initialUnreadAll: Int = 0
@@ -29,6 +32,7 @@ class StaffNotificationViewModel: ObservableObject {
     @Published var initialUnreadPermission: Int = 0
     @Published var initialUnreadLeave: Int = 0
     @Published var initialUnreadOvertime: Int = 0
+    @Published var initialUnreadAnnouncement: Int = 0
     
     // Track how many have been marked as read
     @Published var readCountAll: Int = 0
@@ -36,6 +40,7 @@ class StaffNotificationViewModel: ObservableObject {
     @Published var readCountPermission: Int = 0
     @Published var readCountLeave: Int = 0
     @Published var readCountOvertime: Int = 0
+    @Published var readCountAnnouncement: Int = 0
     
     func fetchAll() async {
         
@@ -60,6 +65,9 @@ class StaffNotificationViewModel: ObservableObject {
         async let overtimeResponse = NotificationService.shared.getOvertimeStaffNotification(
             page: 1
         )
+        async let announcementResponse = NotificationService.shared.getAnnouncementStaffNotification(
+            page: 1
+        )
         
         do {
             let allResult = try await allResponse
@@ -67,6 +75,7 @@ class StaffNotificationViewModel: ObservableObject {
             let permissionResult = try await permissionResponse
             let leaveResult = try await leaveResponse
             let overtimeResult = try await overtimeResponse
+            let announcementResult = try await announcementResponse
             
             await MainActor.run {
                 self.all = allResult.payload.items
@@ -74,11 +83,13 @@ class StaffNotificationViewModel: ObservableObject {
                 self.permission = permissionResult.payload.items
                 self.leave = leaveResult.payload.items
                 self.overtime = overtimeResult.payload.items
+                self.announcement = announcementResult.payload.items
                 self.currentAllPage = 1
                 self.currentMyRequestPage = 1
                 self.currentPermissionPage = 1
                 self.currentLeavePage = 1
                 self.currentOvertimePage = 1
+                self.currentAnnouncementPage = 1
                 
                 // Store initial unread counts from first page only
                 self.initialUnreadAll = allResult.payload.items.filter { !$0.isRead }.count
@@ -86,6 +97,7 @@ class StaffNotificationViewModel: ObservableObject {
                 self.initialUnreadPermission = permissionResult.payload.items.filter { !$0.isRead }.count
                 self.initialUnreadLeave = leaveResult.payload.items.filter { !$0.isRead }.count
                 self.initialUnreadOvertime = overtimeResult.payload.items.filter { !$0.isRead }.count
+                self.initialUnreadAnnouncement = announcementResult.payload.items.filter { !$0.isRead }.count
                 
                 // Reset read counts
                 self.readCountAll = 0
@@ -93,6 +105,10 @@ class StaffNotificationViewModel: ObservableObject {
                 self.readCountPermission = 0
                 self.readCountLeave = 0
                 self.readCountOvertime = 0
+                self.readCountAnnouncement = 0
+                
+                // Sync badge with actual notification count
+                NotificationBadgeCounter.shared.setBadge(self.totalBadgeCount)
                 
                 // Update pagination state
                 if let pagination = allResult.payload.pagination {
@@ -123,6 +139,12 @@ class StaffNotificationViewModel: ObservableObject {
                     self.hasMoreOvertime = pagination.hasMore
                 }else {
                     self.hasMoreOvertime = false
+                }
+                
+                if let pagination = announcementResult.payload.pagination{
+                    self.hasMoreAnnouncement = pagination.hasMore
+                }else {
+                    self.hasMoreAnnouncement = false
                 }
                 
                 self.errorMessage = nil
@@ -303,8 +325,41 @@ class StaffNotificationViewModel: ObservableObject {
         }
     }
     
+    // load more announcement
+    func loadMoreAnnouncement() async {
+        guard hasMoreAnnouncement && !isLoadingMore else { return }
+        
+        await MainActor.run {
+            self.isLoadingMore = true
+        }
+        
+        let nextPage = currentAnnouncementPage + 1
+        
+        do {
+            let response = try await NotificationService.shared.getAnnouncementStaffNotification(page: nextPage)
+            print("[StaffNotificationViewModel] loadMoreAnnouncement page \(nextPage) returned \(response.payload.items.count) items")
+            await MainActor.run {
+                self.announcement.append(contentsOf: response.payload.items)
+                self.currentAnnouncementPage = nextPage
+                if let pagination = response.payload.pagination {
+                    self.hasMoreAnnouncement = pagination.hasMore
+                } else {
+                    self.hasMoreAnnouncement = false
+                }
+                self.isLoadingMore = false
+            }
+        } catch {
+            print("[StaffNotificationViewModel] loadMoreAnnouncement error: \(error)")
+            await MainActor.run {
+                self.errorMessage = error.localizedDescription
+                self.isLoadingMore = false
+            }
+            print("Error loading more notifications: \(error.localizedDescription)")
+        }
+    }
+    
     private enum NotificationCategory {
-        case all, myRequest, permission, leave, overtime
+        case all, myRequest, permission, leave, overtime, announcement
     }
     
     // Helper function to mark a notification as read in an array
@@ -336,6 +391,8 @@ class StaffNotificationViewModel: ObservableObject {
                 readCountLeave += 1
             case .overtime:
                 readCountOvertime += 1
+            case .announcement:
+                readCountAnnouncement += 1
             }
         }
     }
@@ -361,9 +418,13 @@ class StaffNotificationViewModel: ObservableObject {
         max(0, initialUnreadOvertime - readCountOvertime)
     }
     
+    var badgeCountAnnouncement: Int {
+        max(0, initialUnreadAnnouncement - readCountAnnouncement)
+    }
+    
     // Total badge count across all tabs
     var totalBadgeCount: Int {
-        badgeCountAll + badgeCountMyRequest + badgeCountPermission + badgeCountLeave + badgeCountOvertime
+        badgeCountAll + badgeCountMyRequest + badgeCountPermission + badgeCountLeave + badgeCountOvertime + badgeCountAnnouncement
     }
     
     // update notification status
@@ -391,6 +452,11 @@ class StaffNotificationViewModel: ObservableObject {
                 if self.overtime.contains(where: { $0.notificationID == notificationID }) {
                     markAsRead(in: &self.overtime, notificationID: notificationID, category: .overtime)
                 }
+                if self.announcement.contains(where: { $0.notificationID == notificationID }) {
+                    markAsRead(in: &self.announcement, notificationID: notificationID, category: .announcement)
+                }
+                // Sync badge with actual notification count
+                NotificationBadgeCounter.shared.setBadge(self.totalBadgeCount)
             }
         } catch {
             self.errorMessage = error.localizedDescription
@@ -411,6 +477,7 @@ class StaffNotificationViewModel: ObservableObject {
                 let unreadPermissionCount = self.permission.filter { !$0.isRead }.count
                 let unreadLeaveCount = self.leave.filter { !$0.isRead }.count
                 let unreadOvertimeCount = self.overtime.filter { !$0.isRead }.count
+                let unreadAnnouncementCount = self.announcement.filter { !$0.isRead }.count
                 
                 self.all = self.all.map { notification in
                     StaffNotificationModel(
@@ -472,6 +539,18 @@ class StaffNotificationViewModel: ObservableObject {
                         updatedAt: notification.updatedAt
                     )
                 }
+                self.announcement = self.announcement.map { notification in
+                    StaffNotificationModel(
+                        notificationID: notification.notificationID,
+                        sender: notification.sender,
+                        message: notification.message,
+                        notificationType: notification.notificationType,
+                        relatedEntityId: notification.relatedEntityId,
+                        isRead: true,
+                        createdAt: notification.createdAt,
+                        updatedAt: notification.updatedAt
+                    )
+                }
                 
                 // Update read counts
                 self.readCountAll += unreadAllCount
@@ -479,6 +558,10 @@ class StaffNotificationViewModel: ObservableObject {
                 self.readCountPermission += unreadPermissionCount
                 self.readCountLeave += unreadLeaveCount
                 self.readCountOvertime += unreadOvertimeCount
+                self.readCountAnnouncement += unreadAnnouncementCount
+                
+                // Sync badge with actual notification count
+                NotificationBadgeCounter.shared.setBadge(self.totalBadgeCount)
             }
         } catch {
             self.errorMessage = error.localizedDescription

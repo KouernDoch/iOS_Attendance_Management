@@ -167,6 +167,7 @@ struct CustomOvertimeCard : View {
                         .background(status == .approved ? .warning.opacity(0.1) : .prime.opacity(0.1))
                         .cornerRadius(10)
                     }
+                    .disabled(status == .approved || status == .rejected)
                     
                     
                     // Reject Button
@@ -246,6 +247,7 @@ struct CustomOvertimeCard : View {
                         .background(status == .rejected ? .warning.opacity(0.1) : .error.opacity(0.1))
                         .cornerRadius(10)
                     }
+                    .disabled(status == .approved || status == .rejected)
                     
                     // Cancel Button
                     Button(action: {

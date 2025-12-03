@@ -11,8 +11,8 @@ struct AdminNotificationDetailPayload: Codable {
     let notificationId: String
     let sender: AdminNotificationDetailSender
     let message: String
-    let notificationType: String
-    let relatedEntityId: String
+    let notificationType: String?
+    let relatedEntityId: String?
     let isRead: Bool
     let createdAt: String
     let updatedAt: String
