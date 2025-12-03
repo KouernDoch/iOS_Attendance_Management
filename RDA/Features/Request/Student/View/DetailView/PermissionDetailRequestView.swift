@@ -157,7 +157,7 @@ struct PermissionDetailRequestView : View {
                                         CategorySelectionPopup(selectedCategory: $permissionViewModel.category, geometry: geometry, typeRequest: "Permission Request")
                                     }
                                 } else {
-                                    DurationLabel(duration: permissionViewModel.permissionDetail?.categoryType.toReadableTitle() ?? " ", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
+                                    DurationLabel(duration: permissionViewModel.permissionDetail?.categoryType?.toReadableTitle() ?? "permission", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
                                 }
                             }
                             HStack{

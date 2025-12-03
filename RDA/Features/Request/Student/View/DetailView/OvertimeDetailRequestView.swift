@@ -100,6 +100,7 @@ struct OvertimeDetailRequestView : View {
     @ObservedObject var overtimeViewModel: OvertimeRequestViewModel
     @StateObject var alertManager = NativeAlertManager.shared
     @StateObject var studentOTViewModel = StaffOvertimeViewModel()
+    @StateObject var adminOTViewModel = AdminOvertimeViewModel()
     var isNotification = false
     var body: some View {
         GeometryReader { geometry in
@@ -338,7 +339,29 @@ struct OvertimeDetailRequestView : View {
             }
             .task {
                 await overtimeViewModel.getOvertimeById(overtimeId: overtimeId)
-                await studentOTViewModel.getStaffOvertimeById(staffId: overtimeId)
+                adminOTViewModel.getAllStaffOTRequest(
+                    date: Date().toRequestDateStringFormat()
+                )
+                print("Total staff overtime records: \(adminOTViewModel.overtimeStaffResponseList.count)")
+                    
+                    
+                    if let matchingStandby = adminOTViewModel.overtimeStaffResponseList.first(where: { standbyItem in
+                        
+                        standbyItem.studentsWithOvertime.contains(where: { student in
+                            student.overtimeID == overtimeId
+                        })
+                    }) {
+                        let standbyId = matchingStandby.standbyInstructorID
+//                        print("✅ Found Standby ID: \(standbyId)")
+//                        print("Duty Date: \(matchingStandby.dutyDate)")
+//                        print("Total students with overtime: \(matchingStandby.totalStudentOvertimes)")
+                        
+                        // Use this standbyId to fetch more details
+                        await studentOTViewModel.getStaffOvertimeById(staffId: standbyId)
+                    } else {
+                        print("⚠️ No matching standby instructor found for overtimeId: \(overtimeId)")
+                        print("Searched through \(adminOTViewModel.overtimeStaffResponseList.count) records")
+                    }
             }
         }
     }

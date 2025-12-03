@@ -142,8 +142,8 @@ struct StudentRequestView : View {
                                                     destination: PermissionDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, permissionViewModel: permissionViewModel)
                                                 ){
                                                     CustomRequestCard(
-                                                        title: item.categoryType.toReadableTitle(),
-                                                        desc: item.reason,date: item.requestDate,
+                                                        title: item.categoryType?.toReadableTitle() ?? "Permission",
+                                                        desc: item.reason ?? "No reason provided",date: item.requestDate,
                                                         time: item.requestTime?.toAMPM() ?? "2-hour",
                                                         status: .constant(item.status),
                                                         isLoadingContent: permissionViewModel.isLoading

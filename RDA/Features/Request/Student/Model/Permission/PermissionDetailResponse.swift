@@ -15,9 +15,10 @@ struct PermissionDetailResponse: Codable {
 struct PermissionDetail: Codable {
     let permissionID: String
     let appUser: AppUser?
-    let categoryType, requestDate, requestTime: String
+    let categoryType:String?
+    let requestDate, requestTime: String
     let shift: ShiftType
-    let reason: String
+    let reason: String?
     var status: Status
     let createdAt, updatedAt: String?
     let adminResponseDTO: AdminResponseDTO?
