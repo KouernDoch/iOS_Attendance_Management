@@ -445,3 +445,15 @@
 "students_with_overtime" = "초과근무 학생";
 "instructors" = "강사";
 "schedule_information" = "일정 정보";
+"permission_detail" = "권한 세부 정보";
+"permission_request" = "권한 요청";
+"time" = "시간";
+"leave_detail" = "휴가 세부 정보";
+"leave_request1" = "휴가 요청";
+"start_date" = "시작 날짜";
+"end_date" = "종료 날짜";
+"start_at" = "시작 시간";
+"overtime_detail" = "초과근무 세부 정보";
+"status_type" = "상태 유형";
+"category_type" = "카테고리 유형";
+"shift_type" = "근무 유형";

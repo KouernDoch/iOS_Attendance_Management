@@ -110,14 +110,14 @@ struct OvertimeButtonSheet : View {
                             .frame(maxWidth: .infinity)
                             .background(Color.white)
                     }
-                    .frame(maxWidth: .infinity)
                     .padding(14)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.white)
                     .cornerRadius(10)
                     .overlay(
                         RoundedRectangle(cornerRadius: geometry.size.width*0.03)
                             .stroke(selectedRole == .staff ? Color.blue : Color.gray.opacity(0.4), lineWidth: selectFilterRole == .staff ? 1 : 0.5)
-                    )
-                }
+                    )                }
                 
                 HStack {
                     Text(languageManager.localizedString(forKey: "date_range"))
@@ -189,7 +189,7 @@ struct OvertimeButtonSheet : View {
                 
                 // Shift Type Selector
                 VStack(alignment: .leading) {
-                    Text(languageManager.localizedString(forKey: "StatusType"))
+                    Text(languageManager.localizedString(forKey: "status_type"))
                         .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
                         .fontWeight(.medium)
                         .padding(.bottom, 4)
@@ -239,7 +239,7 @@ struct OvertimeButtonSheet : View {
                 }
                 
                 VStack(alignment: .leading) {
-                    Text(languageManager.localizedString(forKey: "CategoryType"))
+                    Text(languageManager.localizedString(forKey: "category_type"))
                         .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
                         .fontWeight(.medium)
                         .padding(.bottom, 4)

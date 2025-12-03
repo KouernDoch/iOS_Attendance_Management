@@ -13,7 +13,7 @@ struct PermissionDetailView : View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     
-    var requestDetailType = "Permission Request"
+    var requestDetailType = "permission_request"
     var reasonType: String = "Brief Reason"
     var role: UserRoles
     var status : Status = .rejected
@@ -45,7 +45,7 @@ struct PermissionDetailView : View {
 
                         VStack(alignment:.leading, spacing: 20){
                             HStack{
-                                Text(requestDetailType)
+                                Text(languageManager.localizedString(forKey: requestDetailType))
                                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                     .foregroundStyle(.prime)
                                 Spacer()
@@ -57,14 +57,14 @@ struct PermissionDetailView : View {
                             HStack{
                                 DateView(label: "Date", selectedDate: adminPermissionViewModel.adminPermissionDetailResponse?.requestDate ?? "", iconUrl: "calendar")
 //                                DurationLabel(duration: adminPermissionViewModel.adminPermissionDetailResponse?.requestTime ?? "" , isViewOnly: true)
-                                DateView(label: "Time", selectedDate: adminPermissionViewModel.adminPermissionDetailResponse?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
+                                DateView(label: languageManager.localizedString(forKey: "time"), selectedDate: adminPermissionViewModel.adminPermissionDetailResponse?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
                             }
                             HStack{
-                                DurationLabel(duration: adminPermissionViewModel.adminPermissionDetailResponse?.categoryType ?? "", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
+                                DurationLabel(duration: adminPermissionViewModel.adminPermissionDetailResponse?.categoryType ?? "", isViewOnly: true, labelName: languageManager.localizedString(forKey: "request_type"), iconUrl: "circle.grid.2x2")
                             }
                             FieldView(labelName: "Shift", text: adminPermissionViewModel.adminPermissionDetailResponse?.shift ?? "")
                             
-                            TextEditField(label: "Reason", briefReasonPlaceholder: adminPermissionViewModel.adminPermissionDetailResponse?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 170)
+                            TextEditField(label: languageManager.localizedString(forKey: "reason"), briefReasonPlaceholder: adminPermissionViewModel.adminPermissionDetailResponse?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 170)
                         }
                         .padding()
                         .padding(.top, 20)
@@ -112,7 +112,7 @@ struct PermissionDetailView : View {
                                         
                                         
                                         let cancelAction = UIAlertAction(
-                                            title: languageManager.localizedString(forKey: "Cancel"),
+                                            title: languageManager.localizedString(forKey: "cancel"),
                                             style: .cancel
                                         )
                                         
@@ -150,7 +150,7 @@ struct PermissionDetailView : View {
                         }
                     }
                     ToolbarItem(placement: .principal){
-                        Text("Permission Detail")
+                        Text(languageManager.localizedString(forKey: "permission_detail"))
                             .bold()
                     }
                 }

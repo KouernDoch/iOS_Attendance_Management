@@ -466,3 +466,16 @@
 "instructors" = "Instructors";
 
 "schedule_information" = "Schedule Information";
+
+"permission_detail" = "Permission Detail";
+"permission_request" = "Permission Request";
+"time" = "Time";
+"leave_detail" = "Leave Detail";
+"leave_request1" = "Leave Request";
+"start_date" = "Start Date";
+​"end_date" = "End Date";
+"start_at" = "Start At";
+"overtime_detail" = "Overtime Detail";
+"status_type" = "Status Type";
+"category_type" = "Category Type";
+"shift_type" = "Shift Type";

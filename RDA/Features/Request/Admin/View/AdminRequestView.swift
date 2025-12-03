@@ -11,8 +11,8 @@ struct AdminRequestView : View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     
-    @State private var tabname: String = "Leave"
-    let tabNames: [String] = ["Leave","Permission", "Overtime"]
+    @State private var tabname: String = "leave"
+    let tabNames: [String] = ["leave","permission", "overtime"]
     @State private var isPopup: Bool = false
     @State private var showOvertimeRequest = false
     @State private var showLeaveRequest = false
@@ -62,20 +62,21 @@ struct AdminRequestView : View {
                                 )
                                 .padding(.top, 8)
                                 HStack{
-                                    Text(tabname)
+                                    Text(languageManager.localizedString(forKey: tabname))
                                     Spacer()
                                     Button(action : {
                                         isPresented.toggle()
                                     }){
-                                        Image("Filter")
+                                        Image(colorScheme == .light ? "Filter" : "WhiteFilter")
                                             .resizable()
                                             .scaledToFit()
                                             .frame(width: geo.size.width * 0.05)
-                                            .padding(.trailing)
                                     }
                                 }
+                                .padding(.top ,14)
+                                
                                 LazyVGrid(columns: columns, spacing: 16){
-                                    if(tabname == "Leave"){
+                                    if(tabname == "leave"){
                                         if adminLeaveViewModel.isLoading && adminLeaveViewModel.adminLeaveRequestListResponse.isEmpty {
                                             ForEach(0..<4, id: \.self) { _ in
                                                 CustomAdminRequestCardSkeleton()
@@ -124,7 +125,7 @@ struct AdminRequestView : View {
                                         }
                                     }
                                     
-                                    if(tabname == "Permission"){
+                                    if(tabname == "permission"){
                                         if adminPermissionViewModel.isLoading && adminPermissionViewModel.adminPermissionListResponse.isEmpty {
                                             ForEach(0..<4, id: \.self) { _ in
                                                 CustomAdminRequestCardSkeleton()
@@ -159,7 +160,7 @@ struct AdminRequestView : View {
                                     }
            
                                     
-                                    if(tabname == "Overtime"){
+                                    if(tabname == "overtime"){
                                         let approvedOvertimes = adminOTViewModel.overtimeResponseList
 //                                            .filter {
 //                                            $0.totalStudentOvertimes >= 4 && $0.isApproved == true
@@ -274,17 +275,17 @@ struct AdminRequestView : View {
                         .sheet(isPresented: $isPresented){
                             ZStack{
                                 Color.whi.ignoresSafeArea()
-                                if(tabname == "Permission"){
+                                if(tabname == "permission"){
                                     PermissionButtonSheet(permissionViewModel: adminPermissionViewModel, geometry: geo)
                                         .presentationDetents([.height(500)])
                                         .presentationDragIndicator(.visible)
                                 }
-                                if(tabname == "Leave"){
+                                if(tabname == "leave"){
                                     LeaveRequestButtonSheet(adminLeaveViewModel: adminLeaveViewModel, geometry: geo)
                                         .presentationDetents([.height(500)])
                                         .presentationDragIndicator(.visible)
                                 }
-                                if(tabname == "Overtime"){
+                                if(tabname == "overtime"){
                                     OvertimeButtonSheet(overtimeViewModel: adminOTViewModel, geometry: geo )
                                         .presentationDetents([.height(600)])
                                         .presentationDragIndicator(.visible)
@@ -333,13 +334,13 @@ struct AdminRequestView : View {
                 }
             }
             .onChange(of: tabname){
-                if tabname == "Permission" {
+                if tabname == "permission" {
                     adminPermissionViewModel.getRequestPermission(roleType: "", requestDate: "", statusType: "", categoryType: "")
                 }
-                if tabname == "Leave" {
+                if tabname == "leave" {
                     adminLeaveViewModel.getAllRequestLeave(roleType: selectedRole ?? "".uppercased(), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
                 }
-                if tabname == "Overtime" {
+                if tabname == "overtime" {
                     adminOTViewModel.getAllOTRequest()
                     adminOTViewModel.getAllStaffOTRequest(
                         date: Date().toRequestDateStringFormat()
@@ -347,7 +348,7 @@ struct AdminRequestView : View {
                 }
             }
             .onAppear{
-                if tabname == "Leave" && adminLeaveViewModel.adminLeaveRequestListResponse.isEmpty {
+                if tabname == "leave" && adminLeaveViewModel.adminLeaveRequestListResponse.isEmpty {
                     adminLeaveViewModel.getAllRequestLeave(roleType: selectedRole ?? "".uppercased(), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
                 }
             }

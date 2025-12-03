@@ -49,7 +49,7 @@ struct OvertimeDetailView : View {
                             VStack(spacing: 18) {
                                 VStack(alignment:.leading, spacing: 20){
                                 HStack{
-                                    Text(requestDetailType)
+                                    Text(languageManager.localizedString(forKey: requestDetailType))
                                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                         .foregroundStyle(.prime)
                                     Spacer()
@@ -78,8 +78,8 @@ struct OvertimeDetailView : View {
                                     DateView(label: "Date", selectedDate: adminOvertimeViewModel.overtimeDetailResponse?.dutyDate.formattedDate() ?? "")
                                 }
                                 HStack{
-                                    DateView(label: "Start At", selectedDate: adminOvertimeViewModel.overtimeDetailResponse?.startTime ?? "", iconUrl: "clock.arrow.circlepath")
-                                    DateView(label: "End At", selectedDate: adminOvertimeViewModel.overtimeDetailResponse?.endTime ?? "", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "start_at", selectedDate: adminOvertimeViewModel.overtimeDetailResponse?.startTime ?? "", iconUrl: "clock.arrow.circlepath")
+                                    DateView(label: "end_at", selectedDate: adminOvertimeViewModel.overtimeDetailResponse?.endTime ?? "", iconUrl: "clock.arrow.circlepath")
                                 }
                                 HStack{
                                     DurationLabel(
@@ -91,7 +91,7 @@ struct OvertimeDetailView : View {
                                             ? "Week Day"
                                             : "Weekend",
                                         isViewOnly: true,
-                                        labelName: "Type",
+                                        labelName: "type",
                                         iconUrl: "circle.grid.2x2"
                                     )
 
@@ -187,7 +187,7 @@ struct OvertimeDetailView : View {
                                             
                                             
                                             let cancelAction = UIAlertAction(
-                                                title: languageManager.localizedString(forKey: "Cancel"),
+                                                title: languageManager.localizedString(forKey: "cancel"),
                                                 style: .cancel
                                             )
                                             
@@ -236,7 +236,7 @@ struct OvertimeDetailView : View {
                     }
                 }
                 ToolbarItem(placement: .principal){
-                    Text("Overtime Detail")
+                    Text(languageManager.localizedString(forKey: "overtime_detail"))
                         .bold()
                 }
             }
