@@ -138,7 +138,7 @@ struct requestPermissionCard: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                .stroke(Color.gray.opacity(0.2), lineWidth: 1)
                 
         )
     }

@@ -50,7 +50,7 @@ struct AdminOTInstructor: Codable {
 
 struct AdminOTInstructorUserInfo: Codable {
     let role: String
-    let imageURL: String
+    let imageURL: String?
     let university: String?
     let createdAt, updatedAt: String?
 
