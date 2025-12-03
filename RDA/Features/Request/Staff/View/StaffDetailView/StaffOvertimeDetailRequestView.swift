@@ -100,7 +100,7 @@ struct StaffOvertimeDetailRequestView : View {
                             CustomToolBarProfile(
                                 geometry: geometry,
                                 fullname: currentUserViewModel.user?.fullName ?? "Unknown Username",
-                                studentClass: currentUserViewModel.user?.userInfo?.university ?? "Unknown Class",
+                                studentClass: currentUserViewModel.user?.className ?? "IT Intructor",
                                 status: staffOvertimeViewModel.staffOvertimeDetailPayload?.status ?? .pending,
                                 imageUrl: currentUserViewModel.user?.userInfo?.imageURL ?? ""
                             )

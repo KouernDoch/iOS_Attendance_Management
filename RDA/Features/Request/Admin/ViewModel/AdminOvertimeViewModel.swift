@@ -17,14 +17,14 @@ class AdminOvertimeViewModel: ObservableObject {
     
     @Published var isLoadingMore: Bool = false
     private var currentPage: Int = 1
-    private var pageSize: Int = 5
+    private var pageSize: Int = 10
     private var totalPages: Int = 1
     private var canLoadMore: Bool = true
     private var isCurrentlyLoadingMore: Bool = false
     
     @Published var isLoadingMoreST: Bool = false
     private var currentPageST: Int = 1
-    private var pageSizeST: Int = 5
+    private var pageSizeST: Int = 10
     private var totalPagesST: Int = 1
     private var canLoadMoreST: Bool = true
     private var isCurrentlyLoadingMoreST: Bool = false
@@ -251,7 +251,7 @@ class AdminOvertimeViewModel: ObservableObject {
                 self?.overtimeDetailResponse = overtimeResponse.payload
                 print("Successfully update status \(overtimeResponse.message)")
                 NativeAlertManager.shared.showSuccess(title: "Success", message: "\(overtimeResponse.message)")
-                if(overtimeResponse.status == "OK"){
+                if(overtimeResponse.status == "200"){
                     self?.isUpdateStatusSuccess = true
                 }
                 self?.isLoading = false

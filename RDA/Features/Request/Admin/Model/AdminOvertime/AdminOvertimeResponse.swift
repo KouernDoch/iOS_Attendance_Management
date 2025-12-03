@@ -24,6 +24,7 @@ struct AdminOTItemPayload: Codable {
     let isWeekday: Bool
     let status: Status
     let isApproved: Bool
+    let isCompleted: Bool
     let totalStudentOvertimes: Int
     let studentsWithOvertime: [StudentsWithOvertime]
     let createdAt, updatedAt: String?
@@ -31,7 +32,7 @@ struct AdminOTItemPayload: Codable {
 
     enum CodingKeys: String, CodingKey {
         case standbyInstructorID = "standbyInstructorId"
-        case dutyDate, instructor, startTime, endTime, isWeekday, status, isApproved, totalStudentOvertimes, studentsWithOvertime, createdAt, updatedAt, duration, objective
+        case dutyDate, instructor, startTime, endTime, isWeekday, status, isApproved, isCompleted, totalStudentOvertimes, studentsWithOvertime, createdAt, updatedAt, duration, objective
     }
 }
 

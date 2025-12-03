@@ -240,11 +240,11 @@ struct AdminRequestView : View {
                                         }
                                         
                                         // Loading skeleton
-//                                        if adminOTViewModel.isLoadingMore || adminOTViewModel.isLoadingMoreST {
-//                                            ForEach(0..<2, id: \.self) { _ in
-//                                                CustomOvertimeCardSkeleton()
-//                                            }
-//                                        }
+                                        if adminOTViewModel.isLoadingMore || adminOTViewModel.isLoadingMoreST {
+                                            ForEach(0..<2, id: \.self) { _ in
+                                                CustomOvertimeCardSkeleton()
+                                            }
+                                        }
                                     }
                                 }
                                 .padding(.vertical)
@@ -315,6 +315,14 @@ struct AdminRequestView : View {
             .onChange(of: adminOTViewModel.isUpdateStatusSuccess) { oldValue, newValue in
                 if newValue {
                     adminOTViewModel.getAllOTRequest()
+                    adminOTViewModel.resetUpdateSuccess()
+                }
+            }
+            .onChange(of: adminOTViewModel.isUpdateStatusSuccess) { oldValue, newValue in
+                if newValue {
+                    adminOTViewModel.getAllStaffOTRequest(
+                        date: Date().toRequestDateStringFormat()
+                    )
                     adminOTViewModel.resetUpdateSuccess()
                 }
             }
