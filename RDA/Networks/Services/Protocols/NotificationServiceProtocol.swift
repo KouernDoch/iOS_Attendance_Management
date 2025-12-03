@@ -7,6 +7,7 @@ protocol NotificationServiceProtocol{
     func getPermissionStudentNotification(page: Int) async throws -> StudentNotificationResponse
     func getLeaveStudentNotification(page: Int) async throws -> StudentNotificationResponse
     func getOvertimeStudentNotification(page: Int) async throws -> StudentNotificationResponse
+    func getAnnouncementStudentNotification(page: Int) async throws -> StudentNotificationResponse
     
     // staff notification protocol
     func getAllStaffNotifications(page: Int) async throws -> StaffNotificationResponse
@@ -14,6 +15,7 @@ protocol NotificationServiceProtocol{
     func getPermissionStaffNotification(page: Int) async throws -> StaffNotificationResponse
     func getLeaveStaffNotification(page: Int) async throws -> StaffNotificationResponse
     func getOvertimeStaffNotification(page: Int) async throws -> StaffNotificationResponse
+    func getAnnouncementStaffNotification(page: Int) async throws -> StaffNotificationResponse
     
     // admin notification protocol
     func getAllAdminNotifications(page: Int) async throws -> AdminNotificationResponse

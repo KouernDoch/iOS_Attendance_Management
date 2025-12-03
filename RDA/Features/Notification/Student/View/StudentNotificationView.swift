@@ -11,6 +11,7 @@ struct StudentNotificationView: View {
     @State var permissionNoticBadge: Int?
     @State var leaveNoticBadge: Int?
     @State var overtimeNoticBadge: Int?
+    @State var announcementNoticBadge: Int?
     
     // Shared state for navigation
     @State private var selectedNotification: StudentNotificationModel?
@@ -39,6 +40,7 @@ struct StudentNotificationView: View {
                     permissionNoticBadge: $permissionNoticBadge,
                     leaveNoticBadge: $leaveNoticBadge,
                     overtimeNoticBadge: $overtimeNoticBadge,
+                    announcementNoticBadge: $announcementNoticBadge,
                     viewModel: notifications
                 )
 
@@ -84,6 +86,14 @@ struct StudentNotificationView: View {
                         selectedNotification: $selectedNotification
                     )
                     .tag(NotificationTabStudent.overtime)
+                    
+                    StudentAnnouncementTab(
+                        notifications: $notifications.announcement,
+                        announcementNoticBadge: $announcementNoticBadge,
+                        viewModel: notifications,
+                        selectedNotification: $selectedNotification
+                    )
+                    .tag(NotificationTabStudent.announcement)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 
@@ -170,7 +180,8 @@ struct StudentNotificationView: View {
             myRequest: notifications.readCountMyRequest,
             permission: notifications.readCountPermission,
             leave: notifications.readCountLeave,
-            overtime: notifications.readCountOvertime
+            overtime: notifications.readCountOvertime,
+            announcement: notifications.readCountAnnouncement
         )
     }
     
@@ -181,6 +192,7 @@ struct StudentNotificationView: View {
         permissionNoticBadge = notifications.badgeCountPermission
         leaveNoticBadge = notifications.badgeCountLeave
         overtimeNoticBadge = notifications.badgeCountOvertime
+        announcementNoticBadge = notifications.badgeCountAnnouncement
     }
 }
 
@@ -191,4 +203,5 @@ private struct BadgeCountKey: Equatable {
     let permission: Int
     let leave: Int
     let overtime: Int
+    let announcement: Int
 }

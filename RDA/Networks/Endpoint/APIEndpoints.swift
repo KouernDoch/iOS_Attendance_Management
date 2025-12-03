@@ -137,6 +137,9 @@ enum APIEndpoints {
     static func overtimeNotification(page: Int)-> String{
         return "\(baseURL)/notification?filter=OVERTIME&page=\(page)&size=10"
     }
+    static func announcementNotification(page: Int)-> String{
+        return "\(baseURL)/notification?filter=ANNOUNCEMENT&page=\(page)&size=10"
+    }
     static func updateNotificationStatus(notificationID: String) -> String {
         return "\(baseURL)/notification/\(notificationID)/read"
     }

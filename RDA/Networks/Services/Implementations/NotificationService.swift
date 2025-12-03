@@ -52,6 +52,15 @@ final class NotificationService: NotificationServiceProtocol{
         )
     }
     
+    func getAnnouncementStudentNotification(page: Int) async throws -> StudentNotificationResponse {
+        return try await NetworkManager.shared.fetchData(
+            from: APIEndpoints.announcementNotification(page: page),
+            method: HTTPMethod.GET,
+            type: StudentNotificationResponse.self,
+            requiresAuth: true
+        )
+    }
+    
     // staff notification impl
     func getAllStaffNotifications(page: Int) async throws -> StaffNotificationResponse {
         return try await NetworkManager.shared.fetchData(
@@ -92,6 +101,15 @@ final class NotificationService: NotificationServiceProtocol{
     func getOvertimeStaffNotification(page: Int) async throws -> StaffNotificationResponse {
         return try await NetworkManager.shared.fetchData(
             from: APIEndpoints.overtimeNotification(page: page),
+            method: HTTPMethod.GET,
+            type: StaffNotificationResponse.self,
+            requiresAuth: true
+        )
+    }
+    
+    func getAnnouncementStaffNotification(page: Int) async throws -> StaffNotificationResponse {
+        return try await NetworkManager.shared.fetchData(
+            from: APIEndpoints.announcementNotification(page: page),
             method: HTTPMethod.GET,
             type: StaffNotificationResponse.self,
             requiresAuth: true
