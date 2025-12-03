@@ -12,6 +12,7 @@
 "enter_disable_message" = "បញ្ចូលសារដើម្បីបិទថ្ងៃពិសេស (ជម្រើស)...";
 
 "old_pin" = "លេខ PIN ចាស់";
+"cannot_verify_pin" = "មិនអាចផ្ទៀងផ្ទាត់លេខ PIN បានទេ។";
 "enter_your_current_pin" = "បញ្ចូលលេខ PIN បច្ចុប្បន្នរបស់អ្នក";
 "update_pin" = "ធ្វើបច្ចុប្បន្នភាព PIN";
 "enter_your_new_pin" = "បញ្ចូលលេខ PIN ថ្មីរបស់អ្នក";

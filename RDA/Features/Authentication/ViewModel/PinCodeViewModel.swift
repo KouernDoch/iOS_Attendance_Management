@@ -265,7 +265,7 @@ class PinCodeViewModel : ObservableObject {
             }
         }catch{
             errorMessage = error.localizedDescription
-            NativeAlertManager.shared.showError(title: "Can't verify PIN.", message: error.localizedDescription)
+            NativeAlertManager.shared.showError(title: "cannot_verify_pin", message: "pin_not_match")
             isMatchPin = false
             isUnlocked = false
             pinCode = "" // Clear on error
