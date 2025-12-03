@@ -516,4 +516,19 @@ class SpacialDayViewMode: ObservableObject{
         }
         isLoading = false
     }
+    
+    func getSpecialDay() async{
+        do{
+            errorMessage = nil
+            isLoading = true
+            _ = try await UserService.shared.getSpacial()
+            
+            NativeAlertManager.shared.showSuccess(title: "Success", message: "You have successfully to apply spacial to day for student and staff can checkin and checkout now.")
+        }catch{
+            isLoading = false
+            errorMessage = error.localizedDescription
+            NativeAlertManager.shared.showError(title: "Error", message: "You can't apply special day.")
+        }
+        isLoading = false
+    }
 }
