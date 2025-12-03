@@ -9,6 +9,10 @@ class GenerationViewModel: ObservableObject{
     @Published var policySubTitle: String = ""
     @Published var policyRule: [PolicyItem] = []
     
+    // Store original values to detect changes
+    private var originalPolicyTitle: String = ""
+    private var originalPolicySubTitle: String = ""
+    private var originalPolicyRule: [PolicyItem] = []
     
     @Published var errorMessage: String?
     @Published var isLoading: Bool = false
@@ -64,13 +68,19 @@ class GenerationViewModel: ObservableObject{
                 
                 if response.status == "CREATED" || response.status == "OK" {
                     createRuleResponse = response
-                    NativeAlertManager.shared.showSuccess(title: "Success", message: response.message ?? "Rule created successfully")
+                    NativeAlertManager.shared.showSuccess(
+                        title: LanguageManager.shared.localizedString(forKey: "success"),
+                        message: LanguageManager.shared.localizedString(forKey: "rule_created_successfully")
+                    )
                     resetForm()
                     // Call success callback to dismiss
                     onSuccess?()
                 } else {
-                    errorMessage = response.message ?? "Failed to create rule"
-                    NativeAlertManager.shared.showError(title: "Error", message: errorMessage ?? "Failed to create rule")
+                    errorMessage = response.message ?? LanguageManager.shared.localizedString(forKey: "failed_to_create_rule")
+                    NativeAlertManager.shared.showError(
+                        title: LanguageManager.shared.localizedString(forKey: "error"),
+                        message: errorMessage ?? LanguageManager.shared.localizedString(forKey: "failed_to_create_rule")
+                    )
                 }
             }catch{
                 guard !Task.isCancelled else {
@@ -78,7 +88,10 @@ class GenerationViewModel: ObservableObject{
                     return
                 }
                 errorMessage = error.localizedDescription
-                NativeAlertManager.shared.showError(title: "Error", message: error.localizedDescription)
+                NativeAlertManager.shared.showError(
+                    title: LanguageManager.shared.localizedString(forKey: "error"),
+                    message: error.localizedDescription
+                )
                 print("Create Rule Error: \(error.localizedDescription)")
             }
             
@@ -123,6 +136,51 @@ class GenerationViewModel: ObservableObject{
         policyRule = (ruleInfo.policyItems ?? []).map { item in
             PolicyItem(icon: item.icon, policyContent: item.content)
         }
+        
+        // Store original values for change detection
+        originalPolicyTitle = policyTitle
+        originalPolicySubTitle = policySubTitle
+        originalPolicyRule = policyRule
+    }
+    
+    // Check if the form has been modified from the original state
+    func hasChanges() -> Bool {
+        // Check if title changed
+        if policyTitle != originalPolicyTitle {
+            return true
+        }
+        
+        // Check if subtitle changed
+        if policySubTitle != originalPolicySubTitle {
+            return true
+        }
+        
+        // Check if policy rules changed (compare count and content)
+        if policyRule.count != originalPolicyRule.count {
+            return true
+        }
+        
+        // Compare each policy item
+        for (index, currentItem) in policyRule.enumerated() {
+            if index >= originalPolicyRule.count {
+                return true
+            }
+            let originalItem = originalPolicyRule[index]
+            // Compare icon (handle nil values)
+            let currentIcon = currentItem.icon ?? ""
+            let originalIcon = originalItem.icon ?? ""
+            if currentIcon != originalIcon {
+                return true
+            }
+            // Compare content (handle nil values)
+            let currentContent = currentItem.policyContent ?? ""
+            let originalContent = originalItem.policyContent ?? ""
+            if currentContent != originalContent {
+                return true
+            }
+        }
+        
+        return false
     }
     
     func resetForm() {
@@ -130,6 +188,9 @@ class GenerationViewModel: ObservableObject{
         policySubTitle = ""
         policyRule = []
         errorMessage = nil
+        originalPolicyTitle = ""
+        originalPolicySubTitle = ""
+        originalPolicyRule = []
     }
     
     func updateRule(ruleId: String, ruleFor: String, genId: String, ruleType: String, icon: String?, onSuccess: (() -> Void)? = nil) async {
@@ -178,13 +239,19 @@ class GenerationViewModel: ObservableObject{
                 }
                 
                 if response.status == "OK" || response.status == "NO_CONTENT" {
-                    NativeAlertManager.shared.showSuccess(title: "Success", message: response.message ?? "Rule updated successfully")
+                    NativeAlertManager.shared.showSuccess(
+                        title: LanguageManager.shared.localizedString(forKey: "success"),
+                        message: LanguageManager.shared.localizedString(forKey: "rule_updated_successfully")
+                    )
                     resetForm()
                     // Call success callback to dismiss
                     onSuccess?()
                 } else {
-                    errorMessage = response.message ?? "Failed to update rule"
-                    NativeAlertManager.shared.showError(title: "Error", message: errorMessage ?? "Failed to update rule")
+                    errorMessage = response.message ?? LanguageManager.shared.localizedString(forKey: "failed_to_update_rule")
+                    NativeAlertManager.shared.showError(
+                        title: LanguageManager.shared.localizedString(forKey: "error"),
+                        message: errorMessage ?? LanguageManager.shared.localizedString(forKey: "failed_to_update_rule")
+                    )
                 }
             } catch {
                 guard !Task.isCancelled else {
@@ -192,7 +259,10 @@ class GenerationViewModel: ObservableObject{
                     return
                 }
                 errorMessage = error.localizedDescription
-                NativeAlertManager.shared.showError(title: "Error", message: error.localizedDescription)
+                NativeAlertManager.shared.showError(
+                    title: LanguageManager.shared.localizedString(forKey: "error"),
+                    message: error.localizedDescription
+                )
                 print("Update Rule Error: \(error.localizedDescription)")
             }
             
@@ -220,13 +290,19 @@ class GenerationViewModel: ObservableObject{
                 }
                 
                 if response.status == "OK" || response.status == "NO_CONTENT" {
-                    NativeAlertManager.shared.showSuccess(title: "Success", message: response.message ?? "Rule deleted successfully")
+                    NativeAlertManager.shared.showSuccess(
+                        title: LanguageManager.shared.localizedString(forKey: "success"),
+                        message: LanguageManager.shared.localizedString(forKey: "rule_deleted_successfully")
+                    )
                     resetForm()
                     // Call success callback
                     onSuccess?()
                 } else {
-                    errorMessage = response.message ?? "Failed to delete rule"
-                    NativeAlertManager.shared.showError(title: "Error", message: errorMessage ?? "Failed to delete rule")
+                    errorMessage = response.message ?? LanguageManager.shared.localizedString(forKey: "failed_to_delete_rule")
+                    NativeAlertManager.shared.showError(
+                        title: LanguageManager.shared.localizedString(forKey: "error"),
+                        message: errorMessage ?? LanguageManager.shared.localizedString(forKey: "failed_to_delete_rule")
+                    )
                 }
             } catch {
                 guard !Task.isCancelled else {
@@ -234,7 +310,10 @@ class GenerationViewModel: ObservableObject{
                     return
                 }
                 errorMessage = error.localizedDescription
-                NativeAlertManager.shared.showError(title: "Error", message: error.localizedDescription)
+                NativeAlertManager.shared.showError(
+                    title: LanguageManager.shared.localizedString(forKey: "error"),
+                    message: error.localizedDescription
+                )
                 print("Delete Rule Error: \(error.localizedDescription)")
             }
             

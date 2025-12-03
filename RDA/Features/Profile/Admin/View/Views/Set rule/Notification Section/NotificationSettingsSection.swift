@@ -16,7 +16,7 @@ struct NotificationSettingsSection: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 27, height: 27)
-                Text(languageManager.localizedString(forKey: "Rule Settings"))
+                Text(languageManager.localizedString(forKey: "rule_settings"))
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .title2).pointSize))
             }
 //            notificationRow(

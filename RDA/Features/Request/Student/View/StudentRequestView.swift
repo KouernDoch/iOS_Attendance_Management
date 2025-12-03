@@ -62,7 +62,7 @@ struct StudentRequestView : View {
                         }
                         ScrollView(.vertical, showsIndicators: false){
                             VStack{
-                                VStack {
+                                VStack(alignment: .center) {
                                     DateSelect { selectedMonth in
                                         selectedFilterMonth = String(selectedMonth)
                                         print("Filtering by month: \(selectedMonth)")
@@ -73,146 +73,149 @@ struct StudentRequestView : View {
                                         }
                                     }
                                 }
-                                HStack(spacing: 10){
-                                    ForEach(tabNames.indices, id: \.self) { index in
-                                        CustomTab(selectedTab: $tabname, tabName: tabNames[index])
-                                    }
-                                }
-                                .padding(4)
-                                .background(colorScheme == .dark ? Color.black : Color.white)
-                                .cornerRadius(12)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                                )
-                                LazyVGrid(columns: columns, spacing: 16) {
-                                    
-                                    if tabname == "Leave" {
-                                        if leaveViewModel.isLoading && leaveViewModel.leaveRequestListResponse.isEmpty {
-                                            ForEach(0..<4, id: \.self) { _ in
-                                                CustomRequestCardSkeleton()
-                                            }
-                                        } else if leaveViewModel.leaveRequestListResponse.isEmpty {
-                                            EmptyCard()
-                                                .frame(height: geo.size.height)
-                                                .listRowSeparator(.hidden)
-                                                .listRowBackground(Color.clear)
+                                VStack{
+                                    HStack(spacing: 10){
+                                        ForEach(tabNames.indices, id: \.self) { index in
+                                            CustomTab(selectedTab: $tabname, tabName: tabNames[index])
                                         }
-                                        ForEach(leaveViewModel.leaveRequestListResponse, id: \.leaveID){ item in
-                                            NavigationLink(
-                                                destination: LeaveDetailRequestView(role: userRoles, status: item.statusType, leaveId: item.leaveID, leaveViewModel: leaveViewModel)
-                                            ){
-                                                CustomRequestCard(
-                                                    title: "Leave Request",
-                                                    desc: item.reason,date: item.startedDate,
-                                                    time: dateDifferenceInDays(start: item.startedDate, end: item.endedDate),
-                                                    status: .constant(item.statusType),
-                                                    isLoadingContent: leaveViewModel.isLoading
-                                                )
+                                    }
+                                    .padding(4)
+                                    .background(colorScheme == .dark ? Color.black : Color.white)
+                                    .cornerRadius(12)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12)
+                                            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                                    )
+                                    LazyVGrid(columns: columns, spacing: 16) {
+                                        
+                                        if tabname == "Leave" {
+                                            if leaveViewModel.isLoading && leaveViewModel.leaveRequestListResponse.isEmpty {
+                                                ForEach(0..<4, id: \.self) { _ in
+                                                    CustomRequestCardSkeleton()
+                                                }
+                                            } else if leaveViewModel.leaveRequestListResponse.isEmpty {
+                                                EmptyCard()
+                                                    .frame(height: geo.size.height)
+                                                    .listRowSeparator(.hidden)
+                                                    .listRowBackground(Color.clear)
                                             }
-                                            .onAppear {
-                                                if leaveViewModel.shouldLoadMore(currentItem: item) {
-                                                    leaveViewModel.loadMoreLeaveRequests(month: selectedFilterMonth ?? "")
+                                            ForEach(leaveViewModel.leaveRequestListResponse, id: \.leaveID){ item in
+                                                NavigationLink(
+                                                    destination: LeaveDetailRequestView(role: userRoles, status: item.statusType, leaveId: item.leaveID, leaveViewModel: leaveViewModel)
+                                                ){
+                                                    CustomRequestCard(
+                                                        title: "Leave Request",
+                                                        desc: item.reason,date: item.startedDate,
+                                                        time: dateDifferenceInDays(start: item.startedDate, end: item.endedDate),
+                                                        status: .constant(item.statusType),
+                                                        isLoadingContent: leaveViewModel.isLoading
+                                                    )
+                                                }
+                                                .onAppear {
+                                                    if leaveViewModel.shouldLoadMore(currentItem: item) {
+                                                        leaveViewModel.loadMoreLeaveRequests(month: selectedFilterMonth ?? "")
+                                                    }
                                                 }
                                             }
-                                        }
-                                        if leaveViewModel.isLoadingMore {
-                                            ForEach(0..<4, id: \.self) { _ in
-                                                CustomRequestCardSkeleton()
+                                            if leaveViewModel.isLoadingMore {
+                                                ForEach(0..<4, id: \.self) { _ in
+                                                    CustomRequestCardSkeleton()
+                                                }
+                                                
                                             }
-
-                                        }
-                                    }
-                                    
-                                    if(tabname == "Permission"){
-                                        if permissionViewModel.isLoading && permissionViewModel.permissionResponseList.isEmpty {
-                                            ForEach(0..<4, id: \.self) { _ in
-                                                CustomRequestCardSkeleton()
-                                            }
-                                        } else if permissionViewModel.permissionResponseList.isEmpty {
-                                            EmptyCard()
-                                                .frame(height: geo.size.height)
-                                                .listRowSeparator(.hidden)
-                                                .listRowBackground(Color.clear)
                                         }
                                         
-                                        ForEach(permissionViewModel.permissionResponseList, id: \.permissionID){ item in
-                                            NavigationLink(
-                                                destination: PermissionDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, permissionViewModel: permissionViewModel)
-                                            ){
-                                                CustomRequestCard(
-                                                    title: item.categoryType.toReadableTitle(),
-                                                    desc: item.reason,date: item.requestDate,
-                                                    time: item.requestTime?.toAMPM() ?? "2-hour",
-                                                    status: .constant(item.status),
-                                                    isLoadingContent: permissionViewModel.isLoading
-                                                )
-                                            }
-                                            .onAppear {
-                                                if permissionViewModel.shouldLoadMorePermissions(currentItem: item){
-                                                    permissionViewModel.loadMorePermissions(month: selectedFilterMonth ?? "")
+                                        if(tabname == "Permission"){
+                                            if permissionViewModel.isLoading && permissionViewModel.permissionResponseList.isEmpty {
+                                                ForEach(0..<4, id: \.self) { _ in
+                                                    CustomRequestCardSkeleton()
                                                 }
+                                            } else if permissionViewModel.permissionResponseList.isEmpty {
+                                                EmptyCard()
+                                                    .frame(height: geo.size.height)
+                                                    .listRowSeparator(.hidden)
+                                                    .listRowBackground(Color.clear)
                                             }
-
-                                        }
-                                        if permissionViewModel.isLoadingMore {
-                                            ForEach(0..<4, id: \.self) { _ in
-                                                CustomRequestCardSkeleton()
-                                            }
-                                        }
-                                    }
-
-                                    if tabname == "Overtime" {
-                                        if (overtimeViewModel.isLoading || overtimeViewModel.pagination == nil) && overtimeViewModel.overtimeResponseList.isEmpty {
-                                            ForEach(0..<4, id: \.self) { _ in
-                                                CustomRequestCardSkeleton()
-                                            }
-                                        } else if overtimeViewModel.overtimeResponseList.isEmpty {
-                                            EmptyCard()
-                                                .frame(height: geo.size.height)
-                                                .listRowSeparator(.hidden)
-                                                .listRowBackground(Color.clear)
-                                        } else {
-                                            ForEach(overtimeViewModel.overtimeResponseList, id: \.overtimeID) { item in
+                                            
+                                            ForEach(permissionViewModel.permissionResponseList, id: \.permissionID){ item in
                                                 NavigationLink(
-                                                    destination: OvertimeDetailRequestView(
-                                                        role: role,
-                                                        status: item.status,
-                                                        overtimeId: item.overtimeID,
-                                                        overtimeViewModel: overtimeViewModel
-                                                    )
-                                                ) {
+                                                    destination: PermissionDetailRequestView(role: userRoles, status: item.status, permissionId: item.permissionID, permissionViewModel: permissionViewModel)
+                                                ){
                                                     CustomRequestCard(
-                                                        title: "Overtime",
-                                                        desc: item.objective,
-                                                        date: item.requestTime,
-                                                        time: item.duration.formattedDuration(),
+                                                        title: item.categoryType.toReadableTitle(),
+                                                        desc: item.reason,date: item.requestDate,
+                                                        time: item.requestTime?.toAMPM() ?? "2-hour",
                                                         status: .constant(item.status),
-                                                        isLoadingContent: overtimeViewModel.isLoading
+                                                        isLoadingContent: permissionViewModel.isLoading
                                                     )
                                                 }
-                                                .task {
-                                                    // Trigger pagination when scrolling near the end
-                                                    await overtimeViewModel.loadMoreOvertimeIfNeeded(currentItem: item)
+                                                .onAppear {
+                                                    if permissionViewModel.shouldLoadMorePermissions(currentItem: item){
+                                                        permissionViewModel.loadMorePermissions(month: selectedFilterMonth ?? "")
+                                                    }
+                                                }
+                                                
+                                            }
+                                            if permissionViewModel.isLoadingMore {
+                                                ForEach(0..<4, id: \.self) { _ in
+                                                    CustomRequestCardSkeleton()
                                                 }
                                             }
-                                            // Loading indicator at bottom when loading more pages
-                                            if overtimeViewModel.isLoadingMore {
-                                                HStack {
-                                                    Spacer()
-                                                    ProgressView()
-                                                        .padding()
-                                                    Spacer()
+                                        }
+                                        
+                                        if tabname == "Overtime" {
+                                            if (overtimeViewModel.isLoading || overtimeViewModel.pagination == nil) && overtimeViewModel.overtimeResponseList.isEmpty {
+                                                ForEach(0..<4, id: \.self) { _ in
+                                                    CustomRequestCardSkeleton()
+                                                }
+                                            } else if overtimeViewModel.overtimeResponseList.isEmpty {
+                                                EmptyCard()
+                                                    .frame(height: geo.size.height)
+                                                    .listRowSeparator(.hidden)
+                                                    .listRowBackground(Color.clear)
+                                            } else {
+                                                ForEach(overtimeViewModel.overtimeResponseList, id: \.overtimeID) { item in
+                                                    NavigationLink(
+                                                        destination: OvertimeDetailRequestView(
+                                                            role: role,
+                                                            status: item.status,
+                                                            overtimeId: item.overtimeID,
+                                                            overtimeViewModel: overtimeViewModel
+                                                        )
+                                                    ) {
+                                                        CustomRequestCard(
+                                                            title: "Overtime",
+                                                            desc: item.objective,
+                                                            date: item.requestTime,
+                                                            time: item.duration.formattedDuration(),
+                                                            status: .constant(item.status),
+                                                            isLoadingContent: overtimeViewModel.isLoading
+                                                        )
+                                                    }
+                                                    .task {
+                                                        // Trigger pagination when scrolling near the end
+                                                        await overtimeViewModel.loadMoreOvertimeIfNeeded(currentItem: item)
+                                                    }
+                                                }
+                                                // Loading indicator at bottom when loading more pages
+                                                if overtimeViewModel.isLoadingMore {
+                                                    HStack {
+                                                        Spacer()
+                                                        ProgressView()
+                                                            .padding()
+                                                        Spacer()
+                                                    }
                                                 }
                                             }
                                         }
                                     }
+                                    .padding(.bottom)
                                 }
-                                .padding(.vertical)
+                                .padding([.horizontal, .top])
                                 .id(tabname)
                                 .id(refreshID)
                             }
-                            .padding(.horizontal)
+//                            .padding(.horizontal)
                         }
                         .refreshable {
                             leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth ?? "")

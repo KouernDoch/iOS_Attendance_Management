@@ -27,30 +27,30 @@ struct WarningAlertSettingsSection: View {
     var body: some View {
         DropDownMenu(
             isExpanded: Binding(get: { expandedSection == "warn" }, set: { expandedSection = $0 ? "warn" : nil }),
-            hint: "Warning & Alert Settings",
+            hint: languageManager.localizedString(forKey: "warning_alert_settings"),
             icon: "setRuleWarning",
-            policyInfo: "You can set warning & alert settings",
+            policyInfo: languageManager.localizedString(forKey: "you_can_set_warning_alert_settings"),
             size: 27,
             content: {
                 VStack(alignment: .leading, spacing: 12){
-                    Text(languageManager.localizedString(forKey: "Student Warning Thresholds"))
+                    Text(languageManager.localizedString(forKey: "student_warning_thresholds"))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                    Text(languageManager.localizedString(forKey: "Automatically escalate warnings based on frequency"))
+                    Text(languageManager.localizedString(forKey: "auto_escalate_warnings_based_on_frequency"))
                         .foregroundStyle(.secondary)
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle:.footnote).pointSize))
                     VStack {
-                        WarningRow(title: languageManager.localizedString(forKey: "Late"), leftValue: $lateWarning, rightValue: $lateAlert)
-                        WarningRow(title: languageManager.localizedString(forKey: "Take a leave"), leftValue: $leaveWarning, rightValue: $leaveAlert)
-                        WarningRow(title: languageManager.localizedString(forKey: "Absent without info"), leftValue: $absentWarning, rightValue: $absentAlert)
-                        WarningRow(title: languageManager.localizedString(forKey: "Go outside"), leftValue: $outsideWarning, rightValue: $outsideAlert)
-                        WarningRow(title: languageManager.localizedString(forKey: "Leave early"), leftValue: $earlyWarning, rightValue: $earlyAlert)
+                        WarningRow(title: languageManager.localizedString(forKey: "late"), leftValue: $lateWarning, rightValue: $lateAlert)
+                        WarningRow(title: languageManager.localizedString(forKey: "take_a_leave"), leftValue: $leaveWarning, rightValue: $leaveAlert)
+                        WarningRow(title: languageManager.localizedString(forKey: "absent_without_info"), leftValue: $absentWarning, rightValue: $absentAlert)
+                        WarningRow(title: languageManager.localizedString(forKey: "go_outside"), leftValue: $outsideWarning, rightValue: $outsideAlert)
+                        WarningRow(title: languageManager.localizedString(forKey: "leave_early"), leftValue: $earlyWarning, rightValue: $earlyAlert)
                         HStack{
                             Spacer()
-                            PrimaryButton(title: "Save",isInfinity: false, action: {
+                            PrimaryButton(title: "save",isInfinity: false, action: {
                                 saveWarningAlertSetting()
                             })
                             .alert(alertTitle, isPresented: $showAlert) {
-                                Button("OK") {
+                                Button(languageManager.localizedString(forKey: "ok")) {
                                
                                 }
                             } message: {
@@ -152,7 +152,7 @@ struct RoundedLabel: View {
         Text(text)
             .padding(.vertical,5)
             .padding(.horizontal, 10)
-            .frame(width: 75, height: 55)
+            .frame(width: 93, height: 55)
             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
             .overlay {
                 RoundedRectangle(cornerRadius: 16)
@@ -175,7 +175,7 @@ struct NumberField: View {
             .focused($focused)
             .padding(.vertical,5)
             .padding(.horizontal, 10)
-            .frame(width: 75, height: 55)
+            .frame(width: 93, height: 55)
             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
             .overlay {
                 RoundedRectangle(cornerRadius: 16)

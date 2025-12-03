@@ -159,7 +159,7 @@ struct ContentView: View {
                     print("User cancelled biometric authentication")
                     biometricAttemptCount = 0
                     isUnlockBio = false
-                    showPin = true
+//                    showPin = true
                 }
             }
         }

@@ -21,6 +21,8 @@ struct SetRule: View {
                 }
                 .scrollIndicators(.hidden)
             }
+            .navigationTitle(languageManager.localizedString(forKey: "rule_settings"))
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 }
