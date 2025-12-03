@@ -410,3 +410,6 @@
 
 "add_new_rule" = "Add New Rule";
 "create_new_rule" = "Create New Rule";
+"set_overtime_rule" = "Set Overtime Rule";
+"add_your_overtime_rule" = "Add your overtime rule";
+"set_attendance_rule" = "Set Attendance Rule";

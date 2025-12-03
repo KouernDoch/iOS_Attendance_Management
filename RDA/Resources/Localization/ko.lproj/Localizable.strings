@@ -388,3 +388,8 @@
 
 "add_new_rule" = "새 규칙 추가";
 "create_new_rule" = "새 규칙 만들기";
+
+"set_overtime_rule" = "초과근무 규칙 설정";
+"add_your_overtime_rule" = "초과근무 규칙을 추가하세요";
+"add_your_overtime_rule" = "초과근무 규칙을 추가하세요";
+"set_attendance_rule" = "출석 규칙 설정";

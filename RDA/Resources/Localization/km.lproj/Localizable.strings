@@ -398,3 +398,6 @@
 
 "add_new_rule" = "បន្ថែមច្បាប់ថ្មី";
 "create_new_rule" = "បង្កើតច្បាប់ថ្មី";
+"set_overtime_rule" = "កំណត់ច្បាប់ថែមម៉ោង";
+"add_your_overtime_rule" = "បន្ថែមច្បាប់ថែមម៉ោងរបស់អ្នក";
+"set_attendance_rule" = "កំណត់ច្បាប់វត្តមាន";
