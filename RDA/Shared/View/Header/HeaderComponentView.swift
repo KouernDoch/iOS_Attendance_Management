@@ -73,15 +73,18 @@ struct HeaderComponentView: View {
             }
             .navigationDestination(isPresented: $showProfile, destination: {
                 Group{
-                    if userRoles == . admin {
-                        ProfileAdminView()
-                            .environmentObject(profileViewModel)
-                    }else if userRoles == .staff{
-                        ProfileStaffView()
-                            .environmentObject(profileViewModel)
-                    }else{
-                        ProfileStudentView()
-                            .environmentObject(profileViewModel)
+                    ZStack{
+                        Color.background.ignoresSafeArea(.all)
+                        if userRoles == . admin {
+                            ProfileAdminView()
+                                .environmentObject(profileViewModel)
+                        }else if userRoles == .staff{
+                            ProfileStaffView()
+                                .environmentObject(profileViewModel)
+                        }else{
+                            ProfileStudentView()
+                                .environmentObject(profileViewModel)
+                        }
                     }
                 }
             })
