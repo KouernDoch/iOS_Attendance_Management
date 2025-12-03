@@ -403,3 +403,7 @@
 "set_attendance_rule" = "កំណត់ច្បាប់វត្តមាន";
 "delete_rule" = "លុបច្បាប់";
 "delete_rule_confirmation" = "តើអ្នកប្រាកដថាចង់លុបច្បាប់ទាំងមូលនេះឬ? សកម្មភាពនេះមិនអាចដកហូតវិញបានទេ។";
+
+"reject_request" = "បដិសេធ​សំណើ";
+"please_provide_reason_for_rejection" = "សូមផ្តល់មូលហេតុសម្រាប់ការបដិសេធ";
+"enter_reason" = "បញ្ចូលមូលហេតុ";

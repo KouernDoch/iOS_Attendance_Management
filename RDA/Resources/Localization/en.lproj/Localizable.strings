@@ -416,7 +416,7 @@
 "delete_rule" = "Delete Rule";
 "delete_rule_confirmation" = "Are you sure you want to delete this entire rule? This action cannot be undone.";
 
-"reject_leave_request" = "Reject Leave Request";
+"reject_request" = "Reject Request";
 "please_provide_reason_for_rejection" = "Please provide a reason for rejection";
 "enter_reason" = "Enter Reason";
 
