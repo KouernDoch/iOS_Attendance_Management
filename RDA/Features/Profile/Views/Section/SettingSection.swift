@@ -570,7 +570,7 @@ struct specialDayView: View {
                         .stroke(
                             isTextEditorFocused 
                                 ? Color.prime.opacity(0.8) 
-                                : (colorScheme == .dark ? Color.gray.opacity(0.5) : Color.gray.opacity(0.2)),
+                                : (colorScheme == .dark ? Color.gray.opacity(0.2) : Color.gray.opacity(0.2)),
                             lineWidth: isTextEditorFocused ? 2 : 1.5
                         )
                 }

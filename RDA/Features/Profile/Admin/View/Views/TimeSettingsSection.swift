@@ -145,7 +145,7 @@ struct TimeSettingsSection: View {
         .padding()
         .overlay {
             RoundedRectangle(cornerRadius: 16)
-                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
+                .stroke(colorScheme == .dark ? Color.gray.opacity(0.2) : Color.clear, lineWidth: 2)
         }
         .background(colorScheme == .dark ? Color.clear : Color.white)
         .cornerRadius(16)

@@ -153,7 +153,7 @@ struct SetRulesView: View {
                 .padding()
                 .overlay {
                     RoundedRectangle(cornerRadius: 16)
-                        .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
+                        .stroke(colorScheme == .dark ? Color.gray.opacity(0.2) : Color.clear, lineWidth: 2)
                 }
                 .background(colorScheme == .dark ? Color.clear : Color.white)
                 .cornerRadius(16)
@@ -266,7 +266,7 @@ struct SetRulesView: View {
                 .padding()
                 .overlay {
                     RoundedRectangle(cornerRadius: 16)
-                        .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
+                        .stroke(colorScheme == .dark ? Color.gray.opacity(0.2) : Color.clear, lineWidth: 2)
                 }
                 .background(colorScheme == .dark ? Color.clear : Color.white)
                 .cornerRadius(16)
@@ -551,7 +551,7 @@ struct RuleEditorScreen: View {
     
     private var sectionBorder: some View {
         RoundedRectangle(cornerRadius: 16)
-            .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
+            .stroke(colorScheme == .dark ? Color.gray.opacity(0.2) : Color.clear, lineWidth: 2)
     }
 }
 
@@ -734,7 +734,7 @@ struct AddPolicyItemSheet: View {
     
     private var sectionBorder: some View {
         RoundedRectangle(cornerRadius: 16)
-            .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
+            .stroke(colorScheme == .dark ? Color.gray.opacity(0.2) : Color.clear, lineWidth: 2)
     }
 }
 
@@ -861,7 +861,7 @@ struct RuleCardView: View {
         .background(colorScheme == .dark ? Color.clear : Color.white)
         .overlay {
             RoundedRectangle(cornerRadius: 16)
-                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
+                .stroke(colorScheme == .dark ? Color.gray.opacity(0.2) : Color.clear, lineWidth: 2)
         }
         .cornerRadius(16)
         .onTapGesture {
@@ -942,7 +942,7 @@ struct AddNewRuleSheet: View {
                     .padding()
                     .overlay {
                         RoundedRectangle(cornerRadius: 16)
-                            .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
+                            .stroke(colorScheme == .dark ? Color.gray.opacity(0.2) : Color.clear, lineWidth: 2)
                     }
                     .background(colorScheme == .dark ? Color.clear : Color.white)
                     .cornerRadius(16)

@@ -9,7 +9,7 @@ struct PolicySection: View {
     var body: some View {
         Section {
             if policyViewModel.isLoading && policyViewModel.ruleItems.isEmpty {
-                ForEach(0...4, id: \.self) { index in
+                ForEach(0...2, id: \.self) { index in
                     SkeletonPolicyView()
                 }
             } else if !policyViewModel.ruleItems.isEmpty {
@@ -48,7 +48,7 @@ struct PolicySection: View {
                         .padding()
                         .overlay {
                             RoundedRectangle(cornerRadius: 16)
-                                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
+                                .stroke(colorScheme == .dark ? Color.gray.opacity(0.2) : Color.clear, lineWidth: 2)
                         }
                         .background(colorScheme == .dark ? Color.clear : Color.white)
                         .cornerRadius(16)
@@ -96,7 +96,7 @@ struct SkeletonPolicyView: View {
         .frame(height: 82)
         .overlay {
             RoundedRectangle(cornerRadius: 16)
-                .stroke(colorScheme == .dark ? Color.gray.opacity(0.5) : Color.clear, lineWidth: 2)
+                .stroke(colorScheme == .dark ? Color.gray.opacity(0.2) : Color.clear, lineWidth: 2)
         }
         .background(colorScheme == .dark ? Color.clear : Color.white)
         .cornerRadius(16)
