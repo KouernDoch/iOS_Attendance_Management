@@ -65,6 +65,19 @@ struct NotificationPermissionDetail: View {
                                 }
                                 
                                 TextEditField(label: reasonType, briefReasonPlaceholder: viewModel.permissionDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true)
+                                
+                                // Admin reject reason (only when rejected and response exists)
+                                if viewModel.permissionDetail?.status == .rejected,
+                                   let adminReason = viewModel.permissionDetail?.adminResponseDTO?.responseDialog,
+                                   !adminReason.isEmpty {
+                                    TextEditField(
+                                        label: "Admin Response",
+                                        briefReasonPlaceholder: adminReason,
+                                        briefReason: .constant(""),
+                                        isViewOnly: true,
+                                        height: 140
+                                    )
+                                }
                             }
                             .padding()
                             .padding(.top, 20)

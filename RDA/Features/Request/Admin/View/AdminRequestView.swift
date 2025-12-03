@@ -287,7 +287,7 @@ struct AdminRequestView : View {
                                 }
                                 if(tabname == "overtime"){
                                     OvertimeButtonSheet(overtimeViewModel: adminOTViewModel, geometry: geo )
-                                        .presentationDetents([.height(600)])
+                                        .presentationDetents([.medium])
                                         .presentationDragIndicator(.visible)
                                 }
                             }

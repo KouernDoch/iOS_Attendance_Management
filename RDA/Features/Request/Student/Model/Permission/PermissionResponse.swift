@@ -48,7 +48,7 @@ struct AppUser: Codable {
 }
 
 struct AdminResponseDTO: Codable {
-    let responseDialog: String
+    let responseDialog: String?
 }
 
 struct UserInfor: Codable {

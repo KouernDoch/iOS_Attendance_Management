@@ -150,6 +150,9 @@ struct StaffPermissionDetailRequestView : View {
                             } else{
                                 TextEditField(label: reasonType, briefReasonPlaceholder: permissionViewModel.permissionDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true)
                             }
+                            if permissionViewModel.permissionDetail?.status == .rejected {
+                                TextEditField(label: "Reject Reason", briefReasonPlaceholder: permissionViewModel.permissionDetail?.adminResponseDTO?.responseDialog ?? "You can't ask Permission", briefReason: .constant(""), isViewOnly: true, height: 80)
+                            }
                             
                             if isEdit{
                                 HStack{

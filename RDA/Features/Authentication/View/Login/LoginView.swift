@@ -64,15 +64,6 @@ struct LoginView: View {
                     .cornerRadius(12)
                     .disabled(isDisable)
                     .opacity(isDisable ? 0.5 : 1)
-                    NavigationLink(destination: {
-                        LoginWithTestModel()
-                    }, label: {
-                        Text("Use test mode")
-                            .padding(12)
-                            .background(Color.warning)
-                            .cornerRadius(12)
-                    })
-                    .buttonStyle(CustomButtonStyle())
                 }
                 .padding(.horizontal)
             }

@@ -18,10 +18,11 @@ struct StaffLeaveDetailPayload: Codable {
     let statusType: Status
     let appUser: AppUser?
     let createdAt, updatedAt: String?
+    let adminResponseDTO: AdminResponseDTO?
 
     enum CodingKeys: String, CodingKey {
         case leaveID = "leaveId"
-        case leaveType, startedDate, endedDate, shiftType, reason, statusType, appUser, createdAt, updatedAt
+        case leaveType, startedDate, endedDate, shiftType, reason, statusType, appUser, createdAt, updatedAt, adminResponseDTO
     }
 }
 
