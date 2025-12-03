@@ -413,3 +413,5 @@
 "set_overtime_rule" = "Set Overtime Rule";
 "add_your_overtime_rule" = "Add your overtime rule";
 "set_attendance_rule" = "Set Attendance Rule";
+"delete_rule" = "Delete Rule";
+"delete_rule_confirmation" = "Are you sure you want to delete this entire rule? This action cannot be undone.";

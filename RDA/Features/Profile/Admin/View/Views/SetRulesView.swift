@@ -148,7 +148,7 @@ struct SetRulesView: View {
                     }
                     
                     NavigationLink(destination: RuleEditorScreen(
-                        title:"Set Overtime Rule",
+                        title: "set_overtime_rule",
                         fieldTitle: "Overtime rule",
                         icon: "overtime",
                         placeholder: "Add your overtime rule",
@@ -407,10 +407,10 @@ struct RuleEditorScreen: View {
                 Button(action: {
                     if let ruleId = existingRule?.ruleID {
                         NativeAlertManager.shared.showDestructive(
-                            title: languageManager.localizedString(forKey: "Delete Rule"),
-                            message: languageManager.localizedString(forKey: "Are you sure you want to delete this entire rule? This action cannot be undone."),
+                            title: languageManager.localizedString(forKey: "delete_rule"),
+                            message: languageManager.localizedString(forKey: "delete_rule_confirmation"),
                             destructiveTitle: languageManager.localizedString(forKey: "Delete"),
-                            cancelTitle: languageManager.localizedString(forKey: "Cancel"),
+                            cancelTitle: languageManager.localizedString(forKey: "cancel"),
                             destructiveAction: {
                                 Task {
                                     await vm.deleteRule(ruleId: ruleId, onSuccess: {
@@ -422,7 +422,7 @@ struct RuleEditorScreen: View {
                         )
                     }
                 }) {
-                    Text(languageManager.localizedString(forKey: "Delete"))
+                    Text(languageManager.localizedString(forKey: "delete"))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
@@ -431,7 +431,6 @@ struct RuleEditorScreen: View {
                         .cornerRadius(12)
                 }
                 
-                // Update Button
                 PrimaryButton(title: "Update rule", action: {
                     Task {
                         if let ruleId = existingRule?.ruleID {
@@ -453,7 +452,7 @@ struct RuleEditorScreen: View {
                 .opacity(isSaveDisabled ? 0.5 : 1.0)
             }
         } else {
-            PrimaryButton(title: "Save rule", action: {
+            PrimaryButton(title: "save_rule", action: {
                 Task {
                     await vm.createRule(
                         ruleFor: ruleFor ?? "",
@@ -569,7 +568,7 @@ struct AddPolicyItemSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button(languageManager.localizedString(forKey: "Cancel")) {
+                    Button(languageManager.localizedString(forKey: "cancel")) {
                         dismiss()
                     }
                 }
