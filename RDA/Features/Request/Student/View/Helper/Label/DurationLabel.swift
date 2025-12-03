@@ -12,7 +12,7 @@ struct DurationLabel : View {
     @Environment(\.dismiss) private var dismiss
     let duration: String
     var isViewOnly: Bool = false
-    var labelName : String = "Duration"
+    var labelName : String = "duration"
     var iconUrl : String = "clock.arrow.circlepath"
     var body: some View {
         VStack(alignment: .leading, spacing: 10){

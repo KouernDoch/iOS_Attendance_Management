@@ -441,3 +441,7 @@
 "failed_to_update_rule" = "규칙 업데이트에 실패했습니다";
 "rule_deleted_successfully" = "규칙이 성공적으로 삭제되었습니다";
 "failed_to_delete_rule" = "규칙 삭제에 실패했습니다";
+"schedule_detail" = "일정 세부 정보";
+"students_with_overtime" = "초과근무 학생";
+"instructors" = "강사";
+"schedule_information" = "일정 정보";

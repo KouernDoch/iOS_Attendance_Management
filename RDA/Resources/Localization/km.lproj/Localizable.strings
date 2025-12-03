@@ -449,3 +449,8 @@
 "failed_to_update_rule" = "មិនអាចធ្វើបច្ចុប្បន្នភាពច្បាប់បាន";
 "rule_deleted_successfully" = "បានលុបច្បាប់ដោយជោគជ័យ";
 "failed_to_delete_rule" = "មិនអាចលុបច្បាប់បាន";
+"schedule_detail" = "ព័ត៌មានលម្អិតកាលវិភាគ";
+"students_with_overtime" = "សិស្សដែលមានម៉ោងលើស";
+"instructors" = "គ្រូបង្រៀន";
+
+"schedule_information" = "ព័ត៌មានកាលវិភាគ";

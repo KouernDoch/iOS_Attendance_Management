@@ -460,3 +460,9 @@
 "failed_to_update_rule" = "Failed to update rule";
 "rule_deleted_successfully" = "Rule deleted successfully";
 "failed_to_delete_rule" = "Failed to delete rule";
+
+"schedule_detail" = "Schedule Detail";
+"students_with_overtime" = "Students with Overtime";
+"instructors" = "Instructors";
+
+"schedule_information" = "Schedule Information";
