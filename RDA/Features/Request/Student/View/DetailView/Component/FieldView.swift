@@ -20,7 +20,7 @@ struct FieldView: View {
             ZStack(alignment: .topTrailing) {
                 HStack() {
                     Text(text)
-                        .foregroundColor(.gra)
+                        .foregroundColor(colorScheme == .light ? Color.gray : Color.white)
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                         Spacer()
                 }
