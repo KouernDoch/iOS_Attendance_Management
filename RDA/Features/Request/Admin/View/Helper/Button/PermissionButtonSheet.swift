@@ -185,7 +185,7 @@ struct PermissionButtonSheet : View {
             
             // Shift Type Selector
             VStack(alignment: .leading) {
-                Text(languageManager.localizedString(forKey: "StatusType"))
+                Text(languageManager.localizedString(forKey: "status_type"))
                     .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
                     .fontWeight(.medium)
                     .padding(.bottom, 4)
@@ -235,7 +235,7 @@ struct PermissionButtonSheet : View {
             }
             
             VStack(alignment: .leading) {
-                Text(languageManager.localizedString(forKey: "CategoryType"))
+                Text(languageManager.localizedString(forKey: "category_type"))
                     .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
                     .fontWeight(.medium)
                     .padding(.bottom, 4)

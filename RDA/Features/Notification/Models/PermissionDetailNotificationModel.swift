@@ -12,10 +12,11 @@ struct PermissionDetailNotification: Codable {
     let shift: ShiftType
     let reason: String
     var status: Status
+    let adminResponseDTO: AdminResponseDTO?
     let createdAt, updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case permissionID = "permissionId"
-        case appUser, categoryType, requestDate, requestTime, shift, reason, status, createdAt, updatedAt
+        case appUser, categoryType, requestDate, requestTime, shift, reason, status, createdAt, updatedAt, adminResponseDTO
     }
 }

@@ -107,14 +107,14 @@ struct LeaveRequestButtonSheet: View {
                         .frame(maxWidth: .infinity)
                         .background(Color.white)
                 }
-                .frame(maxWidth: .infinity)
                 .padding(14)
+                .frame(maxWidth: .infinity)
+                .background(Color.white)
                 .cornerRadius(10)
                 .overlay(
                     RoundedRectangle(cornerRadius: geometry.size.width*0.03)
                         .stroke(adminLeaveViewModel.selectedRole == .staff ? Color.blue : Color.gray.opacity(0.4), lineWidth: adminLeaveViewModel.selectedRole == .staff ? 1 : 0.5)
-                )
-            }
+                )            }
             
             HStack {
                 Text(languageManager.localizedString(forKey: "date_range"))
@@ -240,7 +240,7 @@ struct LeaveRequestButtonSheet: View {
             
             // Shift Type Selector
             VStack(alignment: .leading) {
-                Text(languageManager.localizedString(forKey: "ShiftType"))
+                Text(languageManager.localizedString(forKey: "shift_type"))
                     .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
                     .fontWeight(.medium)
                     .padding(.bottom, 4)

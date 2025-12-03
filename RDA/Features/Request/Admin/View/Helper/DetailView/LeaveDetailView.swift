@@ -19,7 +19,7 @@ struct LeaveDetailView : View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.dismiss) private var dismiss
     
-    var requestDetailType = "Leave Request"
+    var requestDetailType = "leave_request1"
     var reasonType: String = "Brief Reason"
     var role: UserRoles
     var status : Status = .rejected
@@ -76,7 +76,7 @@ struct LeaveDetailView : View {
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             HStack{
-                                Text(requestDetailType)
+                                Text(languageManager.localizedString(forKey: requestDetailType))
                                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                     .foregroundStyle(.prime)
                                 Spacer()
@@ -84,15 +84,15 @@ struct LeaveDetailView : View {
                             Divider()
                             
                             HStack{
-                                DateView(label: "Start Date", selectedDate: adminLeaveViewModel.adminLeaveDetailResponse?.startedDate ?? "", iconUrl: "calendar")
-                                DateView(label: "End Date", selectedDate: adminLeaveViewModel.adminLeaveDetailResponse?.endedDate ?? "", iconUrl: "calendar")
+                                DateView(label: "start_date", selectedDate: adminLeaveViewModel.adminLeaveDetailResponse?.startedDate ?? "", iconUrl: "calendar")
+                                DateView(label: "end_date", selectedDate: adminLeaveViewModel.adminLeaveDetailResponse?.endedDate ?? "", iconUrl: "calendar")
                                 
                             }
                             HStack{
                                 DurationLabel(duration: durationText, isViewOnly: true)
                                 FieldView(labelName: "Shift", text:adminLeaveViewModel.adminLeaveDetailResponse?.shiftType ?? "")
                             }
-                            TextEditField(label: "Reason", briefReasonPlaceholder: adminLeaveViewModel.adminLeaveDetailResponse?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 170)
+                            TextEditField(label: languageManager.localizedString(forKey: "reason"), briefReasonPlaceholder: adminLeaveViewModel.adminLeaveDetailResponse?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 170)
                         }
                         .padding()
                         .padding(.top, 20)
@@ -140,7 +140,7 @@ struct LeaveDetailView : View {
                                         
                                         
                                         let cancelAction = UIAlertAction(
-                                            title: languageManager.localizedString(forKey: "Cancel"),
+                                            title: languageManager.localizedString(forKey: "cancel"),
                                             style: .cancel
                                         )
                                         
@@ -179,7 +179,7 @@ struct LeaveDetailView : View {
                         }
                     }
                     ToolbarItem(placement: .principal){
-                        Text("Leave Detail")
+                        Text(languageManager.localizedString(forKey: "leave_detail"))
                             .bold()
                     }
                 }

@@ -72,6 +72,19 @@ struct NotificationLeaveDetail: View {
                                     isViewOnly: true,
                                     height: 180
                                 )
+                                
+                                // Admin reject reason (only when rejected and response exists)
+                                if Status(rawValue: leaveDetail.statusType) == .rejected,
+                                   let adminReason = leaveDetail.adminResponseDTO?.responseDialog,
+                                   !adminReason.isEmpty {
+                                    TextEditField(
+                                        label: "Admin Response",
+                                        briefReasonPlaceholder: adminReason,
+                                        briefReason: .constant(""),
+                                        isViewOnly: true,
+                                        height: 140
+                                    )
+                                }
                             }
                             .padding()
                             .padding(.top,20)

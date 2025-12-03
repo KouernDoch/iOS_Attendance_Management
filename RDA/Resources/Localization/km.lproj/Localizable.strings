@@ -454,7 +454,19 @@
 "instructors" = "គ្រូបង្រៀន";
 
 "schedule_information" = "ព័ត៌មានកាលវិភាគ";
+"permission_detail" = "ព័ត៌មានលម្អិតអនុញ្ញាត";
+"permission_request" = "សំណើរសុំអនុញ្ញាត";
+"time" = "ពេលវេលា";
+"leave_detail" = "ព័ត៌មានលម្អិតចាកចេញ";
+"leave_request1" = "សំណើរសុំច្បាប់ច្បាស់";
+"start_date" = "ថ្ងៃចាប់ផ្តើម";
+"end_date" = "ថ្ងៃបញ្ចប់";
+"start_at" = "ចាប់ផ្តើមនៅ";
+"overtime_detail" = "ព័ត៌មានលម្អិតថែមម៉ោង";
+"status_type" = "ប្រភេទស្ថានភាព";
+"category_type" = "ប្រភេទជំពូក";
+"shift_type" = "ប្រភេទវេន";
 
-"reject_request" = "បដិសេធ​សំណើ";
+"reject_request" = "បដិសេធសំណើ";
 "please_provide_reason_for_rejection" = "សូមផ្តល់មូលហេតុសម្រាប់ការបដិសេធ";
 "enter_reason" = "បញ្ចូលមូលហេតុ";

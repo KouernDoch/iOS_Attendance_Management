@@ -134,6 +134,11 @@ final class UserService: UserServiceProtocol {
         return response
     }
     
+    func getSpacial() async throws -> SpacialResponse{
+        let response = try await NetworkManager.shared.fetchData(from: "\(APIEndpoints.baseURL)/setting/getIsSpecialAnnouncement", method: .GET, type: SpacialResponse.self, requiresAuth: true)
+        return response
+    }
+    
     func refreshFCMToken(){
         Messaging.messaging().deleteToken() { error in
             if let error = error{
