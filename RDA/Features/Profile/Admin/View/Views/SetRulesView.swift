@@ -148,10 +148,10 @@ struct SetRulesView: View {
                     }
                     
                     NavigationLink(destination: RuleEditorScreen(
-                        title: languageManager.localizedString(forKey: "set_overtime_rule"),
+                        title:"Set Overtime Rule",
                         fieldTitle: "Overtime rule",
                         icon: "overtime",
-                        placeholder:​​​​ languageManager.localizedString(forKey: "add_your_overtime_rule"),
+                        placeholder: "Add your overtime rule",
                         genId: genId,
                         ruleFor: ruleFor
                     )) {
@@ -162,7 +162,7 @@ struct SetRulesView: View {
                         .background(colorScheme == .light ? Color.gray : Color.white.opacity(0.3))
 
                     NavigationLink(destination: RuleEditorScreen(
-                        title: languageManager.localizedString(forKey: "set_attendance_rule"),
+                        title: "Set Attendance Rule",
                         fieldTitle: "Attendance rule",
                         icon: "attendance_warning",
                         placeholder: "Add your attendance rule",
