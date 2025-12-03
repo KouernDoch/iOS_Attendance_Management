@@ -11,12 +11,13 @@ struct NotificationOvertimeDetailPayload: Codable {
     let status: Status
     let isWeekDay: Bool
     let currentUser: NotificationOvertimeDetailCurrentUser?
+    let adminResponseDTO: AdminResponseDTO?
     let instructorStandbys: [NotificationInstructorStandby]
     let className, createdAt, updatedAt: String
 
     enum CodingKeys: String, CodingKey {
         case overtimeID = "overtimeId"
-        case requestTime, startedTime, endedTime, objective, duration, status, isWeekDay, currentUser, instructorStandbys, className, createdAt, updatedAt
+        case requestTime, startedTime, endedTime, objective, duration, status, isWeekDay, currentUser, adminResponseDTO, instructorStandbys, className, createdAt, updatedAt
     }
 }
 
@@ -74,13 +75,14 @@ struct NotificationStaffOvertimeDetailPayload: Codable {
     let isApproved: Bool
     let duration: String?
     let objective: String?
+    let adminResponseDTO: AdminResponseDTO?
     let totalStudentOvertimes: Int
     let studentsWithOvertime: [NotificationStudentOvertime]
     let createdAt, updatedAt: String
 
     enum CodingKeys: String, CodingKey {
         case standbyInstructorID = "standbyInstructorId"
-        case dutyDate, instructor, startTime, endTime, status, isApproved, duration, objective, totalStudentOvertimes, studentsWithOvertime, createdAt, updatedAt
+        case dutyDate, instructor, startTime, endTime, status, isApproved, duration, objective, adminResponseDTO, totalStudentOvertimes, studentsWithOvertime, createdAt, updatedAt
         case isWeekday = "isWeekday"
     }
 }

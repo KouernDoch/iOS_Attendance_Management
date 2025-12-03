@@ -18,11 +18,12 @@ struct LeaveDetailNotification: Codable {
     let shiftType: String
     let reason: String
     let statusType: String
+    let adminResponseDTO: AdminResponseDTO?
     let appUser: AppUser?
     let createdAt, updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case leaveID = "leaveId"
-        case startedDate, endedDate, shiftType, reason, statusType, appUser, createdAt, updatedAt
+        case startedDate, endedDate, shiftType, reason, statusType, appUser, createdAt, updatedAt, adminResponseDTO
     }
 }
