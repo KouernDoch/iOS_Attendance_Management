@@ -35,14 +35,18 @@ class NotificationOvertimeDetailViewModel: ObservableObject {
         }
     }
     
-    func getStudentOvertimeNotificationDetail(notificationID: String) async {
+    func getStudentOvertimeNotificationDetail(notificationID: String, standbyInstructorId: String? = nil, studentUserId: String? = nil) async {
         await MainActor.run {
             isLoading = true
             errorMessage = nil
         }
         
         do {
-            let payload = try await repository.getStudentOvertimeNotificationDetail(notificationID: notificationID)
+            let payload = try await repository.getStudentOvertimeNotificationDetail(
+                notificationID: notificationID,
+                standbyInstructorId: standbyInstructorId,
+                studentUserId: studentUserId
+            )
             await MainActor.run {
                 self.studentOvertimeDetail = payload
                 self.isLoading = false

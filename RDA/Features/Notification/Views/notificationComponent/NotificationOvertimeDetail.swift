@@ -104,7 +104,13 @@ struct NotificationOvertimeDetail: View {
                 } else if role == .staff {
                     await viewModel.getStaffOvertimeNotificationDetail(notificationID: notificationRelateId)
                 } else if role == .student {
-                    await viewModel.getStudentOvertimeNotificationDetail(notificationID: notificationRelateId)
+                    // For students, try both the notificationID and as a potential standby instructor ID
+                    // This allows fetching rejection reasons from the standby instructor endpoint
+                    await viewModel.getStudentOvertimeNotificationDetail(
+                        notificationID: notificationRelateId,
+                        standbyInstructorId: notificationRelateId,
+                        studentUserId: senderId
+                    )
                 }
             }
         }

@@ -396,7 +396,8 @@ class StudentNotificationViewModel: ObservableObject {
     }
     
     var badgeCountAnnouncement: Int {
-        max(0, initialUnreadAnnouncement - readCountAnnouncement)
+        // Calculate based on actual current state of notifications
+        announcement.filter { !$0.isRead }.count
     }
     
     // Total badge count across all tabs
@@ -445,6 +446,20 @@ class StudentNotificationViewModel: ObservableObject {
         do {
             let reponse = try await NotificationService.shared.updateNotificationStatusAll()
             print("update notic reponse: ",reponse)
+            
+            // Mark all unread announcements individually since read-all endpoint might not include them
+            let unreadAnnouncements = await MainActor.run {
+                self.announcement.filter { !$0.isRead }
+            }
+            
+            // Mark each unread announcement as read on the server
+            for announcement in unreadAnnouncements {
+                do {
+                    _ = try await NotificationService.shared.updateNotificationStatus(notificationID: announcement.notificationID)
+                } catch {
+                    print("Error marking announcement \(announcement.notificationID) as read: \(error.localizedDescription)")
+                }
+            }
             
             // Mark all notifications as read in local state
             await MainActor.run {
