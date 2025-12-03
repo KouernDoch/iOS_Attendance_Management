@@ -10,7 +10,10 @@
 "special_day_error_message" = "특별일을 적용할 수 없습니다.";
 "enter_message" = "메시지를 입력하세요...";
 "enter_disable_message" = "특별일을 비활성화할 메시지를 입력하세요 (선택사항)...";
-
+"old_pin" = "기존 PIN";
+"enter_your_current_pin" = "현재 PIN을 입력하세요";
+"update_pin" = "PIN 업데이트";
+"enter_your_new_pin" = "새 PIN을 입력하세요";
 
 "home" = "홈";
 "attendance" = "출석";

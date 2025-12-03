@@ -11,6 +11,11 @@
 "enter_message" = "បញ្ចូលសាររបស់អ្នកនៅទីនេះ...";
 "enter_disable_message" = "បញ្ចូលសារដើម្បីបិទថ្ងៃពិសេស (ជម្រើស)...";
 
+"old_pin" = "លេខ PIN ចាស់";
+"enter_your_current_pin" = "បញ្ចូលលេខ PIN បច្ចុប្បន្នរបស់អ្នក";
+"update_pin" = "ធ្វើបច្ចុប្បន្នភាព PIN";
+"enter_your_new_pin" = "បញ្ចូលលេខ PIN ថ្មីរបស់អ្នក";
+
 "home" = "ទំព័រដើម";
 "attendance" = "វត្តមាន";
 "request" = "សំណើរ";
