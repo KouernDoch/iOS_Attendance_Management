@@ -114,13 +114,13 @@ class LocalNotificationManager {
                 trigger: trigger
             )
             
-            UNUserNotificationCenter.current().add(request) { error in
-                if let error = error {
-                    print("Error scheduling check-in notification: \(error)")
-                } else {
-                    print("Check-in reminder scheduled for weekday \(weekday)")
-                }
+            do {
+                try await UNUserNotificationCenter.current().add(request)
+                print("Check-in reminder scheduled for weekday \(weekday)")
+            } catch {
+                print("Error scheduling check-in notification: \(error)")
             }
+
         }
     }
     
@@ -171,13 +171,13 @@ class LocalNotificationManager {
                 content: content,
                 trigger: trigger
             )
-            UNUserNotificationCenter.current().add(request) { error in
-                if let error = error {
-                    print("Error scheduling check-out notification: \(error)")
-                } else {
-                    print("Check-out reminder scheduled for weekday \(weekday)")
-                }
+            do {
+                try await UNUserNotificationCenter.current().add(request)
+                print("Check-out reminder scheduled for weekday \(weekday)")
+            } catch {
+                print("Error scheduling check-out notification: \(error)")
             }
+
         }
     }
 }
