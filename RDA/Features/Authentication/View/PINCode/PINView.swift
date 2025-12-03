@@ -15,6 +15,9 @@ struct PinView: View {
         }
         .onAppear {
             pinCodeViewModel.resetPinState()
+            Task{
+                await pinCodeViewModel.checkStatus()
+            }
         }
     }
 }
