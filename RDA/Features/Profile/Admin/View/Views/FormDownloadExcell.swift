@@ -2,6 +2,7 @@ import SwiftUI
 import Foundation
 
 struct FormDownloadExcell: View {
+    @EnvironmentObject var languageManager: LanguageManager
     @State private var selectedRole: String = "STUDENT"
     @State private var selectedClass: ClassModel? = nil
     @State private var selectedMonth: Int = Calendar.current.component(.month, from: Date())
@@ -25,7 +26,7 @@ struct FormDownloadExcell: View {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .foregroundColor(.red)
                         Text(errorMessage)
-                            .font(.custom(LanguageManager.shared.getFont(), size: 14))
+                            .font(.custom(languageManager.getFont(), size: 14))
                             .foregroundColor(.red)
                     }
                     .padding()
@@ -38,7 +39,7 @@ struct FormDownloadExcell: View {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundColor(.green)
                         Text(successMessage)
-                            .font(.custom(LanguageManager.shared.getFont(), size: 14))
+                            .font(.custom(languageManager.getFont(), size: 14))
                             .foregroundColor(.green)
                     }
                     .padding()
@@ -75,7 +76,7 @@ struct FormDownloadExcell: View {
     
     private var roleSelectionSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(LanguageManager.shared.localizedString(forKey: "role_of_user"))
+            Text(languageManager.localizedString(forKey: "role_of_user"))
                 .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                 .fontWeight(.medium)
                 .padding(.bottom, 10)
@@ -83,13 +84,13 @@ struct FormDownloadExcell: View {
             
             HStack(spacing: 10) {
                 RoleButton(
-                    title: LanguageManager.shared.localizedString(forKey: "student"),
+                    title: languageManager.localizedString(forKey: "student"),
                     isSelected: selectedRole == "STUDENT"
                 ) {
                     selectedRole = "STUDENT"
                 }
                 RoleButton(
-                    title: LanguageManager.shared.localizedString(forKey: "staff"),
+                    title: languageManager.localizedString(forKey: "staff"),
                     isSelected: selectedRole == "STAFF"
                 ) {
                     selectedRole = "STAFF"
@@ -101,7 +102,7 @@ struct FormDownloadExcell: View {
     private var monthPickerSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(LanguageManager.shared.localizedString(forKey: "month"))
-                .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                 .fontWeight(.medium)
                 .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
             
@@ -119,8 +120,8 @@ struct FormDownloadExcell: View {
     
     private var classDropdown: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(LanguageManager.shared.localizedString(forKey: "class"))
-                .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+            Text(languageManager.localizedString(forKey: "class"))
+                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                 .fontWeight(.medium)
                 .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
             
@@ -132,7 +133,7 @@ struct FormDownloadExcell: View {
                     Button("No classes available") { }
                         .disabled(true)
                 } else {
-                    Button(LanguageManager.shared.localizedString(forKey: "all")) {
+                    Button(languageManager.localizedString(forKey: "all")) {
                         selectedClass = nil
                     }
                     Divider()
@@ -148,7 +149,7 @@ struct FormDownloadExcell: View {
                         ProgressView()
                             .scaleEffect(0.7)
                         Text("Loading...")
-                            .font(.custom(LanguageManager.shared.getFont(), size: 15))
+                            .font(.custom(languageManager.getFont(), size: 15))
                             .foregroundColor(.gray)
                     } else {
                         DropdownLabel(title: selectedClass?.name ?? LanguageManager.shared.localizedString(forKey: "all"))
@@ -161,19 +162,19 @@ struct FormDownloadExcell: View {
     
     private var statusDropdown: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(LanguageManager.shared.localizedString(forKey: "status"))
+            Text(languageManager.localizedString(forKey: "status"))
                 .font(.custom(LanguageManager.shared.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                 .fontWeight(.medium)
                 .foregroundColor(colorScheme == .dark ? Color.white : Color.black)
             
             Menu {
                 ForEach(ExportStatus.allCases) { status in
-                    Button(LanguageManager.shared.localizedString(forKey: status.localizedKey)) {
+                    Button(languageManager.localizedString(forKey: status.localizedKey)) {
                         selectedStatus = status
                     }
                 }
             } label: {
-                DropdownLabel(title: LanguageManager.shared.localizedString(forKey: selectedStatus.localizedKey))
+                DropdownLabel(title: languageManager.localizedString(forKey: selectedStatus.localizedKey))
             }
         }
     }
@@ -200,10 +201,10 @@ struct FormDownloadExcell: View {
                             .scaleEffect(0.8)
                     }
                     Label(
-                        LanguageManager.shared.localizedString(forKey: "export_as_excel"),
+                        languageManager.localizedString(forKey: "export_as_excel"),
                         systemImage: "chart.bar.doc.horizontal"
                     )
-                    .font(.custom(LanguageManager.shared.getFont(), size: 16))
+                    .font(.custom(languageManager.getFont(), size: 16))
                     .fontWeight(.semibold)
                 }
                 .frame(maxWidth: .infinity)
@@ -228,6 +229,7 @@ struct RoleButton: View {
     var isSelected: Bool
     var action: () -> Void
     @Environment(\.colorScheme) var colorScheme: ColorScheme
+    @EnvironmentObject var languageManager: LanguageManager
     
     var body: some View {
         Button(action: action) {
@@ -237,7 +239,7 @@ struct RoleButton: View {
                         .font(.system(size: 14))
                 }
                 Text(title)
-                    .font(.custom(LanguageManager.shared.getFont(), size: 16))
+                    .font(.custom(languageManager.getFont(), size: 16))
                     .fontWeight(.medium)
             }
             .frame(maxWidth: .infinity)
@@ -255,12 +257,14 @@ struct RoleButton: View {
 
 struct DropdownLabel: View {
     var title: String
+    @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme: ColorScheme
+    
     
     var body: some View {
         HStack {
-            Text(title)
-                .font(.custom(LanguageManager.shared.getFont(), size: 15))
+            Text(languageManager.localizedString(forKey: title))
+                .font(.custom(languageManager.getFont(), size: 15))
                 .foregroundColor(colorScheme == .dark ? .white : .gray)
                 .fontWeight(.medium)
             Spacer()

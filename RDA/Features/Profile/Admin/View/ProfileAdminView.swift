@@ -2,7 +2,7 @@ import SwiftUI
 struct ProfileAdminView: View{
     @Environment(\.colorScheme) var colorScheme
     
-    @StateObject private var languageManager: LanguageManager = LanguageManager()
+    @EnvironmentObject var languageManager: LanguageManager
     @EnvironmentObject var adminProfileViewModel: ProfileAdminViewModel
     @StateObject private var  policyViewModel = PolicyViewModel()
     @StateObject private var auth = Authentication.shared
@@ -43,7 +43,7 @@ struct ProfileAdminView: View{
                 .disabled(authViewModel.isLoading)
                 .overlay{
                     if authViewModel.isLoading{
-                        ProgressView("Logout...")
+                        ProgressView(languageManager.localizedString(forKey: "logout..."))
                     }
                 }
             }

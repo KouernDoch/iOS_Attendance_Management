@@ -57,6 +57,9 @@ struct LanguagePicker: View {
         .onAppear{
             selectedLanguage = languageToIndex(lang: languageManager.currentLocale.identifier)
         }
+        .onChange(of: selectedLanguage){
+            NavigationBarManager.shared.refreshNavigationAppearance()
+        }
     }
 }
 

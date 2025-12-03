@@ -9,6 +9,6 @@ protocol UserServiceProtocol {
     func loadAdminProfile() async throws -> AdminProfileModel
     func varifyPIN(pin: String) async throws -> PINCodeResponse
     func createPIN(pin: String, confirmPIN: String) async throws -> PINCodeResponse
-    func submitSpacial(message: String) async throws -> SpacialResponse
+    func submitSpacial(message: String, isSpecial: Bool) async throws -> SpacialResponse
     func getSpacial() async throws -> SpacialResponse
 }

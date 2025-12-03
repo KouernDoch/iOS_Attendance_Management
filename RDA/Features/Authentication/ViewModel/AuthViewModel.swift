@@ -90,6 +90,7 @@ final class AuthViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         do {
+            UserService.shared.refreshFCMToken()
             let user = try await UserService.shared.login(email: email, password: password)
             self.currentUser = user
             self.isAuthenticated = true
