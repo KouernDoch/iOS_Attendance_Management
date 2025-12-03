@@ -63,61 +63,63 @@ struct OvertimeButtonSheet : View {
                     .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
                     .padding(.bottom, 10)
                             
-                HStack{
-                    Text(languageManager.localizedString(forKey: "role_of_user"))
-                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.04))
-                        .fontWeight(.medium)
-                        .padding(.bottom,4)
-                    Spacer()
-                    //ResetButtonView(geometry: geometry, resetType: .role, onReset: resetRole)
-                }
-                
-                HStack{
-        
-                    Button(action : {
-                        selectedRole = .student
-                        
-                    }){
-                        if selectedRole == .student{
-                            Image(systemName: "checkmark")
-                        }
-                        Text(languageManager.localizedString(forKey: "student"))
-                            .font(.custom(languageManager.getFont(), size: geometry.size.width*0.04))
-                            .foregroundColor( selectFilterRole == .student ? Color.prime : Color.black)
-                            .frame(maxWidth: .infinity)
-                            .background(Color.white)
-                    }
-                    .padding(14)
-                    .frame(maxWidth: .infinity)
-                    .background(Color.white)
-                    .cornerRadius(10)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: geometry.size.width*0.03)
-                            .stroke(selectedRole == .student ? Color.blue : Color.gray.opacity(0.4), lineWidth: selectFilterRole == .student ? 1 : 0.5)
-                    )
-                    
-                    Spacer()
-                    
-                    Button(action : {
-                        selectedRole = .staff
-                    }){
-                        if selectedRole == .staff {
-                            Image(systemName: "checkmark")
-                        }
-                        Text(languageManager.localizedString(forKey: "staff"))
-                            .font(.custom(languageManager.getFont(), size: geometry.size.width*0.04))
-                            .foregroundColor(selectFilterRole == .staff ? Color.prime : Color.black)
-                            .frame(maxWidth: .infinity)
-                            .background(Color.white)
-                    }
-                    .padding(14)
-                    .frame(maxWidth: .infinity)
-                    .background(Color.white)
-                    .cornerRadius(10)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: geometry.size.width*0.03)
-                            .stroke(selectedRole == .staff ? Color.blue : Color.gray.opacity(0.4), lineWidth: selectFilterRole == .staff ? 1 : 0.5)
-                    )                }
+//                HStack{
+//                    Text(languageManager.localizedString(forKey: "role_of_user"))
+//                        .font(.custom(languageManager.getFont(), size: geometry.size.width*0.04))
+//                        .fontWeight(.medium)
+//                        .padding(.bottom,4)
+//                    Spacer()
+//                    //ResetButtonView(geometry: geometry, resetType: .role, onReset: resetRole)
+//                }
+//                
+//                HStack{
+//        
+//                    Button(action : {
+//                        selectedRole = .student
+//                        
+//                    }){
+//                        if selectedRole == .student{
+//                            Image(systemName: "checkmark")
+//                        }
+//                        Text(languageManager.localizedString(forKey: "student"))
+//                            .font(.custom(languageManager.getFont(), size: geometry.size.width*0.04))
+//                            .foregroundColor( selectFilterRole == .student ? Color.prime : Color.black)
+//                            .frame(maxWidth: .infinity)
+//                            .background(Color.white)
+//                    }
+//                    .padding(14)
+//                    .frame(maxWidth: .infinity)
+//                    .background(Color.white)
+//                    .cornerRadius(10)
+//                    .overlay(
+//                        RoundedRectangle(cornerRadius: geometry.size.width*0.03)
+//                            .stroke(selectedRole == .student ? Color.blue : Color.gray.opacity(0.4), lineWidth: selectFilterRole == .student ? 1 : 0.5)
+//                    )
+//                    
+//                    Spacer()
+//                    
+//                    Button(action : {
+//                        selectedRole = .staff
+//                    }){
+//                        if selectedRole == .staff {
+//                            Image(systemName: "checkmark")
+//                        }
+//                        Text(languageManager.localizedString(forKey: "staff"))
+//                            .font(.custom(languageManager.getFont(), size: geometry.size.width*0.04))
+//                            .foregroundColor(selectFilterRole == .staff ? Color.prime : Color.black)
+//                            .frame(maxWidth: .infinity)
+//                            .background(Color.white)
+//                    }
+//                    .padding(14)
+//                    .frame(maxWidth: .infinity)
+//                    .background(Color.white)
+//                    .cornerRadius(10)
+//                    .overlay(
+//                        RoundedRectangle(cornerRadius: geometry.size.width*0.03)
+//                            .stroke(selectedRole == .staff ? Color.blue : Color.gray.opacity(0.4), lineWidth: selectFilterRole == .staff ? 1 : 0.5)
+//                    )                }
+//                
+//
                 
                 HStack {
                     Text(languageManager.localizedString(forKey: "date_range"))
@@ -188,104 +190,106 @@ struct OvertimeButtonSheet : View {
                 }
                 
                 // Shift Type Selector
-                VStack(alignment: .leading) {
-                    Text(languageManager.localizedString(forKey: "status_type"))
-                        .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
-                        .fontWeight(.medium)
-                        .padding(.bottom, 4)
-                        .padding(.top, 10)
-                    
-                    Menu {
-                       
-                        Button("Approved") {
-                            selectedStatusType = .approved
-                        }
-                        Button("Rejected") {  // Fixed typo: "Atfernoon" -> "Afternoon"
-                            selectedStatusType = .rejected
-                        }
-                        Button("Pending") {
-                            selectedStatusType = .pending
-                        }
-                    } label: {
-                        HStack {
-                            Text((selectedStatusType?.rawValue.isEmpty ?? true) ? languageManager.localizedString(forKey: "select_status") : (selectedStatusType?.rawValue ?? ""))
-                                .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.042))
-                                .fontWeight(.medium)
-                                .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
-                            
-                            Spacer()
-                            
-                            Rectangle()
-                                .fill(colorScheme == .light ? Color.white.opacity(0.1) : Color.gray.opacity(0.1))
-                                .frame(width: geometry.size.width * 0.1, height: geometry.size.height * 0.05)
-                                .cornerRadius(8)
-                                .overlay(
-                                    Image(systemName: "chevron.down")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: geometry.size.width * 0.04)
-                                        .foregroundColor(colorScheme == .light ? Color.black.opacity(0.5) : Color.white.opacity(0.5))
-                                )
-                        }
-                    }
-                    .padding(10)
-                    .frame(maxWidth: .infinity)
-                    .background(Color.gray.opacity(0.05))
-                    .cornerRadius(10)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: geometry.size.width * 0.03)
-                            .stroke(colorScheme == .light ? Color.gray.opacity(0.4) : Color.white.opacity(0.6), lineWidth: 0.5)
-                    )
-                }
-                
-                VStack(alignment: .leading) {
-                    Text(languageManager.localizedString(forKey: "category_type"))
-                        .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
-                        .fontWeight(.medium)
-                        .padding(.bottom, 4)
-                        .padding(.top, 10)
-                    
-                    Menu {
-                        Button("Leave Early") {
-                            selectedCategoryType = "LEAVE_EARLY"
-                        }
-                        Button("Late") {  // Fixed typo: "Atfernoon" -> "Afternoon"
-                            selectedCategoryType = "LATE"
-                        }
-                        Button("Go Outside") {
-                            selectedCategoryType = "GO_OUTSIDE"
-                        }
-                    } label: {
-                        HStack {
-                            Text((selectedCategoryType.isEmpty) ? languageManager.localizedString(forKey: "select_category") : (selectedCategoryType))
-                                .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.042))
-                                .fontWeight(.medium)
-                                .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
-                            
-                            Spacer()
-                            
-                            Rectangle()
-                                .fill(colorScheme == .light ? Color.white.opacity(0.1) : Color.gray.opacity(0.1))
-                                .frame(width: geometry.size.width * 0.1, height: geometry.size.height * 0.05)
-                                .cornerRadius(8)
-                                .overlay(
-                                    Image(systemName: "chevron.down")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: geometry.size.width * 0.04)
-                                        .foregroundColor(colorScheme == .light ? Color.black.opacity(0.5) : Color.white.opacity(0.5))
-                                )
-                        }
-                    }
-                    .padding(10)
-                    .frame(maxWidth: .infinity)
-                    .background(Color.gray.opacity(0.05))
-                    .cornerRadius(10)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: geometry.size.width * 0.03)
-                            .stroke(colorScheme == .light ? Color.gray.opacity(0.4) : Color.white.opacity(0.6), lineWidth: 0.5)
-                    )
-                }
+//                VStack(alignment: .leading) {
+//                    Text(languageManager.localizedString(forKey: "status_type"))
+//                        .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
+//                        .fontWeight(.medium)
+//                        .padding(.bottom, 4)
+//                        .padding(.top, 10)
+//                    
+//                    Menu {
+//                       
+//                        Button("Approved") {
+//                            selectedStatusType = .approved
+//                        }
+//                        Button("Rejected") {  // Fixed typo: "Atfernoon" -> "Afternoon"
+//                            selectedStatusType = .rejected
+//                        }
+//                        Button("Pending") {
+//                            selectedStatusType = .pending
+//                        }
+//                    } label: {
+//                        HStack {
+//                            Text((selectedStatusType?.rawValue.isEmpty ?? true) ? languageManager.localizedString(forKey: "select_status") : (selectedStatusType?.rawValue ?? ""))
+//                                .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.042))
+//                                .fontWeight(.medium)
+//                                .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
+//                            
+//                            Spacer()
+//                            
+//                            Rectangle()
+//                                .fill(colorScheme == .light ? Color.white.opacity(0.1) : Color.gray.opacity(0.1))
+//                                .frame(width: geometry.size.width * 0.1, height: geometry.size.height * 0.05)
+//                                .cornerRadius(8)
+//                                .overlay(
+//                                    Image(systemName: "chevron.down")
+//                                        .resizable()
+//                                        .scaledToFit()
+//                                        .frame(width: geometry.size.width * 0.04)
+//                                        .foregroundColor(colorScheme == .light ? Color.black.opacity(0.5) : Color.white.opacity(0.5))
+//                                )
+//                        }
+//                    }
+//                    .padding(10)
+//                    .frame(maxWidth: .infinity)
+//                    .background(Color.gray.opacity(0.05))
+//                    .cornerRadius(10)
+//                    .overlay(
+//                        RoundedRectangle(cornerRadius: geometry.size.width * 0.03)
+//                            .stroke(colorScheme == .light ? Color.gray.opacity(0.4) : Color.white.opacity(0.6), lineWidth: 0.5)
+//                    )
+//                }
+//                
+//                VStack(alignment: .leading) {
+//                    Text(languageManager.localizedString(forKey: "category_type"))
+//                        .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
+//                        .fontWeight(.medium)
+//                        .padding(.bottom, 4)
+//                        .padding(.top, 10)
+//                    
+//                    Menu {
+//                        Button("Leave Early") {
+//                            selectedCategoryType = "LEAVE_EARLY"
+//                        }
+//                        Button("Late") {  // Fixed typo: "Atfernoon" -> "Afternoon"
+//                            selectedCategoryType = "LATE"
+//                        }
+//                        Button("Go Outside") {
+//                            selectedCategoryType = "GO_OUTSIDE"
+//                        }
+//                    } label: {
+//                        HStack {
+//                            Text((selectedCategoryType.isEmpty) ? languageManager.localizedString(forKey: "select_category") : (selectedCategoryType))
+//                                .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.042))
+//                                .fontWeight(.medium)
+//                                .foregroundColor(colorScheme == .light ? Color.black.opacity(0.56) : Color.white.opacity(0.56))
+//                            
+//                            Spacer()
+//                            
+//                            Rectangle()
+//                                .fill(colorScheme == .light ? Color.white.opacity(0.1) : Color.gray.opacity(0.1))
+//                                .frame(width: geometry.size.width * 0.1, height: geometry.size.height * 0.05)
+//                                .cornerRadius(8)
+//                                .overlay(
+//                                    Image(systemName: "chevron.down")
+//                                        .resizable()
+//                                        .scaledToFit()
+//                                        .frame(width: geometry.size.width * 0.04)
+//                                        .foregroundColor(colorScheme == .light ? Color.black.opacity(0.5) : Color.white.opacity(0.5))
+//                                )
+//                        }
+//                    }
+//                    .padding(10)
+//                    .frame(maxWidth: .infinity)
+//                    .background(Color.gray.opacity(0.05))
+//                    .cornerRadius(10)
+//                    .overlay(
+//                        RoundedRectangle(cornerRadius: geometry.size.width * 0.03)
+//                            .stroke(colorScheme == .light ? Color.gray.opacity(0.4) : Color.white.opacity(0.6), lineWidth: 0.5)
+//                    )
+//                }
+//                
+//                
                 
                 // Action Buttons
                 HStack {
@@ -329,6 +333,7 @@ struct OvertimeButtonSheet : View {
                     )
                 }
                 .padding(.top, 10)
+                Spacer()
             }
             .padding()
         }
