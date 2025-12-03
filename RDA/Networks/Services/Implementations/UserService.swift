@@ -129,8 +129,18 @@ final class UserService: UserServiceProtocol {
         let response = try await NetworkManager.shared.fetchData(from: APIEndpoints.checkPINStatus, method: .GET, type: PINCodeResponse.self, requiresAuth: true)
         return response
     }
-    func submitSpacial(message: String) async throws -> SpacialResponse{
-        let response = try await NetworkManager.shared.postData(to: "\(APIEndpoints.baseURL)/setting/specialAnnouncement?message=\(message)", requiresAuth: true, type: SpacialResponse.self)
+    func submitSpacial(message: String, isSpecial: Bool) async throws -> SpacialResponse{
+        guard var components = URLComponents(string: "\(APIEndpoints.baseURL)/setting/specialAnnouncement") else {
+            throw NetworkError.invalidURL
+        }
+        components.queryItems = [
+            URLQueryItem(name: "message", value: message),
+            URLQueryItem(name: "isSpecial", value: isSpecial ? "true" : "false")
+        ]
+        guard let urlString = components.url?.absoluteString else {
+            throw NetworkError.invalidURL
+        }
+        let response = try await NetworkManager.shared.postData(to: urlString, requiresAuth: true, type: SpacialResponse.self)
         return response
     }
     

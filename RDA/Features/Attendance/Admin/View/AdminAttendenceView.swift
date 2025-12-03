@@ -10,6 +10,7 @@ struct AdminAttendenceView: View {
     @State private var isPresented: Bool = false
     @State private var isLoading = true
     @Environment(\.colorScheme) var colorScheme: ColorScheme
+    @FocusState private var isKeyboardShowing: Bool
     
     @StateObject var alert = NativeAlertManager.shared
     
@@ -57,6 +58,7 @@ struct AdminAttendenceView: View {
                                                 .padding(.leading, 20)
                                             
                                             TextField("", text: $adminViewModel.searchText)
+                                                .focused($isKeyboardShowing)
                                                 .font(.custom(languageManager.getFont(),
                                                               size: geometry.size.width * 0.04))
                                                 .foregroundColor(colorScheme == .dark ? .white : .black)
@@ -69,6 +71,9 @@ struct AdminAttendenceView: View {
                                         )
                                     }
                                     .padding(.horizontal)
+                                    .onTapGesture{
+                                        isKeyboardShowing = true
+                                    }
                                     
                                     Image(colorScheme == .light ? "Filter" : "BlueFilter")
                                         .resizable()

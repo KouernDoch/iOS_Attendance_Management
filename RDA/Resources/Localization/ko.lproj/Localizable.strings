@@ -3,7 +3,17 @@
 "Error" = "오류";
 "set_special" = "스페셜 설정";
 "change_special_schedule" = "일정 변경";
-
+"set_special_day" = "특별일 설정";
+"submit_special_day" = "특별일 제출";
+"special_day_success_message" = "특별일을 성공적으로 적용했습니다. 학생과 직원이 이제 출입할 수 있습니다.";
+"special_day_disabled_message" = "특별일을 성공적으로 비활성화했습니다.";
+"special_day_error_message" = "특별일을 적용할 수 없습니다.";
+"enter_message" = "메시지를 입력하세요...";
+"enter_disable_message" = "특별일을 비활성화할 메시지를 입력하세요 (선택사항)...";
+"old_pin" = "기존 PIN";
+"enter_your_current_pin" = "현재 PIN을 입력하세요";
+"update_pin" = "PIN 업데이트";
+"enter_your_new_pin" = "새 PIN을 입력하세요";
 
 "home" = "홈";
 "attendance" = "출석";
@@ -126,6 +136,7 @@
 "change_password" = "비밀번호 변경";
 "You_can_change_your_current_password" = "현재 비밀번호를 변경할 수 있습니다";
 "logout" = "로그아웃";
+"logout..." = "로그아웃...";
 "appearance" = "모양";
 "appearance_description" = "앱의 모양과 느낌을 사용자 지정";
 "student_info" = "직원 프로필 정보는 학교 행정 부서에서 관리합니다. 필요한 업데이트가 있으면 학교 사무실에 문의하세요.";

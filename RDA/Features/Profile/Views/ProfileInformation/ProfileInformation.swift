@@ -29,7 +29,7 @@ struct ProfileInformation: View {
                     }
                     Text(email)
                         .foregroundColor(Color.gray)
-                        .font(.custom(languageManager.getFont(),
+                        .font(.custom(languageManager.getEngilshFont(),
                                       size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                 }
                 Spacer()

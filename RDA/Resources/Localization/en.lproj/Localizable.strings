@@ -2,8 +2,20 @@
 "version_label" = "Version: %@";
 "Error" = "Error";
 
+"old_pin" = "Old PIN";
+"enter_your_current_pin" = "Enter your current PIN";
+"update_pin" = "Update PIN";
+"enter_your_new_pin" = "Enter your new PIN";
+
 "set_special" = "Set Special";
 "change_special_schedule" = "Change Schedule";
+"set_special_day" = "Set Special Day";
+"submit_special_day" = "Submit Special Day";
+"special_day_success_message" = "You have successfully applied special day. Students and staff can now check in and check out.";
+"special_day_disabled_message" = "You have successfully disabled special day.";
+"special_day_error_message" = "You can't apply special day.";
+"enter_message" = "Enter your message here...";
+"enter_disable_message" = "Enter a message to disable special day (optional)...";
 
 "home" = "Home";
 "attendance" = "Attendance";
@@ -142,6 +154,7 @@
 "change_password" = "Change Password";
 "You_can_change_your_current_password" = "You can change your current password";
 "logout" = "Logout";
+"logout..." = "Logout...";
 "appearance" = "Appearance";
 "appearance_description" = "Customize the look and feel of the app";
 "student_info" = "Staff profile information is managed by school administration. contact your school office fore any updated needed.";

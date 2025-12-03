@@ -37,18 +37,127 @@ class OvertimeNotificationRepository {
         }
     }
     
-    func getStudentOvertimeNotificationDetail(notificationID: String) async throws -> NotificationOvertimeDetailPayload {
+    func getStudentOvertimeNotificationDetail(notificationID: String, standbyInstructorId: String? = nil, studentUserId: String? = nil) async throws -> NotificationOvertimeDetailPayload {
         guard !notificationID.isEmpty else {
             throw NSError(domain: "OvertimeNotificationRepository", code: -1, userInfo: [NSLocalizedDescriptionKey: "Invalid notification ID"])
         }
         
-        let response = try await overtimeNotificationDetailService.getStudentOvertimeNotificationDetail(notificationID: notificationID)
+        var studentPayload: NotificationOvertimeDetailPayload?
+        var studentError: Error?
         
-        guard let payload = response.payload else {
-            throw NSError(domain: "OvertimeNotificationRepository", code: -1, userInfo: [NSLocalizedDescriptionKey: "Overtime detail payload is nil"])
+        // First, try the student endpoint
+        do {
+            let response = try await overtimeNotificationDetailService.getStudentOvertimeNotificationDetail(notificationID: notificationID)
+            if let payload = response.payload {
+                studentPayload = payload
+                // If we have adminResponseDTO, return it immediately
+                if payload.adminResponseDTO?.responseDialog != nil && !(payload.adminResponseDTO?.responseDialog?.isEmpty ?? true) {
+                    return payload
+                }
+            }
+        } catch {
+            studentError = error
+            print("Student endpoint failed: \(error.localizedDescription)")
         }
         
-        return payload
+        // Try standby instructor endpoint to get the rejection reason
+        // Use provided standbyInstructorId, or try notificationID as standby instructor ID
+        let standbyId = standbyInstructorId ?? notificationID
+        do {
+            if let staffPayload = try await getStudentOvertimeFromStandbyInstructor(
+                standbyInstructorId: standbyId,
+                studentUserId: studentUserId,
+                originalNotificationID: notificationID
+            ) {
+                // If we have an existing student payload, merge the adminResponseDTO into it
+                if let existingPayload = studentPayload, let adminResponse = staffPayload.adminResponseDTO {
+                    return NotificationOvertimeDetailPayload(
+                        overtimeID: existingPayload.overtimeID,
+                        requestTime: existingPayload.requestTime,
+                        startedTime: existingPayload.startedTime,
+                        endedTime: existingPayload.endedTime,
+                        objective: existingPayload.objective,
+                        duration: existingPayload.duration,
+                        status: existingPayload.status,
+                        isWeekDay: existingPayload.isWeekDay,
+                        currentUser: existingPayload.currentUser,
+                        adminResponseDTO: adminResponse,
+                        instructorStandbys: existingPayload.instructorStandbys,
+                        className: existingPayload.className,
+                        createdAt: existingPayload.createdAt,
+                        updatedAt: existingPayload.updatedAt
+                    )
+                }
+                // Otherwise, use the payload from standby instructor (it has adminResponseDTO)
+                return staffPayload
+            }
+        } catch {
+            print("Standby instructor endpoint failed: \(error.localizedDescription)")
+        }
+        
+        // If we have a student payload (even without adminResponseDTO), return it
+        if let payload = studentPayload {
+            return payload
+        }
+        
+        // If both failed, throw the student error
+        if let error = studentError {
+            throw error
+        }
+        
+        throw NSError(domain: "OvertimeNotificationRepository", code: -1, userInfo: [NSLocalizedDescriptionKey: "Overtime detail payload is nil"])
+    }
+    
+    // Helper method to extract student overtime from standby instructor response
+    private func getStudentOvertimeFromStandbyInstructor(standbyInstructorId: String, studentUserId: String?, originalNotificationID: String? = nil) async throws -> NotificationOvertimeDetailPayload? {
+        let staffResponse = try await overtimeNotificationDetailService.getStaffOvertimeNotificationDetail(notificationID: standbyInstructorId)
+        
+        guard let staffPayload = staffResponse.payload else {
+            return nil
+        }
+        
+        // Find the student's overtime in the studentsWithOvertime array
+        // Priority: 1) Match by overtimeId if originalNotificationID is provided, 2) Match by userId, 3) Take first one
+        var studentOvertime: NotificationStudentOvertime?
+        if let originalID = originalNotificationID {
+            // Try to match by overtimeId first
+            studentOvertime = staffPayload.studentsWithOvertime.first { overtime in
+                overtime.overtimeId == originalID
+            }
+        }
+        
+        // If not found by overtimeId, try by userId
+        if studentOvertime == nil, let userId = studentUserId {
+            studentOvertime = staffPayload.studentsWithOvertime.first { overtime in
+                overtime.currentUser?.userID == userId
+            }
+        }
+        
+        // If still not found, take the first one
+        let finalStudentOvertime = studentOvertime ?? staffPayload.studentsWithOvertime.first
+        
+        guard let studentOT = finalStudentOvertime else {
+            return nil
+        }
+        
+        // Convert NotificationStudentOvertime to NotificationOvertimeDetailPayload
+        // Use adminResponseDTO from staffPayload (standby instructor level rejection)
+        return NotificationOvertimeDetailPayload(
+            overtimeID: studentOT.overtimeId,
+            requestTime: studentOT.requestTime,
+            startedTime: studentOT.startedTime,
+            endedTime: studentOT.endedTime,
+            objective: studentOT.objective,
+            duration: studentOT.duration,
+            status: studentOT.status,
+            isWeekDay: studentOT.isWeekday,
+            currentUser: studentOT.currentUser,
+            adminResponseDTO: staffPayload.adminResponseDTO, // Use the admin response from standby instructor
+            instructorStandbys: [], // Can be populated if needed
+            className: studentOT.currentUser?.className ?? "",
+            createdAt: studentOT.createdAt ?? "",
+            updatedAt: studentOT.updatedAt ?? ""
+        )
     }
     
     func getAdminOvertimeNotificationDetail(notificationID: String) async throws -> (staffDetail: NotificationStaffOvertimeDetailPayload?, studentDetail: NotificationOvertimeDetailPayload?) {
