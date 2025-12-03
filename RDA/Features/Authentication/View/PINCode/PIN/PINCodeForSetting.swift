@@ -84,11 +84,11 @@ struct oldPINCode: View {
                     .resizable()
                     .frame(width: 70, height: 70)
                 VStack(spacing: 10) {
-                    Text(LanguageManager.shared.localizedString(forKey: "set_pin"))
+                    Text(LanguageManager.shared.localizedString(forKey: "old_pin"))
                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .largeTitle).pointSize))
                         .fontWeight(.semibold)
                         .foregroundColor(Color.prime)
-                    Text(languageManager.localizedString(forKey: "please_set_up_a_pin_to_proceed"))
+                    Text(languageManager.localizedString(forKey: "enter_your_current_pin"))
                 }
                 OldPINIndecatorView()
                     .environmentObject(pinCodeViewModel)

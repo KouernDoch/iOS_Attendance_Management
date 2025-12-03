@@ -34,7 +34,9 @@ struct PINCodeView: View {
         }
         .onChange(of: pinCodeViewModel.isUnlocked) { oldValue, newValue in
             if newValue {
-                dismiss()
+                withAnimation{
+                    dismiss()
+                }
             }
         }
     }
