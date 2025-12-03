@@ -3,7 +3,7 @@
 "Error" = "Error";
 
 "set_special" = "Set Special";
-"change_schedule" = "Change Schedule";
+"change_special_schedule" = "Change Schedule";
 
 "home" = "Home";
 "attendance" = "Attendance";
@@ -372,3 +372,46 @@
 
 "are_you_sure_to_delete_leave_request" = "Are you sure to delete leave request?";
 "this_will_delete_the_leave_request_record" = "This will delete the leave request record";
+
+"phone" = "Phone";
+"location" = "Location";
+"jointed" = "Jointed";
+
+"unknown" = "Unknown";
+
+"month" = "Month";
+
+"rule_settings" = "Rule Settings";
+"set_time_settings" = "Set Time Settings";
+"you_can_set_time_settings" = "You can set time settings";
+
+"end_time" = "End Time";
+"break_start" = "Break Start";
+"break_end" = "Break End";
+"break_time" = "Break Time";
+"enable_lunch_break_tracking" = "Enable Lunch Break Tracking";
+"save" = "Save";
+
+"warning_alert_settings" = "Warning & Alert Settings";
+"you_can_set_warning_alert_settings" = "You can set warning & alert settings";
+"student_warning_thresholds" = "Student Warning Thresholds";
+"auto_escalate_warnings_based_on_frequency" = "Automatically escalate warnings based on frequency";
+
+"take_a_leave" = "Take a Leave";
+"absent_without_info" = "Absent without info";
+"go_outside" = "Go Outside";
+"leave_early" = "Leave Early";
+"set_rules" = "Set Rules";
+"you_can_set_your_rules" = "You can set your rules";
+
+"select_generation" = "Select Generation";
+"for_student" = "For Student";
+"for_staff" = "For Staff";
+
+"add_new_rule" = "Add New Rule";
+"create_new_rule" = "Create New Rule";
+"set_overtime_rule" = "Set Overtime Rule";
+"add_your_overtime_rule" = "Add your overtime rule";
+"set_attendance_rule" = "Set Attendance Rule";
+"delete_rule" = "Delete Rule";
+"delete_rule_confirmation" = "Are you sure you want to delete this entire rule? This action cannot be undone.";

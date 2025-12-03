@@ -7,7 +7,7 @@ struct CardLinkRow: View {
     var body: some View {
         NavigationLink(destination: GenerationListView()) {
             HStack(spacing: 12){
-                ListItem(icon: "setRule", name: "Set Rules", description: "You can set your rules", size: 27)
+                ListItem(icon: "setRule", name: languageManager.localizedString(forKey: "set_rules"), description: languageManager.localizedString(forKey: "you_can_set_your_rules"), size: 27)
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.caption)

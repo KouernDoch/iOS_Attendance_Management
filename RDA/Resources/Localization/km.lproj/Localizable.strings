@@ -2,7 +2,7 @@
 "version_label" = "កំណែ: %@";
 "error" = "កំហុស";
 "set_special" = "កំណត់ពិសេស";
-"change_schedule" = "ប្តូរកាលវិភាគ";
+"change_special_schedule" = "ប្តូរកាលវិភាគ";
 
 "home" = "ទំព័រដើម";
 "attendance" = "វត្តមាន";
@@ -364,3 +364,42 @@
 
 "are_you_sure_to_delete_leave_request" = "តើអ្នកប្រាកដថាចង់លុបសំណើឈប់សម្រាកឬ?";
 "this_will_delete_the_leave_request_record" = "នេះនឹងលុបកំណត់ត្រាសំណើឈប់សម្រាក";
+
+"phone" = "លេខទូរសព្ទ";
+"location" = "ទីតាំង";
+"jointed" = "បានចុះឈ្មោះ";
+
+"unknown" = "មិនស្គាល់";
+"month" = "ខែ";
+"rule_settings" = "ការកំណត់ច្បាប់";
+"set_time_settings" = "កំណត់ការកំណត់ពេលវេលា";
+"you_can_set_time_settings" = "អ្នកអាចកំណត់ការកំណត់ពេលវេលា";
+
+"end_time" = "ម៉ោងបញ្ចប់";
+"break_start" = "ចាប់ផ្តើមពេលសម្រាក";
+"break_end" = "បញ្ចប់ពេលសម្រាក";
+"break_time" = "ពេលវេលាផឹក";
+"enable_lunch_break_tracking" = "បើកការតាមដានពេលវេលាអាហារថ្ងៃត្រង់";
+"save" = "រក្សាទុក";
+"warning_alert_settings" = "ការកំណត់ការព្រមាន និងការជូនដំណឹង";
+"you_can_set_warning_alert_settings" = "អ្នកអាចកំណត់ការព្រមាន និងការជូនដំណឹងបាន";
+"student_warning_thresholds" = "កម្រិតការព្រមានសិស្ស";
+"auto_escalate_warnings_based_on_frequency" = "បង្វិលការព្រមានដោយស្វ័យប្រវត្តិ អាស្រ័យលើប្រេកង់";
+"take_a_leave" = "សុំចេញ";
+"absent_without_info" = "អវត្តមានដោយគ្មានព័ត៌មាន";
+"go_outside" = "ចេញក្រៅ";
+"leave_early" = "ចេញមុនពេល";
+"set_rules" = "កំណត់ច្បាប់";
+"you_can_set_your_rules" = "អ្នកអាចកំណត់ច្បាប់របស់អ្នកបាន";
+
+"select_generation" = "ជ្រើសរើសជំនាន់";
+"for_student" = "សម្រាប់សិស្ស";
+"for_staff" = "សម្រាប់បុគ្គលិក";
+
+"add_new_rule" = "បន្ថែមច្បាប់ថ្មី";
+"create_new_rule" = "បង្កើតច្បាប់ថ្មី";
+"set_overtime_rule" = "កំណត់ច្បាប់ថែមម៉ោង";
+"add_your_overtime_rule" = "បន្ថែមច្បាប់ថែមម៉ោងរបស់អ្នក";
+"set_attendance_rule" = "កំណត់ច្បាប់វត្តមាន";
+"delete_rule" = "លុបច្បាប់";
+"delete_rule_confirmation" = "តើអ្នកប្រាកដថាចង់លុបច្បាប់ទាំងមូលនេះឬ? សកម្មភាពនេះមិនអាចដកហូតវិញបានទេ។";

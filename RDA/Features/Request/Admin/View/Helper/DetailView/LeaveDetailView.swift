@@ -57,6 +57,7 @@ struct LeaveDetailView : View {
             return "2 Hours"
         }
     }
+    @StateObject private var alert = NativeAlertManager.shared
     
     var body: some View {
         GeometryReader { geometry in
@@ -80,14 +81,12 @@ struct LeaveDetailView : View {
                             HStack{
                                 DateView(label: "Start Date", selectedDate: adminLeaveViewModel.adminLeaveDetailResponse?.startedDate ?? "", iconUrl: "calendar")
                                 DateView(label: "End Date", selectedDate: adminLeaveViewModel.adminLeaveDetailResponse?.endedDate ?? "", iconUrl: "calendar")
-//                                DateView(label: "Time", selectedDate: adminLeaveViewModel.adminLeaveDetailResponse?.requestTime ?? "", iconUrl: "clock.arrow.circlepath")
                                 
                             }
                             HStack{
                                 DurationLabel(duration: durationText, isViewOnly: true)
                                 FieldView(labelName: "Shift", text:adminLeaveViewModel.adminLeaveDetailResponse?.shiftType ?? "")
                             }
-//                            DurationLabel(duration: mockLeaveDetailData.leaveDetail?.categoryType ?? "", isViewOnly: true, labelName: "Request Type", iconUrl: "circle.grid.2x2")
                             TextEditField(label: "Reason", briefReasonPlaceholder: adminLeaveViewModel.adminLeaveDetailResponse?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 170)
                         }
                         .padding()
@@ -99,9 +98,52 @@ struct LeaveDetailView : View {
                         if adminLeaveViewModel.adminLeaveDetailResponse?.statusType != .approved && adminLeaveViewModel.adminLeaveDetailResponse?.statusType != .rejected {
                             HStack{
                                 CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-                                    let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
-                                    adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .rejected, responseDialog: responseDialog)
-                                    dismiss()
+                                    
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                                              let rootViewController = windowScene.windows.first?.rootViewController else {
+                                            return
+                                        }
+                                        
+                                        let alertController = UIAlertController(
+                                            title: languageManager.localizedString(forKey: "reject_leave_request"),
+                                            message: languageManager.localizedString(forKey: "please_provide_reason_for_rejection"),
+                                            preferredStyle: .alert
+                                        )
+                                        
+                                        alertController.addTextField { textField in
+                                            textField.placeholder = languageManager.localizedString(forKey: "enter_reason")
+                                            textField.autocapitalizationType = .sentences
+                                            textField.autocorrectionType = .yes
+                                        }
+                                        
+                                       
+                                        let confirmAction = UIAlertAction(
+                                            title: languageManager.localizedString(forKey: "Reject"),
+                                            style: .destructive
+                                        ) { _ in
+                                            guard let reasonText = alertController.textFields?.first?.text, !reasonText.isEmpty else {
+                                                print("Reason cannot be empty")
+                                                return
+                                            }
+                                            
+                                            // Perform rejection with reason
+                                            let responseDialog = AdminPermissionRequest(responseDialog: reasonText)
+                                            adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .rejected, responseDialog: responseDialog)
+                                            dismiss()
+                                        }
+                                        
+                                        
+                                        let cancelAction = UIAlertAction(
+                                            title: languageManager.localizedString(forKey: "Cancel"),
+                                            style: .cancel
+                                        )
+                                        
+                                        alertController.addAction(cancelAction)
+                                        alertController.addAction(confirmAction)
+                                        
+                                        rootViewController.present(alertController, animated: true)
+                                    }
                                 }
                                 CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
                                     let responseDialog = AdminPermissionRequest(responseDialog: "")
@@ -110,18 +152,7 @@ struct LeaveDetailView : View {
                                 }
                             }
                         }
-//                        HStack{
-//                            CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-//                                let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
-//                                adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .rejected, responseDialog: responseDialog)
-//                                dismiss()
-//                            }
-//                            CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
-//                                let responseDialog = AdminPermissionRequest(responseDialog: "")
-//                                adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .approved, responseDialog: responseDialog)
-//                                dismiss()
-//                            }
-//                        }
+
                         Spacer()
                     }
                     .padding()

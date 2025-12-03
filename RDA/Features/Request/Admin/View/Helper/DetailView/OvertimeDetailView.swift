@@ -35,6 +35,7 @@ struct OvertimeDetailView : View {
     }
     var overtimeId: String
     @ObservedObject var adminOvertimeViewModel: AdminOvertimeViewModel
+    @StateObject private var alert = NativeAlertManager.shared
     var body: some View {
         GeometryReader { geometry in
             ZStack{
@@ -145,14 +146,56 @@ struct OvertimeDetailView : View {
                             if adminOvertimeViewModel.overtimeDetailResponse?.status != .approved && adminOvertimeViewModel.overtimeDetailResponse?.status != .rejected {
                                 HStack{
                                     CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-                                        let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
-                                        if adminOvertimeViewModel.overtimeDetailResponse?.isApproved == true {
-                                            adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeId, status: .rejected, responseDialog: responseDialog)
-                                        } else {
-                                            adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeId, status: .rejected, responseDialog: responseDialog)
-                                        }
                                         
-                                        dismiss()
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                            guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                                                  let rootViewController = windowScene.windows.first?.rootViewController else {
+                                                return
+                                            }
+                                            
+                                            let alertController = UIAlertController(
+                                                title: languageManager.localizedString(forKey: "reject_overtime_request"),
+                                                message: languageManager.localizedString(forKey: "please_provide_reason_for_rejection"),
+                                                preferredStyle: .alert
+                                            )
+                                            
+                                            alertController.addTextField { textField in
+                                                textField.placeholder = languageManager.localizedString(forKey: "enter_reason")
+                                                textField.autocapitalizationType = .sentences
+                                                textField.autocorrectionType = .yes
+                                            }
+                                            
+                                           
+                                            let confirmAction = UIAlertAction(
+                                                title: languageManager.localizedString(forKey: "Reject"),
+                                                style: .destructive
+                                            ) { _ in
+                                                guard let reasonText = alertController.textFields?.first?.text, !reasonText.isEmpty else {
+                                                    print("Reason cannot be empty")
+                                                    return
+                                                }
+                                                
+                                                // Perform rejection with reason
+                                                let responseDialog = AdminPermissionRequest(responseDialog: reasonText)
+                                                if adminOvertimeViewModel.overtimeDetailResponse?.isApproved == true {
+                                                    adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeId, status: .rejected, responseDialog: responseDialog)
+                                                } else {
+                                                    adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeId, status: .rejected, responseDialog: responseDialog)
+                                                }
+                                                dismiss()
+                                            }
+                                            
+                                            
+                                            let cancelAction = UIAlertAction(
+                                                title: languageManager.localizedString(forKey: "Cancel"),
+                                                style: .cancel
+                                            )
+                                            
+                                            alertController.addAction(cancelAction)
+                                            alertController.addAction(confirmAction)
+                                            
+                                            rootViewController.present(alertController, animated: true)
+                                        }
                                     }
                                     CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
                                         let responseDialog = AdminPermissionRequest(responseDialog: "")
@@ -166,28 +209,7 @@ struct OvertimeDetailView : View {
                                     }
                                 }
                             }
-//                            HStack{
-//                                CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-//                                    let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
-//                                    if adminOvertimeViewModel.overtimeDetailResponse?.isApproved == true {
-//                                        adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeId, status: .rejected, responseDialog: responseDialog)
-//                                    } else {
-//                                        adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeId, status: .rejected, responseDialog: responseDialog)
-//                                    }
-//                                    
-//                                    dismiss()
-//                                }
-//                                CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
-//                                    let responseDialog = AdminPermissionRequest(responseDialog: "")
-//                                    if adminOvertimeViewModel.overtimeDetailResponse?.isApproved == true {
-//                                        adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeId, status: .approved, responseDialog: responseDialog)
-//                                    } else {
-//                                        adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeId, status: .approved, responseDialog: responseDialog)
-//                                    }
-//                                    
-//                                    dismiss()
-//                                }
-//                            }
+
                             Spacer()
                         }
                         .padding()

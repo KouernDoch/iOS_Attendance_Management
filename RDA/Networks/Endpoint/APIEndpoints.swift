@@ -39,6 +39,8 @@ enum APIEndpoints {
     static var checkPINStatus: String{
         return "\(baseURL)/auths/get-pin"
     }
+    
+    // Rule
     static func getAllRule(role: String, page: Int)-> String{
         return "\(baseURL)/rule?page=\(page)&size=5&direction=DESC&ruleOf=\(role)"
     }
@@ -48,6 +50,10 @@ enum APIEndpoints {
     static func deleteRule(ruleId: String)-> String{
         return "\(baseURL)/admin/rule/\(ruleId)"
     }
+    static func updateRule(ruleId: String,ruleFor: String )-> String{
+        return "\(baseURL)/admin/rule/\(ruleId)?ruleFor=\(ruleFor)"
+    }
+    
     static func createCenter() -> String{
         return "\(baseURL)/center"
     }

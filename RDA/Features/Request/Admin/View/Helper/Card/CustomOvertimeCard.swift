@@ -39,6 +39,7 @@ struct CustomOvertimeCard : View {
     }
     var overtimeID : String
     @ObservedObject var adminOvertimeViewModel: AdminOvertimeViewModel
+    @StateObject private var alert = NativeAlertManager.shared
     var isApproved : Bool = false
     var body: some View {
         HStack(spacing: 20){
@@ -96,7 +97,9 @@ struct CustomOvertimeCard : View {
                         .foregroundStyle(colorScheme == .dark ? .white : .gray)
                     
                     Button(action:{
+                        if status == .pending {
                             showStatusPopup = true
+                        }
                     }){
                         Text(languageManager.localizedString(forKey: status.rawValue))
                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
@@ -166,30 +169,75 @@ struct CustomOvertimeCard : View {
                     }
                     .disabled(status == .approved || status == .rejected)
                     
+                    
                     // Reject Button
                     Button(action: {
-                        if isApproved {
-                            if status == .rejected {
-                                let responseDialog = AdminPermissionRequest(responseDialog: "")
-                                adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeID, status: .pending, responseDialog: responseDialog)
-                            } else {
-                                let responseDialog = AdminPermissionRequest(responseDialog: "Just accect it")
-                                adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeID, status: .rejected, responseDialog: responseDialog)
-                            }
-                        } else {
-                            if status == .rejected {
-                                let responseDialog = AdminPermissionRequest(responseDialog: "")
-                                adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeID, status: .pending, responseDialog: responseDialog)
-                            } else {
-                                let responseDialog = AdminPermissionRequest(responseDialog: "Just accect it")
-                                adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeID, status: .rejected, responseDialog: responseDialog)
-                            }
-                        }
-                        
                         showStatusPopup = false
+                        
+                       
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                                  let rootViewController = windowScene.windows.first?.rootViewController else {
+                                return
+                            }
+                            
+                            let alertController = UIAlertController(
+                                title: languageManager.localizedString(forKey: "reject_overtime_request"),
+                                message: languageManager.localizedString(forKey: "please_provide_reason_for_rejection"),
+                                preferredStyle: .alert
+                            )
+                            
+                            
+                            alertController.addTextField { textField in
+                                textField.placeholder = languageManager.localizedString(forKey: "enter_reason")
+                                textField.autocapitalizationType = .sentences
+                                textField.autocorrectionType = .yes
+                            }
+                            
+                           
+                            let confirmAction = UIAlertAction(
+                                title: languageManager.localizedString(forKey: "Reject"),
+                                style: .destructive
+                            ) { _ in
+                                guard let reasonText = alertController.textFields?.first?.text, !reasonText.isEmpty else {
+                                    
+                                    print("Reason cannot be empty")
+                                    return
+                                }
+                                
+                                
+                                if isApproved {
+                                    if status == .rejected {
+                                        let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                        adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeID, status: .pending, responseDialog: responseDialog)
+                                    } else {
+                                        let responseDialog = AdminPermissionRequest(responseDialog: reasonText)
+                                        adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeID, status: .rejected, responseDialog: responseDialog)
+                                    }
+                                } else {
+                                    if status == .rejected {
+                                        let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                        adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeID, status: .pending, responseDialog: responseDialog)
+                                    } else {
+                                        let responseDialog = AdminPermissionRequest(responseDialog: reasonText)
+                                        adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeID, status: .rejected, responseDialog: responseDialog)
+                                    }
+                                }
+                            }
+                            
+                            
+                            let cancelAction = UIAlertAction(
+                                title: languageManager.localizedString(forKey: "Cancel"),
+                                style: .cancel
+                            )
+                            
+                            alertController.addAction(cancelAction)
+                            alertController.addAction(confirmAction)
+                            
+                            rootViewController.present(alertController, animated: true)
+                        }
                     }) {
                         HStack {
-//                            Text("❌")
                             Text(languageManager.localizedString(forKey: popupTitle[1].rawValue))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
                             Spacer()

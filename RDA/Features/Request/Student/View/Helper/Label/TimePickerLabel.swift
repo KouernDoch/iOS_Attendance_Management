@@ -23,7 +23,7 @@ struct TimePickerLabel: View {
     @Binding var showTimePicker : Bool
     var iconUrl: String = "clock.arrow.trianglehead.counterclockwise.rotate.90"
     var body: some View {
-        VStack(alignment: .leading, spacing: 10){
+        VStack(alignment: .leading){
             Text(languageManager.localizedString(forKey: labelName))
                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                 .fontWeight(.medium)

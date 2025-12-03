@@ -54,6 +54,7 @@ struct GenerationListView: View {
 struct setRuleForView: View{
     @EnvironmentObject var vm: GenerationViewModel
     @Environment(\.colorScheme) var colorScheme : ColorScheme
+    @EnvironmentObject var languageManager: LanguageManager
     var genId: String?
     var body: some View{
         ZStack{
@@ -63,12 +64,12 @@ struct setRuleForView: View{
                     NavigationLink(destination: {
                         SetRulesView(ruleFor: "STUDENT", genId: genId)
                     }, label: {
-                        setRuleForRowView(icon: "rule_for_student" , name: "For Student", description: "Set rule")
+                        setRuleForRowView(icon: "rule_for_student" , name: languageManager.localizedString(forKey: "for_student"), description: languageManager.localizedString(forKey: "set_rule"))
                     })
                     NavigationLink(destination: {
                         SetRulesView(ruleFor: "STAFF", genId: genId)
                     }, label: {
-                        setRuleForRowView(icon: "rule_for_staff", name: "For Staff", description: "Set rule")
+                        setRuleForRowView(icon: "rule_for_staff", name: languageManager.localizedString(forKey: "for_staff"), description: languageManager.localizedString(forKey: "set_rule"))
                     })
                 }
                 Spacer()

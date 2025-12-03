@@ -29,6 +29,7 @@ struct PermissionDetailView : View {
     }
     var permissionId: String = ""
     @ObservedObject var adminPermissionViewModel: AdminPermissionViewModel
+    @StateObject private var alert = NativeAlertManager.shared
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false){
@@ -74,9 +75,52 @@ struct PermissionDetailView : View {
                         if adminPermissionViewModel.adminPermissionDetailResponse?.status != .approved && adminPermissionViewModel.adminPermissionDetailResponse?.status != .rejected {
                             HStack{
                                 CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-                                    let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
-                                    adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .rejected, responseDialog: responseDialog)
-                                    dismiss()
+                                    
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                                              let rootViewController = windowScene.windows.first?.rootViewController else {
+                                            return
+                                        }
+                                        
+                                        let alertController = UIAlertController(
+                                            title: languageManager.localizedString(forKey: "reject_permission_request"),
+                                            message: languageManager.localizedString(forKey: "please_provide_reason_for_rejection"),
+                                            preferredStyle: .alert
+                                        )
+                                        
+                                        alertController.addTextField { textField in
+                                            textField.placeholder = languageManager.localizedString(forKey: "enter_reason")
+                                            textField.autocapitalizationType = .sentences
+                                            textField.autocorrectionType = .yes
+                                        }
+                                        
+                                       
+                                        let confirmAction = UIAlertAction(
+                                            title: languageManager.localizedString(forKey: "Reject"),
+                                            style: .destructive
+                                        ) { _ in
+                                            guard let reasonText = alertController.textFields?.first?.text, !reasonText.isEmpty else {
+                                                print("Reason cannot be empty")
+                                                return
+                                            }
+                                            
+                                            // Perform rejection with reason
+                                            let responseDialog = AdminPermissionRequest(responseDialog: reasonText)
+                                            adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .rejected, responseDialog: responseDialog)
+                                            dismiss()
+                                        }
+                                        
+                                        
+                                        let cancelAction = UIAlertAction(
+                                            title: languageManager.localizedString(forKey: "Cancel"),
+                                            style: .cancel
+                                        )
+                                        
+                                        alertController.addAction(cancelAction)
+                                        alertController.addAction(confirmAction)
+                                        
+                                        rootViewController.present(alertController, animated: true)
+                                    }
                                 }
                                 CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
                                     let responseDialog = AdminPermissionRequest(responseDialog: "")
@@ -85,18 +129,6 @@ struct PermissionDetailView : View {
                                 }
                             }
                         }
-//                        HStack{
-//                            CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-//                                let responseDialog = AdminPermissionRequest(responseDialog: "Just accept it")
-//                                adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .rejected, responseDialog: responseDialog)
-//                                dismiss()
-//                            }
-//                            CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
-//                                let responseDialog = AdminPermissionRequest(responseDialog: "")
-//                                adminPermissionViewModel.updateStatus(permissionId: permissionId, statusType: .approved, responseDialog: responseDialog)
-//                                dismiss()
-//                            }
-//                        }
                         Spacer()
                     }
                     .padding()
