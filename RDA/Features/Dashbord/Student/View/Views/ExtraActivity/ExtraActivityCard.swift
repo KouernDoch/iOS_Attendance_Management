@@ -12,6 +12,7 @@ struct ExtraActivityCardView: View {
     @State private var navigateToOvertimeRequest = false
     @State private var showButton = false
     @State var id: String
+    @State var instructor: [StandbyInstructorResponseInstructor] = []
     
 //    @StateObject var standByInstructorViewModel: StandByInstructorViewModel = StandByInstructorViewModel()
     var overViewModel : OvertimeRequestViewModel
@@ -41,6 +42,7 @@ struct ExtraActivityCardView: View {
                             colorScheme: colorScheme
                         )
                         .onTapGesture {
+                            instructor = activity.instructor
                             standByInstructorViewModel.instructorID = activity.standbyInstructorId
                             id = activity.standbyInstructorId
                             selectedDutyDate = activity.dutyDate.toRequestDutyDate() ?? Date()
@@ -65,6 +67,7 @@ struct ExtraActivityCardView: View {
                     VStack{
                         OvertimeSheet(
                             standbyInstructorViewModel: standByInstructorViewModel,
+                            instructor: instructor,
                             instructorID: $id,
                             geo: geo,
                             activity: activity,
