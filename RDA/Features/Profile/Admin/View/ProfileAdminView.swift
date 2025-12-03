@@ -43,7 +43,7 @@ struct ProfileAdminView: View{
                 .disabled(authViewModel.isLoading)
                 .overlay{
                     if authViewModel.isLoading{
-                        ProgressView("Logout...")
+                        ProgressView(languageManager.localizedString(forKey: "logout..."))
                     }
                 }
             }
