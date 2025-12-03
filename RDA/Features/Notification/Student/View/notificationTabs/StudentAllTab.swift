@@ -48,6 +48,7 @@ struct StudentAllTab: View {
                                                 notificationID: notification.notificationID
                                             )
                                     }
+                                    selectedNotification = notification
                                 } label: {
                                     NotificationCard(
                                         description: notification.message,

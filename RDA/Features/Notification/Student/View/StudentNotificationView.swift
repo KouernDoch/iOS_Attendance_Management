@@ -15,6 +15,10 @@ struct StudentNotificationView: View {
     // Shared state for navigation
     @State private var selectedNotification: StudentNotificationModel?
     
+    // State for announcement sheet
+    @State private var showAnnouncementSheet = false
+    @State private var selectedAnnouncement: StudentNotificationModel?
+    
     // ViewModels for detail views
     @StateObject private var leaveViewModel = LeaveRequestViewModel()
     
@@ -112,26 +116,48 @@ struct StudentNotificationView: View {
         .onChange(of: badgeCountKey) { oldValue, newValue in
             updateAllBadgeCounts()
         }
+        .onChange(of: selectedNotification) { oldValue, newValue in
+            if let notification = newValue, notification.notificationType == "ANNOUNCEMENT" {
+                selectedAnnouncement = notification
+                showAnnouncementSheet = true
+                // Reset selectedNotification to nil to allow re-selection
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    selectedNotification = nil
+                }
+            }
+        }
+        .sheet(isPresented: $showAnnouncementSheet) {
+            if let announcement = selectedAnnouncement {
+                NotificationAnnouncementDetail(notification: announcement)
+                    .environmentObject(LanguageManager.shared)
+                    .presentationDetents([.medium, .large])
+            }
+        }
         .navigationDestination(item: $selectedNotification) { notification in
-            switch notification.notificationType {
-            case "LEAVE":
-                NotificationLeaveDetail(
-                    role: UserRoles.student,
-                    notificationRelateId: notification.relatedEntityId ?? ""
-                )
-            case "PERMISSION":
-                NotificationPermissionDetail(
-                    role: UserRoles.student,
-                    notificationRelateId: notification.relatedEntityId ?? "",
-                )
-            case "OVERTIME":
-                NotificationOvertimeDetail(
-                    role: UserRoles.student,
-                    notificationRelateId: notification.relatedEntityId ?? "",
-                    senderId: notification.sender.userID
-                )
-            default:
+            // Filter out ANNOUNCEMENT type as it's handled by sheet
+            if notification.notificationType == "ANNOUNCEMENT" {
                 EmptyView()
+            } else {
+                switch notification.notificationType {
+                case "LEAVE":
+                    NotificationLeaveDetail(
+                        role: UserRoles.student,
+                        notificationRelateId: notification.relatedEntityId ?? ""
+                    )
+                case "PERMISSION":
+                    NotificationPermissionDetail(
+                        role: UserRoles.student,
+                        notificationRelateId: notification.relatedEntityId ?? "",
+                    )
+                case "OVERTIME":
+                    NotificationOvertimeDetail(
+                        role: UserRoles.student,
+                        notificationRelateId: notification.relatedEntityId ?? "",
+                        senderId: notification.sender.userID
+                    )
+                default:
+                    EmptyView()
+                }
             }
         }
         .edgesIgnoringSafeArea(.bottom)
