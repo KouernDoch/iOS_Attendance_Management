@@ -9,7 +9,7 @@ struct PolicySection: View {
     var body: some View {
         Section {
             if policyViewModel.isLoading && policyViewModel.ruleItems.isEmpty {
-                ForEach(0...2, id: \.self) { index in
+                ForEach(0...4, id: \.self) { index in
                     SkeletonPolicyView()
                 }
             } else if !policyViewModel.ruleItems.isEmpty {

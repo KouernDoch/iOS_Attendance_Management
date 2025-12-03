@@ -58,8 +58,10 @@ struct ContentView: View {
                 }
             }
             .navigationDestination(isPresented: $showPin) {
-                PinView(showPin: $showPin)
-                    .environmentObject(pinCodeViewModel)
+                if tracker.isInSchool{
+                    PinView(showPin: $showPin)
+                        .environmentObject(pinCodeViewModel)
+                }
             }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
@@ -118,6 +120,14 @@ struct ContentView: View {
                 networkMonitor: networkMonitor,
                 isPresented: $showNoInternetSheet
             )
+        }
+        .onChange(of: showPin) { oldValue, newValue in
+            if newValue == true {
+                if !tracker.isInSchool {
+                    showPin = false
+                    showingAlert = true
+                }
+            }
         }
     }
     private func performBiometricAuth() {
