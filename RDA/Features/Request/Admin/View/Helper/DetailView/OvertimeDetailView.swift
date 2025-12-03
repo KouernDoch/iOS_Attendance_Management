@@ -45,8 +45,8 @@ struct OvertimeDetailView : View {
                         if adminOvertimeViewModel.isLoading || adminOvertimeViewModel.overtimeDetailResponse == nil {
                             NotificationDetailSkeletonView(geometry: geometry)
                         } else {
-                            VStack(spacing: 18) {
-                                VStack(alignment:.leading, spacing: 20){
+                        VStack(spacing: 18) {
+                            VStack(alignment:.leading, spacing: 20){
                                 HStack{
                                     Text(requestDetailType)
                                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))

@@ -96,14 +96,14 @@ struct StaffOvertimeDetailRequestView : View {
                     if staffOvertimeViewModel.isLoading || staffOvertimeViewModel.staffOvertimeDetailPayload == nil {
                         NotificationDetailSkeletonView(geometry: geometry)
                     } else {
-                        VStack(spacing: 20) {
-                            CustomToolBarProfile(
-                                geometry: geometry,
-                                fullname: currentUserViewModel.user?.fullName ?? "Unknown Username",
-                                studentClass: currentUserViewModel.user?.userInfo?.university ?? "Unknown Class",
-                                status: staffOvertimeViewModel.staffOvertimeDetailPayload?.status ?? .pending,
+                    VStack(spacing: 20) {
+                        CustomToolBarProfile(
+                            geometry: geometry,
+                            fullname: currentUserViewModel.user?.fullName ?? "Unknown Username",
+                            studentClass: currentUserViewModel.user?.userInfo?.university ?? "Unknown Class",
+                            status: staffOvertimeViewModel.staffOvertimeDetailPayload?.status ?? .pending,
                                 imageUrl: currentUserViewModel.user?.userInfo?.imageURL ?? ""
-                            )
+                        )
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             Text(languageManager.localizedString(forKey: "Overtime Information"))
