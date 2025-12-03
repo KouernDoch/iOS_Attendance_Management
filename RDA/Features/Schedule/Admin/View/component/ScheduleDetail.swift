@@ -11,7 +11,7 @@ struct ScheduleDetailView : View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.dismiss) private var dismiss
     
-    var requestDetailType = "Schedule Information"
+    var requestDetailType = "schedule_information"
     var role: UserRoles
     var schedule: ScheduleItem
     var scheduleViewModel: ScheduleViewModel
@@ -47,7 +47,7 @@ struct ScheduleDetailView : View {
                         VStack(spacing: 18) {
                             VStack(alignment:.leading, spacing: 20){
                                 HStack{
-                                    Text(requestDetailType)
+                                    Text(languageManager.localizedString(forKey: requestDetailType))
                                         .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                         .foregroundStyle(colorScheme == .light ? Color.black : Color.white)
                                     Spacer()
@@ -83,7 +83,7 @@ struct ScheduleDetailView : View {
                                     DurationLabel(
                                         duration: schedule.isWeekday ? "Week Day" : "Weekend",
                                         isViewOnly: true,
-                                        labelName: "Type",
+                                        labelName: "type",
                                         iconUrl: "circle.grid.2x2"
                                     )
 
@@ -104,7 +104,7 @@ struct ScheduleDetailView : View {
                             .cornerRadius(15)
                             
                             VStack(alignment: .leading, spacing: 15) {
-                                Text("Instructors")
+                                Text(languageManager.localizedString(forKey: "instructors"))
                                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                     .foregroundStyle(colorScheme == .light ? Color.black : Color.white)
                                     .padding(.horizontal)
@@ -144,7 +144,7 @@ struct ScheduleDetailView : View {
                             if scheduleViewModel.isLoading || !schedule.studentsWithOvertime.isEmpty {
                                 VStack(alignment: .leading, spacing: 15) {
                                     HStack {
-                                        Text("Students with Overtime")
+                                        Text(languageManager.localizedString(forKey: "students_with_overtime"))
                                             .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                             .foregroundStyle(colorScheme == .light ? Color.black : Color.white)
                                             .padding(.horizontal)
@@ -216,7 +216,7 @@ struct ScheduleDetailView : View {
                         }
                         
                         ToolbarItem(placement: .principal) {
-                            Text("Schedule Detail")
+                            Text(languageManager.localizedString(forKey: "schedule_detail"))
                                 .font(.headline)
                                 .foregroundStyle(colorScheme == .light ? .black : .white)
                         }

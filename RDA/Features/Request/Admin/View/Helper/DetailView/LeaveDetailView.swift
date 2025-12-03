@@ -66,8 +66,13 @@ struct LeaveDetailView : View {
                     if adminLeaveViewModel.isLoading {
                         NotificationDetailSkeletonView(geometry: geometry)
                     } else {
-                    VStack(spacing: 18) {
-                        CustomToolBarProfile(geometry: geometry, fullname: adminLeaveViewModel.adminLeaveDetailResponse?.appUser.fullName ?? "NANI", studentClass: adminLeaveViewModel.adminLeaveDetailResponse?.appUser.className ?? "PVH", status: adminLeaveViewModel.adminLeaveDetailResponse?.statusType ?? .pending, imageUrl : adminLeaveViewModel.adminLeaveDetailResponse?.appUser.userInfo.imageURL ?? "https://i.pinimg.com/736x/75/29/93/7529939a5645116bfbd9044ed049ff37.jpg")
+                        VStack(spacing: 18) {
+                            let studentClass =
+                            adminLeaveViewModel.adminLeaveDetailResponse?.appUser.userInfo.role?.capitalized == "Student"
+                                ? (adminLeaveViewModel.adminLeaveDetailResponse?.appUser.className ?? "PVH")
+                            : (adminLeaveViewModel.adminLeaveDetailResponse?.appUser.className ?? "IT Instructor")
+
+                            CustomToolBarProfile(geometry: geometry, fullname: adminLeaveViewModel.adminLeaveDetailResponse?.appUser.fullName ?? "NANI", studentClass: studentClass, status: adminLeaveViewModel.adminLeaveDetailResponse?.statusType ?? .pending, imageUrl : adminLeaveViewModel.adminLeaveDetailResponse?.appUser.userInfo.imageURL ?? "https://i.pinimg.com/736x/75/29/93/7529939a5645116bfbd9044ed049ff37.jpg")
                         Divider()
                         VStack(alignment:.leading, spacing: 20){
                             HStack{
