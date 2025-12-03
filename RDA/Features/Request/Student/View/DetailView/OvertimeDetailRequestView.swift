@@ -99,6 +99,7 @@ struct OvertimeDetailRequestView : View {
     var overtimeId: String = ""
     @ObservedObject var overtimeViewModel: OvertimeRequestViewModel
     @StateObject var alertManager = NativeAlertManager.shared
+    @StateObject var studentOTViewModel = StaffOvertimeViewModel()
     var isNotification = false
     var body: some View {
         GeometryReader { geometry in
@@ -176,7 +177,9 @@ struct OvertimeDetailRequestView : View {
                             } else {
                                 TextEditField(label: reasonType, briefReasonPlaceholder: overtimeViewModel.overtimeDetailPayload?.objective ?? briefReasonPlaceholder, briefReason: .constant(""), isViewOnly: true)
                             }
-                            
+                            if overtimeViewModel.overtimeDetailPayload?.status == .rejected {
+                                TextEditField(label: "Reject Reason", briefReasonPlaceholder: studentOTViewModel.staffOvertimeDetailPayload?.adminResponseDTO?.responseDialog ?? "You can't request overtime", briefReason: .constant(""), isViewOnly: true, height: 80)
+                            }
                             if isEdit{
                                 HStack{
                                     CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: isFormatValid()) {
@@ -335,6 +338,7 @@ struct OvertimeDetailRequestView : View {
             }
             .task {
                 await overtimeViewModel.getOvertimeById(overtimeId: overtimeId)
+                await studentOTViewModel.getStaffOvertimeById(staffId: overtimeId)
             }
         }
     }

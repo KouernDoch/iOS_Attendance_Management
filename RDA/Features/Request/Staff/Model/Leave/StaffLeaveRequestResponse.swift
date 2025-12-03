@@ -23,11 +23,12 @@ struct StaffLeaveitem: Codable {
     let reason: String
     let statusType: Status
     let createdAt: String?
-    let updatedAt: String
+    let updatedAt: String?
+    let adminResponseDTO: AdminResponseDTO?
 
     enum CodingKeys: String, CodingKey {
         case leaveID = "leaveId"
-        case leaveType, startedDate, endedDate, shiftType, reason, statusType, createdAt, updatedAt
+        case leaveType, startedDate, endedDate, shiftType, reason, statusType, createdAt, updatedAt, adminResponseDTO
     }
 }
 

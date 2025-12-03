@@ -183,6 +183,10 @@ struct PermissionDetailRequestView : View {
                                 TextEditField(label: reasonType, briefReasonPlaceholder: permissionViewModel.permissionDetail?.reason ?? " ", briefReason: $permissionViewModel.briefReason, isViewOnly: false)
                             } else{
                                 TextEditField(label: reasonType, briefReasonPlaceholder: permissionViewModel.permissionDetail?.reason ?? "", briefReason: .constant(""), isViewOnly: true)
+                                
+                            }
+                            if permissionViewModel.permissionDetail?.status == .rejected{
+                                TextEditField(label: "Reject Reason", briefReasonPlaceholder: permissionViewModel.permissionDetail?.adminResponseDTO?.responseDialog ?? "You can't ask permission", briefReason: .constant(""), isViewOnly: true, height: 80)
                             }
                             
                             if isEdit{

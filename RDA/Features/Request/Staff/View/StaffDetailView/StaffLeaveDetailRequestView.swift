@@ -143,8 +143,11 @@ struct StaffLeaveDetailRequestView: View {
                                 if isEdit{
                                     TextEditField(label: reasonType, briefReasonPlaceholder: leaveViewModel.leaveRequestDetailResponse?.reason ?? "", briefReason: $leaveViewModel.briefReason, isViewOnly: false, height: 180)
                                 } else {
-                                    TextEditField(label: reasonType, briefReasonPlaceholder: leaveViewModel.leaveRequestDetailResponse?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 180)
+                                    TextEditField(label: reasonType, briefReasonPlaceholder: leaveViewModel.leaveRequestDetailResponse?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 160)
                                 }
+                            }
+                            if leaveViewModel.leaveRequestDetailResponse?.statusType == .rejected {
+                                TextEditField(label: "Reject Reason", briefReasonPlaceholder: leaveViewModel.leaveRequestDetailResponse?.adminResponseDTO?.responseDialog ?? "You can't ask for leave", briefReason: .constant(""), isViewOnly: true, height: 80)
                             }
                             if isEdit{
                                 HStack{

@@ -19,10 +19,11 @@ struct StaffPermissionDetail: Codable {
     let shift: ShiftType
     let reason: String
     var status: Status
-    let createdAt, updatedAt: String
+    let createdAt, updatedAt: String?
+    let adminResponseDTO: AdminResponseDTO?
 
     enum CodingKeys: String, CodingKey {
         case permissionID = "permissionId"
-        case appUser, categoryType, requestDate, requestTime, shift, reason, status, createdAt, updatedAt
+        case appUser, categoryType, requestDate, requestTime, shift, reason, status, createdAt, updatedAt, adminResponseDTO
     }
 }
