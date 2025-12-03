@@ -9,7 +9,7 @@ struct AdminAttendenceView: View {
     @State private var userRoles: UserRoles = .admin
     @State private var isPresented: Bool = false
     @State private var isLoading = true
-    @Environment(\.colorScheme) var colorScheme: ColorScheme
+    @Environment(\.colorScheme) var colorScheme: ColorScheme    
     
     @StateObject var alert = NativeAlertManager.shared
     
