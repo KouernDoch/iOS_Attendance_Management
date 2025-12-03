@@ -53,6 +53,7 @@ struct requestPermissionCard: View {
                     Text(languageManager.localizedString(forKey: className))
                         .font(.custom(languageManager.getFont(), size: geo.size.width * 0.034))
                         .foregroundColor(Color(red: 0.4588, green: 0.4588, blue: 0.4588))
+                        .multilineTextAlignment(.leading)
                 }
                 .padding(.top)
                 
