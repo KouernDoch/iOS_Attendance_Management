@@ -25,7 +25,7 @@ struct ProfileStaffView: View{
                             .environmentObject(profileViewModel)
                         SettingSection(isShowChangeLanguage: $isShowChangeLanguage)
                             .environmentObject(profileViewModel)
-                        PolicySection(policyViewModel: policyViewModel)
+//                        PolicySection(policyViewModel: policyViewModel)
                         PrimaryButton(title: "logout", icon: "iphone.and.arrow.right.outward", backgroundColor: Color.error, action: {
                             alert.showConfirmation(title: "are_you_sure_to_logout", message: "this_will_remove_all_your_cache_data", confirmAction: {
                                 Task {

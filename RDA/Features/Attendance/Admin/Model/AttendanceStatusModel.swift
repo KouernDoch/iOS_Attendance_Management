@@ -55,8 +55,8 @@ enum AttendanceStatus: String, CaseIterable, Codable, Hashable {
     
     var checkOutText: String {
         switch self {
-        case .checkIn, .lateCheckIn: return "Check-Out"
         case .checkOut: return "Check-Out"
+        case .checkIn, .lateCheckIn: return "Check-Out"
         case .earlyCheckOut: return "Early Check-Out"
         case .permission: return "Permission"
         case .missCheckIn: return "Miss Check-Out"

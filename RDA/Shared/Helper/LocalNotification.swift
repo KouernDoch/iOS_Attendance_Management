@@ -79,9 +79,7 @@ class LocalNotificationManager {
         let viewModel = await MainActor.run {
             CheckinCheckoutViewModel()
         }
-        
         await viewModel.getAttendanceToday()
-        
         // If user has already checked in (status is ON_TIME), don't schedule reminder
         let hasCheckedIn = await MainActor.run {
             guard let status = viewModel.checkinCheckoutResponse?.payload?.checkInStatus else {
@@ -129,7 +127,6 @@ class LocalNotificationManager {
         let viewModel = await MainActor.run {
             CheckinCheckoutViewModel()
         }
-        
         await viewModel.getAttendanceToday()
         
         // Only schedule checkout reminder if user has checked in
@@ -139,13 +136,10 @@ class LocalNotificationManager {
                 checkOutStatus: viewModel.checkinCheckoutResponse?.payload?.checkOutStatus
             )
         }
-        
-        guard let checkInStatus = attendanceInfo.checkInStatus,
-              checkInStatus == "ON_TIME" else {
+        guard let checkInStatus = attendanceInfo.checkInStatus else {
             print("⏭️ User hasn't checked in yet - skipping check-out reminder")
             return
         }
-        
         // Check if user has already checked out
         if let checkOutStatus = attendanceInfo.checkOutStatus,
            !checkOutStatus.isEmpty {
@@ -158,24 +152,48 @@ class LocalNotificationManager {
         content.subtitle = "You've done a great job today!"
         content.body = "Don't forget to check out after 5:00 PM to complete your day. 👏"
         content.sound = .default
+        
+        let contentStaff = UNMutableNotificationContent()
+        contentStaff.title = "Time to Check Out ⏰"
+        contentStaff.subtitle = "You've done a great job today!"
+        contentStaff.body = "Don't forget to check out after 5:30 PM to complete your day. 👏"
+        contentStaff.sound = .default
+        
               
         for weekday in weekdays {
             var dateComponents = DateComponents()
-            dateComponents.hour = 17
-            dateComponents.minute = 5
-            dateComponents.weekday = weekday
-
-            let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
-            let request = UNNotificationRequest(
-                identifier: "checkout-\(weekday)",
-                content: content,
-                trigger: trigger
-            )
-            do {
-                try await UNUserNotificationCenter.current().add(request)
-                print("Check-out reminder scheduled for weekday \(weekday)")
-            } catch {
-                print("Error scheduling check-out notification: \(error)")
+            if Authentication.shared.getRole() == "staff" {
+                dateComponents.hour = 17
+                dateComponents.minute = 35
+                dateComponents.weekday = weekday
+                let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
+                let request = UNNotificationRequest(
+                    identifier: "checkout-\(weekday)",
+                    content: contentStaff,
+                    trigger: trigger
+                )
+                do {
+                    try await UNUserNotificationCenter.current().add(request)
+                    print("Check-out reminder scheduled for weekday \(weekday)")
+                } catch {
+                    print("Error scheduling check-out notification: \(error)")
+                }
+            }else{
+                dateComponents.hour = 17
+                dateComponents.minute = 5
+                dateComponents.weekday = weekday
+                let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
+                let request = UNNotificationRequest(
+                    identifier: "checkout-\(weekday)",
+                    content: content,
+                    trigger: trigger
+                )
+                do {
+                    try await UNUserNotificationCenter.current().add(request)
+                    print("Check-out reminder scheduled for weekday \(weekday)")
+                } catch {
+                    print("Error scheduling check-out notification: \(error)")
+                }
             }
 
         }

@@ -26,9 +26,9 @@ struct SettingSection: View {
             languageButton
             changePasswordLink
             appearanceButton
-            if Authentication.shared.getRole() != "admin"{
-                pinCodeLink
-            }
+//            if Authentication.shared.getRole() != "admin"{
+//                pinCodeLink
+//            }
             if authViewModel.getUserRole() == .admin {
                 locationLink
                 specialDay
@@ -106,42 +106,20 @@ struct SettingSection: View {
     }
     
     private var languageButton: some View {
-        Button {
-            isShowChangeLanguage = true
-        } label: {
-            HStack {
-                ListItem(
-                    icon: colorScheme == .dark ? "language_light" : "language",
-                    name: "languages",
-                    description: "choose_your_preferred_language"
-                )
-                Spacer()
-                languageIndicator
+            Button {
+                isShowChangeLanguage = true
+            } label: {
+                    settingRow(
+                        language: true,
+                        icon: colorScheme == .dark ? "language_light" : "language",
+                        name: "languages",
+                        description: "choose_your_preferred_language"
+                    )
             }
-        }
-        .buttonStyle(PlainButtonStyle())
-        .padding()
-        .overlay {
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(colorScheme == .dark ? Color.gray.opacity(0.2) : Color.clear, lineWidth: 2)
-        }
-        .background(colorScheme == .dark ? Color.clear : Color.white)
-        .cornerRadius(16)
-        .sheet(isPresented: $isShowChangeLanguage) {
-            ChanngeLanguageItem()
-        }
-    }
-    
-    private var languageIndicator: some View {
-        HStack {
-            Image(getLanguageName(identifier: languageManager.currentLocale.identifier))
-                .resizable()
-                .scaledToFit()
-                .frame(width: 24, height: 24)
-            Image(systemName: "chevron.right")
-                .font(.caption)
-                .opacity(0.5)
-        }
+            .buttonStyle(PlainButtonStyle())
+            .sheet(isPresented: $isShowChangeLanguage) {
+                ChanngeLanguageItem()
+            }
     }
     
     private var changePasswordLink: some View {
@@ -174,18 +152,18 @@ struct SettingSection: View {
         }
     }
     
-    private var pinCodeLink: some View {
-        NavigationLink {
-            PINCodeForSetting()
-        } label: {
-            settingRow(
-                icon: colorScheme == .dark ? "keyPinCode" : "keyPinCodeBlack",
-                name: "set_new_pin",
-                description: "you_can_set_new_pin"
-            )
-        }
-        .buttonStyle(CustomButtonStyle())
-    }
+//    private var pinCodeLink: some View {
+//        NavigationLink {
+//            PINCodeForSetting()
+//        } label: {
+//            settingRow(
+//                icon: colorScheme == .dark ? "keyPinCode" : "keyPinCodeBlack",
+//                name: "set_new_pin",
+//                description: "you_can_set_new_pin"
+//            )
+//        }
+//        .buttonStyle(CustomButtonStyle())
+//    }
     
     private var specialDay : some View {
         Toggle(isOn: Binding(
@@ -224,13 +202,23 @@ struct SettingSection: View {
         .buttonStyle(CustomButtonStyle())
     }
     
-    private func settingRow(icon: String, name: String, description: String) -> some View {
+    private func settingRow(language: Bool = false ,icon: String, name: String, description: String) -> some View {
         HStack {
             ListItem(icon: icon, name: name, description: description)
             Spacer()
-            Image(systemName: "chevron.right")
-                .font(.caption)
-                .opacity(0.5)
+            if language {
+                Image(getLanguageName(identifier: languageManager.currentLocale.identifier))
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 30, height: 24)
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .opacity(0.5)
+            }else{
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .opacity(0.5)
+            }
         }
         .padding()
         .overlay {

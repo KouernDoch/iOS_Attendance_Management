@@ -27,7 +27,7 @@ class Authentication: ObservableObject {
     @Published var loggedIn: Bool = false
     
     // Change this to 2 days (2880 minutes)
-    private let tokenExpirationMinutes: Double = 2 * 24 * 60 // 2 days = 2880 minutes
+    private let tokenExpirationMinutes: Double = 30 * 24 * 60 // 30 days = 2880 minutes
     
     private init() {
         loggedIn = hasAccessToken()

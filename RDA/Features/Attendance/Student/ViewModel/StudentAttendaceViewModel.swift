@@ -185,7 +185,7 @@ class StudentAttendanceViewModel: ObservableObject {
         }
         
         let checkInText = checkInStatus.text
-        let checkOutText = hasCheckOut ? checkOutStatus.text : "--"
+        let checkOutText = hasCheckOut ? checkOutStatus.checkOutText : "--"
         let checkOutColor: Color? = hasCheckOut ? checkOutStatus.color : nil
         
         return (checkInText, checkOutText, color, checkInStatus.color, checkOutColor)

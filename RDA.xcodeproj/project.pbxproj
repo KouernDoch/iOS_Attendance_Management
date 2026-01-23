@@ -10,7 +10,6 @@
 		185D4C2F2EB31D700088A218 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 185D4C2E2EB31D700088A218 /* Kingfisher */; };
 		185D4C322EB31D820088A218 /* SwiftKeychainWrapper in Frameworks */ = {isa = PBXBuildFile; productRef = 185D4C312EB31D820088A218 /* SwiftKeychainWrapper */; };
 		7AA40E862ECF1B6300AF9FA8 /* CoreXLSX in Frameworks */ = {isa = PBXBuildFile; productRef = 7AA40E852ECF1B6300AF9FA8 /* CoreXLSX */; };
-		FAD959E52ECD4823001ECB96 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = FAD959E42ECD4823001ECB96 /* GoogleService-Info.plist */; };
 		FAF94B882EB3D747006AF04E /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = FAF94B872EB3D747006AF04E /* FirebaseAnalytics */; };
 		FAF94B8A2EB3D747006AF04E /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = FAF94B892EB3D747006AF04E /* FirebaseCore */; };
 		FAF94B8C2EB3D747006AF04E /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = FAF94B8B2EB3D747006AF04E /* FirebaseMessaging */; };
@@ -37,12 +36,32 @@
 		181AC5DA2E8CE41C006F60EC /* RDA.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RDA.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		181AC5E72E8CE41E006F60EC /* RDATests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RDATests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		181AC5F12E8CE41E006F60EC /* RDAUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RDAUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		FAD959E42ECD4823001ECB96 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		293E07782F21D6BA0037C0AD /* Exceptions for "RDA" folder in "RDATests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"GoogleService-Info.plist",
+			);
+			target = 181AC5E62E8CE41E006F60EC /* RDATests */;
+		};
+		293E07792F21D6BA0037C0AD /* Exceptions for "RDA" folder in "RDAUITests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"GoogleService-Info.plist",
+			);
+			target = 181AC5F02E8CE41E006F60EC /* RDAUITests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		181AC5DC2E8CE41C006F60EC /* RDA */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				293E07782F21D6BA0037C0AD /* Exceptions for "RDA" folder in "RDATests" target */,
+				293E07792F21D6BA0037C0AD /* Exceptions for "RDA" folder in "RDAUITests" target */,
+			);
 			path = RDA;
 			sourceTree = "<group>";
 		};
@@ -96,7 +115,6 @@
 				181AC5EA2E8CE41E006F60EC /* RDA AppTests */,
 				181AC5F42E8CE41E006F60EC /* RDA AppUITests */,
 				181AC5DB2E8CE41C006F60EC /* Products */,
-				FAD959E42ECD4823001ECB96 /* GoogleService-Info.plist */,
 			);
 			sourceTree = "<group>";
 		};
@@ -245,7 +263,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FAD959E52ECD4823001ECB96 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -436,7 +453,7 @@
 				CODE_SIGN_ENTITLEMENTS = RDA/RDA.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 62EMNW6G6D;
+				DEVELOPMENT_TEAM = WWH2BXD4W3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "RDA-Info.plist";
@@ -459,11 +476,15 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.kshrd.rda.0001;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kshrd.rda.002;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -475,7 +496,7 @@
 				CODE_SIGN_ENTITLEMENTS = RDA/RDA.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 62EMNW6G6D;
+				DEVELOPMENT_TEAM = WWH2BXD4W3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "RDA-Info.plist";
@@ -498,11 +519,15 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.kshrd.rda.0001;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kshrd.rda.002;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};

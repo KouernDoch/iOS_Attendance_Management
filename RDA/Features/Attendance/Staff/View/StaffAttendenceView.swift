@@ -59,7 +59,6 @@ struct StaffAttendenceView: View {
                                     if !staffViewModel.filteredAttendanceData.isEmpty {
                                         ForEach(staffViewModel.filteredAttendanceData, id: \.attendanceID) { item in
                                             let info = staffViewModel.cardInfo(for: item)
-                                            
                                             StudentAttendanceCard(
                                                 date: staffViewModel.formatDate(item.createAt ?? "-- -- --"),
                                                 checkInTime: item.checkIn ?? "00:00",
