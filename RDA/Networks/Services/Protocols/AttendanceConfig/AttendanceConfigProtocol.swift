@@ -8,5 +8,5 @@ import Foundation
 
 protocol AttendanceConfigProtocol {
     func getAttendanceConfig() async throws -> AttendanceConfigResponse
-    func createAttendanceConfig(requestBody: AttendanceConfigRequest) async throws -> AttendanceConfigResponse
+    func createAttendanceConfig(requestBody: AttendanceConfigRequest,isStaff: String) async throws -> AttendanceConfigResponse
 }

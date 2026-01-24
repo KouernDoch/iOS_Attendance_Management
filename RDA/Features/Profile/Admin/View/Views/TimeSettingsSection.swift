@@ -49,7 +49,7 @@ struct TimeSettingsSection: View {
     var body: some View {
         DropDownMenu(
             isExpanded: Binding(get: { expandedSection == "time" }, set: { expandedSection = $0 ? "time" : nil }),
-            hint: languageManager.localizedString(forKey: "set_time_settings"),
+            hint: languageManager.localizedString(forKey: "set_time_settings_student"),
             icon: "clock",
             policyInfo: languageManager.localizedString(forKey: "you_can_set_time_settings"),
             size: 27,

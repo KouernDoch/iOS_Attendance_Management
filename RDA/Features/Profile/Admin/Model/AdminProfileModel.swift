@@ -20,9 +20,9 @@ struct UserInfo: Codable {
     enum CodingKeys: String, CodingKey {
         case role
         case imageURL = "image_url"
-        case phoneNumber = "phone_number"
+        case phoneNumber = "phoneNumber"
         case location
-        case joined = "Joined"
+        case joined = "joined"
         case university
     }
     

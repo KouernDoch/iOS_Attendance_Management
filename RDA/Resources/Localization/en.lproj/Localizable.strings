@@ -397,7 +397,8 @@
 "month" = "Month";
 
 "rule_settings" = "Rule Settings";
-"set_time_settings" = "Set Time Settings";
+"set_time_settings_student" = "Set Time for Students";
+"set_time_settings_staff" = "Set Time for Staff ";
 "you_can_set_time_settings" = "You can set time settings";
 
 "end_time" = "End Time";

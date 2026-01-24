@@ -10,10 +10,10 @@ struct AttendanceConfigEndPoint{
     static let baseUrl = APIEndpoints.baseURL
     
     static func getAttendanceConfig() -> String {
-        return "\(baseUrl)/setting/attendance-config"
+        return "\(baseUrl)/setting/attendance-config/false"
     }
     
-    static func createAttendanceConfig() -> String {
-        return "\(baseUrl)/setting/attendance"
+    static func createAttendanceConfig(isStaff: String) -> String {
+        return "\(baseUrl)/setting/attendance/\(isStaff)"
     }
 }

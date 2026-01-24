@@ -372,7 +372,8 @@
 "unknown" = "알 수 없음";
 "month" = "월";
 "rule_settings" = "규칙 설정";
-"set_time_settings" = "시간 설정 구성";
+"set_time_settings_student" = "학생 시간 설정";
+"set_time_settings_staff" = "시간 설정 관리";
 "you_can_set_time_settings" = "시간 설정을 구성할 수 있습니다";
 
 "end_time" = "종료 시간";

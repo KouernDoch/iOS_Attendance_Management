@@ -29,13 +29,13 @@ class AttendanceConfigViewModel: ObservableObject {
         }
     }
     
-    func createAttendanceConfig(requestBody: AttendanceConfigRequest) async {
+    func createAttendanceConfig(requestBody: AttendanceConfigRequest,isStaff: String = "false") async {
         isLoading = true
         defer {isLoading = false}
         
         self.isCreateSuccess = nil
         do {
-            let response = try await AttendanceConfigService.shared.createAttendanceConfig(requestBody: requestBody)
+            let response = try await AttendanceConfigService.shared.createAttendanceConfig(requestBody: requestBody,isStaff: isStaff)
             self.isCreateSuccess = response
             if response.status == "OK"{
                 print("create attendance config successfully")

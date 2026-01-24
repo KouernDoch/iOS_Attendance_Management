@@ -386,7 +386,8 @@
 "unknown" = "មិនស្គាល់";
 "month" = "ខែ";
 "rule_settings" = "ការកំណត់ច្បាប់";
-"set_time_settings" = "កំណត់ការកំណត់ពេលវេលា";
+"set_time_settings_student" = "កំណត់ម៉ោងចេញ/ចូលសម្រាប់សិស្ស";
+"set_time_settings_student" = "កំណត់ម៉ោងចេញ/ចូលសម្រាប់បុគ្គលិក";
 "you_can_set_time_settings" = "អ្នកអាចកំណត់ការកំណត់ពេលវេលា";
 
 "end_time" = "ម៉ោងបញ្ចប់";

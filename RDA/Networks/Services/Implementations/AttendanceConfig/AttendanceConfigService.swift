@@ -20,9 +20,9 @@ class AttendanceConfigService: AttendanceConfigProtocol {
         return response
     }
     
-    func createAttendanceConfig(requestBody: AttendanceConfigRequest) async throws -> AttendanceConfigResponse {
+    func createAttendanceConfig(requestBody: AttendanceConfigRequest, isStaff: String = "false") async throws -> AttendanceConfigResponse {
         let response = try await NetworkManager.shared.fetchData(
-            from: AttendanceConfigEndPoint.createAttendanceConfig(),
+            from: AttendanceConfigEndPoint.createAttendanceConfig(isStaff: isStaff),
             method: .POST,
             type: AttendanceConfigResponse.self,
             requiresAuth: true,

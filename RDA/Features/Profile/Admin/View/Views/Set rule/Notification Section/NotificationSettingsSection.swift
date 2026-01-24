@@ -5,6 +5,8 @@ struct NotificationSettingsSection: View {
     @Environment(\.colorScheme) var colorScheme : ColorScheme
     @State private var expandedSection: String? = nil
     
+    @State private var expandedSectionStaff: String? = nil
+    
     @State private var lateArrival: Bool = true
     @State private var earlyCheckin: Bool = true
     @State private var checkout: Bool = true
@@ -35,6 +37,7 @@ struct NotificationSettingsSection: View {
 //                isOn: $checkout
 //            )
             TimeSettingsSection(expandedSection: $expandedSection)
+            TimeSettingsSectionStaff(expandedSectionStaff: $expandedSectionStaff)
             WarningAlertSettingsSection(expandedSection: $expandedSection)
             CardLinkRow()
         }
