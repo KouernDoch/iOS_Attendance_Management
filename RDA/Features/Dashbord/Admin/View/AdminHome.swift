@@ -59,7 +59,7 @@ struct HomeView: View {
                                     Image(systemName: "slider.horizontal.3")
                                         .resizable()
                                         .scaledToFit()
-                                        .frame(width: geo.size.width * 0.05)
+                                         .frame(width: geo.size.width * 0.05)
                                         .foregroundColor(.blac)
                                 })
                             }
