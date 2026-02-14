@@ -11,11 +11,11 @@ struct GetAllClassModel: Codable {
 struct GetAllClassModelPayload: Codable {
     let classID, className, courseLevel: String
     let isOpen: Bool
-    let generation: Generation
+//    let generation: Generation
 
     enum CodingKeys: String, CodingKey {
         case classID = "classId"
-        case className, courseLevel, isOpen, generation
+        case className, courseLevel, isOpen
     }
 }
 

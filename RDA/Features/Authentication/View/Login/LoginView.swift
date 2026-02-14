@@ -46,15 +46,15 @@ struct LoginView: View {
                             }
                         }
                     }
-                    HStack{
-                        Spacer()
-                        NavigationLink(destination: {
-                            ForgotPassword()
-                        }, label: {
-                            Text(languageManager.localizedString(forKey:  "forgot_password") + "?")
-                        })
-                        .buttonStyle(CustomButtonStyle())
-                    }
+//                    HStack{
+//                        Spacer()
+//                        NavigationLink(destination: {
+//                            ForgotPassword()
+//                        }, label: {
+//                            Text(languageManager.localizedString(forKey:  "forgot_password") + "?")
+//                        })
+//                        .buttonStyle(CustomButtonStyle())
+//                    }
                     PrimaryButton(title: viewModel.isLoading ? "loading..." : "login", backgroundColor: viewModel.isFormValid && !viewModel.isLoading ? Color.prime : Color.prime.opacity(0.4), action: {
                         Task {
                             await viewModel.login()

@@ -247,6 +247,31 @@ class AdminAttendanceViewModel: ObservableObject {
     }
     
     func filterByMonth(_ month: Int) async {
+        
+        let calendar = Calendar.current
+        let currentYear = calendar.component(.year, from: Date())
+        
+        var startComponents = DateComponents()
+        startComponents.year = currentYear
+        startComponents.month = month
+        startComponents.day = 1
+        
+        guard let firstDay = calendar.date(from: startComponents) else { return }
+        
+        let range = calendar.range(of: .day, in: .month, for: firstDay)
+        let lastDay = calendar.date(byAdding: DateComponents(day: (range?.count ?? 1) - 1), to: firstDay)!
+        
+        selectedMonth = String(format: "%04d-%02d", currentYear, month)
+        selectedMonthNumber = month
+        
+        if hasAppliedFilters {
+            await applyCombinedFilters(monthStartDate: firstDay.toDateString(), monthEndDate: lastDay.toDateString())
+        } else {
+            await fetchWithMonthFilter(firstDay: firstDay, lastDay: lastDay, month: month, year: currentYear)
+        }
+    }
+    func filterByMonthV2(_ month: Int) async {
+        
         let calendar = Calendar.current
         let currentYear = calendar.component(.year, from: Date())
         

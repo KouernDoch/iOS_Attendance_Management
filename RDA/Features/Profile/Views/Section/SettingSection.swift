@@ -20,19 +20,26 @@ struct SettingSection: View {
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.scenePhase) var scenePhase
     
+    @State private var expandedSection: String? = nil
+    @State private var expandedSectionStaff: String? = nil
+    
     var body: some View {
         Section {
             notificationToggle
             languageButton
-            changePasswordLink
+//            changePasswordLink
             appearanceButton
 //            if Authentication.shared.getRole() != "admin"{
 //                pinCodeLink
 //            }
             if authViewModel.getUserRole() == .admin {
+                TimeSettingsSection(expandedSection: $expandedSection)
+                TimeSettingsSectionStaff(expandedSectionStaff: $expandedSectionStaff)
                 locationLink
                 specialDay
+                
             }
+            
         } header: {
             sectionHeader
         }

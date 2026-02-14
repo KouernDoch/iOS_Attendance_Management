@@ -90,7 +90,6 @@ final class AuthViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         do {
-            UserService.shared.refreshFCMToken()
             let user = try await UserService.shared.login(email: email, password: password)
             self.currentUser = user
             self.isAuthenticated = true
@@ -105,29 +104,25 @@ final class AuthViewModel: ObservableObject {
     func logout() async {
         do {
             isLoading = true
+//            Authentication.shared.clearCredentials()
             let response = try await UserService.shared.logout()
+            Authentication.shared.clearCredentials()
             if response?.status == "OK"{
-//                UserService.shared.refreshFCMToken()
-                Authentication.shared.clearCredentials()
                 isLoading = false
                 isAuthenticated = false
                 currentUser = nil
                 email = ""
                 password = ""
                 errorMessage = nil
-                print("Logged out successfully")
-                print(" Logout successful")
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5){
                     UserService.shared.refreshFCMToken()
                 }
             }
         } catch {
             logoutErrorMessage = error.localizedDescription
-            print(" Logout error:", errorMessage ?? "")
             NativeAlertManager.shared.showError(title: "can't_logout", message: error.localizedDescription)
             isLoading = false
             if (error as NSError).code == 401 {
-                print("Refresh token expired, logging out...")
                 DispatchQueue.main.async {
                     Authentication.shared.logout()
                 }

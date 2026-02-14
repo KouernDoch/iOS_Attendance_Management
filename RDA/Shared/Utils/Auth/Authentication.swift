@@ -172,7 +172,7 @@ class Authentication: ObservableObject {
             throw AuthenticationError.noRefreshToken
         }
         
-        print("🔄 Attempting to refresh token...")
+        print("🔄 Attempting to refresh token...",currentRefreshToken)
         
         do {
             let response = try await UserService.shared.refreshToken(refreshToken: currentRefreshToken)

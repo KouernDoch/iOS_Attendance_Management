@@ -18,7 +18,6 @@ class GetAllClassViewModel: ObservableObject{
             
             if response.status == "OK" {
                 getAllClassModelPayload = response.payload
-                generation = response.payload.first?.generation
                 isLoading = false
             }
         }catch{

@@ -31,10 +31,13 @@ final class UserService: UserServiceProtocol {
     }
     
     func login(email: String, password: String) async throws -> AuthModel {
+        
+        let newFCMToken = try await refreshFCMTokenV2()
+        
         let creds = Authentication.shared.getCredentials()
         let deviceID = creds.deviceID ?? ""
         let fcmToken = creds.fcmToken ?? ""
-        
+      
         let loginRequest = LoginRequest(
             email: email,
             password: password,
@@ -47,7 +50,7 @@ final class UserService: UserServiceProtocol {
             body: loginRequest,
             type: AuthModel.self
         )
-    
+         
         Authentication.shared.setCredentials(
             accessToken: response.payload?.accessToken,
             refreshToken: response.payload?.refreshToken,
@@ -55,6 +58,7 @@ final class UserService: UserServiceProtocol {
             deviceID: deviceID,
             fcmToken: fcmToken
         )
+        
         return response
     }
     
@@ -71,6 +75,7 @@ final class UserService: UserServiceProtocol {
     
     func logout() async throws -> LogoutModel? {
         let refreshToken = Authentication.shared.getCredentials().refreshToken ?? ""
+  
         let logoutRequest = LogoutRequest(refreshToken: refreshToken)
         let response = try await NetworkManager.shared.deleteData(
             to: APIEndpoints.logout,
@@ -78,6 +83,7 @@ final class UserService: UserServiceProtocol {
             requiresAuth: false,
             type: LogoutModel.self,
         )
+        
         return response
     }
     
@@ -157,10 +163,9 @@ final class UserService: UserServiceProtocol {
                 print("FCM Token deleted successfull!")
                 Messaging.messaging().token { newToken, error in
                     if let error = error{
-                        print("Cant' get new FCM Token: \(error.localizedDescription)")
+                        print("Can't get new FCM Token: \(error.localizedDescription)")
                     }else if let newToken = newToken{
                         KeychainWrapper.standard.set(newToken, forKey: Authentication.KeychainKey.fcmToken.rawValue)
-                        print("Updated FCM Token: \(newToken)")
                         DispatchQueue.main.async {
                             UIApplication.shared.registerForRemoteNotifications()
                         }
@@ -169,4 +174,37 @@ final class UserService: UserServiceProtocol {
             }
         }
     }
+    func refreshFCMTokenV2() async throws -> String {
+        try await withCheckedThrowingContinuation { continuation in
+                Messaging.messaging().deleteToken { error in
+                    if let error = error {
+                        continuation.resume(throwing: error)
+                        return
+                    }
+                    Messaging.messaging().token { newToken, error in
+                        if let error = error {
+                            continuation.resume(throwing: error)
+                            return
+                        }
+
+                        guard let newToken = newToken else {
+                            continuation.resume(throwing: NSError(domain: "FCM", code: -1))
+                            return
+                        }
+
+                        KeychainWrapper.standard.set(
+                            newToken,
+                            forKey: Authentication.KeychainKey.fcmToken.rawValue
+                        )
+
+                        DispatchQueue.main.async {
+                            UIApplication.shared.registerForRemoteNotifications()
+                        }
+                        continuation.resume(returning: newToken)
+                    }
+                }
+            }
+        
+    }
+
 }

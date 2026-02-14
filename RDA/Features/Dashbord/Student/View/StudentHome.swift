@@ -73,30 +73,30 @@ struct StudentHome: View {
                             }
                             .frame(height: geo.size.width * 0.31)
 
-                            Text(languageManager.localizedString(forKey: "extra_activity"))
+                            Text(languageManager.localizedString(forKey: " "))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
                             
-                            VStack{
-                                if (standByInstructorViewModel.isLoading || standByInstructorViewModel.standByInstructor == nil) && standByInstructorViewModel.standbyInstructorItem.isEmpty {
-                                    SkeletonCardExtraActivity()
-                                } else if standByInstructorViewModel.standbyInstructorItem.isEmpty {
-                                    if let error = standByInstructorViewModel.errorMessage {
-                                        ErrorMessage(message: error)
-                                    } else {
-                                        EmptyDataView(geo: geo)
-                                    }
-                                } else {
-                                    ExtraActivityCardView(
-                                        geo: geo,
-                                        id: "",
-                                        overViewModel: overViewModel,
-                                        standByInstructorViewModel: standByInstructorViewModel
-                                    )
-                                }
-                            }
+//                            VStack{
+//                                if (standByInstructorViewModel.isLoading || standByInstructorViewModel.standByInstructor == nil) && standByInstructorViewModel.standbyInstructorItem.isEmpty {
+//                                    SkeletonCardExtraActivity()
+//                                } else if standByInstructorViewModel.standbyInstructorItem.isEmpty {
+//                                    if let error = standByInstructorViewModel.errorMessage {
+//                                        ErrorMessage(message: error)
+//                                    } else {
+//                                        EmptyDataView(geo: geo)
+//                                    }
+//                                } else {
+//                                    ExtraActivityCardView(
+//                                        geo: geo,
+//                                        id: "",
+//                                        overViewModel: overViewModel,
+//                                        standByInstructorViewModel: standByInstructorViewModel
+//                                    )
+//                                }
+//                            }
                             .task {
-                                await standByInstructorViewModel.fetchStandByInstructor()
+//                                await standByInstructorViewModel.fetchStandByInstructor()
                             }
                         }
                         .padding(.horizontal)
@@ -104,7 +104,7 @@ struct StudentHome: View {
 //                        if let error = checkinCheckoutViewModel.errorMessage{
 //                            ErrorMessage(message: error)
 //                        }
-                    }
+//                    }
                     
                     VStack {
 //                        if (isUnlock && !showSuccessMessage) {
@@ -115,7 +115,7 @@ struct StudentHome: View {
 //                                    onComplete: performAction
 //                                )
 //                            }
-//                        }
+                        }
                     }
                     .animation(.bouncy, value: isUnlock)
                     .onChange(of: isUnlock){ oldValue, newValue in
@@ -168,7 +168,7 @@ struct StudentHome: View {
                 }
             }
             .refreshable{
-                await standByInstructorViewModel.fetchStandByInstructor()
+//                await standByInstructorViewModel.fetchStandByInstructor()
                 await studentStatisticViewModel.fetchStudentStatistic()
                 await checkinCheckoutViewModel.getAttendanceToday()
             }

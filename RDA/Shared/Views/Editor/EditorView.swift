@@ -22,7 +22,8 @@ struct EditorView: View {
             if updateProfileViewModel.isLoading {
                 SkeletonView(shape: Circle())
                     .frame(width: 65, height: 65)
-            }else if let selectImage = selectImage{
+            }
+            else if let selectImage = selectImage{
                 ZStack{
                     Image(uiImage: selectImage)
                         .resizable()
@@ -52,9 +53,9 @@ struct EditorView: View {
                 UserProfile(imageUrl: imageUrl ?? "", choosingPhoto: $choosingPhoto)
             }
         }
-        .onTapGesture {
-            isSeePicture.toggle()
-        }
+//        .onTapGesture {
+//            isSeePicture.toggle()
+//        }
         .shadow(radius: 2)
         .fullScreenCover(isPresented: $isSeePicture){
             PreviewProfilePicture(imageURL: imageUrl ?? "")

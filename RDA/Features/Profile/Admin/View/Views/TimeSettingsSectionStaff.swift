@@ -57,7 +57,7 @@ struct TimeSettingsSectionStaff: View {
         DropDownMenu(
             isExpanded: Binding(get: { expandedSectionStaff == "time" }, set: { expandedSectionStaff = $0 ? "time" : nil }),
             hint: languageManager.localizedString(forKey: "set_time_settings_staff"),
-            icon: "clock",
+            icon: "clockTimeDark",
             policyInfo: languageManager.localizedString(forKey: "you_can_set_time_settings"),
             size: 27,
             content: {

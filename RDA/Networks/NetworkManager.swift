@@ -64,6 +64,7 @@ final class NetworkManager {
         }
         
         if requiresAuth, let token = Authentication.shared.getAccessToken() {
+            
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
         

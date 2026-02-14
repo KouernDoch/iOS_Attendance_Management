@@ -96,7 +96,7 @@ struct HeaderComponentView: View {
                     }
                     // Always refresh notifications to get latest badge count
                     if userRoles == .student {
-                        await studentNotification.fetchAll()
+//                        await studentNotification.fetchAll()
                     } else if userRoles == .staff {
                         await staffNotification.fetchAll()
                     } else if userRoles == .admin {
@@ -106,58 +106,58 @@ struct HeaderComponentView: View {
             }
             Spacer()
             
-            Button(action: {
-                showNotificationView = true
-            }) {
-                Image(colorScheme == .dark ? "notification_white" : "notification")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: geometry.size.width * 0.07,
-                           height: geometry.size.width * 0.07)
-                    .overlay(alignment: .topTrailing) {
-                        let badgeCount: Int = {
-                            switch userRoles {
-                            case .student: return studentNotification.totalBadgeCount
-                            case .staff: return staffNotification.totalBadgeCount
-                            case .admin: return adminNotification.totalBadgeCount
-                            }
-                        }()
-                        if badgeCount > 0 {
-                            Circle()
-                                .fill(Color.red)
-                                .frame(width: 7, height: 7)
-                        }
-                    }
-            }
-            .navigationDestination(isPresented: $showNotificationView) {
-                Group {
-                    if userRoles == .student {
-                        StudentNotificationView(notifications: studentNotification)
-                            .onDisappear {
-                                // Refresh notifications when returning from notification screen
-                                Task {
-                                    await studentNotification.fetchAll()
-                                }
-                            }
-                    } else if userRoles == .staff {
-                        StaffNotificationView(notifications: staffNotification)
-                            .onDisappear {
-                                // Refresh notifications when returning from notification screen
-                                Task {
-                                    await staffNotification.fetchAll()
-                                }
-                            }
-                    } else {
-                        AdminNotificationView(notifications: adminNotification)
-                            .onDisappear {
-                                // Refresh notifications when returning from notification screen
-                                Task {
-                                    await adminNotification.fetchAll()
-                                }
-                            }
-                        }
-                    }
-            }
+//            Button(action: {
+//                showNotificationView = true
+//            }) {
+//                Image(colorScheme == .dark ? "notification_white" : "notification")
+//                    .resizable()
+//                    .scaledToFit()
+//                    .frame(width: geometry.size.width * 0.07,
+//                           height: geometry.size.width * 0.07)
+//                    .overlay(alignment: .topTrailing) {
+//                        let badgeCount: Int = {
+//                            switch userRoles {
+//                            case .student: return studentNotification.totalBadgeCount
+//                            case .staff: return staffNotification.totalBadgeCount
+//                            case .admin: return adminNotification.totalBadgeCount
+//                            }
+//                        }()
+//                        if badgeCount > 0 {
+//                            Circle()
+//                                .fill(Color.red)
+//                                .frame(width: 7, height: 7)
+//                        }
+//                    }
+//            }
+//            .navigationDestination(isPresented: $showNotificationView) {
+//                Group {
+//                    if userRoles == .student {
+////                        StudentNotificationView(notifications: studentNotification)
+////                            .onDisappear {
+////                                // Refresh notifications when returning from notification screen
+////                                Task {
+////                                    await studentNotification.fetchAll()
+////                                }
+////                            }
+//                    } else if userRoles == .staff {
+//                        StaffNotificationView(notifications: staffNotification)
+//                            .onDisappear {
+//                                // Refresh notifications when returning from notification screen
+//                                Task {
+//                                    await staffNotification.fetchAll()
+//                                }
+//                            }
+//                    } else {
+//                        AdminNotificationView(notifications: adminNotification)
+//                            .onDisappear {
+//                                // Refresh notifications when returning from notification screen
+//                                Task {
+//                                    await adminNotification.fetchAll()
+//                                }
+//                            }
+//                        }
+//                    }
+//            }
         }
         .padding(.horizontal)
     }

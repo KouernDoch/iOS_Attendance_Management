@@ -57,16 +57,16 @@ struct ContentView: View {
                         }
                 }
             }
-            .navigationDestination(isPresented: $showPin) {
-                if tracker.isInSchool{
-                    PinView(showPin: $showPin)
-                        .environmentObject(pinCodeViewModel)
-                }
-            }
+//            .navigationDestination(isPresented: $showPin) {
+//                if tracker.isInSchool{
+//                    PinView(showPin: $showPin)
+//                        .environmentObject(pinCodeViewModel)
+//                }
+//            }
             .animation(.spring(), value: showBiometricFailureAlert)
             .onAppear {
                 Task{
-                    await pinCodeViewModel.checkStatus()
+//                    await pinCodeViewModel.checkStatus()
                 }
                 if role != .admin {
                     LocalNotificationManager.shared.scheduleReminders()
@@ -100,13 +100,13 @@ struct ContentView: View {
                 Button(language.localizedString(forKey: "ok"), role: .cancel) { }
             }
         }
-        .onChange(of: pinCodeViewModel.isUnlocked){
-            if pinCodeViewModel.isUnlocked{
-                isUnlockBio = true
-            }else {
-                isUnlockBio = false
-            }
-        }
+//        .onChange(of: pinCodeViewModel.isUnlocked){
+//            if pinCodeViewModel.isUnlocked{
+//                isUnlockBio = true
+//            }else {
+//                isUnlockBio = false
+//            }
+//        }
         .onAppear{
             Task{
                 if !networkMonitor.isConnected {
