@@ -32,11 +32,11 @@ final class UserService: UserServiceProtocol {
     
     func login(email: String, password: String) async throws -> AuthModel {
         
-        let newFCMToken = try await refreshFCMTokenV2()
+//        let newFCMToken = try await refreshFCMTokenV2()
         
         let creds = Authentication.shared.getCredentials()
         let deviceID = creds.deviceID ?? ""
-        let fcmToken = creds.fcmToken ?? ""
+        let fcmToken = creds.fcmToken ?? "unknown"
       
         let loginRequest = LoginRequest(
             email: email,

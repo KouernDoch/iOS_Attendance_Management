@@ -587,8 +587,8 @@ struct specialDayView: View {
                         )
                     }
                 })
-                .opacity(spacialDayViewMode.isLoading || (isSpecial && spacialDayViewMode.message.isEmpty) || spacialDayViewMode.message.isEmpty  ? 0.7 : 1)
-                .disabled(spacialDayViewMode.isLoading || (isSpecial && spacialDayViewMode.message.isEmpty) || spacialDayViewMode.message.isEmpty)
+//                .opacity(spacialDayViewMode.isLoading || (isSpecial && spacialDayViewMode.message.isEmpty) || spacialDayViewMode.message.isEmpty  ? 0.7 : 1)
+//                .disabled(spacialDayViewMode.isLoading || (isSpecial && spacialDayViewMode.message.isEmpty) || spacialDayViewMode.message.isEmpty)
                 Spacer()
             }
             .padding([.horizontal, .top])

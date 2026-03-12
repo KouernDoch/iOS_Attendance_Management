@@ -35,6 +35,21 @@ struct StudentHome: View {
                             Text(languageManager.localizedString(forKey: "attendance"))
                                 .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                                 .fontWeight(.semibold)
+                            
+//                            HStack{
+//                                CheckInInfoView(
+//                                    geo: geo,
+//                                    checkInTime: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkIn,
+//                                    checkinOutStatus: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkInStatus
+//                                )
+//                                CheckOutInfoView(
+//                                    geo: geo,
+//                                    checkInTime: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkOut,
+//                                    checkinOutStatus: checkinCheckoutViewModel.checkinCheckoutResponse?.payload?.checkOutStatus
+//                                )
+//                                
+//                            }
+                            
                             Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
                                 GridRow {
                                     CreditAttendanceCard(

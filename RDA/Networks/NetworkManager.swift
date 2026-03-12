@@ -64,19 +64,19 @@ final class NetworkManager {
         }
         
         if requiresAuth, let token = Authentication.shared.getAccessToken() {
-            
+            print("DADADADA:",token);
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
         
         do {
             
             let (data, response) = try await URLSession.shared.data(for: request)
-            
+            print("DADADADA:",response)
             guard let httpResponse = response as? HTTPURLResponse else {
                 throw NetworkError.invalidResponse
             }
             
-            print("Status Code: \(httpResponse.statusCode)")
+            print("Status CodeTETETETE: \(httpResponse.statusCode)")
             
             switch httpResponse.statusCode {
             case 200..<300:
@@ -84,6 +84,7 @@ final class NetworkManager {
                     throw NetworkError.invalidResponse
                 }
                 do {
+                   
                     return try JSONDecoder().decode(T.self, from: data)
                 }catch let error as DecodingError {
                     switch error {

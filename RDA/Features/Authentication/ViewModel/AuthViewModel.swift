@@ -119,6 +119,7 @@ final class AuthViewModel: ObservableObject {
                 }
             }
         } catch {
+            Authentication.shared.clearCredentials()
             logoutErrorMessage = error.localizedDescription
             NativeAlertManager.shared.showError(title: "can't_logout", message: error.localizedDescription)
             isLoading = false

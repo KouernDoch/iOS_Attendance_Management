@@ -46,73 +46,72 @@ struct LoginWithTestModel: View {
                             }
                         }
                     }
-                    HStack{
-                        Spacer()
+//                    HStack{
+                        //                        Spacer()
+                        //                        NavigationLink(destination: {
+                        //                            ForgotPassword()
+                        //                        }, label: {
+                        //                            Text(languageManager.localizedString(forKey:  "forgot_password") + "?")
+                        //                        })
+                        //                        .buttonStyle(CustomButtonStyle())
+                        //                    }
+                        PrimaryButton(title: viewModel.isLoading ? "loading..." : "login", backgroundColor: viewModel.isFormValid && !viewModel.isLoading ? Color.prime : Color.prime.opacity(0.4), action: {
+                            Task {
+                                await viewModel.login()
+                            }
+                        })
+                        .foregroundStyle(Color.white)
+                        .cornerRadius(12)
                         NavigationLink(destination: {
-                            ForgotPassword()
+                            LoginView()
                         }, label: {
-                            Text(languageManager.localizedString(forKey:  "forgot_password") + "?")
+                            Text("Back to login")
+                                .padding(12)
+                                .background(Color.success)
+                                .cornerRadius(12)
+                            
                         })
                         .buttonStyle(CustomButtonStyle())
                     }
-                    PrimaryButton(title: viewModel.isLoading ? "loading..." : "login", backgroundColor: viewModel.isFormValid && !viewModel.isLoading ? Color.prime : Color.prime.opacity(0.4), action: {
-                        Task {
-                            await viewModel.login()
-                        }
-                    })
-                    .foregroundStyle(Color.white)
-                    .cornerRadius(12)
-                    NavigationLink(destination: {
-                        LoginView()
-                    }, label: {
-                        Text("Back to login")
-                            .padding(12)
-                            .background(Color.success)
-                            .cornerRadius(12)
-                            
-                    })
-                    .buttonStyle(CustomButtonStyle())
+                    .padding(.horizontal)
                 }
-                .padding(.horizontal)
-            }
-            .navigationBarBackButtonHidden(true)
-            .alert(isPresented: $showingAlert) {
-                Alert(title: Text("Login Error"), message: Text(viewModel.errorMessage ?? ""), dismissButton: .default(Text("OK")))
-            }
-        }
-        .onChange(of: viewModel.errorMessage){ oldValue, newValue in
-            if viewModel.errorMessage != nil{
-                DispatchQueue.main.async {
-                    showingAlert = true
+                .navigationBarBackButtonHidden(true)
+                .alert(isPresented: $showingAlert) {
+                    Alert(title: Text("Login Error"), message: Text(viewModel.errorMessage ?? ""), dismissButton: .default(Text("OK")))
                 }
             }
-        }
-        .onTapGesture {
-            self.hideKeyboard()
-        }
-        var isDisable: Bool{
-            return viewModel.isLoading
-        }
-    }
-}
-
-#Preview {
-    LoginView()
-        .environmentObject(LanguageManager.shared)
-}
-struct LoadingView: View{
-    @EnvironmentObject var languageManager: LanguageManager
-    var doing: String?
-    var title: String?
-    @Binding var whileLoading: Bool
-    var body: some View{
-        HStack {
-            if whileLoading {
-                ProgressView()
-                    .scaleEffect(0.8)
+            .onChange(of: viewModel.errorMessage){ oldValue, newValue in
+                if viewModel.errorMessage != nil{
+                    DispatchQueue.main.async {
+                        showingAlert = true
+                    }
+                }
             }
-            Text(whileLoading ? languageManager.localizedString(forKey: "loading...") : languageManager.localizedString(forKey: "login"))
+            .onTapGesture {
+                self.hideKeyboard()
+            }
+            var isDisable: Bool{
+                return viewModel.isLoading
+            }
         }
     }
-}
-
+    
+    #Preview {
+        LoginView()
+            .environmentObject(LanguageManager.shared)
+    }
+    struct LoadingView: View{
+        @EnvironmentObject var languageManager: LanguageManager
+        var doing: String?
+        var title: String?
+        @Binding var whileLoading: Bool
+        var body: some View{
+            HStack {
+                if whileLoading {
+                    ProgressView()
+                        .scaleEffect(0.8)
+                }
+                Text(whileLoading ? languageManager.localizedString(forKey: "loading...") : languageManager.localizedString(forKey: "login"))
+            }
+        }
+    }

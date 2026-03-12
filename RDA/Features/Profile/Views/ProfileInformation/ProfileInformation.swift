@@ -48,11 +48,11 @@ struct AdminProfileListView: View {
     @Environment(\.colorScheme) private var colorScheme
     var user: UserInfo?
     var body: some View {
-        VStack{
-            AdminProfileListRow(icon: "phone" ,name: languageManager.localizedString(forKey: "phone"), description: user?.phoneNumber)
-            AdminProfileListRow(icon: "location" ,name: languageManager.localizedString(forKey: "location"), description: user?.location)
-            AdminProfileListRow(icon: "calen" ,name: languageManager.localizedString(forKey: "jointed"), description: user?.joined)
-        }
+//        VStack{
+//            AdminProfileListRow(icon: "phone" ,name: languageManager.localizedString(forKey: "phone"), description: user?.phoneNumber)
+//            AdminProfileListRow(icon: "location" ,name: languageManager.localizedString(forKey: "location"), description: user?.location)
+//            AdminProfileListRow(icon: "calen" ,name: languageManager.localizedString(forKey: "jointed"), description: user?.joined)
+//        }
         
     }
 }

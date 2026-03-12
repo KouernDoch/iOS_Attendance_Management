@@ -379,12 +379,15 @@ class ScheduleViewModel: ObservableObject {
                                                 userInfo: StandByInstructorUserInfo(
                                                     role: "instructor",
                                                     imageURL: nil,
-                                                    university: nil,
-                                                    additionalProp1: nil,
-                                                    additionalProp2: nil,
-                                                    additionalProp3: nil
+                                                    phoneNumber: nil,
+                                                    username:nil
+//                                                    additionalProp1: nil,
+//                                                    additionalProp2: nil,
+//                                                    additionalProp3: nil
                                                 ),
-                                                className: nil
+//                                                className: nil
+                                                createdAt: nil,
+                                                updatedAt: nil
                                             )
                                         ],
                                         startTime: startTime,

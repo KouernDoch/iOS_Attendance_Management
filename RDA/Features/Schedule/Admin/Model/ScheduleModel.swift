@@ -38,26 +38,34 @@ struct ScheduleItem: Codable, Hashable {
 }
 
 struct StandByInstructor: Codable, Hashable {
-    let userID, fullName, email: String
+    let userID: String
+    let fullName: String
+    let email: String
     let userInfo: StandByInstructorUserInfo
-    let className: String?
+    let createdAt: String?
+    let updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case userID = "userId"
-        case fullName, email, userInfo, className
+        case fullName
+        case email
+        case userInfo
+        case createdAt
+        case updatedAt
     }
 }
 
 struct StandByInstructorUserInfo: Codable, Hashable {
     let role: String
     let imageURL: String?
-    let university: String?
-    let additionalProp1, additionalProp2, additionalProp3: ScheduleAdditionalProp?
+    let phoneNumber: String?
+    let username : String?
 
     enum CodingKeys: String, CodingKey {
         case role
         case imageURL = "image_url"
-        case university, additionalProp1, additionalProp2, additionalProp3
+        case phoneNumber = "phone_number"
+        case username
     }
 }
 
@@ -77,24 +85,26 @@ struct StudentsWithOT: Codable, Hashable {
 }
 
 struct CurrentUser: Codable, Hashable {
-    let userID, fullName, email, className: String
+    let userID, fullName, email: String
     let userInfo: CurrentUserUserInfo
 
     enum CodingKeys: String, CodingKey {
         case userID = "userId"
-        case fullName, email, className, userInfo
+        case fullName, email, userInfo
     }
 }
 
 struct CurrentUserUserInfo: Codable, Hashable {
     let role: String
     let imageURL: String?
-    let university: String?
+    let phoneNumber: String?
+    let username : String?
 
     enum CodingKeys: String, CodingKey {
         case role
         case imageURL = "image_url"
-        case university
+        case phoneNumber = "phone_number"
+        case username
     }
 }
 

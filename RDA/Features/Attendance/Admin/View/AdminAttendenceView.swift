@@ -25,104 +25,196 @@ struct AdminAttendenceView: View {
                     VStack {
                         HeaderComponentView(userRoles: $userRoles, geometry: geometry)
                             .environmentObject(profileViewModel)
-                        List {
-                            DateSelect { selectedMonth in
-                                
-                                if adminViewModel.selectedMonthNumber != selectedMonth {
-                                    print("Filtering by month: \(selectedMonth)")
+                        DateSelect { selectedMonth in
+                            if adminViewModel.selectedMonthNumber != selectedMonth {
+                                print("Filtering by month: \(selectedMonth)")
+                                Task {
+                                    isLoading = true
+                                    await adminViewModel.filterByMonth(selectedMonth)
+                                    isLoading = false
+                                }
+                            }
+                        }
+                        if userRoles == .admin {
+                            HStack {
+                                ZStack(alignment: .leading) {
+                                    if adminViewModel.searchText.isEmpty {
+                                        Text(languageManager.localizedString(forKey: "search_anything"))
+                                            .foregroundColor(colorScheme == .dark ? .white.opacity(0.7) : .gray)
+                                            .padding(.leading, 62)
+                                            .font(.custom(languageManager.getFont(),
+                                                          size: geometry.size.width * 0.04))
+                                            .zIndex(1)
+                                    }
+                                    
+                                    HStack {
+                                        Image(systemName: "magnifyingglass")
+                                            .foregroundColor(.gray)
+                                            .padding(.leading, 20)
+                                        
+                                        TextField("", text: $adminViewModel.searchText)
+                                            .focused($isKeyboardShowing)
+                                            .font(.custom(languageManager.getFont(),
+                                                          size: geometry.size.width * 0.04))
+                                            .foregroundColor(colorScheme == .dark ? .white : .black)
+                                            .padding(15)
+                                    }
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 25)
+                                            .fill(colorScheme == .light ? Color.white : Color(.systemGray6))
+                                            .shadow(color: .black.opacity(0.09), radius: 1, x: 0, y: 0)
+                                    )
+                                }
+                                .padding(.horizontal)
+                                .onTapGesture{
+                                    isKeyboardShowing = true
+                                }
+                            
+                                Image(colorScheme == .light ? "Filter" : "BlueFilter")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: geometry.size.width * 0.05)
+                                    .padding(.trailing)
+                                    .onTapGesture {
+                                        isPresented = true
+                                    }
+                            }
+                            .sheet(isPresented: $isPresented) {
+                                AdminSheetView(
+                                    viewModel: adminSheetViewModel,
+                                    geometry: geometry
+                                ) { role, classId, attendanceStatus, fromDate, toDate in
                                     Task {
                                         isLoading = true
-                                        await adminViewModel.filterByMonth(selectedMonth)
+                                        await adminViewModel.applyFilters(
+                                            role: role,
+                                            classId: classId,
+                                            attendanceStatus: attendanceStatus,
+                                            fromDate: fromDate,
+                                            toDate: toDate
+                                        )
                                         isLoading = false
                                     }
                                 }
-                                
-                            }
-                            .listRowInsets(EdgeInsets())
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                            
-                            if userRoles == .admin {
-                                HStack {
-                                    ZStack(alignment: .leading) {
-                                        if adminViewModel.searchText.isEmpty {
-                                            Text(languageManager.localizedString(forKey: "search_anything"))
-                                                .foregroundColor(colorScheme == .dark ? .white.opacity(0.7) : .gray)
-                                                .padding(.leading, 62)
-                                                .font(.custom(languageManager.getFont(),
-                                                              size: geometry.size.width * 0.04))
-                                                .zIndex(1)
-                                        }
-                                        
-                                        HStack {
-                                            Image(systemName: "magnifyingglass")
-                                                .foregroundColor(.gray)
-                                                .padding(.leading, 20)
-                                            
-                                            TextField("", text: $adminViewModel.searchText)
-                                                .focused($isKeyboardShowing)
-                                                .font(.custom(languageManager.getFont(),
-                                                              size: geometry.size.width * 0.04))
-                                                .foregroundColor(colorScheme == .dark ? .white : .black)
-                                                .padding(15)
-                                        }
-                                        .background(
-                                            RoundedRectangle(cornerRadius: 25)
-                                                .fill(colorScheme == .light ? Color.white : Color(.systemGray6))
-                                                .shadow(color: .black.opacity(0.09), radius: 1, x: 0, y: 0)
-                                        )
-                                    }
-                                    .padding(.horizontal)
-                                    .onTapGesture{
-                                        isKeyboardShowing = true
-                                    }
-                                
-                                    Image(colorScheme == .light ? "Filter" : "BlueFilter")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: geometry.size.width * 0.05)
-                                        .padding(.trailing)
-                                        .onTapGesture {
-                                            isPresented = true
-                                        }
-                                }
-                                .sheet(isPresented: $isPresented) {
-                                    AdminSheetView(
-                                        viewModel: adminSheetViewModel,
-                                        geometry: geometry
-                                    ) { role, classId, attendanceStatus, fromDate, toDate in
-                                        Task {
-                                            isLoading = true
-                                            await adminViewModel.applyFilters(
-                                                role: role,
-                                                classId: classId,
-                                                attendanceStatus: attendanceStatus,
-                                                fromDate: fromDate,
-                                                toDate: toDate
-                                            )
-                                            isLoading = false
-                                        }
-                                    }
 //                                    Text("Design filter view")
-                                    .presentationDetents([.height(geometry.size.height * 0.78)])
-                                    .presentationDragIndicator(.visible)
-                                }
-                                .padding(.vertical)
-                                .listRowInsets(EdgeInsets())
-                                .listRowSeparator(.hidden)
-                                .listRowBackground(Color.clear)
+                                .presentationDetents([.height(geometry.size.height * 0.78)])
+                                .presentationDragIndicator(.visible)
                             }
-                            
-                            HStack {
-                                Text(languageManager.localizedString(forKey: "list_attendance"))
-                                    .font(.custom(languageManager.getFont(),
-                                                  size: geometry.size.width * 0.047))
-                                Spacer()
-                            }
-                            .padding(.horizontal)
+                            .padding(.vertical)
                             .listRowInsets(EdgeInsets())
                             .listRowSeparator(.hidden)
                             .listRowBackground(Color.clear)
+                        }
+                        HStack {
+                            Text(languageManager.localizedString(forKey: "list_attendance"))
+                                .font(.custom(languageManager.getFont(),
+                                              size: geometry.size.width * 0.047))
+                            Spacer()
+                        }
+                        .padding(.horizontal)
+                        .listRowInsets(EdgeInsets())
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                        
+                        List {
+//                            DateSelect { selectedMonth in
+//                                if adminViewModel.selectedMonthNumber != selectedMonth {
+//                                    print("Filtering by month: \(selectedMonth)")
+//                                    Task {
+//                                        isLoading = true
+//                                        await adminViewModel.filterByMonth(selectedMonth)
+//                                        isLoading = false
+//                                    }
+//                                }
+//                                
+//                            }
+//                            .listRowInsets(EdgeInsets())
+//                            .listRowSeparator(.hidden)
+//                            .listRowBackground(Color.clear)
+                           
+//                        ScrollView {
+                            
+//                            if userRoles == .admin {
+//                                HStack {
+//                                    ZStack(alignment: .leading) {
+//                                        if adminViewModel.searchText.isEmpty {
+//                                            Text(languageManager.localizedString(forKey: "search_anything"))
+//                                                .foregroundColor(colorScheme == .dark ? .white.opacity(0.7) : .gray)
+//                                                .padding(.leading, 62)
+//                                                .font(.custom(languageManager.getFont(),
+//                                                              size: geometry.size.width * 0.04))
+//                                                .zIndex(1)
+//                                        }
+//                                        
+//                                        HStack {
+//                                            Image(systemName: "magnifyingglass")
+//                                                .foregroundColor(.gray)
+//                                                .padding(.leading, 20)
+//                                            
+//                                            TextField("", text: $adminViewModel.searchText)
+//                                                .focused($isKeyboardShowing)
+//                                                .font(.custom(languageManager.getFont(),
+//                                                              size: geometry.size.width * 0.04))
+//                                                .foregroundColor(colorScheme == .dark ? .white : .black)
+//                                                .padding(15)
+//                                        }
+//                                        .background(
+//                                            RoundedRectangle(cornerRadius: 25)
+//                                                .fill(colorScheme == .light ? Color.white : Color(.systemGray6))
+//                                                .shadow(color: .black.opacity(0.09), radius: 1, x: 0, y: 0)
+//                                        )
+//                                    }
+//                                    .padding(.horizontal)
+//                                    .onTapGesture{
+//                                        isKeyboardShowing = true
+//                                    }
+//                                
+//                                    Image(colorScheme == .light ? "Filter" : "BlueFilter")
+//                                        .resizable()
+//                                        .scaledToFit()
+//                                        .frame(width: geometry.size.width * 0.05)
+//                                        .padding(.trailing)
+//                                        .onTapGesture {
+//                                            isPresented = true
+//                                        }
+//                                }
+//                                .sheet(isPresented: $isPresented) {
+//                                    AdminSheetView(
+//                                        viewModel: adminSheetViewModel,
+//                                        geometry: geometry
+//                                    ) { role, classId, attendanceStatus, fromDate, toDate in
+//                                        Task {
+//                                            isLoading = true
+//                                            await adminViewModel.applyFilters(
+//                                                role: role,
+//                                                classId: classId,
+//                                                attendanceStatus: attendanceStatus,
+//                                                fromDate: fromDate,
+//                                                toDate: toDate
+//                                            )
+//                                            isLoading = false
+//                                        }
+//                                    }
+////                                    Text("Design filter view")
+//                                    .presentationDetents([.height(geometry.size.height * 0.78)])
+//                                    .presentationDragIndicator(.visible)
+//                                }
+//                                .padding(.vertical)
+//                                .listRowInsets(EdgeInsets())
+//                                .listRowSeparator(.hidden)
+//                                .listRowBackground(Color.clear)
+//                            }
+                            
+//                            HStack {
+//                                Text(languageManager.localizedString(forKey: "list_attendance"))
+//                                    .font(.custom(languageManager.getFont(),
+//                                                  size: geometry.size.width * 0.047))
+//                                Spacer()
+//                            }
+//                            .padding(.horizontal)
+//                            .listRowInsets(EdgeInsets())
+//                            .listRowSeparator(.hidden)
+//                            .listRowBackground(Color.clear)
                             
                             if adminViewModel.isLoading {
                                 ForEach(0..<4, id: \.self) { _ in

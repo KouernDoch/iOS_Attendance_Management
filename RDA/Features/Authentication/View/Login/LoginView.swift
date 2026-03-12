@@ -56,6 +56,7 @@ struct LoginView: View {
 //                        .buttonStyle(CustomButtonStyle())
 //                    }
                     PrimaryButton(title: viewModel.isLoading ? "loading..." : "login", backgroundColor: viewModel.isFormValid && !viewModel.isLoading ? Color.prime : Color.prime.opacity(0.4), action: {
+                        
                         Task {
                             await viewModel.login()
                         }

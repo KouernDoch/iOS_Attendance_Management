@@ -11,6 +11,7 @@ class DashboardAdminService: DashboardAdminProtocol {
 //        }
         
         let response = try await NetworkManager.shared.fetchData(from: url ?? "", method: .GET, type: AdminStatisticModel.self, requiresAuth: true)
+       print("HEHEHEHEEH",response)
         return response
     }
     

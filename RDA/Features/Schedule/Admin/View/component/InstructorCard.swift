@@ -33,11 +33,11 @@ struct InstructorCard: View {
                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     .foregroundStyle(colorScheme == .dark ? .gray : .secondary)
                 
-                if let university = instructor.userInfo.university {
-                    Text(university)
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-                        .foregroundStyle(colorScheme == .dark ? .gray : .secondary)
-                }
+//                if let university = instructor.userInfo.university {
+//                    Text(university)
+//                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
+//                        .foregroundStyle(colorScheme == .dark ? .gray : .secondary)
+//                }
             }
             
             Spacer()

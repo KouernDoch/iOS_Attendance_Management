@@ -34,6 +34,7 @@ class AdminStatisticViewModel: ObservableObject {
                 let response = try await DashboardAdminService.shared.getAdminStatistic(url: url)
                 adminStatistic = response
                 
+                
                 guard !Task.isCancelled else {
                     isLoading = false
                     return
