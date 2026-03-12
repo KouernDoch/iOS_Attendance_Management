@@ -39,14 +39,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		2955C9482F3ED79700D27C6F /* Exceptions for "RDA" folder in "RDATests" target */ = {
+		29DF67622F62591E00276B2C /* Exceptions for "RDA" folder in "RDATests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				"GoogleService-Info.plist",
 			);
 			target = 181AC5E62E8CE41E006F60EC /* RDATests */;
 		};
-		2955C9492F3ED79700D27C6F /* Exceptions for "RDA" folder in "RDAUITests" target */ = {
+		29DF67632F62591E00276B2C /* Exceptions for "RDA" folder in "RDAUITests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				"GoogleService-Info.plist",
@@ -59,8 +59,8 @@
 		181AC5DC2E8CE41C006F60EC /* RDA */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				2955C9482F3ED79700D27C6F /* Exceptions for "RDA" folder in "RDATests" target */,
-				2955C9492F3ED79700D27C6F /* Exceptions for "RDA" folder in "RDAUITests" target */,
+				29DF67622F62591E00276B2C /* Exceptions for "RDA" folder in "RDATests" target */,
+				29DF67632F62591E00276B2C /* Exceptions for "RDA" folder in "RDAUITests" target */,
 			);
 			path = RDA;
 			sourceTree = "<group>";
@@ -474,7 +474,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.3;
+				MARKETING_VERSION = 1.3.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kshrd.rda.002;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -516,7 +516,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.3;
+				MARKETING_VERSION = 1.3.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kshrd.rda.002;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
