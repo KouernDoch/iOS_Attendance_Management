@@ -57,7 +57,7 @@ class ScheduleViewModel: ObservableObject {
     
     func getSchedule(
         page: Int = 1,
-        size: Int = 10,
+        size: Int = 100,
         month: Int? = nil,
         year: Int? = nil,
         startDate: String? = nil,

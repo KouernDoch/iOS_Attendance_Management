@@ -474,3 +474,4 @@
 "reject_request" = "요청 거절";
 "please_provide_reason_for_rejection" = "거절 사유를 입력해주세요";
 "enter_reason" = "사유를 입력하세요";
+"reject_overtime_request" = "초과 근무 요청 거절";

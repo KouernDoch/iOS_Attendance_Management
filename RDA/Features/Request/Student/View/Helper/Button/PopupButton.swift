@@ -21,8 +21,8 @@ struct PopupButton: View {
     var requestTypes: [(String, String, String)] =
        [
                 ("OvertimeRequest", "gauge.with.needle", "Overtime Request"),
-                ("LeaveRequest", "ipad.and.arrow.forward", "Leave Request"),
-                ("PermissionRequest", "text.document", "Permission Request")
+                ("LeaveRequest", "ipad.and.arrow.forward", "Leave Request")
+//                ("PermissionRequest", "text.document", "Permission Request")
         ]
 
     @ObservedObject var permissionViewModel: PermissionViewModel

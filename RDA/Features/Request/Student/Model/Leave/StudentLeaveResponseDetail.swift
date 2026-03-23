@@ -48,11 +48,13 @@ struct StudentAppUser: Codable {
 struct StudentUserInfo: Codable {
     let role: String
     let imageURL: String
-    let university: String
+    let phoneNumber: String
+    let username : String
 
     enum CodingKeys: String, CodingKey {
         case role
         case imageURL = "image_url"
-        case university
+        case phoneNumber = "phone_number"
+        case username
     }
 }

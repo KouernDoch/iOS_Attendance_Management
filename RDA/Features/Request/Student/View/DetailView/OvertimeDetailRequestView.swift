@@ -179,7 +179,7 @@ struct OvertimeDetailRequestView : View {
                                 TextEditField(label: reasonType, briefReasonPlaceholder: overtimeViewModel.overtimeDetailPayload?.objective ?? briefReasonPlaceholder, briefReason: .constant(""), isViewOnly: true)
                             }
                             if overtimeViewModel.overtimeDetailPayload?.status == .rejected {
-                                TextEditField(label: "Reject Reason", briefReasonPlaceholder: studentOTViewModel.staffOvertimeDetailPayload?.adminResponseDTO?.responseDialog ?? "You can't request overtime", briefReason: .constant(""), isViewOnly: true, height: 80)
+                                TextEditField(label: "Reject Reason", briefReasonPlaceholder: overtimeViewModel.overtimeDetailPayload?.instructorStandbys.first?.adminResponseDTO?.responseDialog ?? "You can't request overtime", briefReason: .constant(""), isViewOnly: true, height: 80)
                             }
                             if isEdit{
                                 HStack{
@@ -338,11 +338,12 @@ struct OvertimeDetailRequestView : View {
                 hideKeyboard()
             }
             .task {
+                print("Total staff overtime records: \(overtimeId)")
                 await overtimeViewModel.getOvertimeById(overtimeId: overtimeId)
                 adminOTViewModel.getAllStaffOTRequest(
                     date: Date().toRequestDateStringFormat()
                 )
-                print("Total staff overtime records: \(adminOTViewModel.overtimeStaffResponseList.count)")
+//                print("Total staff overtime records: \(adminOTViewModel.overtimeStaffResponseList.count)")
                     
                     
                     if let matchingStandby = adminOTViewModel.overtimeStaffResponseList.first(where: { standbyItem in

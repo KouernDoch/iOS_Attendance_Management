@@ -18,11 +18,14 @@ struct OvertimeDetailView : View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) var colorScheme
+   
     
     var requestDetailType = "Overtime Information"
     var reasonType: String = "Brief Reason"
     var role: UserRoles
     var status : Status = .pending
+    
+    
     var color: Color {
         switch status {
         case .approved:
@@ -197,16 +200,18 @@ struct OvertimeDetailView : View {
                                             rootViewController.present(alertController, animated: true)
                                         }
                                     }
-                                    CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
-                                        let responseDialog = AdminPermissionRequest(responseDialog: "")
-                                        if adminOvertimeViewModel.overtimeDetailResponse?.isApproved == true {
-                                            adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeId, status: .approved, responseDialog: responseDialog)
-                                        } else {
-                                            adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeId, status: .approved, responseDialog: responseDialog)
+                                    VStack{
+                                        CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
+                                            let responseDialog = AdminPermissionRequest(responseDialog: "")
+                                            if adminOvertimeViewModel.overtimeDetailResponse?.isApproved == true {
+                                                adminOvertimeViewModel.updateOvertimeStatus(overtimeID: overtimeId, status: .approved, responseDialog: responseDialog)
+                                            } else {
+                                                adminOvertimeViewModel.updateStaffOvertimeStatus(overtimeID: overtimeId, status: .approved, responseDialog: responseDialog)
+                                            }
+                                            dismiss()
                                         }
-                                        
-                                        dismiss()
                                     }
+                                    
                                 }
                             }
 

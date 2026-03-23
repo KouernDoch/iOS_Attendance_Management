@@ -273,8 +273,9 @@ class AdminOvertimeViewModel: ObservableObject {
                 
                 
                 self?.overtimeDetailResponse = overtimeResponse.payload
-                print("Successfully update status \(overtimeResponse.message)")
+                
                 if(overtimeResponse.status == "OK"){
+                    print("Successfully update status \(overtimeResponse.message)")
                     self?.isUpdateStatusSuccess = true
                 }
                 self?.isLoading = false

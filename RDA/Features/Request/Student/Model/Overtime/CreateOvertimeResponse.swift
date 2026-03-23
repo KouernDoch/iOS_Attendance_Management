@@ -24,9 +24,20 @@ struct CreateOvertimeRequestResponse: Codable {
 }
 
 struct CreateOvertimeCurrentUser: Codable {
-    let fullName,className: String
+    let userId,fullName,email,createdAt,updatedAt: String
     let userInfo: UserInfo
 }
 
+struct UserInfoV2: Codable {
+    let role: String?
+    let imageURL,username: String?
+    let phoneNumber: String?
+    enum CodingKeys: String, CodingKey {
+        case role
+        case imageURL = "image_url"
+        case phoneNumber = "phone_number"
+        case username
+    }
+}
 
 

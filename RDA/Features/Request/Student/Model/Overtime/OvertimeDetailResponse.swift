@@ -26,10 +26,10 @@ struct InstructorStandby: Codable {
     let instructor: [InstructorStudentStandby]
     let startTime, endTime: String
     let isApproved: Bool
-
+    let adminResponseDTO : AdminResponseDTO?
     enum CodingKeys: String, CodingKey {
         case standbyInstructorID = "standbyInstructorId"
-        case dutyDate, instructor, startTime, endTime, isApproved
+        case dutyDate, instructor, startTime, endTime, isApproved,adminResponseDTO
     }
 }
 

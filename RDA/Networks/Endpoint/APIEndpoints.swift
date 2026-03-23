@@ -2,6 +2,7 @@ import Foundation
 
 enum APIEndpoints {
     static let baseURL = "http://96.9.81.187:9091/api/v1"
+    static let privateUrl = "http://192.168.178.9:9091/api/v1"
 //    static let baseURL = "http://localhost:8080/api/v1"
     
     static var login: String{
@@ -191,10 +192,12 @@ enum APIEndpoints {
     
     // check in and checkout end point
     static var checkin: String{
-        return "\(baseURL)/attendanceV2/checkin"
+//        return "\(baseURL)/attendanceV2/checkin"
+        return "\(privateUrl)/attendanceV2/checkin"
     }
     static var checkout: String{
-        return "\(baseURL)/attendanceV2/checkout"
+//        return "\(baseURL)/attendanceV2/checkout"
+        return "\(privateUrl)/attendanceV2/checkout"
     }
     static var getAttendanceToday: String {
         return "\(baseURL)/attendanceV2/today"

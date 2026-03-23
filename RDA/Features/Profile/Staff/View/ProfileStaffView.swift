@@ -38,9 +38,9 @@ struct ProfileStaffView: View{
                         })
                         .padding(.bottom)
                         .padding(.top, 8)
-                        if let error = policyViewModel.errorMessage{
-                            ErrorMessage(message: error)
-                        }
+//                        if let error = policyViewModel.errorMessage{
+//                            ErrorMessage(message: error)
+//                        }
                     }
                     .padding(.horizontal)
                 }

@@ -259,6 +259,7 @@
 
 // Request
 "overtime" = "ម៉ោងបន្ថែម";
+"reject_overtime_request" = "បដិសេធសំណើម៉ោងបន្ថែម";
 
 // Missing keys found in code
 "Make every minute\ncount." = "ធ្វើឱ្យរាល់នាទី\nមានតម្លៃ។";

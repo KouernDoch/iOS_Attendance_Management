@@ -11,8 +11,9 @@ struct AdminRequestView : View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     
-    @State private var tabname: String = "leave"
-    let tabNames: [String] = ["leave","permission", "overtime"]
+    @State private var tabname: String = "overtime"
+//    let tabNames: [String] = ["leave","permission", "overtime"]
+    let tabNames: [String] = ["leave", "overtime"]
     @State private var isPopup: Bool = false
     @State private var showOvertimeRequest = false
     @State private var showLeaveRequest = false
@@ -61,85 +62,124 @@ struct AdminRequestView : View {
                     
                     VStack{
                         HeaderComponentView(userRoles: $userRoles, geometry: geo)
-                        
-                        ScrollView(.vertical, showsIndicators: false){
-                            VStack {
+                        VStack{
+                            HStack{
+//                                Text(languageManager.localizedString(forKey: tabname))
                                 HStack(spacing: 10){
                                     ForEach(tabNames, id: \.self){ item in
                                         CustomTab(selectedTab: $tabname, tabName: item)
                                     }
                                 }
-                                .padding(4)
-                                .background(colorScheme == .dark ? Color.black : Color.white)
-                                .cornerRadius(12)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                                )
-                                .padding(.top, 8)
-                                HStack{
-                                    Text(languageManager.localizedString(forKey: tabname))
-                                    Spacer()
-                                    Button(action : {
-                                        isPresented.toggle()
-                                    }){
-                                        Image(colorScheme == .light ? "Filter" : "WhiteFilter")
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(width: geo.size.width * 0.05)
-                                    }
+                                Spacer()
+                                Button(action : {
+                                    isPresented.toggle()
+                                }){
+                                    Image(colorScheme == .light ? "Filter" : "WhiteFilter")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: geo.size.width * 0.05)
                                 }
-                                .padding(.top ,14)
-                                
-                                LazyVGrid(columns: columns, spacing: 16){
-//                                    if(tabname == "leave"){
-//                                        if adminLeaveViewModel.isLoading && adminLeaveViewModel.adminLeaveRequestListResponse.isEmpty {
-//                                            ForEach(0..<4, id: \.self) { _ in
-//                                                CustomAdminRequestCardSkeleton()
-//                                            }
-//                                        } else if (adminLeaveViewModel.adminLeaveRequestListResponse.isEmpty){
-//                                            EmptyCard()
-//                                                .frame(height: geo.size.height)
-//                                                .listRowSeparator(.hidden)
-//                                                .listRowBackground(Color.clear)
+                            }
+                            .padding(.top ,14)
+                            
+//                            HStack(spacing: 10){
+//                                ForEach(tabNames, id: \.self){ item in
+//                                    CustomTab(selectedTab: $tabname, tabName: item)
+//                                }
+//                            }
+//                            .padding(4)
+                          
+                        }
+                        .padding()
+                        
+                        ScrollView(.vertical, showsIndicators: false){
+                            VStack {
+//                                HStack{
+//                                    HStack(spacing: 10){
+//                                        ForEach(tabNames, id: \.self){ item in
+//                                            CustomTab(selectedTab: $tabname, tabName: item)
 //                                        }
-//                                        ForEach(adminLeaveViewModel.adminLeaveRequestListResponse, id:\.leaveID){ item in
-//                                            
-//                                            NavigationLink(
-//                                                destination: LeaveDetailView(requestDetailType: "Leave Request" ,role: UserRoles.admin, leaveId: item.leaveID, adminLeaveViewModel: adminLeaveViewModel)
-//                                            ){
-//                                                CustomAdminRequestCard(
-//                                                    name: item.appUser.fullName,
-//                                                    title: (item.leaveType?.rawValue ?? "Leave Request").toReadableTitle(),
-//                                                    decs: item.reason,
-//                                                    imageProfile: item.appUser.userInfo.imageURL ?? "",
-//                                                    time: item.endedDate ,
-//                                                    date: item.startedDate,
-//                                                    role: item.appUser.userInfo.role,
-//                                                    status: .constant(item.statusType),
-//                                                    leaveID: item.leaveID,
-//                                                    adminPermissionViewModel: adminLeaveViewModel,
-//                                                    isChangeStatus: $isChangeStatus
-//                                                )
-//                                            }
-//                                            .onAppear{
-//                                                if adminLeaveViewModel.shouldLoadMoreRequestLeave(currentItem: item){
-//                                                    adminLeaveViewModel.loadMoreRequestLeave(
-//                                                        roleType: (adminLeaveViewModel.selectedRole?.rawValue.uppercased() ?? ""),
-//                                                        startDate: adminLeaveViewModel.selectedStartDate?.toRequestDateStringFormat(),
-//                                                        endDate: adminLeaveViewModel.selectedEndDate?.toRequestDateStringFormat(),
-//                                                        classId: nil ,
-//                                                        shiftType: adminLeaveViewModel.selectedShiftType?.rawValue.uppercased()
-//                                                    )
-//                                                }
-//                                            }
-//                                        }
-//                                        if adminLeaveViewModel.isLoadingMore {
-//                                            ForEach(0..<2, id: \.self) { _ in
-//                                                CustomAdminRequestCardSkeleton()
-//                                            }
+//                                        Button(action : {
+//                                            isPresented.toggle()
+//                                        }){
+//                                            Image(colorScheme == .light ? "Filter" : "WhiteFilter")
+//                                                .resizable()
+//                                                .scaledToFit()
+//                                                .frame(width: geo.size.width * 0.05)
 //                                        }
 //                                    }
+//                                }
+//                                .padding(4)
+//                                .background(colorScheme == .dark ? Color.black : Color.white)
+//                                .cornerRadius(12)
+//                                .overlay(
+//                                    RoundedRectangle(cornerRadius: 12)
+//                                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+//                                )
+//                                .padding(.top, 8)
+//                                HStack{
+//                                    Text(languageManager.localizedString(forKey: tabname))
+//                                    Spacer()
+//                                    Button(action : {
+//                                        isPresented.toggle()
+//                                    }){
+//                                        Image(colorScheme == .light ? "Filter" : "WhiteFilter")
+//                                            .resizable()
+//                                            .scaledToFit()
+//                                            .frame(width: geo.size.width * 0.05)
+//                                    }
+//                                }
+//                                .padding(.top ,14)
+                                
+                                LazyVGrid(columns: columns, spacing: 16){
+                                    if(tabname == "leave"){
+                                        if adminLeaveViewModel.isLoading && adminLeaveViewModel.adminLeaveRequestListResponse.isEmpty {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                CustomAdminRequestCardSkeleton()
+                                            }
+                                        } else if (adminLeaveViewModel.adminLeaveRequestListResponse.isEmpty){
+                                            EmptyCard()
+                                                .frame(height: geo.size.height)
+                                                .listRowSeparator(.hidden)
+                                                .listRowBackground(Color.clear)
+                                        }
+                                        ForEach(adminLeaveViewModel.adminLeaveRequestListResponse, id:\.leaveID){ item in
+                                            
+                                            NavigationLink(
+                                                destination: LeaveDetailView(requestDetailType: "Leave Request" ,role: UserRoles.admin, leaveId: item.leaveID, adminLeaveViewModel: adminLeaveViewModel)
+                                            ){
+                                                CustomAdminRequestCard(
+                                                    name: item.appUser.fullName,
+                                                    title: (item.leaveType?.rawValue ?? "Leave Request").toReadableTitle(),
+                                                    decs: item.reason,
+                                                    imageProfile: item.appUser.userInfo.imageURL ?? "",
+                                                    time: item.endedDate ,
+                                                    date: item.startedDate,
+                                                    role: item.appUser.userInfo.role,
+                                                    status: .constant(item.statusType),
+                                                    leaveID: item.leaveID,
+                                                    adminPermissionViewModel: adminLeaveViewModel,
+                                                    isChangeStatus: $isChangeStatus
+                                                )
+                                            }
+                                            .onAppear{
+                                                if adminLeaveViewModel.shouldLoadMoreRequestLeave(currentItem: item){
+                                                    adminLeaveViewModel.loadMoreRequestLeave(
+                                                        roleType: (adminLeaveViewModel.selectedRole?.rawValue.uppercased() ?? ""),
+                                                        startDate: adminLeaveViewModel.selectedStartDate?.toRequestDateStringFormat(),
+                                                        endDate: adminLeaveViewModel.selectedEndDate?.toRequestDateStringFormat(),
+                                                        classId: nil ,
+                                                        shiftType: adminLeaveViewModel.selectedShiftType?.rawValue.uppercased()
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        if adminLeaveViewModel.isLoadingMore {
+                                            ForEach(0..<2, id: \.self) { _ in
+                                                CustomAdminRequestCardSkeleton()
+                                            }
+                                        }
+                                    }
 //                                    
 //                                    if(tabname == "permission"){
 //                                        if adminPermissionViewModel.isLoading && adminPermissionViewModel.adminPermissionListResponse.isEmpty {
@@ -178,13 +218,12 @@ struct AdminRequestView : View {
                                     
                                     if(tabname == "overtime"){
                                         let approvedOvertimes = adminOTViewModel.overtimeResponseList
-//                                            .filter {
-//                                            $0.totalStudentOvertimes >= 4 && $0.isApproved == true
-//                                        }
+                                            .filter {
+                                            $0.totalStudentOvertimes >= 4 && $0.isApproved == true
+                                        }
                                         let unapprovedStaffOvertimes = adminOTViewModel.overtimeStaffResponseList.filter {
                                             $0.isApproved == false
                                         }
-                                        
                                         
                                         let hasNotLoadedData = adminOTViewModel.overtimeResponse == nil && approvedOvertimes.isEmpty && unapprovedStaffOvertimes.isEmpty
                                         if (adminOTViewModel.isLoading || hasNotLoadedData) && approvedOvertimes.isEmpty && unapprovedStaffOvertimes.isEmpty {
@@ -364,8 +403,14 @@ struct AdminRequestView : View {
                 }
             }
             .onAppear{
+                // if start appear from tap overtime
                 if tabname == "leave" && adminLeaveViewModel.adminLeaveRequestListResponse.isEmpty {
                     adminLeaveViewModel.getAllRequestLeave(roleType: selectedRole ?? "".uppercased(), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
+                }else if tabname == "overtime"{
+                    adminOTViewModel.getAllOTRequest()
+                    adminOTViewModel.getAllStaffOTRequest(
+                        date: Date().toRequestDateStringFormat()
+                    )
                 }
             }
         }

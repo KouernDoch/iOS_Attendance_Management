@@ -264,6 +264,7 @@
 
 //Request
 "overtime" = "Overtime";
+"reject_overtime_request" = "Reject overtime request";
 
 // Missing keys found in code
 "Make every minute\ncount." = "Make every minute\ncount.";

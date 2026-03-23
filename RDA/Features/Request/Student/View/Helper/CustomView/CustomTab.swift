@@ -22,52 +22,43 @@ struct CustomTab: View {
     
     var body: some View {
         Button(action: {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                selectedTab = tabName
-            }
-        }){
-            Text(languageManager.localizedString(forKey: tabName))
-                .font(.custom(languageManager.getFont(), size: 13))
-                .fontWeight(isSelected ? .semibold : .medium)
-                .foregroundStyle(colorScheme == .dark ? .white : .black)
-                .padding(.vertical, 15)
-                .frame(maxWidth: .infinity)
-                .background(
-                    isSelected ? (colorScheme == .dark ? Color.gra.opacity(0.3) : Color.gray.opacity(0.2)) : Color.clear
-                )
-                .cornerRadius(8)
-                .scaleEffect(isPressed ? 0.95 : (isHovered ? 1.02 : 1.0))
-                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isSelected)
-                .animation(.spring(response: 0.2, dampingFraction: 0.8), value: isPressed)
-                .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
-        }
-        //.buttonStyle(PlainButtonStyle())
-        .onTapGesture {
-            let impactFeedback = UIImpactFeedbackGenerator(style: .light)
-            impactFeedback.impactOccurred()
-        }
-        .onLongPressGesture(minimumDuration: 0, maximumDistance: .infinity, pressing: { pressing in
-            withAnimation(.easeInOut(duration: 0.1)) {
-                isPressed = pressing
-            }
-        }, perform: {})
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in
-                    if !isPressed {
+                    let impactFeedback = UIImpactFeedbackGenerator(style: .light)
+                    impactFeedback.impactOccurred()
+                    
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                        selectedTab = tabName
+                    }
+                }) {
+                    Text(languageManager.localizedString(forKey: tabName))
+                        .font(.custom(languageManager.getFont(), size: 13))
+                        .fontWeight(isSelected ? .semibold : .regular)
+                        .foregroundColor(isSelected ? .blue : .gray)
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity)
+                        .background(
+                            ZStack {
+                                if isSelected {
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .fill(Color.white)
+                                        .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
+                                }
+                            }
+                        )
+                        .scaleEffect(isPressed ? 0.96 : 1)
+                }
+                .buttonStyle(.plain)
+                .onLongPressGesture(
+                    minimumDuration: 0,
+                    maximumDistance: .infinity,
+                    pressing: { pressing in
                         withAnimation(.easeInOut(duration: 0.1)) {
-                            isPressed = true
+                            isPressed = pressing
                         }
-                    }
-                }
-                .onEnded { _ in
-                    withAnimation(.easeInOut(duration: 0.1)) {
-                        isPressed = false
-                    }
-                }
-        )
-    }
-}
+                    },
+                    perform: {}
+                )
+            }
+        }
 
 
 #Preview {
