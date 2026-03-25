@@ -8,250 +8,249 @@
 import SwiftUI
 import Foundation
 
-//enum Status: String {
-//    case approved = "Approved"
-//    case rejected = "Rejected"
-//    case pending = "Pending"
-//}
 struct CustomRequestCard: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
+
     var title: String = "Leave Request"
     var desc: String = "Finish Design UI Figma Home Screen page"
     var date: String = "10 Dec 2025"
     var time: String = "2-hours"
-    @Binding var status : Status
+    @Binding var status: Status
     var isLoadingContent: Bool = false
-    @State private var showStatusPopup = false
-    var color: Color {
+    var iconUrl: String = "gauge.with.needle"
+
+    // MARK: - Derived
+
+    private var statusColor: Color {
         switch status {
-        case .approved:
-            return .prime
-        case .rejected:
-            return .error
-        case .pending:
-            return .warning
+        case .approved: return .prime
+        case .rejected: return .error
+        case .pending:  return .warning
         }
     }
-    
-    private var formattedTime: String {
-        let timeFormatter = DateFormatter()
-        timeFormatter.dateFormat = "HH:mm:ss"
-        timeFormatter.locale = Locale(identifier: "en_US_POSIX")
-        
-        if let date = timeFormatter.date(from: time) {
-            let outputFormatter = DateFormatter()
-            outputFormatter.dateFormat = "HH:mm"
-            return outputFormatter.string(from: date)
+
+    private var statusIcon: String {
+        switch status {
+        case .approved: return "checkmark.circle.fill"
+        case .rejected: return "xmark.circle.fill"
+        case .pending:  return "clock.fill"
         }
-        
+    }
+
+    private var cardIcon: String {
+        switch title.lowercased() {
+        case let t where t.contains("leave"):    return "ipad.and.arrow.forward"
+        case let t where t.contains("overtime"): return "gauge.with.needle"
+        default: return iconUrl
+        }
+    }
+
+    private func formattedDate(from raw: String) -> String {
+        let formats = ["yyyy-MM-dd", "dd MMMM yyyy", "dd MMM yyyy"]
+        let out = DateFormatter()
+        out.dateFormat = "dd MMM yyyy"
+        out.locale = Locale(identifier: "en_US_POSIX")
+        for fmt in formats {
+            let f = DateFormatter()
+            f.dateFormat = fmt
+            f.locale = Locale(identifier: "en_US_POSIX")
+            if let d = f.date(from: raw) { return out.string(from: d) }
+        }
+        return raw
+    }
+
+    private var formattedTime: String {
+        let f = DateFormatter()
+        f.dateFormat = "HH:mm:ss"
+        f.locale = Locale(identifier: "en_US_POSIX")
+        if let d = f.date(from: time) {
+            let out = DateFormatter()
+            out.dateFormat = "HH:mm"
+            return out.string(from: d)
+        }
         return time
     }
-    private func formattedDate(from date: String) -> String {
-        let possibleFormats = [
-            "yyyy-MM-dd",   // e.g. "2020-11-20"
-            "dd MMMM yyyy", // e.g. "10 November 2025"
-            "dd MMM yyyy"   // optional: "10 Nov 2025"
-        ]
-        
-        let outputFormatter = DateFormatter()
-        outputFormatter.dateFormat = "dd MMM yyyy" // → "10 Nov 2025"
-        outputFormatter.locale = Locale(identifier: "en_US_POSIX")
-        
-        for format in possibleFormats {
-            let inputFormatter = DateFormatter()
-            inputFormatter.dateFormat = format
-            inputFormatter.locale = Locale(identifier: "en_US_POSIX")
-            
-            if let dateObject = inputFormatter.date(from: date) {
-                return outputFormatter.string(from: dateObject)
-            }
-        }
-        
-        // fallback if none match
-        return date
+
+    private var displayTime: String {
+        iconUrl == "calendar" ? formattedDate(from: time) : formattedTime
     }
 
+    // MARK: - Body
 
-    var iconUrl: String = "gauge.with.needle"
     var body: some View {
-        HStack(spacing: 0){
-            VStack(alignment: .leading, spacing: 15){
-                VStack(alignment: .leading, spacing: 15){
-                    if isLoadingContent {
-                        SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
-                            .frame(height: 18)
-                        
-                        SkeletonView(shape: RoundedRectangle(cornerRadius: 10))
-                            .frame(width: 90, height: 24)
-                            .padding(.top, 4)
-                    } else {
-                        HStack(alignment: .top){
-                            Text(languageManager.localizedString(forKey: title))
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                .foregroundStyle(.blac)
-                                .bold()
-                            Spacer()
-                            Button(action:{
-    //                            if(status == .pending) {
-    //                                showStatusPopup = true
-    //                            }
-                            }){
-                                Text(languageManager.localizedString(forKey: status.rawValue))
-                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                                    .foregroundStyle(color)
-                                    .padding(5)
-                                    .padding(.horizontal,3)
-                                    .overlay{
-                                        RoundedRectangle(cornerRadius: 10)
-                                            .fill(color.opacity(0.1))
-                                            .stroke(Color(color), lineWidth: 1)
-                                    }
-                            }
-                            
-                        }
-                    }
-                    
-                    if isLoadingContent {
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
-                                .frame(height: 14)
-                                .padding(.top, 10)
-                    } else {
-                        Text(languageManager.localizedString(forKey: desc))
-                            .font(.custom(languageManager.getFont(),
-                                          size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                            .foregroundStyle(colorScheme == .dark ? .white : .gray)
-                            .lineLimit(1)
-                    }
-                }
-                
-                if isLoadingContent {
-                        HStack(spacing: 12) {
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
-                                .frame(width: 100, height: 12)
+        HStack(spacing: 0) {
 
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
-                                .frame(width: 80, height: 12)
-                        }
-                        .padding(.top, 5)
-                } else {
-                    HStack{
-                        HStack{
-                            Image(systemName: "calendar")
-                                .foregroundStyle(.secon)
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                                .fontWeight(.medium)
-                            Text(languageManager.localizedString(forKey: formattedDate(from: date)))
-                                .foregroundStyle(colorScheme == .dark ? .white : .gray)
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                        }
-                        HStack{
-                            Image(systemName: iconUrl)
-                                .foregroundStyle(.secon)
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                                .fontWeight(.medium)
-                            Text(languageManager.localizedString(forKey: (iconUrl == "calendar") ? formattedDate(from: time): formattedTime))
-                                .foregroundStyle(colorScheme == .dark ? .white : .gray)
-                                .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
-                        }
-                    }
-                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .caption2).pointSize))
-                }
-
-            }
-            .padding()
-            .padding(.leading, 10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                ZStack(alignment: .leading){
-                    RoundedRectangle(cornerRadius: 14)
-                        .fill(Color(colorScheme == .dark ? .black : .white))
-                    if isLoadingContent {
-                        SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
-                            .frame(width: 14)
-                            .clipShape(.rect(topLeadingRadius: 14, bottomLeadingRadius: 14))
-                    }else {
-                        Rectangle()
-                            .fill(color)
-                            .frame(width: 14)
-                            .clipShape(.rect(topLeadingRadius: 14, bottomLeadingRadius: 14))
-                    }
-                }
+            // Left accent strip
+            LinearGradient(
+                colors: [statusColor, statusColor.opacity(0.65)],
+                startPoint: .top,
+                endPoint: .bottom
             )
-            .clipShape(RoundedRectangle(cornerRadius: 14))
-            .shadow(radius: 1)
-            .overlay{
-                RoundedRectangle(cornerRadius: 15)
-                    .stroke(Color(colorScheme == .dark ? color : .clear),style: StrokeStyle(lineWidth: 1))
+            .frame(width: 4)
+            .clipShape(.rect(topLeadingRadius: 16, bottomLeadingRadius: 16))
+
+            // Card content
+            HStack(alignment: .center, spacing: 14) {
+
+                // Icon badge
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(
+                            LinearGradient(
+                                colors: [statusColor.opacity(0.18), statusColor.opacity(0.07)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 48, height: 48)
+                    Image(systemName: cardIcon)
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(statusColor)
+                }
+
+                // Text block
+                VStack(alignment: .leading, spacing: 5) {
+
+                    // Title row + status pill
+                    HStack(alignment: .center, spacing: 8) {
+                        Text(languageManager.localizedString(forKey: title))
+                            .font(.custom(languageManager.getFont(), size: 16))
+                            .fontWeight(.semibold)
+                            .foregroundStyle(colorScheme == .dark ? .white : Color(.label))
+                            .lineLimit(1)
+
+                        Spacer()
+
+                        HStack(spacing: 4) {
+                            Image(systemName: statusIcon)
+                                .font(.system(size: 10, weight: .bold))
+                            Text(languageManager.localizedString(forKey: status.rawValue))
+                                .font(.custom(languageManager.getFont(), size: 11))
+                                .fontWeight(.semibold)
+                        }
+                        .foregroundStyle(statusColor)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(statusColor.opacity(0.12)))
+                        .overlay(Capsule().stroke(statusColor.opacity(0.28), lineWidth: 1))
+                    }
+
+                    // Description (user content — not run through localizer)
+                    Text(desc.isEmpty ? "—" : desc)
+                        .font(.custom(languageManager.getFont(), size: 14))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+
+                    // Meta row
+                    HStack(spacing: 16) {
+                        Label(formattedDate(from: date), systemImage: "calendar")
+                        Label(displayTime, systemImage: iconUrl)
+                    }
+                    .font(.custom(languageManager.getFont(), size: 12))
+                    .foregroundStyle(Color.secondary.opacity(0.75))
+                    .labelStyle(MetaLabelStyle())
+                    .padding(.top, 1)
+                }
             }
-            
+            .padding(.horizontal, 14)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(colorScheme == .dark ? Color(white: 0.12) : Color.white)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .shadow(color: statusColor.opacity(colorScheme == .dark ? 0.14 : 0.09), radius: 8, x: 0, y: 3)
+        .shadow(color: .black.opacity(colorScheme == .dark ? 0 : 0.04), radius: 2, x: 0, y: 1)
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(
+                    colorScheme == .dark
+                        ? statusColor.opacity(0.18)
+                        : Color.gray.opacity(0.08),
+                    lineWidth: 1
+                )
+        )
         .padding(.vertical, 2)
-        
-        
     }
 }
+
+// MARK: - Meta label style
+
+private struct MetaLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 4) {
+            configuration.icon
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(Color.secon)
+            configuration.title
+        }
+    }
+}
+
+// MARK: - Skeleton
 
 struct CustomRequestCardSkeleton: View {
     @Environment(\.colorScheme) var colorScheme
 
     var body: some View {
         HStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 15) {
 
-                // Title + Status Skeleton
-                VStack(alignment: .leading, spacing: 15) {
+            SkeletonView(shape: RoundedRectangle(cornerRadius: 0))
+                .frame(width: 4)
+                .clipShape(.rect(topLeadingRadius: 16, bottomLeadingRadius: 16))
 
+            HStack(alignment: .center, spacing: 14) {
+
+                SkeletonView(shape: RoundedRectangle(cornerRadius: 12))
+                    .frame(width: 48, height: 48)
+
+                VStack(alignment: .leading, spacing: 7) {
                     HStack {
                         SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
-                            .frame(width: 160, height: 18) // title
-
+                            .frame(width: 130, height: 13)
                         Spacer()
-
-                        SkeletonView(shape: RoundedRectangle(cornerRadius: 10))
-                            .frame(width: 80, height: 24) // status pill
+                        SkeletonView(shape: Capsule())
+                            .frame(width: 68, height: 20)
                     }
 
                     SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
-                        .frame(height: 12) // subtitle line
-                        .padding(.top, 4)
+                        .frame(height: 11)
+
+                    HStack(spacing: 16) {
+                        SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
+                            .frame(width: 90, height: 10)
+                        SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
+                            .frame(width: 70, height: 10)
+                    }
+                    .padding(.top, 1)
                 }
-
-                // Date + Time Skeleton Row
-                HStack(spacing: 12) {
-                    SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
-                        .frame(width: 120, height: 14)
-
-                    SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
-                        .frame(width: 120, height: 14)
-                }
-                .padding(.top, 5)
-
             }
-            .padding()
-            .padding(.leading, 10)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 14)
-                        .fill(Color(colorScheme == .dark ? .black : .white))
-
-                    SkeletonView(shape: RoundedRectangle(cornerRadius: 6))
-                        .frame(width: 14)
-                        .clipShape(.rect(topLeadingRadius: 14,
-                                         bottomLeadingRadius: 14))
-                }
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 14))
-            .shadow(radius: 1)
         }
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(colorScheme == .dark ? Color(white: 0.12) : Color.white)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color.gray.opacity(0.07), lineWidth: 1)
+        )
         .padding(.vertical, 2)
     }
 }
 
 #Preview {
-//    CustomRequestCard(status: .constant(.pending))
-    CustomRequestCardSkeleton()
-        .environmentObject(LanguageManager.shared)
-        
+    VStack(spacing: 10) {
+        CustomRequestCardSkeleton()
+        CustomRequestCardSkeleton()
+    }
+    .padding()
+    .environmentObject(LanguageManager.shared)
 }

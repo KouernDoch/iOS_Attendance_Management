@@ -71,37 +71,32 @@ struct StudentRequestView : View {
                     Color(colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
-                    VStack{
-                        VStack{
-                            HeaderComponentView(userRoles: $userRoles, geometry: geo)
-                        }
-                        ScrollView(.vertical, showsIndicators: false){
-                            VStack{
-                                VStack(alignment: .center) {
-                                    DateSelect { selectedMonth in
-                                        selectedFilterMonth = String(selectedMonth)
-                                        print("Filtering by month: \(selectedMonth)")
-                                        leaveViewModel.getAllLeaveRequest(month: String(selectedMonth))
-                                        permissionViewModel.getRequestPermission(month: String(selectedMonth))
-                                        Task{
-                                            await overtimeViewModel.getMyOvertime(month: String(selectedMonth))
-                                        }
+                    VStack(spacing: 0) {
+                        HeaderComponentView(userRoles: $userRoles, geometry: geo)
+                            VStack(spacing: 8) {
+                                DateSelect { selectedMonth in
+                                    selectedFilterMonth = String(selectedMonth)
+                                    print("Filtering by month: \(selectedMonth)")
+                                    leaveViewModel.getAllLeaveRequest(month: String(selectedMonth))
+                                    permissionViewModel.getRequestPermission(month: String(selectedMonth))
+                                    Task {
+                                        await overtimeViewModel.getMyOvertime(month: String(selectedMonth))
                                     }
                                 }
-                                VStack{
-                                    HStack(spacing: 10){
+                                VStack(spacing: 8) {
+                                    HStack(spacing: 0) {
                                         ForEach(tabNames.indices, id: \.self) { index in
                                             CustomTab(selectedTab: $tabname, tabName: tabNames[index])
                                         }
                                     }
-                                    .padding(4)
-                                    .background(colorScheme == .dark ? Color.black : Color.white)
-                                    .cornerRadius(12)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 12)
-                                            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                                    .background(
+                                        VStack {
+                                            Spacer()
+                                            Divider()
+                                        }
                                     )
-                                    LazyVGrid(columns: columns, spacing: 16) {
+                                ScrollView(.vertical, showsIndicators: false) {
+                                    LazyVGrid(columns: columns, spacing: 10) {
                                         
                                         if tabname == "Leave" {
                                             if leaveViewModel.isLoading && leaveViewModel.leaveRequestListResponse.isEmpty {
@@ -224,9 +219,10 @@ struct StudentRequestView : View {
                                             }
                                         }
                                     }
-                                    .padding(.bottom)
+                                    .padding(.bottom, 90)
                                 }
-                                .padding([.horizontal, .top])
+                                .padding(.horizontal, 14)
+                                .padding(.top, 4)
                                 .id(tabname)
                                 .id(refreshID)
                             }
@@ -264,22 +260,16 @@ struct StudentRequestView : View {
                 }
             }
             .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
-            .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
+            .onChange(of: leaveViewModel.isPostSuccess) { _, newValue in
                 if newValue {
-                    leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth ?? "")
                     leaveViewModel.isPostSuccess = false
+                    leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth ?? "")
                 }
             }
-            .onChange(of: permissionViewModel.isPostSuccess){ oldValue, newValue in
+            .onChange(of: permissionViewModel.isPostSuccess) { _, newValue in
                 if newValue {
-                    permissionViewModel.getRequestPermission(month: selectedFilterMonth ?? "")
                     permissionViewModel.isPostSuccess = false
-                }
-            }
-            .onChange(of: permissionViewModel.isPostSuccess){ oldValue, newValue in
-                if newValue {
                     permissionViewModel.getRequestPermission(month: selectedFilterMonth ?? "")
-                    permissionViewModel.isPostSuccess = false
                 }
             }
             
@@ -300,14 +290,14 @@ struct StudentRequestView : View {
                     leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth ?? "")
                 }
             }
-            .onChange(of: tabname){
-                if tabname == "Leave"{
+            .onChange(of: tabname) {
+                if tabname == "Leave" && leaveViewModel.leaveRequestListResponse.isEmpty {
                     leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth ?? "")
                 }
-                if tabname == "Permission"{
+                if tabname == "Permission" {
                     permissionViewModel.getRequestPermission(month: selectedFilterMonth ?? "")
                 }
-                if tabname == "Overtime"{
+                if tabname == "Overtime" && overtimeViewModel.overtimeResponseList.isEmpty {
                     Task { await overtimeViewModel.getMyOvertime(month: selectedFilterMonth ?? "") }
                 }
             }

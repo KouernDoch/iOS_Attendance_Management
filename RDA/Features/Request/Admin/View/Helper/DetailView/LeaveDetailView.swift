@@ -5,195 +5,437 @@
 //  Created by Eang Kimlong on 10/30/25.
 //
 
-//
-//  PermissionDetailView.swift
-//  RDA
-//
-//  Created by Eang Kimlong on 10/20/25.
-//
-
 import SwiftUI
 
-
-struct LeaveDetailView : View {
+struct LeaveDetailView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.dismiss) private var dismiss
-    
+    @Environment(\.colorScheme) var colorScheme
+
     var requestDetailType = "leave_request1"
     var reasonType: String = "Brief Reason"
     var role: UserRoles
-    var status : Status = .rejected
-    var color: Color {
-        switch status {
-        case .approved:
-            return .prime
-        case .rejected:
-            return .error
-        case .pending:
-            return .warning
+    var status: Status = .rejected
+    var leaveId: String = ""
+
+    @ObservedObject var adminLeaveViewModel: AdminLeaveRequestViewModel
+    @StateObject private var alert = NativeAlertManager.shared
+
+    @State private var hasLoaded = false
+
+    // MARK: - Derived
+
+    private var currentStatus: Status {
+        adminLeaveViewModel.adminLeaveDetailResponse?.statusType ?? status
+    }
+
+    private var statusColor: Color {
+        switch currentStatus {
+        case .approved: return .prime
+        case .rejected: return .error
+        case .pending:  return .warning
         }
     }
-    var leaveId: String = ""
-    @ObservedObject var adminLeaveViewModel: AdminLeaveRequestViewModel
-    
-    var durationText: String {
+
+    private var statusIcon: String {
+        switch currentStatus {
+        case .approved: return "checkmark.seal.fill"
+        case .rejected: return "xmark.seal.fill"
+        case .pending:  return "clock.fill"
+        }
+    }
+
+    private var durationText: String {
         let formatter = DateFormatter()
         formatter.dateFormat = "dd MMMM yyyy"
         formatter.locale = Locale(identifier: "en_US_POSIX")
-        
-        guard let start = formatter.date(from: adminLeaveViewModel.adminLeaveDetailResponse?.startedDate ?? ""),
-              let end = formatter.date(from: adminLeaveViewModel.adminLeaveDetailResponse?.endedDate ?? "") else {
-            return "Invalid"
-        }
-        
-        let calendar = Calendar.current
-        let diff = calendar.dateComponents([.day, .hour], from: start, to: end)
-        
-        if let days = diff.day, days > 0 {
-            return "\(days) day\(days == 1 ? "" : "s")"
-        } else if let hours = diff.hour, hours > 0 {
-            return "\(hours) hour\(hours == 1 ? "" : "s")"
-        } else {
-            return "2 Hours"
-        }
+
+        guard
+            let start = formatter.date(from: adminLeaveViewModel.adminLeaveDetailResponse?.startedDate ?? ""),
+            let end   = formatter.date(from: adminLeaveViewModel.adminLeaveDetailResponse?.endedDate   ?? "")
+        else { return "—" }
+
+        let diff = Calendar.current.dateComponents([.day, .hour], from: start, to: end)
+        if let days = diff.day, days > 0  { return "\(days) day\(days == 1 ? "" : "s")" }
+        if let hrs  = diff.hour, hrs  > 0 { return "\(hrs) hour\(hrs  == 1 ? "" : "s")" }
+        return "2 Hours"
     }
-    @StateObject private var alert = NativeAlertManager.shared
-    
+
+    private var isPending: Bool { currentStatus == .pending }
+
+    // MARK: - Body
+
     var body: some View {
         GeometryReader { geometry in
-            ScrollView(showsIndicators: false){
-                VStack(spacing: 20) {
-                    if adminLeaveViewModel.isLoading {
-                        NotificationDetailSkeletonView(geometry: geometry)
-                    } else {
-                        VStack(spacing: 18) {
-                            let studentClass =
-                            adminLeaveViewModel.adminLeaveDetailResponse?.appUser.userInfo.role?.capitalized == "Student"
-                                ? (adminLeaveViewModel.adminLeaveDetailResponse?.appUser.className ?? "PVH")
-                            : (adminLeaveViewModel.adminLeaveDetailResponse?.appUser.className ?? "IT Instructor")
-
-                            CustomToolBarProfile(geometry: geometry, fullname: adminLeaveViewModel.adminLeaveDetailResponse?.appUser.fullName ?? "NANI", studentClass: studentClass, status: adminLeaveViewModel.adminLeaveDetailResponse?.statusType ?? .pending, imageUrl : adminLeaveViewModel.adminLeaveDetailResponse?.appUser.userInfo.imageURL ?? "https://i.pinimg.com/736x/75/29/93/7529939a5645116bfbd9044ed049ff37.jpg")
-                        Divider()
-                        VStack(alignment:.leading, spacing: 20){
-                            HStack{
-                                Text(languageManager.localizedString(forKey: requestDetailType))
-                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                    .foregroundStyle(.prime)
-                                Spacer()
-                            }
-                            Divider()
-                            
-                            HStack{
-                                DateView(label: "start_date", selectedDate: adminLeaveViewModel.adminLeaveDetailResponse?.startedDate ?? "", iconUrl: "calendar")
-                                DateView(label: "end_date", selectedDate: adminLeaveViewModel.adminLeaveDetailResponse?.endedDate ?? "", iconUrl: "calendar")
-                                
-                            }
-                            HStack{
-                                DurationLabel(duration: durationText, isViewOnly: true)
-                                FieldView(labelName: "Shift", text:adminLeaveViewModel.adminLeaveDetailResponse?.shiftType ?? "")
-                            }
-                            TextEditField(label: languageManager.localizedString(forKey: "reason"), briefReasonPlaceholder: adminLeaveViewModel.adminLeaveDetailResponse?.reason ?? "", briefReason: .constant(""), isViewOnly: true, height: 170)
-                        }
-                        .padding()
-                        .padding(.top, 20)
-                        .background(.whi)
-                        .cornerRadius(15)
-                        
-                        // Hide approve/reject buttons when status is approved or rejected
-                        if adminLeaveViewModel.adminLeaveDetailResponse?.statusType != .approved && adminLeaveViewModel.adminLeaveDetailResponse?.statusType != .rejected {
-                            HStack{
-                                CustomRequestManagementButton(iconUrl: "multiply", title: "Reject", color: .error){
-                                    
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-                                              let rootViewController = windowScene.windows.first?.rootViewController else {
-                                            return
-                                        }
-                                        
-                                        let alertController = UIAlertController(
-                                            title: languageManager.localizedString(forKey: "reject_leave_request"),
-                                            message: languageManager.localizedString(forKey: "please_provide_reason_for_rejection"),
-                                            preferredStyle: .alert
-                                        )
-                                        
-                                        alertController.addTextField { textField in
-                                            textField.placeholder = languageManager.localizedString(forKey: "enter_reason")
-                                            textField.autocapitalizationType = .sentences
-                                            textField.autocorrectionType = .yes
-                                        }
-                                        
-                                       
-                                        let confirmAction = UIAlertAction(
-                                            title: languageManager.localizedString(forKey: "Reject"),
-                                            style: .destructive
-                                        ) { _ in
-                                            guard let reasonText = alertController.textFields?.first?.text, !reasonText.isEmpty else {
-                                                print("Reason cannot be empty")
-                                                return
-                                            }
-                                            
-                                            // Perform rejection with reason
-                                            let responseDialog = AdminPermissionRequest(responseDialog: reasonText)
-                                            adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .rejected, responseDialog: responseDialog)
-                                            dismiss()
-                                        }
-                                        
-                                        
-                                        let cancelAction = UIAlertAction(
-                                            title: languageManager.localizedString(forKey: "cancel"),
-                                            style: .cancel
-                                        )
-                                        
-                                        alertController.addAction(cancelAction)
-                                        alertController.addAction(confirmAction)
-                                        
-                                        rootViewController.present(alertController, animated: true)
-                                    }
-                                }
-                                CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve"){
-                                    let responseDialog = AdminPermissionRequest(responseDialog: "")
-                                    adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .approved, responseDialog: responseDialog)
-                                    dismiss()
-                                }
-                            }
-                        }
-
-                        Spacer()
-                    }
-                    .padding()
-                    }
-                }
-                .navigationBarTitleDisplayMode(.inline)
-                .navigationBarBackButtonHidden(true)
-                .shadow(radius: 0.2)
-                .toolbar {
-                    ToolbarItem(placement: .navigationBarLeading) {
-                        Button(action: {
-                            dismiss()
-                        }) {
-                            Image(systemName: "chevron.backward")
-                                .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(Color.primary)
-                                .padding(8)
-                                .background(Color.clear)
-                        }
-                    }
-                    ToolbarItem(placement: .principal){
-                        Text(languageManager.localizedString(forKey: "leave_detail"))
-                            .bold()
+            ScrollView(showsIndicators: false) {
+                if adminLeaveViewModel.isLoading {
+                    NotificationDetailSkeletonView(geometry: geometry)
+                } else {
+                    VStack(spacing: 0) {
+                        heroHeader(geometry: geometry)
+                        contentSection(geometry: geometry)
                     }
                 }
             }
-            .onAppear{
+            .background(Color(colorScheme == .light
+                              ? UIColor.systemGroupedBackground
+                              : UIColor.systemBackground))
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarBackButtonHidden(true)
+            .toolbar { toolbarContent }
+            .onAppear {
+                guard !hasLoaded else { return }
+                hasLoaded = true
                 adminLeaveViewModel.getRequestLeaveByID(leaveID: leaveId)
             }
+            .onChange(of: adminLeaveViewModel.isUpdateSuccess) { _, newValue in
+                if newValue {
+                    adminLeaveViewModel.resetUpdateSuccess()
+                    dismiss()
+                }
+            }
+        }
+    }
+
+    // MARK: - Hero Header
+
+    @ViewBuilder
+    private func heroHeader(geometry: GeometryProxy) -> some View {
+        let detail = adminLeaveViewModel.adminLeaveDetailResponse
+
+        let studentClass: String = {
+            let role = detail?.appUser.userInfo.role?.lowercased()
+            return role == "student"
+                ? (detail?.appUser.className ?? "")
+                : (detail?.appUser.className ?? "IT Instructor")
+        }()
+
+        ZStack(alignment: .bottom) {
+            LinearGradient(
+                colors: [statusColor.opacity(0.88), statusColor.opacity(0.55)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .frame(height: geometry.size.height * 0.26)
+
+            // Decorative circles
+            Circle()
+                .fill(Color.white.opacity(0.07))
+                .frame(width: 190)
+                .offset(x: geometry.size.width * 0.35, y: -18)
+
+            Circle()
+                .fill(Color.white.opacity(0.05))
+                .frame(width: 110)
+                .offset(x: -geometry.size.width * 0.32, y: 28)
+
+            // Profile row
+            HStack(spacing: 14) {
+                KFImageView(
+                    imageUrl: detail?.appUser.userInfo.imageURL ?? "",
+                    size: geometry.size.width * 0.14
+                )
+                .overlay(Circle().stroke(Color.white.opacity(0.6), lineWidth: 2))
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(detail?.appUser.fullName ?? "—")
+                        .font(.custom(languageManager.getFont(), size: 17))
+                        .fontWeight(.bold)
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+
+                    Text(studentClass)
+                        .font(.custom(languageManager.getFont(), size: 13))
+                        .foregroundStyle(.white.opacity(0.82))
+                }
+
+                Spacer()
+
+                // Status badge
+                HStack(spacing: 5) {
+                    Image(systemName: statusIcon)
+                        .font(.system(size: 11, weight: .bold))
+                    Text(languageManager.localizedString(forKey: currentStatus.rawValue))
+                        .font(.custom(languageManager.getFont(), size: 12))
+                        .fontWeight(.bold)
+                }
+                .foregroundStyle(statusColor)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(Capsule().fill(Color.white))
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 20)
+        }
+    }
+
+    // MARK: - Content Section
+
+    @ViewBuilder
+    private func contentSection(geometry: GeometryProxy) -> some View {
+        let detail = adminLeaveViewModel.adminLeaveDetailResponse
+
+        VStack(spacing: 14) {
+
+            // Request Information card
+            detailCard {
+                VStack(alignment: .leading, spacing: 14) {
+                    sectionHeader(
+                        title: languageManager.localizedString(forKey: requestDetailType),
+                        icon: "doc.text.fill"
+                    )
+
+                    HStack(spacing: 10) {
+                        infoTile(
+                            label: "start_date",
+                            value: formattedDate(detail?.startedDate ?? ""),
+                            icon: "calendar",
+                            color: statusColor
+                        )
+                        infoTile(
+                            label: "end_date",
+                            value: formattedDate(detail?.endedDate ?? ""),
+                            icon: "calendar",
+                            color: statusColor
+                        )
+                    }
+
+                    Divider()
+
+                    HStack(spacing: 10) {
+                        infoTile(
+                            label: "duration",
+                            value: durationText,
+                            icon: "clock.arrow.circlepath",
+                            color: .secon
+                        )
+                        infoTile(
+                            label: "Shift",
+                            value: detail?.shiftType ?? "—",
+                            icon: "sun.max.fill",
+                            color: .secon
+                        )
+                    }
+                }
+            }
+
+            // Reason card
+            detailCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    sectionHeader(title: "reason", icon: "text.alignleft")
+
+                    Text(detail?.reason ?? "—")
+                        .font(.custom(languageManager.getFont(), size: 14))
+                        .foregroundStyle(colorScheme == .dark ? .white.opacity(0.85) : Color(.label))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(14)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(colorScheme == .dark
+                                      ? Color(white: 0.14)
+                                      : Color(UIColor.secondarySystemGroupedBackground))
+                        )
+                }
+            }
+
+            // Approve / Reject action buttons (pending only)
+            if isPending {
+                HStack(spacing: 12) {
+                    actionButton(
+                        title: "Reject",
+                        icon: "xmark",
+                        color: .error
+                    ) {
+                        presentRejectAlert()
+                    }
+
+                    actionButton(
+                        title: "Approve",
+                        icon: "checkmark",
+                        color: .prime
+                    ) {
+                        let req = AdminPermissionRequest(responseDialog: "")
+                        adminLeaveViewModel.updateStatus(
+                            permissionId: leaveId,
+                            statusType: .approved,
+                            responseDialog: req
+                        )
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+
+            Spacer(minLength: 32)
+        }
+        .padding(.top, 16)
+    }
+
+    // MARK: - Reusable sub-views
+
+    @ViewBuilder
+    private func detailCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            content()
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(colorScheme == .dark
+                      ? Color(white: 0.11)
+                      : Color(UIColor.secondarySystemGroupedBackground))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color.gray.opacity(colorScheme == .dark ? 0.18 : 0.09), lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(colorScheme == .dark ? 0 : 0.04), radius: 4, x: 0, y: 2)
+        .padding(.horizontal, 16)
+    }
+
+    @ViewBuilder
+    private func sectionHeader(title: String, icon: String, color: Color = .secon) -> some View {
+        Label(languageManager.localizedString(forKey: title), systemImage: icon)
+            .font(.custom(languageManager.getFont(), size: 13))
+            .fontWeight(.semibold)
+            .foregroundStyle(color)
+            .padding(.bottom, 2)
+    }
+
+    @ViewBuilder
+    private func infoTile(label: String, value: String, icon: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label(languageManager.localizedString(forKey: label), systemImage: icon)
+                .font(.custom(languageManager.getFont(), size: 11))
+                .fontWeight(.medium)
+                .foregroundStyle(color)
+
+            Text(value.isEmpty ? "—" : value)
+                .font(.custom(languageManager.getFont(), size: 13))
+                .fontWeight(.semibold)
+                .foregroundStyle(colorScheme == .dark ? .white : Color(.label))
+                .lineLimit(2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 10)
+                .fill(colorScheme == .dark
+                      ? Color(white: 0.17)
+                      : color.opacity(0.06))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(color.opacity(0.2), lineWidth: 1)
+        )
+    }
+
+    @ViewBuilder
+    private func actionButton(
+        title: String,
+        icon: String,
+        color: Color,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                ZStack {
+                    Circle()
+                        .fill(Color.white.opacity(0.2))
+                        .frame(width: 30, height: 30)
+                    Image(systemName: icon)
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(.white)
+                }
+                Text(languageManager.localizedString(forKey: title))
+                    .font(.custom(languageManager.getFont(), size: 15))
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.white)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(color)
+            )
+            .shadow(color: color.opacity(0.35), radius: 6, x: 0, y: 3)
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Helpers
+
+    private func formattedDate(_ raw: String) -> String {
+        let formats = ["yyyy-MM-dd", "dd MMMM yyyy", "dd MMM yyyy"]
+        let out = DateFormatter(); out.dateFormat = "dd MMM yyyy"
+        out.locale = Locale(identifier: "en_US_POSIX")
+        for fmt in formats {
+            let f = DateFormatter(); f.dateFormat = fmt
+            f.locale = Locale(identifier: "en_US_POSIX")
+            if let d = f.date(from: raw) { return out.string(from: d) }
+        }
+        return raw
+    }
+
+    private func presentRejectAlert() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            guard
+                let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                let rootVC = windowScene.windows.first?.rootViewController
+            else { return }
+
+            let ac = UIAlertController(
+                title:   languageManager.localizedString(forKey: "reject_leave_request"),
+                message: languageManager.localizedString(forKey: "please_provide_reason_for_rejection"),
+                preferredStyle: .alert
+            )
+            ac.addTextField { tf in
+                tf.placeholder = languageManager.localizedString(forKey: "enter_reason")
+                tf.autocapitalizationType = .sentences
+            }
+            ac.addAction(UIAlertAction(
+                title: languageManager.localizedString(forKey: "cancel"),
+                style: .cancel
+            ))
+            ac.addAction(UIAlertAction(
+                title: languageManager.localizedString(forKey: "Reject"),
+                style: .destructive
+            ) { _ in
+                guard let reason = ac.textFields?.first?.text, !reason.isEmpty else { return }
+                let req = AdminPermissionRequest(responseDialog: reason)
+                adminLeaveViewModel.updateStatus(permissionId: leaveId, statusType: .rejected, responseDialog: req)
+            })
+            rootVC.present(ac, animated: true)
+        }
+    }
+
+    // MARK: - Toolbar
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .navigationBarLeading) {
+            Button { dismiss() } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "chevron.backward")
+                        .font(.system(size: 15, weight: .semibold))
+                    Text(languageManager.localizedString(forKey: "Back"))
+                        .font(.custom(languageManager.getFont(), size: 15))
+                }
+                .foregroundStyle(Color.primary)
+            }
+        }
+
+        ToolbarItem(placement: .principal) {
+            Text(languageManager.localizedString(forKey: "leave_detail"))
+                .font(.custom(languageManager.getFont(), size: 16))
+                .fontWeight(.semibold)
         }
     }
 }
 
 #Preview {
-    NavigationView{
-        LeaveDetailView(role: UserRoles.admin, adminLeaveViewModel: AdminLeaveRequestViewModel())
+    NavigationStack {
+        LeaveDetailView(role: .admin, adminLeaveViewModel: AdminLeaveRequestViewModel())
             .environmentObject(LanguageManager.shared)
     }
 }
+

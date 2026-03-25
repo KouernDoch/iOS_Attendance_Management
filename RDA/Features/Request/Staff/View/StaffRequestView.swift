@@ -20,7 +20,7 @@ struct StaffRequestView : View {
     @State private var showPermissionRequest = false
     @State private var showFullScreen = false
     var role: UserRoles = .staff
-    @State private var userRoles: UserRoles = .student
+    @State private var userRoles: UserRoles = .staff
     let columns = [
         GridItem(.flexible())
     ]
@@ -70,7 +70,7 @@ struct StaffRequestView : View {
 //                    Spacer()
 //                }}
 //        }
-                        ScrollView(.vertical, showsIndicators: false){
+                        
                             VStack {
                                 VStack(alignment: .center) {
                                     DateSelect { selectedMonth in
@@ -90,12 +90,7 @@ struct StaffRequestView : View {
                                     }
                                 }
                                 .padding(4)
-                                .background(colorScheme == .dark ? Color.black : Color.white)
-                                .cornerRadius(12)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                                )
+                                ScrollView(.vertical, showsIndicators: false){
                                     LazyVGrid(columns: columns, spacing: 16) {
                                         
                                         if tabname == "Leave" {

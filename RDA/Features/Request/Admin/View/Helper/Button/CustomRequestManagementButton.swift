@@ -6,44 +6,49 @@
 //
 
 import SwiftUI
-struct CustomRequestManagementButton : View {
+
+struct CustomRequestManagementButton: View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
-    @Environment(\.dismiss) private var dismiss
-    
+
     let iconUrl: String
     let title: String
     var color: Color = .prime
     let action: () -> Void
+
     var body: some View {
-        Button(action:action){
-            Capsule()
-                .strokeBorder(Color.whi.opacity(0.5), lineWidth: 5)
-                .frame(width: 37, height: 37)
-                .overlay(alignment: .center) {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                ZStack {
+                    Circle()
+                        .fill(Color.white.opacity(0.2))
+                        .frame(width: 30, height: 30)
                     Image(systemName: iconUrl)
-                        .foregroundStyle(color)
-                        .padding(7)
-                        .background(.white)
-                        .clipShape(Capsule())
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(.white)
                 }
-            Text(languageManager.localizedString(forKey: title))
-                .padding(15)
+                Text(languageManager.localizedString(forKey: title))
+                    .font(.custom(languageManager.getFont(), size: 15))
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.white)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(color)
+            )
+            .shadow(color: color.opacity(0.35), radius: 6, x: 0, y: 3)
         }
-        .foregroundStyle(.whi)
-        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
-        .bold()
-        .frame(maxWidth: .infinity)
-        .background(color)
-        .cornerRadius(10)
+        .buttonStyle(.plain)
     }
 }
 
 #Preview {
-    CustomRequestManagementButton(iconUrl: "checkmark", title: "Reject"){
-        
+    HStack(spacing: 12) {
+        CustomRequestManagementButton(iconUrl: "xmark", title: "Reject", color: .error) {}
+        CustomRequestManagementButton(iconUrl: "checkmark", title: "Approve", color: .prime) {}
     }
+    .padding()
     .environmentObject(LanguageManager.shared)
 }
-
-

@@ -238,7 +238,7 @@ class StaffLeaveRequestViewModel: ObservableObject {
                 if leaveDetailResponse.status == "OK"{
                     self?.leaveRequestDetailResponse = leaveDetailResponse.payload
                     self?.leaveDetailResponse = leaveDetailResponse
-                    //self?.postResponse = leaveDetailResponse
+                    self?.postResponse = leaveDetailResponse
                     self?.isPostSuccess = true
                 }
             })
