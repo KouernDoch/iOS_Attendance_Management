@@ -11,7 +11,7 @@ struct AdminRequestView : View {
     @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     
-    @State private var tabname: String = "overtime"
+    @State private var tabname: String = "leave"
 //    let tabNames: [String] = ["leave","permission", "overtime"]
     let tabNames: [String] = ["leave", "overtime"]
     @State private var isPopup: Bool = false
@@ -65,7 +65,7 @@ struct AdminRequestView : View {
                         VStack{
                             HStack{
 //                                Text(languageManager.localizedString(forKey: tabname))
-                                HStack(spacing: 10){
+                                HStack{
                                     ForEach(tabNames, id: \.self){ item in
                                         CustomTab(selectedTab: $tabname, tabName: item)
                                     }
@@ -80,7 +80,7 @@ struct AdminRequestView : View {
                                         .frame(width: geo.size.width * 0.05)
                                 }
                             }
-                            .padding(.top ,14)
+//                            .padding(.top ,14)
                             
 //                            HStack(spacing: 10){
 //                                ForEach(tabNames, id: \.self){ item in
@@ -90,7 +90,7 @@ struct AdminRequestView : View {
 //                            .padding(4)
                           
                         }
-                        .padding()
+                        .padding(.horizontal)
                         
                         ScrollView(.vertical, showsIndicators: false){
                             VStack {
@@ -394,13 +394,15 @@ struct AdminRequestView : View {
                         title: (item.leaveType?.rawValue ?? "Leave Request").toReadableTitle(),
                         decs: item.reason,
                         imageProfile: item.appUser.userInfo.imageURL ?? "",
-                        time: item.endedDate,
-                        date: item.startedDate,
+                        endDate: item.endedDate,
+                        startDate: item.startedDate,
                         role: item.appUser.userInfo.role,
                         status: .constant(item.statusType),
                         leaveID: item.leaveID,
+                        shiftType: .constant(item.shiftType),
                         adminPermissionViewModel: adminLeaveViewModel,
                         isChangeStatus: $isChangeStatus
+
                     )
                 }
                 .onAppear {

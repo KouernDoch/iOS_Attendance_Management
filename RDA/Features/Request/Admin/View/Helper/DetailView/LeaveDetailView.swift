@@ -17,6 +17,7 @@ struct LeaveDetailView: View {
     var role: UserRoles
     var status: Status = .rejected
     var leaveId: String = ""
+    var shiftType : ShiftType = .defaultValue
 
     @ObservedObject var adminLeaveViewModel: AdminLeaveRequestViewModel
     @StateObject private var alert = NativeAlertManager.shared
@@ -45,20 +46,58 @@ struct LeaveDetailView: View {
         }
     }
 
-    private var durationText: String {
+    var leaveDays: Double {
+        calculateLeaveDays(
+            startDate: adminLeaveViewModel.adminLeaveDetailResponse?.startedDate ?? " ",
+            endDate: adminLeaveViewModel.adminLeaveDetailResponse?.endedDate ?? " ",
+            shift: ShiftType(rawValue: adminLeaveViewModel.adminLeaveDetailResponse?.shiftType ?? " ") ?? shiftType
+        )
+    }
+
+    var durationText: String {
+        let formatter = NumberFormatter()
+        formatter.maximumFractionDigits = 1
+        formatter.minimumFractionDigits = 0
+        return formatter.string(from: NSNumber(value: leaveDays)) ?? "\(leaveDays)"
+    }
+    
+    func calculateLeaveDays(
+        startDate: String,
+        endDate: String,
+        shift: ShiftType
+    ) -> Double {
+        
         let formatter = DateFormatter()
         formatter.dateFormat = "dd MMMM yyyy"
         formatter.locale = Locale(identifier: "en_US_POSIX")
-
-        guard
-            let start = formatter.date(from: adminLeaveViewModel.adminLeaveDetailResponse?.startedDate ?? ""),
-            let end   = formatter.date(from: adminLeaveViewModel.adminLeaveDetailResponse?.endedDate   ?? "")
-        else { return "—" }
-
-        let diff = Calendar.current.dateComponents([.day, .hour], from: start, to: end)
-        if let days = diff.day, days > 0  { return "\(days) day\(days == 1 ? "" : "s")" }
-        if let hrs  = diff.hour, hrs  > 0 { return "\(hrs) hour\(hrs  == 1 ? "" : "s")" }
-        return "2 Hours"
+        
+        guard let start = formatter.date(from: startDate),
+              let end = formatter.date(from: endDate) else {
+            return 0
+        }
+        
+        let calendar = Calendar.current
+        let startDateObj = min(start, end)
+        let endDateObj = max(start, end)
+        
+        var currentDate = startDateObj
+        var workingDays = 0
+        
+        while currentDate <= endDateObj {
+            let weekday = calendar.component(.weekday, from: currentDate)
+            if weekday != 1 && weekday != 7 { // exclude Sunday & Saturday
+                workingDays += 1
+            }
+            currentDate = calendar.date(byAdding: .day, value: 1, to: currentDate)!
+        }
+        
+        var total = Double(workingDays)
+        
+        if shift == .morning || shift == .afternoon {
+            total -= 0.5
+        }
+        
+        return total
     }
 
     private var isPending: Bool { currentStatus == .pending }
@@ -205,7 +244,7 @@ struct LeaveDetailView: View {
                     HStack(spacing: 10) {
                         infoTile(
                             label: "duration",
-                            value: durationText,
+                            value: "\(durationText) day",
                             icon: "clock.arrow.circlepath",
                             color: .secon
                         )

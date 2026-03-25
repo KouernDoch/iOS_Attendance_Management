@@ -36,7 +36,25 @@ extension String {
         // fallback if none match
         return self
     }
-    
+
+    /// Parses common date formats for arithmetic (duration calculation, sorting).
+    func flexibleParsedDate() -> Date? {
+        let formats = [
+            "yyyy-MM-dd",
+            "dd MMMM yyyy",
+            "dd MMM yyyy",
+            "EEEE, dd MMMM yyyy",
+            "dd-MM-yyyy"
+        ]
+        for fmt in formats {
+            let f = DateFormatter()
+            f.dateFormat = fmt
+            f.locale = Locale(identifier: "en_US_POSIX")
+            if let d = f.date(from: self) { return d }
+        }
+        return nil
+    }
+
     func formattedTime() -> String {
         let inputFormatter = DateFormatter()
         inputFormatter.dateFormat = "HH:mm:ss"
