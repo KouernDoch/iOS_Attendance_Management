@@ -27,115 +27,143 @@ struct AdminAttendanceCard: View {
     
     var body: some View {
         GeometryReader { geometry in
-            HStack(spacing: 0) {
-                Rectangle()
-                    .fill(color)
-                    .frame(width: 10)
-                    .cornerRadius(3, corners: [.topLeft, .bottomLeft])
+            let cardRadius: CGFloat = 16
+            let surfaceColor: Color = (colorScheme == .dark)
+                ? Color(uiColor: .secondarySystemGroupedBackground)
+                : Color.white
+            let inTint = statusColor(for: checkInStatus)
+            let outTint = statusColor(for: checkOutStatus)
+            
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
+                    .fill(surfaceColor)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
+                            .stroke(
+                                colorScheme == .dark ? Color.gray.opacity(0.20) : Color.gray.opacity(0.08),
+                                lineWidth: 1
+                            )
+                    )
+                    // Neutral lift
+                    .shadow(
+                        color: .black.opacity(colorScheme == .dark ? 0.35 : 0.07),
+                        radius: 14,
+                        x: 0,
+                        y: 8
+                    )
+                    // Subtle status-tint glow
+                    .shadow(
+                        color: color.opacity(colorScheme == .dark ? 0.16 : 0.10),
+                        radius: 10,
+                        x: 0,
+                        y: 0
+                    )
                 
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        HStack {
-                            KFImageView(imageUrl: image, size: geometry.size.width * 0.13, cornerRadius: 25)
-                            
-                            VStack(alignment: .leading, spacing: 5) {
-                                // Name
-                                Text(fullName)
-                                    .font(.custom(languageManager.getFont(),
-                                                  size: geometry.size.width * 0.04))
-                                    .fontWeight(.semibold)
-                                    .foregroundColor(colorScheme == .dark ? .white : .black)
-                                
-                                Text(info)
-                                .font(.custom(languageManager.getFont(),
-                                              size: geometry.size.width * 0.035))
-                                .foregroundColor(colorScheme == .dark ? .white : .black)
-                            }
-                        }
-                        
-                        Spacer()
-                        
-                        Text(adminAttendanceViewModel.formatDateSlash(date))
-                            .font(.custom(languageManager.getFont(),
-                                          size: geometry.size.width * 0.04))
-                            .fontWeight(.medium)
-                            .foregroundColor(colorScheme == .dark ? .white : .black)
-                    }
-                    .padding(.bottom, 10)
+                HStack(spacing: 0) {
+                    Rectangle()
+                        .fill(color)
+                        .frame(width:10)
+                        .cornerRadius(25, corners: [.topLeft, .bottomLeft])
                     
-                    HStack(spacing: 12) {
-                        // Check in
-                        HStack {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(colorScheme == .dark
-                                          ? Color.blue.opacity(0.2)
-                                          : Color.blue.opacity(0.1))
-                                    .frame(width: geometry.size.width * 0.1,
-                                           height: geometry.size.width * 0.1)
-                                Image("Check-In")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: geometry.size.width * 0.06,
-                                           height: geometry.size.width * 0.06)
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 10) {
+                            HStack(spacing: 12) {
+                                KFImageView(
+                                    imageUrl: image,
+                                    size: geometry.size.width * 0.13,
+                                    cornerRadius: 25
+                                )
+                                
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(fullName)
+                                        .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
+                                        .fontWeight(.semibold)
+                                        .foregroundColor(colorScheme == .dark ? .white : .black)
+                                        .lineLimit(1)
+                                    
+                                    Text(info)
+                                        .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.035))
+                                        .foregroundColor(colorScheme == .dark ? .white : .black)
+                                        .lineLimit(1)
+                                }
                             }
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(checkInTime)
-                                    .font(.custom(languageManager.getFont(),
-                                                  size: geometry.size.width * 0.038))
-                                    .foregroundColor(colorScheme == .dark ? .white : .black)
-                                Text(checkInStatus)
-                                    .font(.custom(languageManager.getFont(),
-                                                  size: geometry.size.width * 0.038))
-                                    .fontWeight(.semibold)
-                                    .foregroundColor(statusColor(for: checkInStatus))
-                            }
+                            
+                            Spacer()
+                            
+                            Text(adminAttendanceViewModel.formatDateSlash(date))
+                                .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.04))
+                                .fontWeight(.medium)
+                                .foregroundColor(colorScheme == .dark ? .white : .black)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(
+                                    Capsule(style: .continuous)
+                                        .fill(color.opacity(colorScheme == .dark ? 0.18 : 0.10))
+                                )
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.bottom, 10)
                         
-                        // Check Out
-                        HStack {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(colorScheme == .dark
-                                          ? Color.blue.opacity(0.2)
-                                          : Color.blue.opacity(0.1))
-                                    .frame(width: geometry.size.width * 0.1,
-                                           height: geometry.size.width * 0.1)
-                                Image("Check-out")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: geometry.size.width * 0.06,
-                                           height: geometry.size.width * 0.06)
+                        HStack(spacing: 12) {
+                            // Check in
+                            HStack(spacing: 10) {
+                                RoundedRectangle(cornerRadius: 14)
+                                    .fill(inTint.opacity(colorScheme == .dark ? 0.22 : 0.12))
+                                    .frame(width: geometry.size.width * 0.1, height: geometry.size.width * 0.1)
+                                    .overlay(
+                                        Image("Check-In")
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(width: geometry.size.width * 0.06, height: geometry.size.width * 0.06)
+                                            .opacity(0.98)
+                                    )
+                                
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(checkInTime)
+                                        .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.038))
+                                        .foregroundColor(colorScheme == .dark ? .white : .black)
+                                    
+                                    Text(checkInStatus)
+                                        .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.038))
+                                        .fontWeight(.semibold)
+                                        .foregroundColor(inTint)
+                                        .lineLimit(1)
+                                }
                             }
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(checkOutTime)
-                                    .font(.custom(languageManager.getFont(),
-                                                  size: geometry.size.width * 0.038))
-                                    .foregroundColor(colorScheme == .dark ? .white : .black)
-                                Text(checkOutStatus)
-                                    .font(.custom(languageManager.getFont(),
-                                                  size: geometry.size.width * 0.038))
-                                    .fontWeight(.semibold)
-                                    .foregroundColor(statusColor(for: checkOutStatus))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            
+                            // Check Out
+                            HStack(spacing: 10) {
+                                RoundedRectangle(cornerRadius: 14)
+                                    .fill(outTint.opacity(colorScheme == .dark ? 0.22 : 0.12))
+                                    .frame(width: geometry.size.width * 0.1, height: geometry.size.width * 0.1)
+                                    .overlay(
+                                        Image("Check-out")
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(width: geometry.size.width * 0.06, height: geometry.size.width * 0.06)
+                                            .opacity(0.98)
+                                    )
+                                
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(checkOutTime)
+                                        .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.038))
+                                        .foregroundColor(colorScheme == .dark ? .white : .black)
+                                    
+                                    Text(checkOutStatus)
+                                        .font(.custom(languageManager.getFont(), size: geometry.size.width * 0.038))
+                                        .fontWeight(.semibold)
+                                        .foregroundColor(outTint)
+                                        .lineLimit(1)
+                                }
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.bottom, 5)
                     }
-                    .padding(.bottom, 5)
+                    .padding(.horizontal, 14)
                 }
-                .padding(.horizontal)
+                .padding(.vertical, 3)
             }
-            .background(colorScheme == .dark ? Color.clear : Color.white)
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(colorScheme == .dark
-                            ? Color.gray.opacity(0.3)
-                            : Color.clear,
-                            lineWidth: 2)
-            )
-            .cornerRadius(12)
-            .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
         }
         .frame(height: 155)
     }

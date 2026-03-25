@@ -284,7 +284,7 @@ struct AdminRequestView : View {
     }
     
     private var approvedOTs: [AdminOTItemPayload] {
-        adminOTViewModel.overtimeResponseList.filter { $0.totalStudentOvertimes >= 4 && $0.isApproved == true }
+        adminOTViewModel.overtimeResponseList.filter { $0.totalStudentOvertimes >= 0}
     }
 
     private var unapprovedStaffOTs: [AdminOTItemPayload] {
@@ -320,6 +320,7 @@ struct AdminRequestView : View {
                     adminOvertimeViewModel: adminOTViewModel
                 )
             ) {
+                
                 CustomOvertimeCard(
                     name: item.instructor.map { $0.fullName }.joined(separator: ", "),
                     startTime: item.startTime.formattedTime(),

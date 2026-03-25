@@ -27,6 +27,15 @@ struct CustomOvertimeCard : View {
             return .warning
         }
     }
+    
+    private var statusShadowColor: Color {
+        // Maps: pending=yellow, rejected=red, approved=blue
+        switch status {
+        case .pending: return .warning
+        case .rejected: return .error
+        case .approved: return .prime
+        }
+    }
     var popupTitle : [Status] {
         switch status {
         case .approved:
@@ -118,7 +127,19 @@ struct CustomOvertimeCard : View {
             }
         )
         .clipShape(RoundedRectangle(cornerRadius: 14))
-        .shadow(radius: 0.2)
+        .shadow(
+            color: Color.black.opacity(colorScheme == .dark ? 0.28 : 0.08),
+            radius: 10,
+            x: 0,
+            y: 6
+        )
+        // Status "glow" shadow
+        .shadow(
+            color: statusShadowColor.opacity(colorScheme == .dark ? 0.18 : 0.10),
+            radius: 12,
+            x: 0,
+            y: 0
+        )
         .overlay{
             RoundedRectangle(cornerRadius: 14)
                 .stroke(Color(colorScheme == .dark ? color : .clear),style: StrokeStyle(lineWidth: 1))

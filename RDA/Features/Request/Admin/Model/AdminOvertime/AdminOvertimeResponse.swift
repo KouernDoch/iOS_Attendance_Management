@@ -19,64 +19,59 @@ struct AdminOTPayload: Codable {
 
 struct AdminOTItemPayload: Codable {
     let standbyInstructorID, dutyDate: String
-    let instructor: [AdminOTInstructor]
-    let startTime, endTime: String
-    let isWeekday: Bool
-    let status: Status
-    let isApproved: Bool
-    let isCompleted: Bool
-    let totalStudentOvertimes: Int
-    let studentsWithOvertime: [StudentsWithOvertime]
-    let createdAt, updatedAt: String?
-    let duration, objective: String?
+        let instructor: [AdminOTInstructor]
+        let startTime, endTime: String
+        let isWeekday: Bool
+        let status: Status
+        let isApproved, isCompleted: Bool
+        let duration: String
+        let totalStudentOvertimes: Int
+        let studentsWithOvertime: [StudentsWithOvertime]
+        let createdAt, updatedAt: String
 
-    enum CodingKeys: String, CodingKey {
-        case standbyInstructorID = "standbyInstructorId"
-        case dutyDate, instructor, startTime, endTime, isWeekday, status, isApproved, isCompleted, totalStudentOvertimes, studentsWithOvertime, createdAt, updatedAt, duration, objective
-    }
+        enum CodingKeys: String, CodingKey {
+            case standbyInstructorID = "standbyInstructorId"
+            case dutyDate, instructor, startTime, endTime, isWeekday, status, isApproved, isCompleted, duration, totalStudentOvertimes, studentsWithOvertime, createdAt, updatedAt
+        }
 }
 
 
 struct AdminOTInstructor: Codable {
     let userID, fullName, email: String
-    let className: String?
-    let userInfo: AdminOTInstructorUserInfo
-    let createdAt, updatedAt: String?
+        let userInfo: AdminOTInstructorUserInfo
+        let createdAt, updatedAt: String
 
-    enum CodingKeys: String, CodingKey {
-        case userID = "userId"
-        case fullName, email, className, userInfo, createdAt, updatedAt
-    }
+        enum CodingKeys: String, CodingKey {
+            case userID = "userId"
+            case fullName, email, userInfo, createdAt, updatedAt
+        }
 }
 
 struct AdminOTInstructorUserInfo: Codable {
     let role: String
-    let imageURL: String?
-    let university: String?
-    let createdAt, updatedAt: String?
+        let imageURL: String
+        let phoneNumber, username: String
 
-    enum CodingKeys: String, CodingKey {
-        case role
-        case imageURL = "image_url"
-        case university, createdAt, updatedAt
-    }
+        enum CodingKeys: String, CodingKey {
+            case role
+            case imageURL = "image_url"
+            case phoneNumber = "phone_number"
+            case username
+        }
 }
 
 
 struct StudentsWithOvertime: Codable {
-    let overtimeID: String
-    let requestTime: String
-    let startedTime, endedTime, objective: String
-    let duration: String
-    let status: Status
-    let isWeekDay: Bool
-    let currentUser: AdminOTCurrentUser
-    let createdAt, updatedAt: String?
+    
+    let overtimeID, requestTime, startedTime, endedTime: String
+        let objective, duration, status: String
+        let isWeekDay: Bool
+        let currentUser: AdminOTInstructor
 
-    enum CodingKeys: String, CodingKey {
-        case overtimeID = "overtimeId"
-        case requestTime, startedTime, endedTime, objective, duration, status, isWeekDay, currentUser, createdAt, updatedAt
-    }
+        enum CodingKeys: String, CodingKey {
+            case overtimeID = "overtimeId"
+            case requestTime, startedTime, endedTime, objective, duration, status, isWeekDay, currentUser
+        }
 }
 
 

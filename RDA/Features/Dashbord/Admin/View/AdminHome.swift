@@ -29,62 +29,83 @@ struct HomeView: View {
                         
 // ------------------------- MARK: - Today Student Attendance -------------------------
                         VStack(alignment: .leading, spacing: 16){
-                            HStack{
-                                Text(LanguageManager.shared.localizedString(forKey: "today_students_attendance"))
-                                    .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                Spacer()
-                                
-                                Menu(content: {
-                                    ForEach(getAllClassViewModel.getAllClassModelPayload ?? [] , id: \.classID){ classs in
-                                        Button(action: {
-                                            if selectedFilters.contains(classs.className) {
-                                                selectedFilters.remove(classs.className)
-                                                adminStatisticViewModel.selectedClass = nil
-                                            }else{
-                                                selectedFilters.removeAll()
-                                                selectedFilters.insert(classs.className)
-                                                adminStatisticViewModel.selectedClass = classs.classID
-                                            }
-                                            
-                                            print("Classs Name : \(classs.className)")
-                                            print("Classs ID : \(classs.classID)")
-                                            print("View Model.Selected Class : \(adminStatisticViewModel.selectedClass ?? "None")")
-                                            
-                                        }, label: {
-                                            Image(systemName: selectedFilters.contains(classs.className) ? "checkmark.square.fill" : "square")
-                                            Text(classs.className)
-                                        })
+                            // ------------------------- MARK: - Today Student Attendance (Card) -------------------------
+                            VStack(alignment: .leading, spacing: 16) {
+                                HStack{
+                                    Text(LanguageManager.shared.localizedString(forKey: "today_students_attendance"))
+                                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
+                                        .fontWeight(.semibold)
+                                    Spacer()
+                                    
+                                    Menu(content: {
+                                        ForEach(getAllClassViewModel.getAllClassModelPayload ?? [] , id: \.classID){ classs in
+                                            Button(action: {
+                                                if selectedFilters.contains(classs.className) {
+                                                    selectedFilters.remove(classs.className)
+                                                    adminStatisticViewModel.selectedClass = nil
+                                                }else{
+                                                    selectedFilters.removeAll()
+                                                    selectedFilters.insert(classs.className)
+                                                    adminStatisticViewModel.selectedClass = classs.classID
+                                                }
+                                                
+                                                print("Classs Name : \(classs.className)")
+                                                print("Classs ID : \(classs.classID)")
+                                                print("View Model.Selected Class : \(adminStatisticViewModel.selectedClass ?? "None")")
+                                                
+                                            }, label: {
+                                                Image(systemName: selectedFilters.contains(classs.className) ? "checkmark.square.fill" : "square")
+                                                Text(classs.className)
+                                            })
+                                        }
+                                    }, label: {
+                                        Image(systemName: "slider.horizontal.3")
+                                            .resizable()
+                                            .scaledToFit()
+                                             .frame(width: geo.size.width * 0.05)
+                                            .foregroundColor(.blac)
+                                    })
+                                }
+                                .padding(.top)
+                                .onChange(of: adminStatisticViewModel.selectedClass) { newValue, _  in
+                                    Task{
+                                        print("Selected class changed: \(newValue ?? "None")")
+                                        await adminStatisticViewModel.fetchAdminStatistic()
                                     }
-                                }, label: {
-                                    Image(systemName: "slider.horizontal.3")
-                                        .resizable()
-                                        .scaledToFit()
-                                         .frame(width: geo.size.width * 0.05)
-                                        .foregroundColor(.blac)
-                                })
-                            }
-                            .padding(.top)
-                            .onChange(of: adminStatisticViewModel.selectedClass) { newValue, _  in
-                                Task{
-                                    print("Selected class changed: \(newValue ?? "None")")
+                                }
+                                .task {
+                                    await getAllClassViewModel.fetchGetAllClass()
                                     await adminStatisticViewModel.fetchAdminStatistic()
                                 }
+                                
+                                AdminMultiGaugeView(
+                                    adminStatisticViewModel: adminStatisticViewModel,
+                                    geo: geo
+                                )
                             }
-                            .task {
-                                await getAllClassViewModel.fetchGetAllClass()
-                                await adminStatisticViewModel.fetchAdminStatistic()
-                            }
-                            
-                            AdminMultiGaugeView(
-                                adminStatisticViewModel: adminStatisticViewModel,
-                                geo: geo
+                            .padding(14)
+                            .background(
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .fill(colorScheme == .light ? Color.whi : Color(uiColor: .secondarySystemGroupedBackground))
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .stroke(Color.gray.opacity(colorScheme == .dark ? 0.15 : 0.08), lineWidth: 1)
+                            )
+                            .shadow(
+                                color: Color.black.opacity(colorScheme == .dark ? 0.35 : 0.08),
+                                radius: 16,
+                                x: 0,
+                                y: 8
                             )
                             
 // ------------------------- MARK: - Today Staff Attendance -------------------------
+                            // ------------------------- MARK: - Today Staff Attendance (Card) -------------------------
                             VStack (alignment: .leading){
                                 Text(languageManager.localizedString(forKey: "today_staff_attendance"))
                                     .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
-                                    .padding(.leading)
+                                    .fontWeight(.semibold)
                                 Grid (alignment: .topLeading, horizontalSpacing: 16){
                                     GridRow{
                                         StaffAttendanceView(geo: geo)
@@ -123,6 +144,22 @@ struct HomeView: View {
                                     }
                                 }
                             }
+                            .padding(14)
+                            .background(
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .fill(colorScheme == .light ? Color.whi : Color(uiColor: .secondarySystemGroupedBackground))
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .stroke(Color.gray.opacity(colorScheme == .dark ? 0.15 : 0.08), lineWidth: 1)
+                            )
+                            .shadow(
+                                color: Color.black.opacity(colorScheme == .dark ? 0.35 : 0.08),
+                                radius: 16,
+                                x: 0,
+                                y: 8
+                            )
                             
 // ------------------------- MARK: - Today Request Permision -------------------------
                             VStack (alignment: .leading){
