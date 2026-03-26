@@ -183,7 +183,7 @@ struct CustomAdminRequestCard<T: AllowedAdminViewModel>: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text(languageManager.localizedString(forKey: name))
                     .font(.custom(languageManager.getFont(),
-                                  size: UIFont.preferredFont(forTextStyle: .callout).pointSize))
+                                  size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
                     .fontWeight(.semibold)
                     .foregroundStyle(Color(.label))
                     .lineLimit(1)
@@ -251,7 +251,7 @@ struct CustomAdminRequestCard<T: AllowedAdminViewModel>: View {
         VStack(alignment: .leading, spacing: 5) {
             Text(languageManager.localizedString(forKey: title))
                 .font(.custom(languageManager.getFont(),
-                              size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize))
+                              size: UIFont.preferredFont(forTextStyle: .footnote).pointSize))
                 .fontWeight(.semibold)
                 .foregroundStyle(Color(.label))
                 .lineLimit(1)

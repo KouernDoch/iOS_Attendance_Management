@@ -63,7 +63,7 @@ struct AdminAttendanceCard: View {
                     Rectangle()
                         .fill(color)
                         .frame(width:10)
-                        .cornerRadius(25, corners: [.topLeft, .bottomLeft])
+                        .cornerRadius(5, corners: [.topLeft, .bottomLeft])
                     
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: 10) {

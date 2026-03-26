@@ -18,6 +18,13 @@ struct OvertimeDetailView: View {
     @ObservedObject var adminOvertimeViewModel: AdminOvertimeViewModel
     @StateObject private var alert = NativeAlertManager.shared
 
+    private struct MemberSheetItem: Identifiable {
+        let id: String
+        let member: StudentsWithOvertime
+    }
+
+    @State private var selectedMemberSheetItem: MemberSheetItem?
+
     @State private var hasLoaded = false
 
     // MARK: - Derived
@@ -92,6 +99,11 @@ struct OvertimeDetailView: View {
                     dismiss()
                 }
             }
+        }
+        .sheet(item: $selectedMemberSheetItem) { item in
+            memberInfoSheet(member: item.member)
+                .presentationDetents([.medium])
+                .presentationDragIndicator(.visible)
         }
     }
 
@@ -260,40 +272,151 @@ struct OvertimeDetailView: View {
 
     @ViewBuilder
     private func memberRow(member: StudentsWithOvertime) -> some View {
-        HStack(spacing: 12) {
-            KFImageView(imageUrl: member.currentUser.userInfo.imageURL ?? "", size: 42)
-                .overlay(Circle().stroke(statusColor.opacity(0.3), lineWidth: 1.5))
+        Button {
+            selectedMemberSheetItem = MemberSheetItem(id: member.overtimeID, member: member)
+        } label: {
+            HStack(spacing: 12) {
+                KFImageView(imageUrl: member.currentUser.userInfo.imageURL ?? "", size: 42)
+                    .overlay(Circle().stroke(statusColor.opacity(0.3), lineWidth: 1.5))
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text(member.currentUser.fullName)
-                    .font(.custom(languageManager.getFont(), size: 14))
-                    .fontWeight(.semibold)
-                    .foregroundStyle(colorScheme == .dark ? .white : Color(.label))
-                    .lineLimit(1)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(member.currentUser.fullName)
+                        .font(.custom(languageManager.getFont(), size: 14))
+                        .fontWeight(.semibold)
+                        .foregroundStyle(colorScheme == .dark ? .white : Color(.label))
+                        .lineLimit(1)
 
-                Text(member.objective)
-                    .font(.custom(languageManager.getFont(), size: 12))
+                    Text(member.objective)
+                        .font(.custom(languageManager.getFont(), size: 12))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+
+                Spacer()
+
+                VStack(alignment: .trailing, spacing: 3) {
+//                    Text(formattedDate(member.requestTime))
+//                        .font(.custom(languageManager.getFont(), size: 11))
+//                        .foregroundStyle(.secondary)
+
+                    Text(member.duration.formattedOnlyHourly())
+                        .font(.custom(languageManager.getFont(), size: 11))
+                        .fontWeight(.semibold)
+                        .foregroundStyle(statusColor)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(statusColor.opacity(0.12)))
+                }
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
             }
-
-            Spacer()
-
-            VStack(alignment: .trailing, spacing: 3) {
-                Text(formattedDate(member.requestTime))
-                    .font(.custom(languageManager.getFont(), size: 11))
-                    .foregroundStyle(.secondary)
-
-                Text(member.duration.formattedOnlyHourly())
-                    .font(.custom(languageManager.getFont(), size: 11))
-                    .fontWeight(.semibold)
-                    .foregroundStyle(statusColor)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(Capsule().fill(statusColor.opacity(0.12)))
-            }
+            .padding(.vertical, 10)
+            .contentShape(Rectangle())
         }
-        .padding(.vertical, 10)
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Member Popup
+
+    @ViewBuilder
+    private func memberInfoSheet(member: StudentsWithOvertime) -> some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 12) {
+                detailCard {
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(alignment: .top, spacing: 12) {
+                            KFImageView(imageUrl: member.currentUser.userInfo.imageURL ?? "", size: 52)
+                                .overlay(Circle().stroke(statusColor.opacity(0.3), lineWidth: 1.5))
+
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(member.currentUser.fullName)
+                                    .font(.custom(languageManager.getFont(), size: 16))
+                                    .fontWeight(.bold)
+                                    .foregroundStyle(colorScheme == .dark ? .white : Color(.label))
+                                    .lineLimit(1)
+
+                                Text(member.currentUser.userInfo.username)
+                                    .font(.custom(languageManager.getFont(), size: 13))
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+
+                            Spacer()
+
+                            Button {
+                        selectedMemberSheetItem = nil
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.system(size: 22, weight: .semibold))
+                                    .foregroundStyle(.secondary)
+                            }
+                            .buttonStyle(.plain)
+                        }
+
+                        Divider()
+
+                        sectionHeader(title: "Overtime Information", icon: "doc.text.fill")
+
+                        HStack(spacing: 10) {
+                            infoTile(
+                                label: "name",
+                                value: member.currentUser.fullName,
+                                icon: "person.fill",
+                                color: statusColor
+                            )
+                            infoTile(
+                                label: "Role",
+                                value: member.currentUser.userInfo.role.capitalized,
+                                icon: "person.badge.key.fill",
+                                color: statusColor
+                            )
+                        }
+
+                        HStack(spacing: 10) {
+                            infoTile(
+                                label: "Date",
+                                value: formattedDate(detail?.dutyDate ?? ""),
+                                icon: "calendar",
+                                color: .secon
+                            )
+                            infoTile(
+                                label: "duration",
+                                value: member.duration.formattedOnlyHourly(),
+                                icon: "hourglass",
+                                color: .secon
+                            )
+                        }
+
+                        VStack(alignment: .leading, spacing: 6) {
+                            Label(languageManager.localizedString(forKey: "reason"), systemImage: "note.text")
+                                .font(.custom(languageManager.getFont(), size: 11))
+                                .fontWeight(.medium)
+                                .foregroundStyle(.secon)
+
+                            Text(member.objective.isEmpty ? "—" : member.objective)
+                                .font(.custom(languageManager.getFont(), size: 13))
+                                .fontWeight(.semibold)
+                                .foregroundStyle(colorScheme == .dark ? .white : Color(.label))
+                                .multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(colorScheme == .dark ? Color(white: 0.17) : Color.secon.opacity(0.06))
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(Color.secon.opacity(0.2), lineWidth: 1)
+                        )
+                    }
+                }
+            }
+            .padding(.top, 6)
+        }
     }
 
     // MARK: - Reusable Sub-views
@@ -392,6 +515,20 @@ struct OvertimeDetailView: View {
         out.locale = Locale(identifier: "en_US_POSIX")
         for fmt in formats {
             let f = DateFormatter(); f.dateFormat = fmt
+            f.locale = Locale(identifier: "en_US_POSIX")
+            if let d = f.date(from: raw) { return out.string(from: d) }
+        }
+        return raw
+    }
+
+    private func formattedSheetDate(_ raw: String) -> String {
+        let formats = ["yyyy-MM-dd", "dd MMMM yyyy", "dd MMM yyyy"]
+        let out = DateFormatter()
+        out.dateFormat = "dd-MM-yyyy"
+        out.locale = Locale(identifier: "en_US_POSIX")
+        for fmt in formats {
+            let f = DateFormatter()
+            f.dateFormat = fmt
             f.locale = Locale(identifier: "en_US_POSIX")
             if let d = f.date(from: raw) { return out.string(from: d) }
         }
