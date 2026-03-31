@@ -147,12 +147,11 @@ struct ScheduleView: View {
                         selectedSchedule = schedule
                     }) {
                         ScheduleCard(
-                            instructorName: schedule.instructor.first?.fullName ?? "Unknown",
-                            shift: scheduleViewModel.parseShift(from: schedule.startTime),
+                            instructors: schedule.instructor,
+                            dutyDate: schedule.dutyDate,
+                            isWeekday: schedule.isWeekday,
                             startTime: schedule.startTime,
                             endTime: schedule.endTime,
-                            weekdayType: schedule.isWeekday ? .Weekday : .Weekend,
-                            duration: schedule.duration ?? "0:00",
                             status: scheduleViewModel.parseStatus(from: schedule.status)
                         )
                     }

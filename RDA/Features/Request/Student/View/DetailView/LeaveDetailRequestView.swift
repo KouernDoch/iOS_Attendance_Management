@@ -61,8 +61,8 @@ struct LeaveDetailRequestView: View {
         }
     }
 
-    private func calculateDuration(startedDate: String, endedDate: String) -> String {
-        let formats = ["yyyy-MM-dd", "dd MMMM yyyy", "dd MMM yyyy"]
+    private func calculateDuration(startedDate: String, endedDate: String, shiftType: ShiftType) -> String {
+        let formats = ["yyyy-MM-dd", "dd-MM-yyyy", "dd MMMM yyyy", "dd MMM yyyy"]
         let locale = Locale(identifier: "en_US_POSIX")
         var start: Date?
         var end: Date?
@@ -73,8 +73,22 @@ struct LeaveDetailRequestView: View {
             if start != nil && end != nil { break }
         }
         guard let s = start, let e = end else { return "" }
-        let days = (Calendar.current.dateComponents([.day], from: s, to: e).day ?? 0) + 1
-        return days == 1 ? "1 day" : "\(days) days"
+
+        let startDate = min(s, e)
+        let endDate = max(s, e)
+        let totalDays = Double((Calendar.current.dateComponents([.day], from: startDate, to: endDate).day ?? 0) + 1)
+
+        var duration = totalDays
+        if shiftType == .morning || shiftType == .afternoon {
+            duration -= 0.5
+        }
+
+        if duration <= 0 { return "0 day" }
+        if duration.truncatingRemainder(dividingBy: 1) == 0 {
+            let value = Int(duration)
+            return value == 1 ? "1 day" : "\(value) days"
+        }
+        return "\(duration) day"
     }
 
     // MARK: - Body
@@ -271,7 +285,8 @@ struct LeaveDetailRequestView: View {
                                 label: "Duration",
                                 value: calculateDuration(
                                     startedDate: detail?.startedDate ?? "",
-                                    endedDate:   detail?.endedDate   ?? ""
+                                    endedDate:   detail?.endedDate   ?? "",
+                                    shiftType: detail?.shiftType ?? .defaultValue
                                 ),
                                 icon: "clock.arrow.circlepath",
                                 color: .secon

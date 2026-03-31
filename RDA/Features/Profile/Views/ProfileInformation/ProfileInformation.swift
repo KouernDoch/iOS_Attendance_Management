@@ -35,7 +35,7 @@ struct ProfileInformation: View {
                 Spacer()
             }
             if role != .admin {
-                RulesDescription(role: role)
+//                RulesDescription(role: role)
             }else{
                 AdminProfileListView(user: user)
             }

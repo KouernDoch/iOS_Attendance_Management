@@ -56,7 +56,13 @@ struct OvertimeDetailView: View {
     private var isPending: Bool { currentStatus == .pending }
 
     private var instructorNames: String {
-        detail?.instructor.map { $0.fullName }.joined(separator: ", ") ?? "—"
+        guard let instructors = detail?.instructor, !instructors.isEmpty else { return "—" }
+        let names = instructors.map(\.fullName).filter { !$0.isEmpty }
+        guard !names.isEmpty else { return "—" }
+
+        if names.count == 1 { return names[0] }
+        if names.count == 2 { return "\(names[0]),\n\(names[1])" }
+        return "\(names[0]),\n\(names[1]) +\(names.count - 2)"
     }
 
     private var durationText: String {
@@ -77,7 +83,7 @@ struct OvertimeDetailView: View {
                     NotificationDetailSkeletonView(geometry: geometry)
                 } else {
                     VStack(spacing: 0) {
-                        heroHeader(geometry: geometry)
+//                        heroHeader(geometry: geometry)
                         contentSection(geometry: geometry)
                     }
                 }
@@ -109,73 +115,44 @@ struct OvertimeDetailView: View {
 
     // MARK: - Hero Header
 
-    @ViewBuilder
-    private func heroHeader(geometry: GeometryProxy) -> some View {
-        ZStack(alignment: .bottom) {
-            LinearGradient(
-                colors: [statusColor.opacity(0.88), statusColor.opacity(0.55)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .frame(height: geometry.size.height * 0.27)
-
-            Circle()
-                .fill(Color.white.opacity(0.07))
-                .frame(width: 200)
-                .offset(x: geometry.size.width * 0.35, y: -14)
-
-            Circle()
-                .fill(Color.white.opacity(0.05))
-                .frame(width: 120)
-                .offset(x: -geometry.size.width * 0.34, y: 30)
-
-            HStack(spacing: 14) {
-                ZStack {
-                    Circle()
-                        .fill(Color.white.opacity(0.18))
-                        .frame(width: geometry.size.width * 0.14,
-                               height: geometry.size.width * 0.14)
-                        .overlay(Circle().stroke(Color.white.opacity(0.5), lineWidth: 2))
-                    Image(systemName: "gauge.with.needle")
-                        .font(.system(size: geometry.size.width * 0.055, weight: .bold))
-                        .foregroundStyle(.white)
-                }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(instructorNames)
-                        .font(.custom(languageManager.getFont(), size: 16))
-                        .fontWeight(.bold)
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-
-                    HStack(spacing: 5) {
-                        Image(systemName: "person.2.fill")
-                            .font(.system(size: 11))
-                            .foregroundStyle(.white.opacity(0.8))
-                        Text("\(detail?.totalStudentOvertimes ?? 0) \(languageManager.localizedString(forKey: "Attendances"))")
-                            .font(.custom(languageManager.getFont(), size: 13))
-                            .foregroundStyle(.white.opacity(0.85))
-                    }
-                }
-
-                Spacer()
-
-                HStack(spacing: 5) {
-                    Image(systemName: statusIcon)
-                        .font(.system(size: 11, weight: .bold))
-                    Text(languageManager.localizedString(forKey: currentStatus.rawValue))
-                        .font(.custom(languageManager.getFont(), size: 12))
-                        .fontWeight(.bold)
-                }
-                .foregroundStyle(statusColor)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(Capsule().fill(Color.white))
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 20)
-        }
-    }
+//    @ViewBuilder
+//    private func heroHeader(geometry: GeometryProxy) -> some View {
+//        ZStack(alignment: .bottom) {
+//            HStack(spacing: 14) {
+//                ZStack {
+//                    Circle()
+//                        .fill(Color.white.opacity(0.18))
+//                        .frame(width: geometry.size.width * 0.14,
+//                               height: geometry.size.width * 0.14)
+//                        .overlay(Circle().stroke(Color.white.opacity(0.5), lineWidth: 2))
+//                    Image(systemName: "gauge.with.needle")
+//                        .font(.system(size: geometry.size.width * 0.055, weight: .bold))
+//                        .foregroundStyle(.white)
+//                }
+//
+//                VStack(alignment: .leading, spacing: 4) {
+//                    Text(instructorNames)
+//                        .font(.custom(languageManager.getFont(), size: 16))
+//                        .fontWeight(.bold)
+//                        .foregroundStyle(.white)
+//                        .lineLimit(2)
+//
+//                    HStack(spacing: 5) {
+//                        Image(systemName: "person.2.fill")
+//                            .font(.system(size: 11))
+//                            .foregroundStyle(.white.opacity(0.8))
+//                        Text("\(detail?.totalStudentOvertimes ?? 0) \(languageManager.localizedString(forKey: "Attendances"))")
+//                            .font(.custom(languageManager.getFont(), size: 13))
+//                            .foregroundStyle(.white.opacity(0.85))
+//                    }
+//                }
+//
+//                Spacer()
+//            }
+//            .padding(.horizontal, 20)
+//            .padding(.bottom, 20)
+//        }
+//    }
 
     // MARK: - Content Section
 
@@ -183,9 +160,11 @@ struct OvertimeDetailView: View {
     private func contentSection(geometry: GeometryProxy) -> some View {
         VStack(spacing: 14) {
 
+
             detailCard {
                 VStack(alignment: .leading, spacing: 14) {
                     sectionHeader(title: "Overtime Information", icon: "gauge.with.needle.fill")
+                    instructorStandbyInfoTile()
 
                     HStack(spacing: 10) {
                         infoTile(label: "Date",  value: formattedDate(detail?.dutyDate ?? ""),
@@ -205,8 +184,10 @@ struct OvertimeDetailView: View {
 
                     Divider()
 
-                    infoTile(label: "duration", value: durationText,
-                             icon: "hourglass",    color: .secon)
+                    infoTile(label: "duration",
+                             value: durationText,
+                             icon: "hourglass",
+                             color: .secon)
                 }
             }
 
@@ -448,6 +429,84 @@ struct OvertimeDetailView: View {
             .fontWeight(.semibold)
             .foregroundStyle(color)
             .padding(.bottom, 2)
+    }
+
+    @ViewBuilder
+    private func instructorStandbyInfoTile() -> some View {
+        let instructors = (detail?.instructor ?? []).filter {
+            !$0.fullName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        let visible = Array(instructors.prefix(4))
+        let overflow = instructors.count - visible.count
+        let avatarSize: CGFloat = 38
+        let ringColor: Color = colorScheme == .dark
+            ? Color(white: 0.11)
+            : Color(UIColor.secondarySystemGroupedBackground)
+
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: 12) {
+                if instructors.isEmpty {
+                    Circle()
+                        .fill(statusColor.opacity(0.14))
+                        .frame(width: avatarSize, height: avatarSize)
+                        .overlay(
+                            Image(systemName: "person.fill")
+                                .font(.system(size: 15, weight: .medium))
+                                .foregroundStyle(statusColor)
+                        )
+                } else {
+                    HStack(spacing: -12) {
+                        ForEach(Array(visible.enumerated()), id: \.offset) { index, instructor in
+                            KFImageView(imageUrl: instructor.userInfo.imageURL, size: avatarSize)
+                                .overlay(Circle().stroke(ringColor, lineWidth: 2))
+                                .zIndex(Double(visible.count - index))
+                        }
+                        if overflow > 0 {
+                            Text("+\(overflow)")
+                                .font(.custom(languageManager.getFont(), size: 11))
+                                .fontWeight(.bold)
+                                .foregroundStyle(.secondary)
+                                .frame(width: avatarSize, height: avatarSize)
+                                .background(
+                                    Circle().fill(colorScheme == .dark
+                                                  ? Color(white: 0.2)
+                                                  : Color(UIColor.tertiarySystemFill))
+                                )
+                                .overlay(Circle().stroke(ringColor, lineWidth: 2))
+                        }
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(instructors.isEmpty ? "No instructor" : instructors.map(\.fullName).joined(separator: ", "))
+                        .font(.custom(languageManager.getFont(), size: 15))
+                        .fontWeight(.semibold)
+                        .foregroundStyle(colorScheme == .dark ? .white : Color(.label))
+//                        .lineLimit(2)
+                        .minimumScaleFactor(0.88)
+
+                    Text(languageManager.localizedString(forKey: "Instructor Standby"))
+                        .font(.custom(languageManager.getFont(), size: 12))
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer(minLength: 8)
+//
+//                HStack(spacing: 4) {
+//                    Image(systemName: statusIcon)
+//                        .font(.system(size: 10, weight: .bold))
+//                    Text(languageManager.localizedString(forKey: currentStatus.rawValue))
+//                        .font(.custom(languageManager.getFont(), size: 11))
+//                        .fontWeight(.semibold)
+//                }
+//                .foregroundStyle(statusColor)
+//                .padding(.horizontal, 10)
+//                .padding(.vertical, 6)
+//                .background(statusColor.opacity(0.14), in: Capsule())
+            }
+
+            Divider().opacity(0.45)
+        }
     }
 
     @ViewBuilder

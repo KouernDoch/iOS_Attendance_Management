@@ -25,7 +25,7 @@ struct SettingSection: View {
     
     var body: some View {
         Section {
-            notificationToggle
+//            notificationToggle
             languageButton
 //            changePasswordLink
             appearanceButton

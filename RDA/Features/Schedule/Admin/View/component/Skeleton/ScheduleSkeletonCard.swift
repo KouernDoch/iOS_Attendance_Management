@@ -7,86 +7,79 @@
 
 import SwiftUI
 
-struct ScheduleSkeletonCard : View {
+struct ScheduleSkeletonCard: View {
     @Environment(\.colorScheme) var colorScheme
-    
+
     var body: some View {
         HStack(spacing: 0) {
-            // Left colored bar
-            SkeletonView(shape: Rectangle())
-                .frame(width: 5)
-                .cornerRadius(3)
-                .padding()
-            
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 12) {
-                    // First column (Name, Start From)
-                    VStack(alignment: .leading, spacing: 10) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 50, height: 12)
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 80, height: 14)
-                        }
-                        VStack(alignment: .leading, spacing: 3) {
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 60, height: 12)
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 70, height: 14)
-                        }
+
+            // Accent bar
+            SkeletonView(shape: RoundedRectangle(cornerRadius: 3))
+                .frame(width: 4)
+                .padding(.vertical, 12)
+                .padding(.leading, 12)
+
+            VStack(alignment: .leading, spacing: 10) {
+
+                // ── Row 1: avatar + name + status badge ──
+                HStack(alignment: .center, spacing: 8) {
+                    SkeletonView(shape: Circle())
+                        .frame(width: 32, height: 32)
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
+                            .frame(width: 110, height: 13)
+                        SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
+                            .frame(width: 60, height: 10)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    
-                    // Second column (Shift, End At)
-                    VStack(alignment: .leading, spacing: 10) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 40, height: 12)
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 70, height: 14)
-                        }
-                        VStack(alignment: .leading, spacing: 3) {
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 50, height: 12)
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 70, height: 14)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    
-                    // Third column (Type, Duration)
-                    VStack(alignment: .leading, spacing: 10) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 40, height: 12)
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 60, height: 14)
-                        }
-                        VStack(alignment: .leading, spacing: 3) {
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 60, height: 12)
-                            SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
-                                .frame(width: 70, height: 14)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    Spacer()
+
+                    SkeletonView(shape: Capsule())
+                        .frame(width: 76, height: 24)
                 }
-                .padding(.bottom, 10)
+
+                Divider().opacity(0.4)
+
+                // ── Row 2: time chips (half / dashed / half) ──
+                HStack(spacing: 0) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
+                            .frame(width: 48, height: 10)
+                        SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
+                            .frame(width: 56, height: 13)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.trailing, 8)
+
+                    SkeletonView(shape: Rectangle())
+                        .frame(width: 1, height: 44)
+                        .opacity(0.35)
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
+                            .frame(width: 40, height: 10)
+                        SkeletonView(shape: RoundedRectangle(cornerRadius: 4))
+                            .frame(width: 56, height: 13)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 8)
+                }
+                .frame(minHeight: 44)
             }
-            .padding(.horizontal)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 12)
         }
         .background(
-            (colorScheme == .light ? Color.white : Color.white.opacity(0.05))
+            RoundedRectangle(cornerRadius: 14)
+                .fill(colorScheme == .dark
+                      ? Color(white: 0.11)
+                      : Color(UIColor.secondarySystemGroupedBackground))
         )
-        .overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(
-                    (colorScheme == .light ? Color.clear : Color.gray.opacity(0.5)),
-                    lineWidth: 1
-                )
-        }
-        .cornerRadius(12)
-        .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
-        .frame(height: 120)
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color.gray.opacity(colorScheme == .dark ? 0.18 : 0.08), lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(colorScheme == .dark ? 0 : 0.04), radius: 6, x: 0, y: 3)
     }
 }

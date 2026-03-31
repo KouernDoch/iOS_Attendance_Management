@@ -28,6 +28,7 @@ struct LeaveRequestView: View {
     @State private var briefReason : String = ""
     @State private var isStartTimeSelected: Bool = false
     @State private var isEndTimeSelected: Bool = false
+    @FocusState private var isReasonFocused: Bool
     var briefReasonPlaceholder = "eg., Dear teacher I would to ask for a short break"
     
 
@@ -53,6 +54,13 @@ struct LeaveRequestView: View {
     
     @ObservedObject var leaveViewModel: LeaveRequestViewModel
     @StateObject private var alert = NativeAlertManager.shared
+    
+    private var isSubmitEnabled: Bool {
+        leaveViewModel.isStartBeforeOrEqualEnd &&
+        !leaveViewModel.isWeekend(leaveViewModel.startDate) &&
+        !leaveViewModel.isWeekend(leaveViewModel.endDate) &&
+        leaveViewModel.shiftType != .defaultValue
+    }
     var body: some View {
         GeometryReader{(geo) in
             
@@ -126,10 +134,10 @@ struct LeaveRequestView: View {
                     
 //                    DurationLabel(duration: duration)
                     
-                    TextEditField(label: "Brief Reason", briefReasonPlaceholder: briefReasonPlaceholder, briefReason: $leaveViewModel.briefReason)
+                    briefReasonInputBox
                     Spacer()
                     
-                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: leaveViewModel.isValid, isLoading: leaveViewModel.isPostSuccess){
+                    CustomSubmitRequestButton(iconUrl: "paperplane.fill", title: "Submit Request", isFormValid: isSubmitEnabled, isLoading: leaveViewModel.isPostSuccess){
                         let leaveRequest = StudentLeaveRequest(
                             startedDate: leaveViewModel.startDate.toRequestDateStringFormat(),
                             endedDate: leaveViewModel.endDate.toRequestDateStringFormat(),
@@ -201,6 +209,51 @@ struct LeaveRequestView: View {
             .onTapGesture {
                 hideKeyboard()
             }
+        }
+    }
+    
+    @ViewBuilder
+    private var briefReasonInputBox: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(languageManager.localizedString(forKey: "Brief Reason"))
+                .font(.custom(languageManager.getFont(), size: 14))
+                .fontWeight(.semibold)
+                .foregroundStyle(colorScheme == .dark ? .white : .blac)
+
+            ZStack(alignment: .topLeading) {
+                TextEditor(text: $leaveViewModel.briefReason)
+                    .focused($isReasonFocused)
+                    .font(.custom(languageManager.getFont(), size: 14))
+                    .foregroundStyle(colorScheme == .dark ? .white : Color(.label))
+                    .scrollContentBackground(.hidden)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .frame(height: 140)
+                    .background(Color.clear)
+
+                if leaveViewModel.briefReason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(languageManager.localizedString(forKey: briefReasonPlaceholder))
+                        .font(.custom(languageManager.getFont(), size: 13))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 15)
+                        .padding(.vertical, 16)
+                        .allowsHitTesting(false)
+                }
+            }
+            .background(
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.white)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(
+                        isReasonFocused
+                        ? Color.prime.opacity(0.55)
+                        : Color.gray.opacity(colorScheme == .dark ? 0.45 : 0.15),
+                        lineWidth: isReasonFocused ? 1.5 : 1
+                    )
+            )
+            .shadow(color: .black.opacity(colorScheme == .dark ? 0 : 0.04), radius: 4, x: 0, y: 2)
         }
     }
     

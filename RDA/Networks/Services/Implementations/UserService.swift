@@ -31,13 +31,17 @@ final class UserService: UserServiceProtocol {
     }
     
     func login(email: String, password: String) async throws -> AuthModel {
-        
+        // Re-drive APNs registration and wait for `didRegisterForRemoteNotificationsWithDeviceToken`
+        // (via `Authentication.persistAPNsDeviceToken`) before relying on Keychain deviceID.
+        let apnsDeviceID = await Authentication.shared.awaitAPNsDeviceIDRegistration(timeoutSeconds: 15)
+        let deviceID = apnsDeviceID ?? Authentication.shared.ensureDeviceID()
+
         let newFCMToken = try await refreshFCMTokenV2()
-        
-        let creds = Authentication.shared.getCredentials()
-        let deviceID = creds.deviceID ?? "unknown"
-        let fcmToken = creds.fcmToken ?? "unknown"
-      
+
+        let fcmToken = newFCMToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? (Authentication.shared.getCredentials().fcmToken ?? "unknown")
+            : newFCMToken
+
         let loginRequest = LoginRequest(
             email: email,
             password: password,

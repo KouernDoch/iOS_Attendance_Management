@@ -64,19 +64,17 @@ final class NetworkManager {
         }
         
         if requiresAuth, let token = Authentication.shared.getAccessToken() {
-            print("DADADADA:",token);
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
         
         do {
             
             let (data, response) = try await URLSession.shared.data(for: request)
-            print("DADADADA:",response)
             guard let httpResponse = response as? HTTPURLResponse else {
                 throw NetworkError.invalidResponse
             }
             
-            print("Status CodeTETETETE: \(httpResponse.statusCode)")
+            debugLog("Status code: \(httpResponse.statusCode)")
             
             switch httpResponse.statusCode {
             case 200..<300:
@@ -89,13 +87,13 @@ final class NetworkManager {
                 }catch let error as DecodingError {
                     switch error {
                     case .typeMismatch(let type, let context):
-                        print("Type mismatch for \(type):", context.debugDescription)
+                        debugLog("Type mismatch for \(type): \(context.debugDescription)")
                     case .keyNotFound(let key, let context):
-                        print("Missing key \(key):", context.debugDescription)
+                        debugLog("Missing key \(key): \(context.debugDescription)")
                     case .valueNotFound(let value, let context):
-                        print("Missing value \(value):", context.debugDescription)
+                        debugLog("Missing value \(value): \(context.debugDescription)")
                     default:
-                        print("Decoding error:", error.localizedDescription)
+                        debugLog("Decoding error: \(error.localizedDescription)")
                     }
                     throw NetworkError.decodingError
                 }
@@ -112,7 +110,7 @@ final class NetworkManager {
                 )
                 throw NetworkError.custom("Server update.")
             default:
-                print("Status Code: \(httpResponse.statusCode)")
+                debugLog("Unhandled status code: \(httpResponse.statusCode)")
                 if let apiError = try? JSONDecoder().decode(ApiErrorResponse.self, from: data) {
                     throw NetworkError.custom(apiError.localizedDescription)
                 } else {
@@ -248,7 +246,7 @@ final class NetworkManager {
                 throw NetworkError.invalidResponse
             }
             
-            print("Status Code: \(httpResponse.statusCode)")
+            debugLog("Download status code: \(httpResponse.statusCode)")
             
             switch httpResponse.statusCode {
             case 200..<300:
@@ -290,6 +288,12 @@ final class NetworkManager {
                 throw NetworkError.custom(error.localizedDescription)
             }
         }
+    }
+    
+    private func debugLog(_ message: String) {
+        #if DEBUG
+        print("[NetworkManager] \(message)")
+        #endif
     }
 }
 

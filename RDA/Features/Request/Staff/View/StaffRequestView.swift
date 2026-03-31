@@ -34,13 +34,18 @@ struct StaffRequestView : View {
     
     @State private var refreshID = UUID()
 
-    func dateDifferenceInDays(start: String, end: String) -> String {
+    func dateDifferenceInDays(start: String, end: String, shiftType: ShiftType) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "dd MMMM yyyy"
         
         guard let startDate = formatter.date(from: start),
               let endDate = formatter.date(from: end) else {
             return "N/A"
+        }
+
+        if Calendar.current.isDate(startDate, inSameDayAs: endDate),
+           shiftType == .morning || shiftType == .afternoon {
+            return "0.5 day"
         }
         
         let diff = Calendar.current.dateComponents([.day], from: startDate, to: endDate).day ?? 0
@@ -108,7 +113,15 @@ struct StaffRequestView : View {
                                                 NavigationLink(
                                                     destination: StaffLeaveDetailRequestView(role: role, status: item.statusType, leaveId: item.leaveID, leaveViewModel: leaveViewModel)
                                                 ){
-                                                    CustomRequestCard(title: item.leaveType.toReadableTitle(),desc: item.reason,date: item.startedDate,time: dateDifferenceInDays(start: item.startedDate, end: item.endedDate), status: .constant(item.statusType))
+                                                    CustomRequestCard(
+                                                        title: item.leaveType.toReadableTitle(),
+                                                        desc: item.reason,
+                                                        date: item.startedDate,
+                                                        endDate: item.endedDate,
+                                                        shiftType: item.shiftType,
+                                                        time: dateDifferenceInDays(start: item.startedDate, end: item.endedDate, shiftType: item.shiftType),
+                                                        status: .constant(item.statusType)
+                                                    )
                                                 }
                                                 .onAppear {
                                                     

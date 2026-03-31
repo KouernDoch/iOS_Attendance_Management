@@ -15,6 +15,8 @@ struct CustomRequestCard: View {
     var title: String = "Leave Request"
     var desc: String = "Finish Design UI Figma Home Screen page"
     var date: String = "10 Dec 2025"
+    var endDate: String? = nil
+    var shiftType: ShiftType = .defaultValue
     var time: String = "2-hours"
     @Binding var status: Status
     var isLoadingContent: Bool = false
@@ -73,7 +75,43 @@ struct CustomRequestCard: View {
     }
 
     private var displayTime: String {
-        iconUrl == "calendar" ? formattedDate(from: time) : formattedTime
+        if title.lowercased().contains("leave"), let endDate {
+            return formattedLeaveDuration(startedDate: date, endedDate: endDate, shiftType: shiftType)
+        }
+        return iconUrl == "calendar" ? formattedDate(from: time) : formattedTime
+    }
+
+    private func formattedLeaveDuration(startedDate: String, endedDate: String, shiftType: ShiftType) -> String {
+        let formats = ["yyyy-MM-dd", "dd-MM-yyyy", "dd MMMM yyyy", "dd MMM yyyy"]
+        let locale = Locale(identifier: "en_US_POSIX")
+        var start: Date?
+        var end: Date?
+        for fmt in formats {
+            let formatter = DateFormatter()
+            formatter.dateFormat = fmt
+            formatter.locale = locale
+            if start == nil { start = formatter.date(from: startedDate) }
+            if end == nil { end = formatter.date(from: endedDate) }
+            if start != nil && end != nil { break }
+        }
+
+        guard let s = start, let e = end else { return time }
+
+        let startDate = min(s, e)
+        let endDate = max(s, e)
+        let totalDays = Double((Calendar.current.dateComponents([.day], from: startDate, to: endDate).day ?? 0) + 1)
+
+        var duration = totalDays
+        if shiftType == .morning || shiftType == .afternoon {
+            duration -= 0.5
+        }
+
+        if duration <= 0 { return "0 day" }
+        if duration.truncatingRemainder(dividingBy: 1) == 0 {
+            let value = Int(duration)
+            return value == 1 ? "1 day" : "\(value) days"
+        }
+        return "\(duration) day"
     }
 
     // MARK: - Body

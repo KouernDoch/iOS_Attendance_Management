@@ -56,10 +56,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         Messaging.messaging().apnsToken = deviceToken
-    
-        let deviceID = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
-        KeychainWrapper.standard.set(deviceID, forKey: Authentication.KeychainKey.deviceID.rawValue)
-        print("device token",deviceID)
+        Authentication.shared.persistAPNsDeviceToken(deviceToken)
+        print("device token persisted via Authentication")
     }
     
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
