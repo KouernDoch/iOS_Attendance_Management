@@ -131,8 +131,8 @@ struct ContentView: View {
         }
     }
     private func performBiometricAuth() {
-        if !biometricManager.isSupportBiometric() {
-            print("Biometrics not supported - routing to PIN")
+        if !biometricManager.isDeviceOwnerAuthenticationAvailable() {
+            print("System authentication unavailable - routing to PIN")
             showPin = true
             return
         }

@@ -11,6 +11,13 @@ final class BiometricManager: ObservableObject {
         var error: NSError?
         return context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
     }
+    
+    // Check if device can authenticate owner (biometric or passcode).
+    func isDeviceOwnerAuthenticationAvailable() -> Bool {
+        let context = LAContext()
+        var error: NSError?
+        return context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error)
+    }
 
     // Get type of biometric Face ID / Touch ID
     func biometricType() -> LABiometryType {
@@ -19,26 +26,24 @@ final class BiometricManager: ObservableObject {
         return context.biometryType
     }
 
-    // Perform biometric authentication (scan every time)
+    // Perform authentication with system fallback to passcode.
     func workWithBio(completionHandler: @escaping (Bool, String?) -> Void) {
         let context = LAContext()
         var error: NSError?
         
-        // IMPORTANT: These settings prevent system alerts
-        context.localizedFallbackTitle = ""  // Remove fallback button
-        context.localizedCancelTitle = "Cancel"  // Customize cancel button
+        context.localizedFallbackTitle = "Use Passcode"
+        context.localizedCancelTitle = "Cancel"
         
         // This is KEY: Set this to prevent the "Try Again" prompt from the system
         if #available(iOS 11.0, *) {
             context.interactionNotAllowed = false  // Allow user interaction
         }
         
-        // Check if Face ID can be evaluated
-        if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) {
-            // Face ID / Finger Print is available
+        // Use device owner authentication so iOS can fall back to passcode.
+        if context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) {
             context.evaluatePolicy(
-                .deviceOwnerAuthenticationWithBiometrics,
-                localizedReason: "Unlock using FaceID/Finger Print"
+                .deviceOwnerAuthentication,
+                localizedReason: "Authenticate to continue"
             ) { success, authError in
                 DispatchQueue.main.async {
 //                    playSound(success: success)
@@ -60,10 +65,10 @@ final class BiometricManager: ObservableObject {
                 }
             }
         } else {
-            // Biometrics not available
+            // No system auth method available (rare, e.g. passcode not set).
             DispatchQueue.main.async {
-                completionHandler(false, "Biometric authentication not available")
-                print("Biometrics not supported")
+                completionHandler(false, "Authentication is not available on this device")
+                print("Device owner authentication not supported")
             }
         }
     }
