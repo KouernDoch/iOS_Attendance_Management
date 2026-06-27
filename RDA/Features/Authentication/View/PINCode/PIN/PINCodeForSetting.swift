@@ -29,14 +29,14 @@ struct CreatePINCode: View {
             pinCodeViewModel.currentMode = .newPin
             pinCodeViewModel.clearPins()
         }
-        .onChange(of: pinCodeViewModel.pinCode) { _, newValue in
+        .onChange(of: pinCodeViewModel.pinCode) { newValue in
             if newValue.count >= 6 {
                 Task {
                     await pinCodeViewModel.createPIN()
                 }
             }
         }
-        .onChange(of: pinCodeViewModel.isSetPinCode) { _, newValue in
+        .onChange(of: pinCodeViewModel.isSetPinCode) {newValue in
             if newValue {
                 dismiss()
             }
@@ -107,7 +107,7 @@ struct oldPINCode: View {
             pinCodeViewModel.currentMode = .oldPin
             pinCodeViewModel.clearPins()
         }
-        .onChange(of: pinCodeViewModel.oldPinCode) { _, newValue in
+        .onChange(of: pinCodeViewModel.oldPinCode) { newValue in
             if newValue.count >= 6 {
                 Task {
                     await pinCodeViewModel.verifyOldPIN()
@@ -117,7 +117,7 @@ struct oldPINCode: View {
                 }
             }
         }
-        .onChange(of: pinCodeViewModel.isSetPinCode) { _, newValue in
+        .onChange(of: pinCodeViewModel.isSetPinCode) {newValue in
             if newValue {
                 dismiss()
             }
@@ -163,14 +163,14 @@ struct UpdatePINCode: View {
             pinCodeViewModel.pinCode = ""
             pinCodeViewModel.errorMessage = nil
         }
-        .onChange(of: pinCodeViewModel.pinCode) { _, newValue in
+        .onChange(of: pinCodeViewModel.pinCode) {newValue in
             if newValue.count >= 6 {
                 Task {
                     await pinCodeViewModel.updatePIN()
                 }
             }
         }
-        .onChange(of: pinCodeViewModel.isSetPinCode) { _, newValue in
+        .onChange(of: pinCodeViewModel.isSetPinCode) {newValue in
             if newValue {
                 dismiss()
             }

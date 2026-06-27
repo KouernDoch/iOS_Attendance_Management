@@ -44,7 +44,7 @@ struct ForgotPassword: View {
                     })
                     .disabled(forgotPasswordViewModel.isLoading || !forgotPasswordViewModel.isValidEmail || forgotPasswordViewModel.email.isEmpty)
                     .opacity(forgotPasswordViewModel.isLoading || !forgotPasswordViewModel.isValidEmail || forgotPasswordViewModel.email.isEmpty ? 0.5 : 1)
-                    .onChange(of: forgotPasswordViewModel.isSentOPT){
+                    .onChange(of: forgotPasswordViewModel.isSentOPT){ newvalue in
                         if forgotPasswordViewModel.isSentOPT {
                             isVerifiyEmail = true
                         }

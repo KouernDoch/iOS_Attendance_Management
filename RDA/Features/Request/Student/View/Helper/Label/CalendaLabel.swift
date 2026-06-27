@@ -63,14 +63,14 @@ struct CalendaLabel: View {
                 .padding(.horizontal)
                 .background(.thinMaterial)
                 .cornerRadius(10)
-                .onChange(of: selectedDate) { oldValue, newValue in
+                .onChange(of: selectedDate) { newValue in
                     if let initial = initialDate {
                         if !Calendar.current.isDate(newValue, inSameDayAs: initial) {
                             isDateSelected = true
                         }
                     }
                 }
-                .onChange(of: showDatePicker) { oldValue, newValue in
+                .onChange(of: showDatePicker) { newValue in
                     // When date picker closes, mark as selected if a date was chosen
                     if !newValue && !isDateSelected {
                         isDateSelected = true

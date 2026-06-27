@@ -1,8 +1,8 @@
 import Foundation
 
 enum APIEndpoints {
-    static let baseURL = "http://96.9.81.187:9091/api/v1"
-    static let privateUrl = "http://192.168.178.9:9091/api/v1"
+    static let baseURL = "http://attendance-api.kshrd.app/api/v1"
+    static let privateUrl = "http://local-attendance-api.kshrd.app/api/v1"
 //    static let baseURL = "http://localhost:8080/api/v1"
     
     static var login: String{

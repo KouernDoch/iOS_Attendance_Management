@@ -67,7 +67,7 @@ struct FormDownloadExcell: View {
         .task {
             await viewModel.fetchClasses()
         }
-        .onChange(of: selectedRole) { oldValue, newValue in
+        .onChange(of: selectedRole) { newValue in
             if newValue == "STAFF" {
                 selectedClass = nil
             }

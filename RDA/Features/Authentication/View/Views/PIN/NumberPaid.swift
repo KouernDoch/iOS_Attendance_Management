@@ -75,11 +75,11 @@ struct NumberPaid: View {
             .padding(25)
             .contentShape(.rect)
             .foregroundColor(foregroundColor)
-            .overlay {
-                Circle()
-                    .fill(colorScheme == .dark ? Color.clear : Color.gray.opacity(0.06))
-                    .stroke(borderColor, lineWidth: 2)
-            }
+//            .overlay {
+//                Circle()
+//                    .fill(colorScheme == .dark ? Color.clear : Color.gray.opacity(0.06))
+//                    .stroke(borderColor, lineWidth: 2)
+//            }
     }
     
     private var foregroundColor: Color {

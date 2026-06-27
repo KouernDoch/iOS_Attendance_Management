@@ -73,7 +73,7 @@ struct LoginView: View {
                 Alert(title: Text("Login Error"), message: Text(viewModel.errorMessage ?? ""), dismissButton: .default(Text("OK")))
             }
         }
-        .onChange(of: viewModel.errorMessage){ oldValue, newValue in
+        .onChange(of: viewModel.errorMessage){newValue in
             if viewModel.errorMessage != nil{
                 DispatchQueue.main.async {
                     showingAlert = true

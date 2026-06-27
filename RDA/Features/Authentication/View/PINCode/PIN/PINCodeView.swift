@@ -25,14 +25,14 @@ struct PINCodeView: View {
             FallBackPINView(pinCodeViewModel: pinCodeViewModel, showPin: $showPin)
                 .environmentObject(languageManager)
         }
-        .onChange(of: pinCodeViewModel.pinCode) { _, newValue in
+        .onChange(of: pinCodeViewModel.pinCode) { newValue in
             if newValue.count >= 6 {
                 Task {
                     await pinCodeViewModel.createPIN()
                 }
             }
         }
-        .onChange(of: pinCodeViewModel.isUnlocked) { oldValue, newValue in
+        .onChange(of: pinCodeViewModel.isUnlocked) { newValue in
             if newValue {
                 withAnimation{
                     dismiss()

@@ -11,11 +11,9 @@ struct RealTimeSchoolView: View {
     @State var latitude: Double = 11.575752
     @State var longitude: Double = 104.889410
     
-    @State private var position = MapCameraPosition.region(
-        MKCoordinateRegion(
-            center: CLLocationCoordinate2D(latitude: 11.575752, longitude: 104.889410),
-            span: MKCoordinateSpan(latitudeDelta: 0.005, longitudeDelta: 0.005)
-        )
+    @State private var region = MKCoordinateRegion(
+        center: CLLocationCoordinate2D(latitude: 11.575752, longitude: 104.889410),
+        span: MKCoordinateSpan(latitudeDelta: 0.005, longitudeDelta: 0.005)
     )
     
     @State private var showEditSheet = false
@@ -35,30 +33,27 @@ struct RealTimeSchoolView: View {
         VStack(spacing: 20) {
             ScrollView{
                 
-                Map(position: $position) {
-                    Annotation("School", coordinate: schoolCoordinate) {
-                        ZStack {
-                            Circle()
-                                .fill(Color.blue.opacity(0.2))
-                                .frame(width: CGFloat(radius * 2), height: CGFloat(radius * 2))
-                            Circle()
-                                .stroke(Color.blue.opacity(0.8), lineWidth: 2)
-                                .frame(width: CGFloat(radius * 2), height: CGFloat(radius * 2))
-                            Image(systemName: "graduationcap.fill")
-                                .foregroundColor(.blue)
-                                .font(.title)
-                        }
-                    }
-                    
-                    if let userLocation = tracker.userLocation {
-                        Annotation("You", coordinate: userLocation) {
+                Map(coordinateRegion: $region, annotationItems: mapAnnotations) { item in
+                    MapAnnotation(coordinate: item.coordinate) {
+                        if item.kind == .school {
+                            ZStack {
+                                Circle()
+                                    .fill(Color.blue.opacity(0.2))
+                                    .frame(width: CGFloat(radius * 2), height: CGFloat(radius * 2))
+                                Circle()
+                                    .stroke(Color.blue.opacity(0.8), lineWidth: 2)
+                                    .frame(width: CGFloat(radius * 2), height: CGFloat(radius * 2))
+                                Image(systemName: "graduationcap.fill")
+                                    .foregroundColor(.blue)
+                                    .font(.title)
+                            }
+                        } else {
                             Image(systemName: "person.circle.fill")
                                 .foregroundColor(.red)
                                 .font(.title2)
                         }
                     }
                 }
-                .mapStyle(.standard)
                 .frame(height: 350)
                 .cornerRadius(15)
                 .padding(.horizontal)
@@ -214,18 +209,30 @@ struct RealTimeSchoolView: View {
     
     private func updateMapPosition(center: CLLocationCoordinate2D? = nil) {
         let centerCoordinate = center ?? schoolCoordinate
-        position = .region(
-            MKCoordinateRegion(
-                center: centerCoordinate,
-                span: MKCoordinateSpan(latitudeDelta: 0.005, longitudeDelta: 0.005)
-            )
+        region = MKCoordinateRegion(
+            center: centerCoordinate,
+            span: MKCoordinateSpan(latitudeDelta: 0.005, longitudeDelta: 0.005)
         )
+    }
+    
+    private var mapAnnotations: [IdentifiableCoordinate] {
+        var items = [IdentifiableCoordinate(kind: .school, coordinate: schoolCoordinate)]
+        if let userLocation = tracker.userLocation {
+            items.append(IdentifiableCoordinate(kind: .user, coordinate: userLocation))
+        }
+        return items
     }
 }
 
 struct IdentifiableCoordinate: Identifiable {
     let id = UUID()
+    let kind: AnnotationKind
     let coordinate: CLLocationCoordinate2D
+}
+
+enum AnnotationKind {
+    case school
+    case user
 }
 
 struct EditLocationSheet: View {

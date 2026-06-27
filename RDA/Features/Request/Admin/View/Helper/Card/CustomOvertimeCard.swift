@@ -142,7 +142,7 @@ struct CustomOvertimeCard : View {
         )
         .overlay{
             RoundedRectangle(cornerRadius: 14)
-                .stroke(Color(colorScheme == .dark ? color : .clear),style: StrokeStyle(lineWidth: 1))
+                .stroke((colorScheme == .dark ? color : .clear),style: StrokeStyle(lineWidth: 1))
         }
         .popover(isPresented: $showStatusPopup, attachmentAnchor: .point(.bottom)) {
             VStack(alignment: .leading,spacing: 15) {

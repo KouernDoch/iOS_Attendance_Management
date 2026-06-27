@@ -62,7 +62,7 @@ struct StaffRequestView : View {
         GeometryReader { geo in
         NavigationStack {
             ZStack {
-                Color(colorScheme == .light ? Color.background : Color.clear)
+            (colorScheme == .light ? Color.background : Color.clear)
                     .ignoresSafeArea(.all)
                 
                 VStack{
@@ -262,20 +262,20 @@ struct StaffRequestView : View {
                     }
                 }
                 .onTapGesture {
-                    withAnimation(.bouncy){
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                         isPopup = false
                     }
                 }
             }
             .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
 
-            .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
+            .onChange(of: leaveViewModel.isPostSuccess) {  newValue in
                 if newValue {
                     leaveViewModel.getAllLeaveRequest(month: String(selectedFilterMonth ?? 0))
                     leaveViewModel.resetPostSuccess()
                 }
             }
-            .onChange(of: permissionViewModel.isPostSuccess){ oldValue, newValue in
+            .onChange(of: permissionViewModel.isPostSuccess){  newValue in
                 if newValue {
                     permissionViewModel.getRequestPermission(month: String(selectedFilterMonth ?? 0))
                     permissionViewModel.isPostSuccess = false
@@ -288,11 +288,11 @@ struct StaffRequestView : View {
                 }
                 leaveViewModel.getAllLeaveRequest(month: String(selectedFilterMonth ?? 0))
             }
-            .onChange(of: tabname){ 
-                if tabname == "Leave"{
+            .onChange(of: tabname) { newValue in
+                if newValue == "Leave" {
                     leaveViewModel.getAllLeaveRequest(month: String(selectedFilterMonth ?? 0))
                 }
-                if tabname == "Permission"{
+                if newValue == "Permission" {
                     permissionViewModel.getRequestPermission(month: String(selectedFilterMonth ?? 0))
                 }
             }

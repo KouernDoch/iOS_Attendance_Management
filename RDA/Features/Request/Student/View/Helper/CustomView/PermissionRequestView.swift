@@ -170,7 +170,7 @@ struct PermissionRequestView: View {
                 permissionViewModel.shiftType = .defaultValue
                 permissionViewModel.briefReason = ""
             }
-            .onChange(of: permissionViewModel.isPostSuccess) { oldValue, newValue in
+            .onChange(of: permissionViewModel.isPostSuccess) { newValue in
                 if newValue {
                     isSuccess = true
                     alertTitle = "Successfully"

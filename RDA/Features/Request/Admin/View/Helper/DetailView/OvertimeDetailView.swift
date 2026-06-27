@@ -99,7 +99,7 @@ struct OvertimeDetailView: View {
                 hasLoaded = true
                 adminOvertimeViewModel.getOvertimeByID(overtimeID: overtimeId)
             }
-            .onChange(of: adminOvertimeViewModel.isUpdateStatusSuccess) { _, newValue in
+            .onChange(of: adminOvertimeViewModel.isUpdateStatusSuccess) {newValue in
                 if newValue {
                     adminOvertimeViewModel.resetUpdateSuccess()
                     dismiss()

@@ -112,7 +112,7 @@ struct EditorView: View {
                 )
             }
         }
-        .onChange(of: selectedItem) { previous, current in
+        .onChange(of: selectedItem) { current in
             guard let newItem = current else { return }
             Task {
                 if let data = try? await newItem.loadTransferable(type: Data.self),
@@ -126,7 +126,7 @@ struct EditorView: View {
                 }
             }
         }
-        .onChange(of: imageToCrop) { oldValue, newValue in
+        .onChange(of: imageToCrop) { newValue in
             print("imageToCrop changed: \(newValue != nil ? "Has image" : "No image")")
             if newValue != nil && !showingCamera {
                 choosingPhoto = false
@@ -136,8 +136,8 @@ struct EditorView: View {
                 }
             }
         }
-        .onChange(of: showingCamera) { oldValue, newValue in
-            print("🔄 showingCamera changed: \(oldValue) -> \(newValue)")
+        .onChange(of: showingCamera) { newValue in
+//            print("🔄 showingCamera changed: \(oldValue) -> \(newValue)")
             if !newValue && imageToCrop != nil {
                 print("⏰ Camera closed with image, waiting to show crop...")
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {

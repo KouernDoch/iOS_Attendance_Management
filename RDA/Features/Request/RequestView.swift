@@ -9,7 +9,7 @@ struct RequestView: View {
         GeometryReader { geo in
             NavigationStack {
                 ZStack {
-                    Color(colorScheme == .light ? Color.background : Color.clear)
+                    (colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     VStack{
                         if role == .admin{

@@ -363,10 +363,8 @@ struct AdminAttendenceView: View {
 //                    }
                 }
             }
-            .onChange(of: adminViewModel.searchText) { oldValue, newValue in
-                if oldValue != newValue {
-                    adminViewModel.updateSearchText(newValue)
-                }
+            .onChange(of: adminViewModel.searchText) { newValue in
+                adminViewModel.updateSearchText(newValue)
             }
         }
         .onTapGesture {

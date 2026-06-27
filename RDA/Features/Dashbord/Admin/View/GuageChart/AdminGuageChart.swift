@@ -28,6 +28,7 @@ struct AdminGaugeChartView: View {
     }
 
     var body: some View {
+        
         GeometryReader { geo in
             let size = min(geo.size.width, geo.size.height)
             let lineWidth = size * 0.12
@@ -50,7 +51,7 @@ struct AdminGaugeChartView: View {
                     .animation(.easeInOut(duration: 1.0), value: animatedValue)
                 if showValue {
                     VStack(spacing: 4) {
-                        Text("\(Int(animatedValue))")
+                        Text("\(Int(value))")
                             .font(.custom(LanguageManager.shared.getFont(), size: valueFontSize))
                             .bold()
                             .foregroundColor(valueColor)
@@ -62,9 +63,9 @@ struct AdminGaugeChartView: View {
                     }
                 }
             }
-            .onChange(of: value) {
+            .onChange(of: value){ newValue in
                 withAnimation(.easeInOut(duration: 1.0)) {
-                    animatedValue = Double(value)
+                    animatedValue = Double(newValue)
                 }
             }
         }
@@ -97,6 +98,7 @@ struct AdminMultiGaugeView: View {
     var body: some View {
         
             VStack(alignment: .center){
+              
                 Group {
                     HStack(alignment: .center, spacing: 16) {
                         AdminGaugeChartView(

@@ -110,7 +110,7 @@ struct LeaveDetailRequestView: View {
             .navigationBarBackButtonHidden(true)
             .toolbar { toolbarContent }
             .onTapGesture { hideKeyboard() }
-            .onChange(of: isEdit) { _, newValue in
+            .onChange(of: isEdit) {newValue in
                 if newValue {
                     leaveViewModel.startDate  = leaveViewModel.leaveRequestDetailResponse?.startedDate.toRequestDutyDate() ?? Date()
                     leaveViewModel.endDate    = leaveViewModel.leaveRequestDetailResponse?.endedDate.toRequestDutyDate()   ?? Date()
@@ -118,7 +118,7 @@ struct LeaveDetailRequestView: View {
                     leaveViewModel.briefReason = leaveViewModel.leaveRequestDetailResponse?.reason ?? ""
                 }
             }
-            .onChange(of: leaveViewModel.isPostSuccess) { _, newValue in
+            .onChange(of: leaveViewModel.isPostSuccess) { newValue in
                 if newValue && isEdit {
                     isSuccess     = true
                     alertTitle    = "Successfully"

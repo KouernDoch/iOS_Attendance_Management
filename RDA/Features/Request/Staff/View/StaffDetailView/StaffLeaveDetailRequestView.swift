@@ -78,7 +78,7 @@ struct StaffLeaveDetailRequestView: View {
             .navigationBarBackButtonHidden(true)
             .toolbar { toolbarContent }
             .onTapGesture { hideKeyboard() }
-            .onChange(of: isEdit) { _, newValue in
+            .onChange(of: isEdit) {newValue in
                 if newValue {
                     let resp = leaveViewModel.leaveRequestDetailResponse
                     leaveViewModel.category    = resp?.leaveType ?? ""
@@ -88,7 +88,7 @@ struct StaffLeaveDetailRequestView: View {
                     leaveViewModel.briefReason = resp?.reason    ?? ""
                 }
             }
-            .onChange(of: leaveViewModel.isPostSuccess) { _, newValue in
+            .onChange(of: leaveViewModel.isPostSuccess) { newValue in
                 if newValue && isEdit {
                     isSuccess    = true
                     alertTitle   = "Successfully"

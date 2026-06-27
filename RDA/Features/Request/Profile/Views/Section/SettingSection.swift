@@ -66,7 +66,7 @@ struct SettingSection: View {
             userDefaultsManager.syncNotificationPermissionToToggle()
             loadSpecialDayStatus()
         }
-        .onChange(of: scenePhase) { oldPhase, newPhase in
+        .onChange(of: scenePhase) {newPhase in
             if newPhase == .active {
                 checkNotificationPermissionAndUpdateUI()
             }
@@ -107,7 +107,7 @@ struct SettingSection: View {
         }
         .background(colorScheme == .dark ? Color.clear : Color.white)
         .cornerRadius(16)
-        .onChange(of: userDefaultsManager.isPushNotificationEnabled) { oldValue, newValue in
+        .onChange(of: userDefaultsManager.isPushNotificationEnabled) {newValue in
             
         }
     }
@@ -387,7 +387,7 @@ struct SettingSection: View {
             do {
                 let response = try await UserService.shared.getSpacial()
                 await MainActor.run {
-                    isSpecialDayEnabled = !response.payload.isEmpty && response.payload.lowercased() != "false"
+                    isSpecialDayEnabled = response.payload
                     isLoadingSpecialDay = false
                 }
             } catch {
@@ -532,79 +532,117 @@ struct specialDayView: View {
     private let lineHeight: CGFloat = 24
     private let maxHeight: CGFloat = 670
     
+    private var editorStrokeColor: Color {
+        isTextEditorFocused ? Color.prime.opacity(0.8) : Color.gray.opacity(0.2)
+    }
+    
+    private var editorStrokeLineWidth: CGFloat {
+        isTextEditorFocused ? 2 : 1.5
+    }
+    
+    private var placeholderText: String {
+        isSpecial
+            ? languageManager.localizedString(forKey: "enter_message")
+            : languageManager.localizedString(forKey: "enter_disable_message")
+    }
+    
     var body: some View {
         NavigationView {
-            VStack(spacing: 16){
-                ZStack(alignment: .topLeading) {
-                    TextEditor(text: $spacialDayViewMode.message)
-                        .focused($isTextEditorFocused)
-                        .scrollContentBackground(.hidden)
-                        .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
-                        .foregroundColor(colorScheme == .dark ? .white : .black)
-                        .frame(height: min(textEditorHeight, maxHeight))
-                        .padding(12)
-                        .background(Color.clear)
-                        .onChange(of: spacialDayViewMode.message) { oldValue, newValue in
-                            updateTextEditorHeight(for: newValue)
+            specialDayForm
+                .padding([.horizontal, .top])
+                .navigationTitle(languageManager.localizedString(forKey: "set_special_day"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button(languageManager.localizedString(forKey: "cancel")) {
+                            dismiss()
                         }
-                    
-                    if spacialDayViewMode.message.isEmpty {
-                        Text(isSpecial 
-                            ? languageManager.localizedString(forKey: "enter_message")
-                            : languageManager.localizedString(forKey: "enter_disable_message"))
-                            .font(.custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize))
-                            .foregroundColor(.gray.opacity(0.6))
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 20)
-                            .allowsHitTesting(false)
                     }
                 }
-                .background(Color.whi)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(
-                            isTextEditorFocused 
-                                ? Color.prime.opacity(0.8) 
-                                : (colorScheme == .dark ? Color.gray.opacity(0.2) : Color.gray.opacity(0.2)),
-                            lineWidth: isTextEditorFocused ? 2 : 1.5
-                        )
+                .onTapGesture {
+                    isTextEditorFocused = false
+                    hideKeyboard()
                 }
-                .background(colorScheme == .dark ? Color.clear : Color.white)
-                .cornerRadius(16)
-                .animation(.spring(response: 0.3, dampingFraction: 0.7), value: textEditorHeight)
-                .animation(.easeInOut(duration: 0.2), value: isTextEditorFocused)
-                
-                PrimaryButton(title: languageManager.localizedString(forKey: "submit_special_day"), action: {
-                    Task{
-                        await spacialDayViewMode.sumitSpecial(
-                            message: spacialDayViewMode.message,
-                            isSpecial: isSpecial,
-                            languageManager: languageManager,
-                            onSuccess: {
-                                dismiss()
-                                onSuccess?()
-                            }
-                        )
-                    }
-                })
-//                .opacity(spacialDayViewMode.isLoading || (isSpecial && spacialDayViewMode.message.isEmpty) || spacialDayViewMode.message.isEmpty  ? 0.7 : 1)
-//                .disabled(spacialDayViewMode.isLoading || (isSpecial && spacialDayViewMode.message.isEmpty) || spacialDayViewMode.message.isEmpty)
-                Spacer()
+        }
+    }
+    
+    private var specialDayForm: some View {
+        VStack(spacing: 16) {
+            messageEditorCard
+            submitSpecialDayButton
+            Spacer()
+        }
+    }
+    
+    private var messageEditorCard: some View {
+        messageEditorZStack
+            .background(Color.whi)
+            .overlay {
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(editorStrokeColor, lineWidth: editorStrokeLineWidth)
             }
-            .padding([.horizontal, .top])
-            .navigationTitle(languageManager.localizedString(forKey: "set_special_day"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(languageManager.localizedString(forKey: "cancel")) {
-                        dismiss()
-                    }
+            .background(colorScheme == .dark ? Color.clear : Color.white)
+            .cornerRadius(16)
+            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: textEditorHeight)
+            .animation(.easeInOut(duration: 0.2), value: isTextEditorFocused)
+    }
+    
+    private var messageEditorZStack: some View {
+        ZStack(alignment: .topLeading) {
+            specialDayTextEditor
+            specialDayPlaceholder
+        }
+    }
+    
+    private var specialDayTextEditor: some View {
+        TextEditor(text: $spacialDayViewMode.message)
+            .focused($isTextEditorFocused)
+            .scrollContentBackground(.hidden)
+            .font(specialDayBodyFont)
+            .foregroundColor(colorScheme == .dark ? .white : .black)
+            .frame(height: min(textEditorHeight, maxHeight))
+            .padding(12)
+            .background(Color.clear)
+            .onChange(of: spacialDayViewMode.message) { newValue in
+                updateTextEditorHeight(for: newValue)
+            }
+    }
+    
+    private var specialDayPlaceholder: some View {
+        Group {
+            if spacialDayViewMode.message.isEmpty {
+                Text(placeholderText)
+                    .font(specialDayBodyFont)
+                    .foregroundColor(.gray.opacity(0.6))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 20)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
+    
+    private var specialDayBodyFont: Font {
+        .custom(languageManager.getFont(), size: UIFont.preferredFont(forTextStyle: .body).pointSize)
+    }
+    
+    private var submitSpecialDayButton: some View {
+        PrimaryButton(
+            title: languageManager.localizedString(forKey: "submit_special_day"),
+            action: submitSpecialDayAction
+        )
+    }
+    
+    private func submitSpecialDayAction() {
+        Task {
+            await spacialDayViewMode.sumitSpecial(
+                message: spacialDayViewMode.message,
+                isSpecial: isSpecial,
+                languageManager: languageManager,
+                onSuccess: {
+                    dismiss()
+                    onSuccess?()
                 }
-            }
-            .onTapGesture{
-                isTextEditorFocused = false
-                self.hideKeyboard()
-            }
+            )
         }
     }
     

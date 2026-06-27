@@ -10,7 +10,7 @@ struct ScheduleView: View {
         NavigationStack {
             GeometryReader { geometry in
                 ZStack {
-                    Color(colorScheme == .light ? Color.background : Color.clear)
+                    (colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     VStack {
                         HeaderComponentView(userRoles: $scheduleViewModel.userRole, geometry: geometry)
@@ -60,12 +60,17 @@ struct ScheduleView: View {
             let yearToUse = scheduleViewModel.selectedYear ?? Calendar.current.component(.year, from: Date())
             scheduleViewModel.refreshSchedule(month: monthToUse, year: yearToUse)
         }
-        .navigationDestination(item: $selectedSchedule) { schedule in
-            ScheduleDetailView(
-                role: UserRoles.admin,
-                schedule: schedule,
-                scheduleViewModel: scheduleViewModel
-            )
+        .navigationDestination(isPresented: Binding(
+            get: { selectedSchedule != nil },
+            set: { if !$0 { selectedSchedule = nil } }
+        )) {
+            if let schedule = selectedSchedule {
+                ScheduleDetailView(
+                    role: UserRoles.admin,
+                    schedule: schedule,
+                    scheduleViewModel: scheduleViewModel
+                )
+            }
         }
     }
     

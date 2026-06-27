@@ -57,7 +57,7 @@ struct AdminRequestView : View {
         GeometryReader { geo in
             NavigationStack {
                 ZStack {
-                    Color(colorScheme == .light ? Color.background : Color.clear)
+                    (colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
                     VStack{
@@ -222,13 +222,13 @@ struct AdminRequestView : View {
                     }
                 }
                 .onTapGesture {
-                    withAnimation(.bouncy){
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                         isPopup = false
                     }
                 }
             }
             .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
-            .onChange(of: adminLeaveViewModel.isUpdateSuccess) { oldValue, newValue in
+            .onChange(of: adminLeaveViewModel.isUpdateSuccess) {newValue in
                 if newValue {
                     adminLeaveViewModel.getAllRequestLeave(
                         roleType: selectedRole ?? "".uppercased(),
@@ -240,7 +240,7 @@ struct AdminRequestView : View {
                     adminLeaveViewModel.resetUpdateSuccess()
                 }
             }
-            .onChange(of: adminOTViewModel.isUpdateStatusSuccess) { oldValue, newValue in
+            .onChange(of: adminOTViewModel.isUpdateStatusSuccess) { newValue in
                 if newValue {
                     adminOTViewModel.getAllOTRequest()
                     adminOTViewModel.getAllStaffOTRequest(
@@ -249,20 +249,20 @@ struct AdminRequestView : View {
                     adminOTViewModel.resetUpdateSuccess()
                 }
             }
-            .onChange(of: adminPermissionViewModel.isUpdateStatusSuccess) { oldValue, newValue in
+            .onChange(of: adminPermissionViewModel.isUpdateStatusSuccess) { newValue in
                 if newValue {
                     adminPermissionViewModel.getRequestPermission(roleType: "", requestDate: "", statusType: "", categoryType: "")
                     adminPermissionViewModel.resetUpdateSuccess()
                 }
             }
-            .onChange(of: tabname){
-                if tabname == "permission" {
+            .onChange(of: tabname) { newValue in
+                if newValue == "permission" {
                     adminPermissionViewModel.getRequestPermission(roleType: "", requestDate: "", statusType: "", categoryType: "")
                 }
-                if tabname == "leave" {
+                if newValue == "leave" {
                     adminLeaveViewModel.getAllRequestLeave(roleType: selectedRole ?? "".uppercased(), startDate: selectedStartDate?.toRequestDateString(), endDate: selectedEndDate?.toRequestDateString(),classId: nil , shiftType: selectedShiftType?.rawValue.uppercased())
                 }
-                if tabname == "overtime" {
+                if newValue == "overtime" {
                     adminOTViewModel.getAllOTRequest()
                     adminOTViewModel.getAllStaffOTRequest(
                         date: Date().toRequestDateStringFormat()

@@ -163,7 +163,7 @@ struct StaffHome: View {
 //                        }
                     }
                     .animation(.bouncy, value: isUnlock)
-                    .onChange(of: isUnlock){ oldValue, newValue in
+                    .onChange(of: isUnlock){ newValue in
                         if newValue == true {
                             DispatchQueue.main
                                 .asyncAfter(deadline: .now() + 5){
@@ -175,7 +175,7 @@ struct StaffHome: View {
                     .background(.clear)
                 }
                 .scrollIndicators(.hidden)
-                .onChange(of: isUnlocked) { oldValue, newValue in
+                .onChange(of: isUnlocked) { newValue in
                     if newValue == true {
                         isUnlock = true
                         isClose = false
@@ -190,7 +190,7 @@ struct StaffHome: View {
 //                    SuccessView(currentAction: currentAction, onDone: handleDone)
 //                }
             }
-            .onChange(of: isUnlocked) { oldValue, newValue in
+            .onChange(of: isUnlocked) { newValue in
                 if newValue == true {
                     isUnlock = true
                     isClose = false

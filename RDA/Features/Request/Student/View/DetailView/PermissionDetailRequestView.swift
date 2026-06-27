@@ -305,7 +305,7 @@ struct PermissionDetailRequestView : View {
             .onTapGesture {
                 hideKeyboard()
             }
-            .onChange(of: isEdit) { oldValue, newValue in
+            .onChange(of: isEdit) {newValue in
                 if newValue {
                     permissionViewModel.selectedDate = (permissionViewModel.permissionDetail?.requestDate.toRequestDutyDate()) ?? Date()
                     permissionViewModel.selectedCheckInTime = (permissionViewModel.permissionDetail?.requestTime.toDateTimeP()) ?? Date()
@@ -331,7 +331,7 @@ struct PermissionDetailRequestView : View {
 //                    permissionViewModel.shiftType = .defaultValue
 //                }
 //            }
-            .onChange(of: permissionViewModel.isPostSuccess) { oldValue, newValue in
+            .onChange(of: permissionViewModel.isPostSuccess) { newValue in
                 if newValue && isEdit {
                     isSuccess = true
                     alertTitle = "Successfully"

@@ -64,7 +64,7 @@ struct ResetPassword: View {
                     })
                     .disabled(resetPasswordViewModel.isLoading || !resetPasswordViewModel.isValidNewPassword)
                     .opacity((resetPasswordViewModel.isLoading || !resetPasswordViewModel.isValidNewPassword) ? 0.5 : 1)
-                    .onChange(of: resetPasswordViewModel.isResetPasswordSuccess){
+                    .onChange(of: resetPasswordViewModel.isResetPasswordSuccess){ newvalue in
                         if resetPasswordViewModel.isResetPasswordSuccess {
                             isUpdatePassword = true
                         }

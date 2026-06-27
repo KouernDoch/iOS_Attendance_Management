@@ -65,7 +65,7 @@ struct NoInternetSheetView: View {
         }
         .presentationDragIndicator(.visible)
         .presentationDetents([.fraction(0.7), .large])
-        .onChange(of: networkMonitor.isConnected) { _, isConnected in
+        .onChange(of: networkMonitor.isConnected) {isConnected in
             // Auto-dismiss when connection is restored
             if isConnected {
                 isPresented = false
@@ -134,7 +134,7 @@ struct NoInternetSheetCompact: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .onChange(of: networkMonitor.isConnected) { _, isConnected in
+        .onChange(of: networkMonitor.isConnected) { isConnected in
             if isConnected {
                 isPresented = false
             }

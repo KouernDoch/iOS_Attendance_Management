@@ -61,7 +61,7 @@ struct StaffGaugeChartView: View {
                 // Value text
                 if showValue {
                     VStack(spacing: 4) {
-                        Text("\(Int(animatedValue))")
+                        Text("\(Int(value))")
                             .font(.system(size: valueFontSize, weight: .bold))
                             .foregroundColor(valueColor)
                             .minimumScaleFactor(0.5)
@@ -73,9 +73,9 @@ struct StaffGaugeChartView: View {
                     }
                 }
             }
-            .onChange(of: value) {
+            .onChange(of: value) { newValue in
                 withAnimation(.easeInOut(duration: 1.0)) {
-                    animatedValue = value
+                    animatedValue = newValue
                 }
             }
         }

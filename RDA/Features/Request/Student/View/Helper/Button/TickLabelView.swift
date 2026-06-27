@@ -22,8 +22,7 @@ struct TickLabelView: View {
                 shiftType = label
             }){
                 RoundedRectangle(cornerRadius: 5)
-                    .fill(Color.clear)
-                    .stroke(Color.gra, style:StrokeStyle(lineWidth: 1.5))
+                    .strokeBorder(Color.gra, style: StrokeStyle(lineWidth: 1.5))
                     .frame(width: 25, height: 25)
                     .overlay(alignment: .center){
                         if (shiftType == label){

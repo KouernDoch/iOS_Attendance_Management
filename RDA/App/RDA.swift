@@ -37,7 +37,7 @@ struct RDA: App {
                             UNUserNotificationCenter.current().delegate = appDelegate
                         }
                         .nativeAlert(alert: $alert.alert)
-                        .onChange(of: scenePhase){ oldPhase, newPhase in
+                        .onChange(of: scenePhase){ newPhase in
                             if newPhase == .active{
                                 Task{
                                     await Authentication.shared.checkAndRefreshIfNeeded()
@@ -47,13 +47,15 @@ struct RDA: App {
                         }
                 } else {
                     WelcomeScreen()
+                        .environmentObject(languageManager)
+                        .environment(\.locale, languageManager.currentLocale)
                 }
             }
             .task {
                 try? await Task.sleep(nanoseconds: 800_000_000)
-                withAnimation(.smooth) { isSplash = false }
+                withAnimation(.easeInOut(duration: 0.35)) { isSplash = false }
             }
         }
-        .environmentObject(languageManager)
     }
 }
+

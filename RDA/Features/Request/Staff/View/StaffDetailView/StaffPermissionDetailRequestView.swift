@@ -263,7 +263,7 @@ struct StaffPermissionDetailRequestView : View {
             .onTapGesture {
                 hideKeyboard()
             }
-            .onChange(of: isEdit) { oldValue,newValue in
+            .onChange(of: isEdit) { newValue in
                 if newValue {
                     permissionViewModel.selectedDate = (permissionViewModel.permissionDetail?.requestDate.toRequestDutyDate()) ?? Date()
                     permissionViewModel.selectedCheckInTime = (permissionViewModel.permissionDetail?.requestTime.toTimeDate()) ?? Date()

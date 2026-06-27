@@ -32,9 +32,9 @@ struct ContentView: View {
             ZStack {
                 VStack(spacing: 0){
                     ZStack {
-                        Color(colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
+                        (colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
                         CheckScreenWithRole(selectedTab: $selectedTab, isUnlockBio: $isUnlockBio, overViewModel: OvertimeRequestViewModel.shared, role: role)
-                            .onChange(of: language.currentLocale) { oldValue, newValue in
+                            .onChange(of: language.currentLocale) {newValue in
                                 NavigationBarManager.shared.configureNavigationBar()
                                 NavigationBarManager.shared.refreshNavigationAppearance()
                             }
@@ -121,7 +121,7 @@ struct ContentView: View {
                 isPresented: $showNoInternetSheet
             )
         }
-        .onChange(of: showPin) { oldValue, newValue in
+        .onChange(of: showPin) { newValue in
             if newValue == true {
                 if !tracker.isInSchool {
                     showPin = false

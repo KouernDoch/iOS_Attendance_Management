@@ -85,7 +85,7 @@ struct AdminNotificationTab: View{
                 }
                 .padding(.vertical)
                 }
-                .onChange(of: selectedTab) { _ ,newValue in
+                .onChange(of: selectedTab) { newValue in
                 withAnimation {
                     proxy.scrollTo(newValue, anchor: .center)
                 }

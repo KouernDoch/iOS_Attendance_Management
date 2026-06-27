@@ -152,7 +152,6 @@ struct CreditAttendanceCard: View {
         .padding()
         .background(
             RoundedRectangle(cornerRadius: 10)
-                .fill(Color.whi)
                 .fill(colorScheme == .dark ? .black : .white)
                 .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 6)
         )

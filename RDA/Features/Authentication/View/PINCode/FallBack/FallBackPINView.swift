@@ -48,18 +48,18 @@ struct FallBackPINView: View {
                     NumberPaid(pinCodeViewModel: pinCodeViewModel)
                 }
             }
-            .onChange(of: pinCodeViewModel.pinCode) { _, newValue in
+            .onChange(of: pinCodeViewModel.pinCode) {newValue in
                 if newValue.count == 6 {
                     Task{
                         await pinCodeViewModel.verifyPIN()
                     }
                 }
             }
-            .onChange(of: pinCodeViewModel.isUnlocked) { oldValue, newValue in
-                // Only dismiss if isUnlocked changed from false to true (successful verification)
-                if oldValue == false && newValue == true {
-                showPin = false
-                }
+            .onChange(of: pinCodeViewModel.isUnlocked) {newValue in
+//                // Only dismiss if isUnlocked changed from false to true (successful verification)
+//                if oldValue == false && newValue == true {
+//                showPin = false
+//                }
             }
         }
     }

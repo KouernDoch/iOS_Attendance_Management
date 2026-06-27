@@ -127,7 +127,7 @@ struct LeaveDetailView: View {
                 hasLoaded = true
                 adminLeaveViewModel.getRequestLeaveByID(leaveID: leaveId)
             }
-            .onChange(of: adminLeaveViewModel.isUpdateSuccess) { _, newValue in
+            .onChange(of: adminLeaveViewModel.isUpdateSuccess) {newValue in
                 if newValue {
                     adminLeaveViewModel.resetUpdateSuccess()
                     dismiss()

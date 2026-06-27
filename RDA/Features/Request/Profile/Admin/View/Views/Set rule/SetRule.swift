@@ -11,7 +11,7 @@ struct SetRule: View {
     var body: some View {
         NavigationStack{
             ZStack {
-                Color(colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
+                (colorScheme == .light ? Color.background : Color.clear).ignoresSafeArea(.all)
                 ScrollView{
                     VStack(spacing: 12){
                         NotificationSettingsSection()

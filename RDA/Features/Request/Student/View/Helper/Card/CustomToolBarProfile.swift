@@ -66,10 +66,13 @@ struct CustomToolBarProfile: View {
                     .padding(.horizontal,16)
                     .padding(.vertical,6)
                     .padding(.horizontal,3)
-                    .overlay{
-                        RoundedRectangle(cornerRadius: 7)
-                            .fill(color.opacity(0.1))
-                            .stroke(color, lineWidth: 1)
+                    .overlay {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 7)
+                                .fill(color.opacity(0.1))
+                            RoundedRectangle(cornerRadius: 7)
+                                .strokeBorder(color, lineWidth: 1)
+                        }
                     }
             }
         }

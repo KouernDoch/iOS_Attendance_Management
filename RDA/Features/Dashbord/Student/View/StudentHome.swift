@@ -133,7 +133,7 @@ struct StudentHome: View {
                         }
                     }
                     .animation(.bouncy, value: isUnlock)
-                    .onChange(of: isUnlock){ oldValue, newValue in
+                    .onChange(of: isUnlock){ newValue in
                         if newValue == true {
                             DispatchQueue.main
                                 .asyncAfter(deadline: .now() + 5){
@@ -150,7 +150,7 @@ struct StudentHome: View {
 //                    SuccessView(currentAction: currentAction, onDone: handleDone)
 //                }
             }
-            .onChange(of: isUnlocked) { oldValue, newValue in
+            .onChange(of: isUnlocked) {newValue in
                 if newValue == true {
                     isUnlock = true
                     isClose = false

@@ -1,4 +1,5 @@
 import SwiftUI
+
 class LanguageManager: ObservableObject {
     @Published var currentLocale: Locale = .init(identifier: "en") {
         didSet {

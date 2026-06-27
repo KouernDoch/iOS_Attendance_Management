@@ -179,7 +179,7 @@ struct LeaveRequestView: View {
                     leaveViewModel.errorResponse = nil
                 }
             }
-            .onChange(of: leaveViewModel.isPostSuccess) { oldValue, newValue in
+            .onChange(of: leaveViewModel.isPostSuccess) {newValue in
                 if newValue {
                     isSuccess = true
                     alertTitle = "Successfully"

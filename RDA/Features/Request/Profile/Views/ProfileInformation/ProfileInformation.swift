@@ -125,11 +125,11 @@ struct RulesDescription: View {
             }
             .frame(maxWidth: .infinity)
             .padding()
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(Color.prime.opacity(0.1))
-                    .stroke(Color.blue.opacity(0.9), lineWidth: 1)
-            )
+//            .overlay(
+//                RoundedRectangle(cornerRadius: 10)
+//                    .fill(Color.prime.opacity(0.1))
+//                    .stroke(Color.blue.opacity(0.9), lineWidth: 1)
+//            )
         }
     }
 }

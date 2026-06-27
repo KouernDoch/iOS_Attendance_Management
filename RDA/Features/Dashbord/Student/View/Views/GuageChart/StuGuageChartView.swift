@@ -74,9 +74,9 @@ struct StuGaugeChartView: View {
                     }
                 }
             }
-            .onChange(of: value ) { oldValue, newValue in
+            .onChange(of: value ) { newValue in
                 withAnimation(.easeInOut(duration: 1.0)) {
-                    animatedValue = value
+                    animatedValue = newValue
                 }
             }
         }

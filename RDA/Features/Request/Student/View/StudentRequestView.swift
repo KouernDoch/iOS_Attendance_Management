@@ -73,7 +73,7 @@ struct StudentRequestView : View {
         GeometryReader { geo in
             NavigationStack {
                 ZStack {
-                    Color(colorScheme == .light ? Color.background : Color.clear)
+                    (colorScheme == .light ? Color.background : Color.clear)
                         .ignoresSafeArea(.all)
                     
                     VStack(spacing: 0) {
@@ -261,19 +261,19 @@ struct StudentRequestView : View {
                     }
                 }
                 .onTapGesture {
-                    withAnimation(.bouncy){
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                         isPopup = false
                     }
                 }
             }
             .tabSwipeGesture(selectedTab: $tabname, tabNames: tabNames)
-            .onChange(of: leaveViewModel.isPostSuccess) { _, newValue in
+            .onChange(of: leaveViewModel.isPostSuccess) { newValue in
                 if newValue {
                     leaveViewModel.isPostSuccess = false
                     leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth ?? "")
                 }
             }
-            .onChange(of: permissionViewModel.isPostSuccess) { _, newValue in
+            .onChange(of: permissionViewModel.isPostSuccess) { newValue in
                 if newValue {
                     permissionViewModel.isPostSuccess = false
                     permissionViewModel.getRequestPermission(month: selectedFilterMonth ?? "")
@@ -297,14 +297,14 @@ struct StudentRequestView : View {
                     leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth ?? "")
                 }
             }
-            .onChange(of: tabname) {
-                if tabname == "Leave" && leaveViewModel.leaveRequestListResponse.isEmpty {
+            .onChange(of: tabname) { newValue in
+                if newValue == "Leave" && leaveViewModel.leaveRequestListResponse.isEmpty {
                     leaveViewModel.getAllLeaveRequest(month: selectedFilterMonth ?? "")
                 }
-                if tabname == "Permission" {
+                if newValue == "Permission" {
                     permissionViewModel.getRequestPermission(month: selectedFilterMonth ?? "")
                 }
-                if tabname == "Overtime" && overtimeViewModel.overtimeResponseList.isEmpty {
+                if newValue == "Overtime" && overtimeViewModel.overtimeResponseList.isEmpty {
                     Task { await overtimeViewModel.getMyOvertime(month: selectedFilterMonth ?? "") }
                 }
             }

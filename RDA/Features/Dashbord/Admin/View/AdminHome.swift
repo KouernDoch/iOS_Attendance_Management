@@ -24,7 +24,7 @@ struct HomeView: View {
                 HeaderComponentView(userRoles: $role, geometry: geo)
                 ScrollView{
                     ZStack {
-                        Color(colorScheme == .light ? Color.background : Color.clear)
+                        (colorScheme == .light ? Color.background : Color.clear)
                             .ignoresSafeArea(.all)
                         
 // ------------------------- MARK: - Today Student Attendance -------------------------
@@ -67,7 +67,7 @@ struct HomeView: View {
                                     })
                                 }
                                 .padding(.top)
-                                .onChange(of: adminStatisticViewModel.selectedClass) { newValue, _  in
+                                .onChange(of: adminStatisticViewModel.selectedClass) { newValue in
                                     Task{
                                         print("Selected class changed: \(newValue ?? "None")")
                                         await adminStatisticViewModel.fetchAdminStatistic()
@@ -206,7 +206,6 @@ struct HomeView: View {
                 await adminStatisticViewModel.fetchAdminStatistic()
                 await todayRequestPerViewModel.fetchTodayRequestPermission(page: 1, size: 10)
             }
-
         }
     }
     

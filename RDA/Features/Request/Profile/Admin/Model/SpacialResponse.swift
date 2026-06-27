@@ -7,5 +7,6 @@
 
 
 struct SpacialResponse: Codable {
-    let message, status, requestedTime, payload: String
+    let message, status, requestedTime: String
+    let payload : Bool
 }

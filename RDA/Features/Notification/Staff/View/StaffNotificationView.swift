@@ -29,7 +29,7 @@ struct StaffNotificationView: View {
     
     var body: some View {
         ZStack{
-            Color(colorScheme == .light ? Color.background : Color.clear)
+            (colorScheme == .light ? Color.background : Color.clear)
                 .ignoresSafeArea(.all)
             VStack{
                 // notification navigation
@@ -126,7 +126,7 @@ struct StaffNotificationView: View {
             // Data should already be loaded from header, just update badge counts
             updateAllBadgeCounts()
         }
-        .onChange(of: badgeCountKey) { oldValue, newValue in
+        .onChange(of: badgeCountKey) { newValue in
             updateAllBadgeCounts()
         }
         .sheet(isPresented: $showAnnouncementSheet) {
@@ -136,29 +136,39 @@ struct StaffNotificationView: View {
                     .presentationDetents([.medium, .large])
             }
         }
-        .navigationDestination(item: $selectedNotification) { notification in
-            switch notification.notificationType {
-            case "LEAVE":
-                NotificationLeaveDetail(
-                    role: UserRoles.staff,
-                    notificationRelateId: notification.relatedEntityId ?? ""
-                )
-            case "PERMISSION":
-                NotificationPermissionDetail(
-                    role: UserRoles.staff,
-                    notificationRelateId: notification.relatedEntityId ?? ""
-                )
-            case "OVERTIME":
-                NotificationOvertimeDetail(
-                    role: UserRoles.staff,
-                    notificationRelateId: notification.relatedEntityId ?? "",
-                    senderId: notification.sender.userID
-                )
-            default:
-                EmptyView()
+        .navigationDestination(isPresented: Binding(
+            get: { selectedNotification != nil },
+            set: { if !$0 { selectedNotification = nil } }
+        )) {
+            if let notification = selectedNotification {
+                notificationDetailDestination(notification: notification)
             }
         }
         .edgesIgnoringSafeArea(.bottom)
+    }
+    
+    @ViewBuilder
+    private func notificationDetailDestination(notification: StaffNotificationModel) -> some View {
+        switch notification.notificationType {
+        case "LEAVE":
+            NotificationLeaveDetail(
+                role: UserRoles.staff,
+                notificationRelateId: notification.relatedEntityId ?? ""
+            )
+        case "PERMISSION":
+            NotificationPermissionDetail(
+                role: UserRoles.staff,
+                notificationRelateId: notification.relatedEntityId ?? ""
+            )
+        case "OVERTIME":
+            NotificationOvertimeDetail(
+                role: UserRoles.staff,
+                notificationRelateId: notification.relatedEntityId ?? "",
+                senderId: notification.sender.userID
+            )
+        default:
+            EmptyView()
+        }
     }
     
     // Computed property to watch all read counts at once for better performance

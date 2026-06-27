@@ -181,22 +181,25 @@ struct NumberField: View {
                 RoundedRectangle(cornerRadius: 16)
                     .stroke(Color.gray.opacity(0.3), style: StrokeStyle(lineWidth: 1))
             }
-            .onChange(of: text) { old, new in
+            .onChange(of: text) { newValue in
+                // Allow only numbers and a single dot for decimal input.
+                let allowed = newValue.filter { $0.isNumber || $0 == "." }
+                var filtered = ""
+                var hasDot = false
                 
-                // 1. Allow only numbers + one dot
-                var filtered = new.filter { $0.isNumber || $0 == "." }
-                
-                // 2. Keep only ONE dot
-                let dots = filtered.filter { $0 == "." }.count
-                if dots > 1 {
-                    filtered = old
+                for char in allowed {
+                    if char == "." {
+                        if hasDot { continue }
+                        hasDot = true
+                    }
+                    filtered.append(char)
                 }
                 
-                if filtered != new {
+                if filtered != newValue {
                     text = filtered
                 }
             }
-            .onChange(of: focused) { _, isFocused in
+            .onChange(of: focused) {isFocused in
                 if !isFocused {
                     // If user ends with ".", convert "0." → "0"
                     if text.last == "." { text.removeLast() }

@@ -80,7 +80,7 @@ struct CustomOvertimeRequestCard : View {
         )
         .overlay{
             RoundedRectangle(cornerRadius: 14)
-                .stroke(Color(colorScheme == .dark ? color : .clear),style: StrokeStyle(lineWidth: 1))
+                .stroke((colorScheme == .dark ? color : .clear),style: StrokeStyle(lineWidth: 1))
         }
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .shadow(radius: 1)
